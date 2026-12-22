@@ -1,0 +1,225 @@
+"""Radar-led multi-object tracker and uncertainty-aware alert policy."""
+from dataclasses import dataclass
+from math import erf, isfinite, sqrt
+
+import numpy as np
+from numpy.typing import NDArray
+
+from protocol.hazard_packet import Kind, Threat
+from sim.physics.atmosphere import nonnegative
+
+Matrix = NDArray[np.float64]
+
+
+@dataclass(frozen=True)
+class RadarDetection:
+    range_m: float
+    closing_m_s: float
+    azimuth_deg: float = 0
+    range_variance: float = 0.25
+    speed_variance: float = 0.16
+    in_ego_path: bool = False
+
+    def __post_init__(self) -> None:
+        nonnegative(self.range_m, abs(self.closing_m_s), abs(self.azimuth_deg),
+                    self.range_variance, self.speed_variance)
+        if self.range_m == 0 or abs(self.azimuth_deg) > 180 or (
+            min(self.range_variance, self.speed_variance) <= 0
+        ):
+            raise ValueError("invalid radar measurement")
+
+
+@dataclass(frozen=True)
+class CameraObservation:
+    box_xyxy: tuple[float, float, float, float]
+    range_m: float
+    range_variance: float
+
+    def __post_init__(self) -> None:
+        left, top, right, bottom = self.box_xyxy
+        nonnegative(self.range_m, self.range_variance, abs(left), abs(top), abs(right), abs(bottom))
+        if min(self.range_m, self.range_variance) <= 0 or left >= right or top >= bottom:
+            raise ValueError("invalid camera observation")
+
+
+@dataclass(frozen=True)
+class Calibration:
+    rotation: Matrix
+    translation_m: Matrix
+    camera_matrix: Matrix
+
+    def __post_init__(self) -> None:
+        if (self.rotation.shape != (3, 3) or self.translation_m.shape != (3,)
+                or self.camera_matrix.shape != (3, 3)
+                or not all(np.isfinite(a).all() for a in (
+                    self.rotation, self.translation_m, self.camera_matrix
+                ))
+                or not np.allclose(self.rotation.T @ self.rotation, np.eye(3), atol=1e-6)
+                or not np.isclose(np.linalg.det(self.rotation), 1)
+                or not np.allclose(self.camera_matrix[2], [0, 0, 1])
+                or min(self.camera_matrix[0, 0], self.camera_matrix[1, 1]) <= 0):
+            raise ValueError("invalid radar-camera calibration")
+
+    def project(self, xyz_m: Matrix) -> tuple[float, float] | None:
+        if xyz_m.shape != (3,) or not np.isfinite(xyz_m).all():
+            raise ValueError("expected one 3-D point")
+        camera = self.rotation @ xyz_m + self.translation_m
+        if camera[2] <= 0:
+            return None
+        image = self.camera_matrix @ camera
+        return float(image[0] / image[2]), float(image[1] / image[2])
+
+
+def fuse_camera(detection: RadarDetection, calibration: Calibration,
+                observations: tuple[CameraObservation, ...]) -> RadarDetection:
+    """Fuse one unambiguous, range-consistent camera box in forward-Z coordinates."""
+    angle = np.deg2rad(detection.azimuth_deg)
+    point = calibration.project(np.array([
+        detection.range_m * np.sin(angle), 0, detection.range_m * np.cos(angle)
+    ]))
+    if point is None:
+        return detection
+    x, y = point
+    matches = [
+        obs for obs in observations
+        if obs.box_xyxy[0] <= x <= obs.box_xyxy[2] and obs.box_xyxy[1] <= y <= obs.box_xyxy[3]
+        and (obs.range_m - detection.range_m)**2 <= 9 * (
+            obs.range_variance + detection.range_variance
+        )
+    ]
+    if len(matches) != 1:
+        return detection
+    camera = matches[0]
+    radar_weight, vision_weight = 1 / detection.range_variance, 1 / camera.range_variance
+    variance = 1 / (radar_weight + vision_weight)
+    return RadarDetection(
+        variance * (radar_weight * detection.range_m + vision_weight * camera.range_m),
+        detection.closing_m_s, detection.azimuth_deg, variance, detection.speed_variance,
+        detection.in_ego_path,
+    )
+
+
+@dataclass
+class Track:
+    id: int
+    state: Matrix
+    covariance: Matrix
+    azimuth_deg: float
+    in_ego_path: bool
+    closing_frames: int = 0
+    missed: int = 0
+
+    def probability(self, horizon_s: float) -> float:
+        # For positive closing speed: TTC < T iff range - T*closing < 0.
+        # Subtract the probability of nonpositive closing using a union bound.
+        if self.state[0] <= 0 or self.state[1] <= 0:
+            return 0.0
+        jacobian = np.array([1.0, -horizon_s])
+        sigma = sqrt(max(1e-12, float(jacobian @ self.covariance @ jacobian)))
+        mean = float(jacobian @ self.state)
+        nonclosing = 0.5 * (1 + erf(-float(self.state[1]) / sqrt(
+            2 * max(1e-12, float(self.covariance[1, 1]))
+        )))
+        return max(0.0, 0.5 * (1 + erf(-mean / (sqrt(2) * sigma))) - nonclosing)
+
+
+def alert_allowed(kind: Kind, speed_kmh: float, *, imminent: bool = False) -> bool:
+    nonnegative(speed_kmh)
+    if kind == Kind.LANE:
+        return speed_kmh >= 45
+    if kind == Kind.POTHOLE:
+        return speed_kmh <= 45
+    if kind == Kind.FCW:
+        return imminent or speed_kmh >= 20
+    return True
+
+
+class KalmanTracker:
+    def __init__(self, critical_ttc_s: float = 4.0) -> None:
+        if not isfinite(critical_ttc_s) or critical_ttc_s <= 0:
+            raise ValueError("invalid TTC horizon")
+        self.critical_ttc_s = critical_ttc_s
+        self.timestamp_us: int | None = None
+        self.tracks: dict[int, Track] = {}
+        self.next_id = 1
+
+    def _advance(self, now_us: int) -> None:
+        if now_us < 0 or (self.timestamp_us is not None and now_us <= self.timestamp_us):
+            raise ValueError("radar frames must increase in time")
+        dt = 0.0 if self.timestamp_us is None else (now_us - self.timestamp_us) / 1e6
+        self.timestamp_us = now_us
+        if dt > 0.075:
+            self.tracks.clear()
+        f = np.array([[1, -dt], [0, 1]])
+        acceleration = np.array([-0.5 * dt**2, dt])
+        for track in self.tracks.values():
+            track.state = f @ track.state
+            track.covariance = f @ track.covariance @ f.T + np.outer(
+                acceleration, acceleration
+            ) * 4
+
+    @staticmethod
+    def _measurement(detection: RadarDetection) -> tuple[Matrix, Matrix]:
+        return (np.array([detection.range_m, detection.closing_m_s]),
+                np.diag([detection.range_variance, detection.speed_variance]))
+
+    def step(self, now_us: int, detections: tuple[RadarDetection, ...]) -> None:
+        self._advance(now_us)
+        measurements = [self._measurement(detection) for detection in detections]
+        pairs: list[tuple[float, int, int]] = []
+        for track in self.tracks.values():
+            for index, (measurement, noise) in enumerate(measurements):
+                azimuth_error = (detections[index].azimuth_deg - track.azimuth_deg + 180) % 360 - 180
+                if abs(azimuth_error) > 4:
+                    continue
+                residual = measurement - track.state
+                cost = float(residual @ np.linalg.solve(track.covariance + noise, residual))
+                if cost <= 9.21:
+                    pairs.append((cost, track.id, index))
+        associated: set[int] = set()
+        used: set[int] = set()
+        for _, track_id, index in sorted(pairs):
+            if track_id in associated or index in used:
+                continue
+            track, detection = self.tracks[track_id], detections[index]
+            measurement, noise = measurements[index]
+            gain = np.linalg.solve(track.covariance + noise, track.covariance).T
+            track.state += gain @ (measurement - track.state)
+            residual_gain = np.eye(2) - gain
+            track.covariance = (residual_gain @ track.covariance @ residual_gain.T
+                                + gain @ noise @ gain.T)
+            track.in_ego_path, track.azimuth_deg = detection.in_ego_path, detection.azimuth_deg
+            track.closing_frames = track.closing_frames + 1 if detection.closing_m_s > 0 else 0
+            track.missed = 0
+            associated.add(track_id)
+            used.add(index)
+        for track_id in self.tracks.keys() - associated:
+            track = self.tracks[track_id]
+            track.missed += 1
+            track.closing_frames = 0
+            if track.missed >= 3:
+                del self.tracks[track_id]
+        for index, detection in enumerate(detections):
+            if index not in used:
+                state, covariance = measurements[index]
+                self.tracks[self.next_id] = Track(
+                    self.next_id, state, covariance, detection.azimuth_deg,
+                    detection.in_ego_path, int(detection.closing_m_s > 0)
+                )
+                self.next_id += 1
+
+    def alerts(self, speed_kmh: float) -> tuple[Threat, ...]:
+        alerts: list[Threat] = []
+        for track in self.tracks.values():
+            probability = track.probability(self.critical_ttc_s)
+            if not (track.in_ego_path and track.closing_frames >= 3 and probability > 0.90):
+                continue
+            distance, closing = (float(v) for v in track.state)
+            ttc = distance / closing
+            if alert_allowed(Kind.FCW, speed_kmh, imminent=ttc <= 2):
+                alerts.append(Threat(
+                    Kind.FCW, round(probability * 100), round(track.azimuth_deg * 100),
+                    min(65535, round(distance * 10)), min(32767, round(closing * 100)),
+                    min(65535, round(ttc * 1000)),
+                ))
+        return tuple(sorted(alerts, key=lambda alert: alert.ttc_ms)[:4])
