@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="328" viewBox="0 0 920 328" role="img" aria-labelledby="title desc">
+  <title id="title">Modeled pothole sampling range and wet stopping distance at 80 km/h</title>
+  <desc id="desc">Under the geometry test assumptions, a half-meter defect spans eight pixels up to about 7 meters with a wearable camera or 15.5 meters with the pod. The wet stopping example needs 130.9 meters, including 55.6 meters before braking.</desc>
+  <rect width="920" height="328" rx="16" fill="#081b1d"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="31" y="43" font-size="23" font-weight="bold" fill="#e7f7f1">Modeled distances at 80 km/h</text>
+    <g font-size="19" fill="#c2e1de">
+      <circle cx="524" cy="35" r="6" fill="#a8ffb0"/><text x="540" y="42">Sampling limit</text>
+      <circle cx="704" cy="35" r="6" fill="#ffcb8c"/><text x="720" y="42">Stopping distance</text>
+    </g>
+    <g stroke="#345355" stroke-width="1.4" stroke-dasharray="3 5">
+      <path d="M338 75v184m114-184v184m114-184v184m114-184v184m114-184v184"/>
+    </g>
+    <path d="M224 74v185h646" stroke="#688988" fill="none" stroke-width="1.5"/>
+    <g font-size="23" fill="#e6f7f1">
+      <text x="30" y="114">Wearable camera</text>
+      <text x="30" y="174">Pod camera</text>
+      <text x="30" y="234">Wet road stop</text>
+    </g>
+    <g fill="#a8ffb0">
+      <rect x="224" y="93" width="31.73" height="26" rx="4"/>
+      <rect x="224" y="153" width="70.88" height="26" rx="4"/>
+    </g>
+    <rect x="224" y="213" width="597.08" height="26" rx="4" fill="#ffcb8c"/>
+    <g font-size="23" font-weight="700" fill="#baffca">
+      <text x="267" y="114">7.0 m</text>
+      <text x="306" y="174">15.5 m</text>
+      <text x="808" y="234" fill="#241b11" text-anchor="end">130.9 m</text>
+    </g>
+    <g font-size="19" text-anchor="middle" fill="#b2cecc">
+      <text x="224" y="295">0</text><text x="338" y="295">25 m</text>
+      <text x="452" y="295">50 m</text><text x="566" y="295">75 m</text>
+      <text x="680" y="295">100 m</text><text x="794" y="295">125 m</text>
+    </g>
+  </g>
+</svg>
