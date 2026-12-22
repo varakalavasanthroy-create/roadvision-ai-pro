@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="408" viewBox="0 0 920 408" role="img" aria-labelledby="title desc">
+  <title id="title">Architecture C and the 64-byte hazard packet</title>
+  <desc id="desc">An exterior pod tracks radar targets and monitors its camera. A 5 GHz UDP link with BLE fallback carries metadata to the glasses. The glasses check freshness and temperature before rendering. A packet contains a 20-byte header, four 10-byte threat slots and a 4-byte checksum.</desc>
+  <defs>
+    <linearGradient id="back" x2="1" y2=".6">
+      <stop stop-color="#061617"/><stop offset="1" stop-color="#103332"/>
+    </linearGradient>
+    <pattern id="dots" width="19" height="19" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#aef2db" opacity=".10"/>
+    </pattern>
+  </defs>
+  <rect width="920" height="408" rx="16" fill="url(#back)"/>
+  <rect width="920" height="408" rx="16" fill="url(#dots)"/>
+  <g fill="#102c2d" stroke="#498583" stroke-width="1.6">
+    <rect x="24" y="24" width="250" height="193" rx="16"/>
+    <rect x="335" y="24" width="250" height="193" rx="16"/>
+    <rect x="646" y="24" width="250" height="193" rx="16"/>
+  </g>
+  <g fill="none" stroke="#a8ffb0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M283 119h38m-10-9 11 9-11 9m283-9h38m-10-9 11 9-11 9"/>
+    <g transform="translate(149 72)">
+      <rect x="-38" y="-17" width="76" height="35" rx="10"/>
+      <circle cx="-19" cy="0" r="8"/><path d="M0-9V9m11-12h14m-14 7h10m-46 20h50"/>
+    </g>
+    <path d="M429 60q31-28 62 0m-53 11q22-20 44 0m-35 11q13-12 26 0"/>
+    <circle cx="460" cy="93" r="3.5" fill="#a8ffb0"/>
+    <g transform="translate(771 72)">
+      <path d="M-44-7q19-5 37 0l-2 16q-2 9-15 9h-5q-11 0-13-11Zm88 0q-19-5-37 0l2 16q2 9 15 9h5q11 0 13-11Z"/>
+      <path d="M-7-3q7-5 14 0M-44-7l9-14h10M44-7l-9-14H25"/>
+    </g>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+    <g font-weight="700" font-size="28" fill="#d9ffdc" letter-spacing="-.6">
+      <text x="149" y="130">Exterior pod</text>
+      <text x="460" y="130">Wireless link</text>
+      <text x="771" y="130">Glasses</text>
+    </g>
+    <g font-size="22" fill="#ecf5f4">
+      <text x="149" y="165">Radar and camera</text>
+      <text x="149" y="192">Track and filter</text>
+      <text x="460" y="165">5 GHz UDP</text>
+      <text x="460" y="192">BLE fallback</text>
+      <text x="771" y="165">Check link and heat</text>
+      <text x="771" y="192">Display or blank</text>
+    </g>
+    <g font-size="19" font-weight="700" letter-spacing="1.6">
+      <text x="44" y="265" text-anchor="start" fill="#abead7">HAZARD PACKET</text>
+      <text x="876" y="265" text-anchor="end" fill="#abead7">64 BYTES</text>
+    </g>
+    <g>
+      <rect x="44" y="284" width="260" height="33" fill="#91def1" rx="5"/>
+      <rect x="304" y="284" width="520" height="33" fill="#a8ffb0" rx="5"/>
+      <path stroke="#103232" stroke-width="4" d="M434 284v33m130-33v33m130-33v33"/>
+      <rect x="824" y="284" width="52" height="33" fill="#ffcb8c" rx="5"/>
+    </g>
+    <g font-weight="bold" font-size="23">
+      <text x="174" y="350" fill="#91def1">Header</text>
+      <text x="564" y="350" fill="#a8ffb0">Four threat slots</text>
+      <text x="850" y="350" fill="#ffcb8c">CRC</text>
+    </g>
+    <g font-size="21" fill="#e0edeb">
+      <text x="174" y="378">20 bytes</text>
+      <text x="564" y="378">10 bytes each</text>
+      <text x="850" y="378">4 bytes</text>
+    </g>
+  </g>
+</svg>
