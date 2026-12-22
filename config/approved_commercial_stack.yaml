@@ -1,0 +1,23 @@
+# Candidate list. Artifact-level source, exact license and commercial rights still require evidence.
+approved:
+  RT-DETR: Apache-2.0
+  RF-DETR-Nano: Apache-2.0
+  RF-DETR-Small: Apache-2.0
+  RF-DETR-Medium: Apache-2.0
+  RF-DETR-Large: Apache-2.0
+  YOLOX: Apache-2.0
+  UFLD: MIT
+  LaneATT: MIT
+  LaneDet: Apache-2.0
+  Depth-Anything-V2-Small: Apache-2.0
+  MobileNetV2: Apache-2.0
+  MobileNetV3: Apache-2.0
+  OpenCV: Apache-2.0
+  ONNX Runtime: MIT
+  LiteRT: Apache-2.0
+  MediaPipe: Apache-2.0
+  OpenXR: Apache-2.0
+  TI mmWave SDK: review-required
+  RDD2022: review-required
+  N-RDD2024: review-required
+  proprietary consented Indian dataset: permission-required

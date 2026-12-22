@@ -1,0 +1,17 @@
+name: Commercial License Firewall
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  firewall:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install "PyYAML>=6"
+      - run: python scripts/check_license_firewall.py
