@@ -1,0 +1,22 @@
+# Five validation gates
+
+All gates require traceable raw measurements, software and hardware revision,
+equipment calibration, scenario truth, sample counts, pass/fail disposition, and
+a signed evidence review. Keep public-road runs passive, with HUD optical output
+physically disabled, until approval through Gate 5 for the applicable ODD.
+
+| Gate | Evidence owner and methods | Pass criteria |
+| --- | --- | --- |
+| 1 | CSIR-CSIO Chandigarh or NABL laboratory. Spectrophotometer 380–780 nm at 5 nm steps, eyebox photometry, IEC 62471, thermal soak at 25/38/45 °C | Clear-state VLT ≥85%; haze ≤3.0%; red Q ≥0.80, yellow/green/blue Q ≥0.60; ≥60 Hz image refresh; ≥6° and ≤10° glyph-center eccentricity with no light inside central 5°; daytime ≤1500 nits and night 5–15 nits; temple ≤41.0 °C at 38 °C; measured critical extinction <15 ms; IEC 62471 lab classification RG0/RG1 per recorded conditions. |
+| 2 | ICAT Manesar or equivalent controlled facility. MOR 10–100 m, rain 10–80 mm/h, shaker/thermal cycle −40 to +85 °C and EMI | IP67 and dual-lock mount retained after qualification, including 120 km/h equivalent load; hardware timestamp skew <1 ms; qualified on-air payload transit <10 ms; RF occupied band and EIRP within [India limits](REGULATORY_INDIA.md); optical score drop >40% enters radar-only if radar healthy; verified critical blank <15 ms on dual loss. |
+| 3 | CARLA, optometry and human-factors laboratory. At least 40 licensed drivers, ages 20–65, Rx and non-Rx; clear, night glare and fog | Mean interface glance <1.0 s and maximum <1.5 s; mean paired hazard reaction improved ≥250 ms; paired SDLP and NASA-TLX each show no degradation at one-sided α=0.05 with thresholds preregistered. Record sickness, withdrawals and threshold-crossing replays; zero critical faults leaving a rendered frame. |
+| 4 | ARAI Pune, 80 km/h GVT platform plus locally representative VRUs, animals, unlit vehicles, defects and lane patterns | Zero missed 80 km/h GVT impacts in the defined cases; vehicle recall ≥98%, precision ≥95%, mAP50 ≥0.90 in clear; adverse fog/night vehicle recall ≥95%; VRU/cattle recall ≥90% within 60 m; dry/light-wet pothole F1 ≥0.82 and precision ≥0.85 at ≤40 km/h; range error ≤max(0.5 m, 2%) from 5–150 m; end-to-end ≤120 ms; head-to-HUD error ≤1.5° if world-lock enabled; 100% fault injections blank <15 ms. |
+| 5 | Consented Indian fleet shadow audit, with driver review and monitoring of privacy failures | ≥10,000 km across declared ODD with ≤0.5 adjudicated false urgent alerts per driving hour, zero unredacted frames exported, zero unsupported live alerts, complete disposition of all critical observations, and signed release decision for the pilot ODD. |
+
+Measure latency using exposure/chirp event to photodiode. Report maximum and
+quantiles by ODD and subsystem. Report rates with denominators and confidence
+intervals, including false alarms by weather, visibility and target type. The
+screen-fixed HUD is the MVP configuration. Deactivate optional world lock for
+link latency 120–150 ms or IMU drift >2°. Disable visual road-defect alerts in
+standing water, heavy rain, or above 45 km/h. Any gate failure blocks advancement
+until the relevant case passes after corrective action.

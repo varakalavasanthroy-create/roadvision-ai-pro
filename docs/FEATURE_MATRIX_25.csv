@@ -1,0 +1,26 @@
+id,feature,classification,dependencies,operating_envelope,mvp_scope,commercial_gate
+1,Vehicle detection,exterior_pod,AWR2944 and HDR and RT-DETR,qualified clear and adverse ODD,track and FCW,gate_4_and_5
+2,Pothole detection,urban_camera_and_gps,rigid HDR camera and GNSS,qualify at ≤40 km/h and disable visual above 45,visual urban and GPS advisory,gate_4_and_5
+3,Speed-breaker detection,urban_camera_and_gps,rigid HDR camera and GNSS,urban and surface-dependent,urban research,gate_4_and_5
+4,Pedestrian detection,exterior_pod,HDR and radar and validated detector,qualify separately by illumination and range,shadow track evaluation,gate_4_and_5
+5,Animal detection,exterior_pod,HDR and radar and India-trained detector,qualify cattle and dogs separately,shadow track evaluation,gate_4_and_5
+6,Road obstacle detection,exterior_pod,HDR and AWR2944,qualified objects and trajectories,stalled-vehicle radar FCW,gate_4_and_5
+7,Direct fog visibility enhancement,infeasible_optically,none,no direct optical scene recovery,excluded,excluded
+8,Dense fog hazard detection,exterior_pod,AWR2944 and calibrated health monitor,large radar targets within qualified limits,radar-only FCW,gate_2_4_and_5
+9,Direct optical rain clearing,infeasible_optically,none,external weather and windshield are outside eyewear control,excluded,excluded
+10,Heavy rain hazard detection,exterior_pod,AWR2944 and protected radome,validated range and radome loss,radar health and FCW,gate_2_4_and_5
+11,Dust storm assistance,exterior_pod,AWR2944 and radome health,qualified radar targets only,shadow track evaluation,gate_2_4_and_5
+12,Smoke and haze assistance,exterior_pod,AWR2944 and optical quality monitor,qualified radar targets only,shadow track evaluation,gate_2_4_and_5
+13,Night vision enhancement,optional_exterior_tier,external low-light HDR or LWIR,alert-only with sensor-specific evidence,night HDR detection research,gate_1_4_and_5
+14,Selective localized high-beam suppression,future_visor_only,remote optical plane and source registration,clear lenses for night use,excluded from eyewear,independent_future_gate
+15,Lane detection,exterior_pod,vehicle-rigid HDR and UFLD,visible lane markings and healthy optics,vision lane input,gate_4_and_5
+16,Lane departure warning,exterior_pod,rigid camera and chassis IMU,≥45 km/h and qualified marked roads,peripheral warning,gate_4_and_5
+17,Unmarked road boundary detection,exterior_pod_research,rigid HDR and reviewed drivable-area model,scene-specific visibility and validated data,research,independent_future_gate
+18,Forward collision warning,exterior_pod,AWR2944 and TTC tracker,qualified speed and in-path track,radar-led track confirmation,gate_4_and_5
+19,Vehicle distance estimation,exterior_pod,AWR2944 and calibration,qualified range and valid radar,internal tracking field,gate_4_and_5
+20,Traffic sign recognition,daylight_camera_or_pod,HDR camera and reviewed classifier,visible legible signs and healthy optics,optional peripheral advisory,gate_4_and_5
+21,Navigation assistance,standalone_or_phone,GNSS and licensed routing,qualified position and map validity,optional sparse turn cues,gate_3_and_5
+22,Overspeed warning,standalone_or_phone,GNSS and reviewed speed-limit data,valid position and current speed limits,optional advisory,gate_3_and_5
+23,Driver fatigue detection,standalone,relative IMU and optional inward IR,validated fatigue indicators and privacy controls,head-nod simulation,gate_3_4_and_5
+24,Crash SOS,standalone_with_phone,±16 g IMU and paired communications,validated crash classification and consent,SOS countdown simulation,gate_3_4_and_5
+25,Ambient mode switching,standalone,VEML7700 and safety controls,measured lux and valid ALS,night clamp and day hysteresis,gate_1_and_3
