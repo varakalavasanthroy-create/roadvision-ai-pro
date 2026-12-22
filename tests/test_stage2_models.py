@@ -8,6 +8,7 @@ from pod.time_sync import PpsClock, Sensor, TimeSync, holdover_error_ms
 from sim.physics.atmosphere import radar_rain_budget_db
 from sim.physics.geometry_ssd import warning_envelope, warning_sweep
 from sim.physics.thermal_battery import SolarSoak, preventive_power_w, thermal_transient
+from sim.replay.adverse_weather_sim import calibrated_fixture
 
 
 @pytest.mark.parametrize(("ambient", "cap", "upper"), [
@@ -104,7 +105,7 @@ def test_expired_reference_inhibits_fusion_even_for_queued_data() -> None:
 
 
 def test_independent_matched_closing_streak() -> None:
-    tracker = KalmanTracker()
+    tracker = KalmanTracker(mount=calibrated_fixture())
     assert tracker.frame_rate_hz == 40 and tracker.confirmation_ms == 50
     assert (120 - tracker.confirmation_ms, 80 - tracker.confirmation_ms) == (70, 30)
     with pytest.raises(ValueError):

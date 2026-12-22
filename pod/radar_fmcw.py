@@ -14,6 +14,7 @@ class ChirpProfile:
     peak_eirp_dbm: float = 40.0
     ramp_us: float = 80.0
     unwanted_dbm_mhz: float = -35.0
+    frame_rate_hz: float = 40
 
     def __post_init__(self) -> None:
         try:
@@ -22,7 +23,8 @@ class ChirpProfile:
                         abs(self.unwanted_dbm_mhz))
         except ValueError as exc:
             raise RegulatoryComplianceError("invalid radar profile values") from exc
-        if (self.start_ghz < 77 or self.start_ghz + self.bandwidth_ghz > 81
+        if (self.frame_rate_hz not in (20, 40) or self.ramp_us * self.frame_rate_hz > 1e6
+                or self.start_ghz < 77 or self.start_ghz + self.bandwidth_ghz > 81
                 or not 0 < self.bandwidth_ghz <= 4 or self.ramp_us == 0
                 or not self.average_eirp_dbm <= min(50, self.peak_eirp_dbm)
                 or self.peak_eirp_dbm > 55 or self.unwanted_dbm_mhz > -30):

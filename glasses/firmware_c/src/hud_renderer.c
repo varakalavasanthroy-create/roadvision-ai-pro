@@ -47,17 +47,54 @@ bool rv_hud_place(rv_hud_frame_t *frame, rv_glyph_t kind, double x_deg, double y
     return true;
 }
 
-void rv_safety_tick(rv_glasses_t *glasses, uint64_t now_us, double left_c, double right_c,
-                    double lux) {
+void rv_supervise(rv_glasses_t *g, uint64_t now, rv_safety_inputs_t in) {
+    rv_thermal_sample(&g->thermal, now, in.left, in.right, in.ambient_c);
+    g->inputs = in;
+    g->ble_only = g->thermal.mode >= RV_THERMAL_DIM;
+    g->hard_shutdown = g->thermal.mode == RV_THERMAL_OFF;
+    const rv_state_t remote = rv_receiver_state(&g->receiver, now);
+    const bool fail = !in.self_test_ok || !in.speed_valid || !isfinite(in.speed_kmh) ||
+        in.speed_kmh < 0 || !isfinite(in.lux) || in.lux < 0 || in.critical_fault ||
+        (g->ble_only && !in.ble_link) || g->hard_shutdown || remote == RV_CRITICAL_FAULT ||
+        (g->gate.safety_progress && now < g->gate.safety_us);
+    g->state = rv_state(in.vision_bad || remote == RV_VISION_DEGRADED,
+                        in.radar_bad || remote == RV_RADAR_BLOCKED, fail);
+    if (g->state == RV_CRITICAL_FAULT) {
+        rv_gate_poll(g, now, true);
+        return;
+    }
+    g->supervised_tx_us = rv_get_le(g->receiver.latest.tx_us_le, 8);
+    g->gate.safety_us = now;
+    g->gate.safety_progress = true;
+    g->render_pending = true;
+    g->gate.enabled = false;
+    g->chime = RV_SILENT;
+    if (g->thermal.mode == RV_THERMAL_AUDIO) {
+        g->frame = (rv_hud_frame_t){0};
+        g->gate.enabled = false;
+    }
+}
+
+static bool speed_allowed(rv_safety_inputs_t in, const rv_threat_t *threat) {
+    switch (threat->kind) {
+    case RV_FCW: return in.speed_kmh >= 20 || rv_get_le(threat->ttc_ms_le, 2) <= 2000;
+    case RV_LANE: return in.speed_kmh >= 45;
+    case RV_POTHOLE: return in.speed_kmh <= 45 && !in.heavy_rain && !in.standing_water;
+    case RV_SIGN: return true;
+    default: return false;
+    }
+}
+
+void rv_render_task(rv_glasses_t *glasses, uint64_t now_us) {
+    if (!glasses->render_pending) {
+        rv_gate_poll(glasses, now_us, false);
+        return;
+    }
+    glasses->render_pending = false;
+    const double lux = glasses->inputs.lux;
+    const rv_thermal_mode_t thermal = glasses->thermal.mode;
     memset(&glasses->frame, 0, sizeof glasses->frame);
     glasses->chime = RV_SILENT;
-    const rv_thermal_mode_t thermal = rv_thermal_update(&glasses->thermal, left_c, right_c);
-    glasses->hard_shutdown = thermal == RV_THERMAL_OFF;
-    glasses->ble_only = thermal >= RV_THERMAL_DIM;
-    glasses->state = glasses->hard_shutdown ? RV_CRITICAL_FAULT :
-        rv_receiver_state(&glasses->receiver, now_us);
-    if (glasses->state == RV_CRITICAL_FAULT) return;
-
     double nits = rv_als_update(&glasses->als, lux, now_us);
     if (thermal == RV_THERMAL_DIM) nits *= 0.5;
     /* Darkness is immediate even while the ALS day-mode timer is pending. */
@@ -73,7 +110,7 @@ void rv_safety_tick(rv_glasses_t *glasses, uint64_t now_us, double left_c, doubl
         if (!rv_threat_allowed(glasses->state, priority[p])) continue;
         for (unsigned i = 0; i < rv_threat_count(packet); ++i) {
             const rv_threat_t *threat = &packet->threats[i];
-            if (threat->kind != priority[p]) continue;
+            if (threat->kind != priority[p] || !speed_allowed(glasses->inputs, threat)) continue;
             const uint64_t az = rv_get_le(threat->azimuth_cdeg_le, 2);
             const int signed_az = az >= 32768 ? (int)az - 65536 : (int)az;
             if (threat->kind == RV_FCW && glasses->chime == RV_SILENT)
@@ -84,4 +121,7 @@ void rv_safety_tick(rv_glasses_t *glasses, uint64_t now_us, double left_c, doubl
         }
     }
     if (glasses->frame.count) glasses->frame.green_nits = nits;
+    glasses->gate.render_us = now_us;
+    glasses->gate.render_progress = true;
+    rv_gate_poll(glasses, now_us, false);
 }

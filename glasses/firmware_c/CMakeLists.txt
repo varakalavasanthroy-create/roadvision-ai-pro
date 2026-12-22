@@ -6,7 +6,7 @@ set(CMAKE_C_EXTENSIONS OFF)
 set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
 set(RV_PROTOCOL_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../protocol)
 add_library(roadvision_glasses SHARED src/sotif_fsm.c src/hud_renderer.c
-    src/thermal_guard.c src/als_dimmer.c ${RV_PROTOCOL_DIR}/hazard_packet.c)
+    src/thermal_guard.c src/als_dimmer.c src/watchdog.c src/ota.c src/crash_sos.c ${RV_PROTOCOL_DIR}/hazard_packet.c)
 target_include_directories(roadvision_glasses PUBLIC include ${RV_PROTOCOL_DIR})
 add_executable(test_glasses_safety tests/test_glasses_safety.c)
 target_link_libraries(test_glasses_safety PRIVATE roadvision_glasses)

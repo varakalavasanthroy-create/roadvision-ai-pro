@@ -8,7 +8,10 @@ import numpy as np
 from numpy.typing import NDArray
 
 Tensor = NDArray[np.float32]
-APPROVED_MODELS = frozenset({"RT-DETR", "YOLOX", "UFLD"})
+APPROVED_MODELS = frozenset({
+    "RT-DETR", "YOLOX", "UFLD", "Depth-Anything-V2-Small",
+    *(f"RF-DETR-{size}" for size in ("nano", "small", "medium", "large")),
+})
 
 
 class Runtime(Protocol):
@@ -22,6 +25,7 @@ class ReviewedModel:
     input_name: str
     input_shape: tuple[int, ...]
     rights_review: str
+    checkpoint: str | None = None
 
     def __post_init__(self) -> None:
         if (self.family not in APPROVED_MODELS or not self.rights_review.strip()

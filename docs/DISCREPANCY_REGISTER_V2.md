@@ -17,7 +17,7 @@ This register compares the local prototype on `main` at `cb5b8e9` with the [appr
 | DISC-09 | CLOSED IN RUN 2 | Original sensor grouping conflicted with D6. RV-04 and RV-09. | Run 1 corrected the [SRS](SRS_ARCHITECTURE_C.md). [ICD-04](icd/ICD-04_dual_imu_pose.md) freezes body frames, placement, lever-arm convention and invalidation. Survey the actual offsets per assembly. |
 | DISC-10 | CLOSED IN RUN 5 | Box masking alone did not enforce authorization at the storage boundary. RV-06 and RV-10. | [RoadLogger](../pod/dpdp_anonymizer.py) checks the grant and both detectors before capture and at persistence. [Privacy tests](../tests/test_dpdp_privacy.py) exercise suppression, expiry, withdrawal and separate synthetic face and plate recall. Independent review and detector qualification remain open before collection. |
 
-See the [Stage 2.5 review](STAGE_2_5_FEASIBILITY_REVIEW.md) for numerical limits and remaining bench work. All ten engineering discrepancies are closed in software scope. Run 5 evidence is SIL / MOCKED VERIFICATION.
+See the [Stage 2.5 review](STAGE_2_5_FEASIBILITY_REVIEW.md) for numerical limits and remaining bench work. All ten engineering discrepancies are closed in software scope. [Run 5 evidence](RUN_5_SIL_VERIFICATION.md) is SIL / MOCKED VERIFICATION.
 
 ## Governance
 

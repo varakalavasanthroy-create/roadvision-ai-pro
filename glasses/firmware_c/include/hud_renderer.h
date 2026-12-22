@@ -18,7 +18,27 @@ typedef struct {
 } rv_hud_frame_t;
 
 typedef struct {
+    rv_tmp_t left, right;
+    double ambient_c, lux, speed_kmh;
+    bool self_test_ok, speed_valid, ble_link, heavy_rain, standing_water;
+    bool vision_bad, radar_bad, critical_fault;
+} rv_safety_inputs_t;
+
+/* SIL image of a default-low hardware enable. No radio heartbeat input. */
+typedef struct {
+    uint64_t safety_us, render_us;
+    bool safety_progress, render_progress, enabled;
+} rv_gate_t;
+#define RV_PROGRESS_LIMIT_US 5000u
+#define RV_ENABLE_DELAY_US 1000u
+#define RV_LIGHT_DECAY_US 2000u
+
+typedef struct {
     rv_receiver_t receiver;
+    rv_gate_t gate;
+    rv_safety_inputs_t inputs;
+    bool render_pending;
+    uint64_t supervised_tx_us;
     rv_thermal_t thermal;
     rv_als_t als;
     rv_hud_frame_t frame;
@@ -31,6 +51,7 @@ typedef struct {
 bool rv_hud_place(rv_hud_frame_t *frame, rv_glyph_t kind, double x_deg, double y_deg);
 size_t rv_hud_strokes(const rv_vector_glyph_t *glyph, rv_hud_stroke_t *out, size_t capacity);
 const char *rv_hud_label(rv_glyph_t glyph);
-void rv_safety_tick(rv_glasses_t *glasses, uint64_t now_us, double left_c, double right_c,
-                    double lux);
+void rv_supervise(rv_glasses_t *g, uint64_t now, rv_safety_inputs_t inputs);
+void rv_render_task(rv_glasses_t *g, uint64_t now);
+void rv_gate_poll(rv_glasses_t *g, uint64_t now, bool direct_fault);
 #endif

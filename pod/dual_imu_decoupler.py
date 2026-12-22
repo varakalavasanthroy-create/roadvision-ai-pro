@@ -5,6 +5,7 @@ from math import atan2, cos, degrees, isfinite, radians, sin
 import numpy as np
 from numpy.typing import NDArray
 
+from pod.mount import Mount
 from sim.physics.atmosphere import nonnegative
 
 Matrix = NDArray[np.float64]
@@ -82,3 +83,87 @@ class VanishingPointCalibrator:
             self.offset_deg = degrees(atan2(self.sine_sum, self.cosine_sum))
             self.duration_s = self.sine_sum = self.cosine_sum = 0
         return self.offset_deg
+
+
+@dataclass(frozen=True)
+class ImuSample:
+    """ICD-04 sensor frame, angular rate in rad/s and acceleration in m/s²."""
+    at_us: int
+    omega: Matrix
+    acceleration: Matrix
+
+
+@dataclass(frozen=True)
+class Extrinsics:
+    sensor_to_body: Matrix
+    lever_m: Matrix
+
+    def transform(self, sample: ImuSample, angular_accel: Matrix) -> tuple[Matrix, Matrix]:
+        r = self.sensor_to_body
+        if (r.shape != (3, 3) or not np.allclose(r.T @ r, np.eye(3))
+                or not np.isclose(np.linalg.det(r), 1)
+                or any(v.shape != (3,) or not np.isfinite(v).all()
+                       for v in (sample.omega, sample.acceleration, self.lever_m, angular_accel))):
+            raise ValueError("invalid survey or IMU vector")
+        omega = r @ sample.omega
+        # a_sensor = a_origin + alpha x lever + omega x (omega x lever).
+        origin = (r @ sample.acceleration - np.cross(angular_accel, self.lever_m)
+                  - np.cross(omega, np.cross(omega, self.lever_m)))
+        return omega, origin
+
+
+@dataclass
+class AlignedPose:
+    mount: Mount
+    chassis: Extrinsics
+    brow: Extrinsics
+    drift_dps: float
+    _imu: DualImu = field(default_factory=DualImu, init=False)
+    _last: tuple[ImuSample, ImuSample] | None = field(default=None, init=False)
+    _anchor_us: int = field(default=-1, init=False)
+    _generation: int = field(default=-1, init=False)
+    origin_accel: tuple[Matrix, Matrix] | None = field(default=None, init=False)
+
+    def anchor(self, now_us: int) -> None:
+        """Accept an external verified relative pose reset, never a magnetic heading."""
+        if not self.mount.enabled or now_us < 0 or not 0 < self.drift_dps < float("inf"):
+            raise ValueError("unverified reference")
+        self._anchor_us, self._generation = now_us, self.mount.generation
+        self._last, self.origin_accel, self._imu = None, None, DualImu()
+
+    def update(self, pod: ImuSample | None, brow: ImuSample | None,
+               now_us: int) -> tuple[float, float] | None:
+        self.origin_accel = None
+        if (pod is None or brow is None or not self.mount.enabled
+                or self.mount.generation != self._generation or self._anchor_us < 0
+                or not 0 <= (now_us - self._anchor_us) * self.drift_dps / 1e6 <= 0.5
+                or abs(pod.at_us - brow.at_us) >= 1000
+                or any(s.at_us < self._anchor_us or not 0 <= now_us - s.at_us <= 10_000
+                       for s in (pod, brow))):
+            self._anchor_us = -1
+            return None
+        # Extrapolate each gyro to the latest capture with a bounded first difference.
+        common = max(pod.at_us, brow.at_us)
+        rates: list[Matrix] = []
+        accels: list[Matrix] = []
+        previous = self._last
+        try:
+            for i, (sample, transform) in enumerate(((pod, self.chassis), (brow, self.brow))):
+                alpha = _zero()
+                if previous is not None:
+                    dt = sample.at_us - previous[i].at_us
+                    if not 4500 <= dt <= 5500:
+                        raise ValueError("invalid sample interval")
+                    alpha = transform.sensor_to_body @ (sample.omega - previous[i].omega) * (1e6/dt)
+                rate, accel = transform.transform(sample, alpha)
+                rates.append(np.degrees(rate + alpha * ((common - sample.at_us) / 1e6)))
+                accels.append(accel)
+        except ValueError:
+            self._anchor_us = -1
+            return None
+        self.origin_accel = (accels[0], accels[1])
+        self._last = (pod, brow)
+        if previous is None:
+            return None
+        dt_s = (common - max(s.at_us for s in previous)) / 1e6
+        return self._imu.update(rates[0], rates[1], dt_s)

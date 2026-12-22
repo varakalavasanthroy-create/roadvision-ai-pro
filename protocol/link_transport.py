@@ -9,7 +9,7 @@ from protocol.hazard_packet import MAX_AGE_MS, HazardPacket, bounded
 
 HEARTBEAT_US = 40_000
 WATCHDOG_US = MAX_AGE_MS * 1000
-DEFENSIVE_CHANNELS_MHZ = frozenset({5745, 5765, 5785, 5805, 5825})
+DEFENSIVE_CHANNELS_MHZ = frozenset({5180, 5200, 5220, 5240, 5745, 5765, 5785, 5805, 5825})
 
 
 class RegulatoryComplianceError(ValueError):
@@ -56,6 +56,19 @@ class Delivery:
 class TrafficMeter:
     payload_bytes: int = 0
     overhead_bytes: int = 0
+    auth_bytes: int = 0
+    framing_bytes: int = 0
+    control_bytes: int = 0
+    retry_bytes: int = 0
+    retries: int = 0
+    delivered: int = 0
+
+    @property
+    def retry_rate(self) -> float:
+        return self.retries / max(1, self.retries + self.delivered)
+
+    def within_payload_budget(self, window_us: int) -> bool:
+        return self.rates_bps(window_us)[0] <= 15_000
 
     def rates_bps(self, window_us: int) -> tuple[float, float]:
         if window_us <= 0:
@@ -73,6 +86,39 @@ class SimulatedLink:
     session: Session = field(default_factory=Session)
     meter: TrafficMeter = field(default_factory=TrafficMeter, init=False)
     last: HazardPacket | None = field(default=None, init=False)
+    capacity_bps: dict[Bearer, int] = field(default_factory=lambda: {
+        Bearer.WIFI: 1_000_000, Bearer.BLE: 64_000, Bearer.USB: 1_000_000,
+    })
+    wifi_authenticated: bool = field(default=True, init=False)
+    inhibited: bool = field(default=True, init=False)
+    _blocked_until_us: int = field(default=0, init=False)
+    _approved_config: bool = field(default=True, init=False)
+
+    def configure(self, center_mhz: int, *, path: str, country: str = "IN",
+                  bandwidth_mhz: int = 20) -> None:
+        self.disconnect()
+        self._approved_config = False
+        if country != "IN" or path not in {"normal", "recovery", "update"}:
+            raise RegulatoryComplianceError("invalid regional policy")
+        validate_wifi(center_mhz, bandwidth_mhz)
+        self.wifi_center_mhz = center_mhz
+        self._approved_config = True
+
+    def disconnect(self) -> None:
+        self.wifi_authenticated = False
+        self.inhibited = True
+
+    def reconnect(self, *, wpa3_sae_verified: bool, control_bytes: int = 0) -> None:
+        self.disconnect()
+        validate_wifi(self.wifi_center_mhz)
+        if not self._approved_config or wpa3_sae_verified is not True or control_bytes < 0:
+            raise RegulatoryComplianceError("approved configuration and WPA3-SAE required")
+        self.wifi_authenticated = True
+        self.meter.control_bytes += control_bytes
+        self.meter.overhead_bytes += control_bytes
+
+    def interfere_until(self, until_us: int) -> None:
+        self._blocked_until_us = max(self._blocked_until_us, until_us)
 
     def __post_init__(self) -> None:
         validate_wifi(self.wifi_center_mhz)
@@ -83,18 +129,30 @@ class SimulatedLink:
 
     def transmit(self, packet: HazardPacket, *, wifi: bool = True, ble: bool = True,
                  ble_only: bool = False, usb: bool = False,
-                 framing_bytes: int = 0) -> Delivery | None:
+                 framing_bytes: int = 0, retries: int = 0,
+                 retry_delay_us: int = 0) -> Delivery | None:
         validate_wifi(self.wifi_center_mhz)
-        if packet.session_id != self.session.session_id or framing_bytes < 0:
+        if (packet.session_id != self.session.session_id or framing_bytes < 0
+                or retries < 0 or retry_delay_us < 0):
             raise ValueError("invalid session or framing")
         wire = packet.encode()
-        if wifi and not ble_only:
-            bearer, delay = Bearer.WIFI, self.wifi_delay_us
-        elif ble:
-            bearer, delay = Bearer.BLE, self.ble_delay_us
-        elif usb and not ble_only:
-            bearer, delay = Bearer.USB, self.usb_delay_us
+        # SIL profiles. Delay includes the first complete frame. Reserve capacity for
+        # 29 full snapshots per second, authentication, framing and declared retries.
+        size = len(wire) + 32 + framing_bytes
+        demand = 29 * size * 8 * (1 + retries)
+        online = wifi and self.wifi_authenticated and packet.tx_us >= self._blocked_until_us
+        profiles = (
+            (Bearer.WIFI, online and not ble_only, self.wifi_delay_us, 8_000),
+            (Bearer.BLE, ble, self.ble_delay_us, 12_000),
+            (Bearer.USB, usb and not ble_only, self.usb_delay_us, 8_000),
+        )
+        for bearer, available, base, limit in profiles:
+            delay = base + retry_delay_us * retries
+            if (available and 0 <= delay < limit and self.capacity_bps.get(bearer, 0) >= demand
+                    and packet.age_ms * 1000 + delay <= WATCHDOG_US):
+                break
         else:
+            self.inhibited = True
             return None
 
         previous = self.last
@@ -103,12 +161,18 @@ class SimulatedLink:
                 raise ValueError("start a fresh session before counter reset")
             # Changes in safety state, hazard membership or direction bypass coalescing.
             if (packet.tx_us - previous.tx_us < HEARTBEAT_US
-                    and _events(packet) == _events(previous)):
+                    and not self.inhibited and _events(packet) == _events(previous)):
                 return None
+        self.inhibited = False
         self.last = packet
         tag = self.session.tag(wire)
         self.meter.payload_bytes += len(wire)
-        self.meter.overhead_bytes += len(tag) + framing_bytes
+        self.meter.auth_bytes += len(tag)
+        self.meter.framing_bytes += framing_bytes
+        self.meter.retry_bytes += retries * size
+        self.meter.retries += retries
+        self.meter.delivered += 1
+        self.meter.overhead_bytes += len(tag) + framing_bytes + retries * size
         return Delivery(bearer, packet.tx_us + delay, wire, tag)
 
 

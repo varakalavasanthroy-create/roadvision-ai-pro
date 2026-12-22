@@ -5,8 +5,10 @@ from math import erf, isfinite, sqrt
 import numpy as np
 from numpy.typing import NDArray
 
+from pod.mount import Mount
 from protocol.hazard_packet import Kind, Threat
 from sim.physics.atmosphere import nonnegative
+from sim.physics.geometry_ssd import warning_envelope
 
 Matrix = NDArray[np.float64]
 
@@ -123,19 +125,48 @@ class Track:
         return max(0.0, 0.5 * (1 + erf(-mean / (sqrt(2) * sigma))) - nonclosing)
 
 
-def alert_allowed(kind: Kind, speed_kmh: float, *, imminent: bool = False) -> bool:
+def alert_allowed(kind: Kind, speed_kmh: float, *, imminent: bool = False,
+                  heavy_rain: bool = False, standing_water: bool = False) -> bool:
     nonnegative(speed_kmh)
     if kind == Kind.LANE:
         return speed_kmh >= 45
     if kind == Kind.POTHOLE:
-        return speed_kmh <= 45
+        return speed_kmh <= 45 and not heavy_rain and not standing_water
     if kind == Kind.FCW:
         return imminent or speed_kmh >= 20
     return True
 
 
+ODD_RANGE = "ODD_SPEED_EXCEEDS_ACTIONABLE_RANGE"
+
+
+@dataclass(frozen=True)
+class WarningPolicy:
+    ssd_m: float
+    horizon_s: float
+    advisory: str | None
+
+
+def warning_policy(speed_kmh: float, friction: float, grade: float = 0, *,
+                   qualified_m: float = 150, floor_s: float = 4) -> WarningPolicy:
+    if not 5 <= qualified_m <= 150 or not isfinite(floor_s) or floor_s <= 0:
+        raise ValueError("invalid qualification envelope")
+    distance = warning_envelope(speed_kmh, friction, grade).ssd_m
+    horizon = max(floor_s, distance / (speed_kmh / 3.6)) if speed_kmh else floor_s
+    return WarningPolicy(distance, horizon, ODD_RANGE if distance > qualified_m else None)
+
+
+def range_qualified(reference_m: float, measured_m: float) -> bool:
+    return (5 <= reference_m <= 150 and isfinite(measured_m)
+            and abs(reference_m - measured_m) <= max(0.5, 0.02 * reference_m))
+
+
 class KalmanTracker:
-    def __init__(self, critical_ttc_s: float = 4.0, *, frame_rate_hz: int = 40) -> None:
+    def __init__(self, critical_ttc_s: float = 4.0, *, frame_rate_hz: int = 40,
+                 mount: Mount | None = None) -> None:
+        self.mount = mount if mount is not None else Mount()
+        self.generation = self.mount.generation
+        self.advisory: str | None = None
         if frame_rate_hz not in (20, 40):
             raise ValueError("unsupported radar profile")
         self.frame_rate_hz = frame_rate_hz
@@ -174,6 +205,12 @@ class KalmanTracker:
                 np.diag([detection.range_variance, detection.speed_variance]))
 
     def step(self, now_us: int, detections: tuple[RadarDetection, ...]) -> None:
+        if self.generation != self.mount.generation:
+            self.tracks.clear()
+            self.generation = self.mount.generation
+        if not self.mount.enabled:
+            self.tracks.clear()
+            return
         self._advance(now_us)
         measurements = [self._measurement(detection) for detection in detections]
         pairs: list[tuple[float, int, int]] = []
@@ -218,13 +255,21 @@ class KalmanTracker:
                 )
                 self.next_id += 1
 
-    def alerts(self, speed_kmh: float) -> tuple[Threat, ...]:
+    def alerts(self, speed_kmh: float, *, friction: float = 0.70, grade: float = 0,
+               qualified_m: float = 150) -> tuple[Threat, ...]:
+        policy = warning_policy(speed_kmh, friction, grade, qualified_m=qualified_m,
+                                floor_s=self.critical_ttc_s)
+        self.advisory = policy.advisory
+        if self.advisory or not self.mount.enabled or self.generation != self.mount.generation:
+            return ()
         alerts: list[Threat] = []
         for track in self.tracks.values():
-            probability = track.probability(self.critical_ttc_s)
+            probability = track.probability(policy.horizon_s)
             if not (track.in_ego_path and track.closing_frames >= 3 and probability > 0.90):
                 continue
             distance, closing = (float(v) for v in track.state)
+            if not 5 <= distance <= qualified_m:
+                continue
             ttc = distance / closing
             if alert_allowed(Kind.FCW, speed_kmh, imminent=ttc <= 2):
                 alerts.append(Threat(

@@ -8,6 +8,7 @@ from numpy.typing import NDArray
 from glasses.hud_desktop_sim import DesktopHud, Frame
 from pod.dual_imu_decoupler import DualImu
 from pod.fusion_kalman import KalmanTracker, RadarDetection, alert_allowed
+from pod.mount import Mount
 from pod.radar_fmcw import radar_health, reject_near_field_clutter
 from pod.vision_entropy import VisionMonitor, optical_score
 from protocol.hazard_packet import HazardPacket, Kind, State, Weather
@@ -30,6 +31,7 @@ class ReplayFrame:
     packet_delay_us: int | None
     hud: Frame
     radar_power_retained: float
+    advisory: str | None = None
 
 
 def street_image(seed: int = 49) -> NDArray[np.uint8]:
@@ -37,12 +39,21 @@ def street_image(seed: int = 49) -> NDArray[np.uint8]:
     return random.integers(16, 238, (96, 128), dtype=np.uint8)
 
 
+def calibrated_fixture() -> Mount:
+    """Explicitly registered synthetic attachment for isolated detector regressions."""
+    mount = Mount()
+    generation = mount.attach("hatchback", "painted_metal", keyed=True, retained=True)
+    mount.verify(generation, 0, 0, certain=True)
+    return mount
+
+
 def weather_replay(*, mor_m: float = 10, rain_mm_h: float = 0, start_range_m: float = 80,
                    speed_kmh: float = 80, num_frames: int = 5,
                    wet_radome_drop_db: float = 0, frame_rate_hz: int = 40) -> tuple[ReplayFrame, ...]:
     clear = street_image()
     monitor = VisionMonitor(optical_score(clear))
-    tracker, link = KalmanTracker(frame_rate_hz=frame_rate_hz), SimulatedLink()
+    tracker = KalmanTracker(frame_rate_hz=frame_rate_hz, mount=calibrated_fixture())
+    link = SimulatedLink()
     hud = DesktopHud(Receiver(link.session))
     speed = speed_kmh / 3.6
     rows: list[ReplayFrame] = []
@@ -72,7 +83,9 @@ def weather_replay(*, mor_m: float = 10, rain_mm_h: float = 0, start_range_m: fl
             distance, rain_mm_h, corroborated=False
         ) else (RadarDetection(distance, speed, -4, in_ego_path=True),)
         tracker.step(now, detections)
-        packet = HazardPacket(index, now, state, flags, tracker.alerts(speed_kmh),
+        packet = HazardPacket(index, now, state, flags, tracker.alerts(
+            speed_kmh, friction=0.35 if rain_mm_h > 0 else 0.70
+        ),
                               session_id=link.session.session_id, observed_us=now)
         delivery = link.transmit(packet)
         # The link coalesces unchanged snapshots between event/heartbeat dispatches.
@@ -83,7 +96,7 @@ def weather_replay(*, mor_m: float = 10, rain_mm_h: float = 0, start_range_m: fl
                 raise RuntimeError("fresh replay packet rejected")
         rows.append(ReplayFrame(now, drop, packet, tick_us - now if delivery else None,
                                 hud.tick(tick_us, 38, 38, 60),
-                                radar_power_retention(losses)))
+                                radar_power_retention(losses), tracker.advisory))
     return tuple(rows)
 
 
@@ -102,8 +115,10 @@ def mirror_check(*, angular_rate_dps: float = 150, duration_s: float = 0.5,
 
 
 def pothole_policy(speed_kmh: float, *, visual_detection: bool,
-                   gps_map_hit: bool) -> tuple[bool, bool]:
-    visual = visual_detection and alert_allowed(Kind.POTHOLE, speed_kmh)
+                   gps_map_hit: bool, heavy_rain: bool = False, standing_water: bool = False) -> tuple[bool, bool]:
+    visual = visual_detection and alert_allowed(
+        Kind.POTHOLE, speed_kmh, heavy_rain=heavy_rain, standing_water=standing_water
+    )
     return visual, gps_map_hit and not visual
 
 

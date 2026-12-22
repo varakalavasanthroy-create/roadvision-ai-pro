@@ -17,7 +17,7 @@ from pod.perception_interfaces import HailoRunner, OnnxRunner, ReviewedModel, Te
 from pod.time_sync import SENSOR_RATE_HZ, Sensor, TimeSync
 from pod.vision_entropy import VisionMonitor, optical_score
 from protocol.hazard_packet import Kind
-from sim.replay.adverse_weather_sim import street_image
+from sim.replay.adverse_weather_sim import calibrated_fixture, street_image
 
 
 def test_clock_alignment_and_loss_of_lock() -> None:
@@ -52,7 +52,7 @@ def test_projection_and_track_confirmation() -> None:
     assert fused.range_m == pytest.approx(30.5)
     assert fused.range_variance == pytest.approx(0.75)
     assert fuse_camera(raw, calibration, (observation, observation)) == raw
-    tracker = KalmanTracker(frame_rate_hz=20)
+    tracker = KalmanTracker(frame_rate_hz=20, mount=calibrated_fixture())
     for index in range(3):
         tracker.step(50_000 * index, (
             RadarDetection(30 - 0.75 * index, 15, in_ego_path=True),
@@ -66,7 +66,7 @@ def test_projection_and_track_confirmation() -> None:
 
 
 def test_probability_overlap_and_speed_gates() -> None:
-    tracker = KalmanTracker(frame_rate_hz=20)
+    tracker = KalmanTracker(frame_rate_hz=20, mount=calibrated_fixture())
     for index in range(3):
         tracker.step(50_000 * index, (
             RadarDetection(79 - index, 20, range_variance=200, speed_variance=30, in_ego_path=True),

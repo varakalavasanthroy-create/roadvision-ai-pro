@@ -199,3 +199,63 @@ def test_non_dfs_pinning(channel: int) -> None:
         SimulatedLink(wifi_center_mhz=5000 + channel * 5)
     for legal in (5745, 5765, 5785, 5805, 5825):
         SimulatedLink(wifi_center_mhz=legal)
+
+
+@pytest.mark.parametrize("path", ["normal", "recovery", "update"])
+def test_regional_pin_survives_all_configuration_paths(path: str) -> None:
+    link = SimulatedLink()
+    for center in (5180, 5200, 5220, 5240, 5745, 5765, 5785, 5805, 5825):
+        link.configure(center, path=path)
+        assert not link.wifi_authenticated
+        link.reconnect(wpa3_sae_verified=True)
+    for center in (5260, 5500, 5720, 5915, 5925, 6050, 6425, 6435):
+        with pytest.raises(RegulatoryComplianceError):
+            link.configure(center, path=path)
+        with pytest.raises(RegulatoryComplianceError):
+            link.reconnect(wpa3_sae_verified=True)
+    with pytest.raises(RegulatoryComplianceError):
+        link.configure(5180, path=path, country="other")
+
+
+def test_sil_disconnect_interference_and_recovery() -> None:
+    link = SimulatedLink(session=Session(SESSION))
+    rx = Receiver(link.session)
+    first = link.transmit(snapshot(1, 100_000, active=True))
+    assert first and first.bearer == Bearer.WIFI and rx.accept(first, first.at_us)
+    link.disconnect()
+    with pytest.raises(RegulatoryComplianceError):
+        link.reconnect(wpa3_sae_verified=False)
+    second = link.transmit(snapshot(2, 140_000, active=True), usb=True)
+    assert second and second.bearer == Bearer.BLE and rx.accept(second, second.at_us)
+    third = link.transmit(snapshot(3, 180_000), ble=False, usb=True)
+    assert third and third.bearer == Bearer.USB and rx.accept(third, third.at_us)
+    assert not rx.accept(replace(first, bearer=Bearer.BLE), 182_000)
+    assert not rx.accept(replace(second, bearer=Bearer.WIFI), 183_000)
+    link.reconnect(wpa3_sae_verified=True, control_bytes=180)
+    link.interfere_until(260_000)
+    backup = link.transmit(snapshot(4, 220_000))
+    assert backup and backup.bearer == Bearer.BLE and rx.accept(backup, backup.at_us)
+    recovered = link.transmit(snapshot(5, 260_000))
+    assert recovered and recovered.bearer == Bearer.WIFI and rx.accept(recovered, recovered.at_us)
+    assert link.meter.control_bytes == 180
+    assert not rx.accept(replace(first, bearer=Bearer.BLE), 310_000)
+
+
+def test_qualification_inhibit_and_metering() -> None:
+    link = SimulatedLink(session=Session(SESSION), wifi_delay_us=8000, ble_delay_us=12000)
+    assert link.transmit(snapshot(1, 100_000, active=True)) is None and bool(link.inhibited)
+    link.capacity_bps[Bearer.USB] = 1000
+    assert link.transmit(snapshot(2, 140_000), usb=True) is None and bool(link.inhibited)
+    link.wifi_delay_us = 4000
+    for n in range(25):
+        packet = snapshot(n + 3, 200_000 + n * 40_000)
+        d = link.transmit(packet, framing_bytes=28, retries=int(n < 2), retry_delay_us=3000)
+        assert d and d.bearer == Bearer.WIFI and d.at_us - packet.tx_us < 8000
+    assert not bool(link.inhibited) and link.meter.within_payload_budget(1_000_000)
+    assert link.meter.retry_rate == pytest.approx(2/27)
+    assert link.meter.framing_bytes == 25 * 28
+    assert link.meter.auth_bytes == 25 * 32
+    assert link.meter.retry_bytes == 2 * 124
+    assert link.meter.rates_bps(1_000_000) == (12_800, (25 * 60 + 248) * 8)
+    link.capacity_bps[Bearer.WIFI] = 15_000
+    assert link.transmit(snapshot(29, 1_200_000), ble=False) is None and bool(link.inhibited)
