@@ -1,0 +1,60 @@
+"""Ideal pinhole, FMCW and braking relations with explicit units."""
+from math import radians, sqrt, tan
+
+from sim.physics.atmosphere import nonnegative
+
+C_M_S = 299_792_458.0
+G_M_S2 = 9.80665
+
+
+def stereo_sigma_m(range_m: float, baseline_m: float, focal_px: float,
+                   disparity_sigma_px: float) -> float:
+    nonnegative(range_m, baseline_m, focal_px, disparity_sigma_px)
+    if baseline_m * focal_px == 0:
+        raise ValueError("stereo baseline and focal length must be positive")
+    return range_m**2 * disparity_sigma_px / (baseline_m * focal_px)
+
+
+def radar_resolution_m(bandwidth_hz: float) -> float:
+    nonnegative(bandwidth_hz)
+    if not bandwidth_hz:
+        raise ValueError("positive bandwidth required")
+    return C_M_S / (2 * bandwidth_hz)
+
+
+def monostatic_doppler_hz(closing_m_s: float, carrier_hz: float) -> float:
+    nonnegative(abs(closing_m_s), carrier_hz)
+    return 2 * closing_m_s * carrier_hz / C_M_S
+
+
+def focal_length_px(width_px: float, horizontal_fov_deg: float) -> float:
+    nonnegative(width_px, horizontal_fov_deg)
+    if not 0 < horizontal_fov_deg < 180:
+        raise ValueError("horizontal FOV outside pinhole range")
+    return width_px / (2 * tan(radians(horizontal_fov_deg) / 2))
+
+
+def grazing_bound_m(focal_px: float, length_m: float, height_m: float, pixels: float) -> float:
+    """Ground-projected longitudinal extent f*H*L/(Z*(Z+L))."""
+    nonnegative(focal_px, length_m, height_m, pixels)
+    if pixels == 0:
+        raise ValueError("positive image sampling required")
+    return 2 * focal_px * height_m * length_m / (
+        pixels * (sqrt(length_m**2 + 4 * focal_px * height_m * length_m / pixels) + length_m)
+    ) if length_m else 0.0
+
+
+def stopping_distance_m(speed_kmh: float, friction: float, reaction_s: float = 2.5,
+                        grade: float = 0) -> float:
+    """Reaction plus braking distance. Positive grade is uphill."""
+    nonnegative(speed_kmh, friction, reaction_s, abs(grade))
+    if friction + grade <= 0:
+        raise ValueError("net braking friction must be positive")
+    speed = speed_kmh / 3.6
+    return speed * reaction_s + speed**2 / (2 * G_M_S2 * (friction + grade))
+
+
+def horne_hydroplaning_kmh(pressure_psi: float) -> float:
+    """Horne rotating pneumatic tire relation, an aviation screening model."""
+    nonnegative(pressure_psi)
+    return 9 * sqrt(pressure_psi) * 1.852
