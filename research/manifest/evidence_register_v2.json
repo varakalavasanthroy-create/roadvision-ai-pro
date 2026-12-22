@@ -1,0 +1,930 @@
+{
+  "version": "2.0",
+  "basis": "Reconstructed candidate inventory from the approved plan and local project references. Original item-level register unavailable. Only aggregate counts are reconciled. IDs are local. Stage 1 must compare the original, approve differences and verify sources before reliance.",
+  "scope": "Access and MIME are expected classifications. No retrieval, acceptance, reuse rights or supplier clearance implied. Null revision and page denote missing evidence. PORTAL-001 retains the pack dossier after the public datasheet split.",
+  "entries": [
+    {
+      "id": "OA-001",
+      "category": "component",
+      "source": "TI TMP112 datasheet",
+      "stages": [
+        "1",
+        "1.5",
+        "8"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "C-03",
+        "C-10"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Accuracy, conversion delay and thermal lag",
+      "revision": null,
+      "page": null,
+      "split_from": "PORTAL-001"
+    },
+    {
+      "id": "OA-002",
+      "category": "component",
+      "source": "Vishay VEML7700 datasheet",
+      "stages": [
+        "1",
+        "1.5",
+        "8"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "C-09"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Range, saturation and dark transition",
+      "revision": null,
+      "page": null,
+      "split_from": "PORTAL-001"
+    },
+    {
+      "id": "OA-003",
+      "category": "component",
+      "source": "TDK ICM-42688-P datasheet",
+      "stages": [
+        "1",
+        "1.5",
+        "8"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "D6",
+        "C-07"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "200 Hz timestamps and bias",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-004",
+      "category": "component",
+      "source": "u-blox MAX-M10S data sheet",
+      "stages": [
+        "1",
+        "1.5",
+        "8"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "C-07"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "1 PPS output validity and startup",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-005",
+      "category": "component",
+      "source": "TI AWR2944 datasheet",
+      "stages": [
+        "1",
+        "1.5",
+        "8"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "D1",
+        "C-14"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Chirp capabilities and frame constraints",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-006",
+      "category": "component",
+      "source": "Sony IMX585 product brief",
+      "stages": [
+        "1",
+        "1.5",
+        "8"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "C-06"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Exposure midpoint and HDR",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-007",
+      "category": "component",
+      "source": "Arducam B0498 product brief",
+      "stages": [
+        "1",
+        "1.5",
+        "8"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "C-06",
+        "D3"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Sensor and driver compatibility",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-008",
+      "category": "component",
+      "source": "Hailo-8L product brief",
+      "stages": [
+        "1",
+        "1.5",
+        "8"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "D3",
+        "C-06"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Sustained throughput and power",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-009",
+      "category": "engineering reference",
+      "source": "ITU-R P.838-3",
+      "stages": [
+        "1",
+        "2"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "C-11",
+        "D1"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Rain coefficients, units and polarization",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-010",
+      "category": "engineering reference",
+      "source": "ITU-R P.840",
+      "stages": [
+        "1",
+        "2"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "C-11",
+        "D1"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Fog attenuation parameters and applicability",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-011",
+      "category": "engineering reference",
+      "source": "TI AWR2944 evaluation module user guide",
+      "stages": [
+        "1",
+        "2"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "D1",
+        "C-11"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Reference configuration validity",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-012",
+      "category": "engineering reference",
+      "source": "u-blox MAX-M10S integration manual",
+      "stages": [
+        "1",
+        "2"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "C-07",
+        "D6"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Edge capture and oscillator behavior",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-013",
+      "category": "software",
+      "source": "YOLOX upstream distribution terms",
+      "stages": [
+        "1",
+        "4",
+        "4.5"
+      ],
+      "access": "open-access",
+      "expected_mime": "text/html",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "D3",
+        "C-06"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Verify exact upstream revision and rights for artifacts and dependencies",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-014",
+      "category": "software",
+      "source": "RT-DETR PekingU/rtdetr_v2_r18vd upstream distribution terms",
+      "stages": [
+        "1",
+        "4",
+        "4.5"
+      ],
+      "access": "open-access",
+      "expected_mime": "text/html",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "D3",
+        "C-06"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Verify exact upstream revision and rights for artifacts and dependencies",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-015",
+      "category": "software",
+      "source": "RF-DETR Nano through Large upstream distribution terms",
+      "stages": [
+        "1",
+        "4",
+        "4.5"
+      ],
+      "access": "open-access",
+      "expected_mime": "text/html",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "D3",
+        "C-06"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Verify exact upstream revision and rights for artifacts and dependencies",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-016",
+      "category": "software",
+      "source": "UFLD upstream distribution terms",
+      "stages": [
+        "1",
+        "4",
+        "4.5"
+      ],
+      "access": "open-access",
+      "expected_mime": "text/html",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "D3",
+        "C-06"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Verify exact upstream revision and rights for artifacts and dependencies",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-017",
+      "category": "software",
+      "source": "LaneATT upstream distribution terms",
+      "stages": [
+        "1",
+        "4",
+        "4.5"
+      ],
+      "access": "open-access",
+      "expected_mime": "text/html",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "D3",
+        "C-06"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Verify exact upstream revision and rights for artifacts and dependencies",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-018",
+      "category": "software",
+      "source": "LaneDet upstream distribution terms",
+      "stages": [
+        "1",
+        "4",
+        "4.5"
+      ],
+      "access": "open-access",
+      "expected_mime": "text/html",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "D3",
+        "C-06"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Verify exact upstream revision and rights for artifacts and dependencies",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-019",
+      "category": "software",
+      "source": "Depth-Anything-V2-Small upstream distribution terms",
+      "stages": [
+        "1",
+        "4",
+        "4.5"
+      ],
+      "access": "open-access",
+      "expected_mime": "text/html",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "D3",
+        "C-06"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Verify exact upstream revision and rights for artifacts and dependencies",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-020",
+      "category": "software",
+      "source": "MobileNetV2/V3 upstream distribution terms",
+      "stages": [
+        "1",
+        "4",
+        "4.5"
+      ],
+      "access": "open-access",
+      "expected_mime": "text/html",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "D3",
+        "C-06"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Reconcile BSD-3 and Apache-2.0 by checkpoint",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-021",
+      "category": "software",
+      "source": "OpenCV upstream distribution terms",
+      "stages": [
+        "1",
+        "4",
+        "4.5"
+      ],
+      "access": "open-access",
+      "expected_mime": "text/html",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "D3",
+        "C-06"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Verify exact upstream revision and rights for artifacts and dependencies",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-022",
+      "category": "software",
+      "source": "ONNX Runtime upstream distribution terms",
+      "stages": [
+        "1",
+        "4",
+        "4.5"
+      ],
+      "access": "open-access",
+      "expected_mime": "text/html",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "D3",
+        "C-06"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Verify exact upstream revision and rights for artifacts and dependencies",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-023",
+      "category": "software",
+      "source": "HailoRT upstream distribution terms",
+      "stages": [
+        "1",
+        "4",
+        "4.5"
+      ],
+      "access": "open-access",
+      "expected_mime": "text/html",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "D3",
+        "C-06"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Verify exact upstream revision and rights for artifacts and dependencies",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-024",
+      "category": "software",
+      "source": "Google LiteRT upstream distribution terms",
+      "stages": [
+        "1",
+        "4",
+        "4.5"
+      ],
+      "access": "open-access",
+      "expected_mime": "text/html",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "D3",
+        "C-06"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Verify exact upstream revision and rights for artifacts and dependencies",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-025",
+      "category": "dataset",
+      "source": "N-RDD2024 dataset release",
+      "stages": [
+        "1",
+        "3",
+        "4"
+      ],
+      "access": "open-access",
+      "expected_mime": "text/html",
+      "license": "CC BY 4.0 candidate pending exact release",
+      "supported_requirements": [
+        "D4",
+        "C-13"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Resolve conflicting release references and attribution",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-026",
+      "category": "dataset",
+      "source": "RDD2022 dataset release",
+      "stages": [
+        "1",
+        "3",
+        "4"
+      ],
+      "access": "open-access",
+      "expected_mime": "text/html",
+      "license": "CC BY-SA 4.0 candidate, commercial use blocked",
+      "supported_requirements": [
+        "D4",
+        "C-13"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Isolate all derivatives pending written clearance under IP-011",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-027",
+      "category": "authority",
+      "source": "DoT G.S.R. 468(E)",
+      "stages": [
+        "1",
+        "1.25"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "C-14",
+        "D1"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Confirm text, scope, amendments and effective dates",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-028",
+      "category": "authority",
+      "source": "DoT G.S.R. 1048(E)",
+      "stages": [
+        "1",
+        "1.25"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "C-14",
+        "C-07"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Confirm text, scope, amendments and effective dates",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-029",
+      "category": "authority",
+      "source": "DoT G.S.R. 47(E)",
+      "stages": [
+        "1",
+        "1.25"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "C-14"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Confirm text, scope, amendments and effective dates",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-030",
+      "category": "authority",
+      "source": "BIS Reg/2026/G-01",
+      "stages": [
+        "1",
+        "1.25"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "C-01",
+        "C-05"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Confirm text, scope, amendments and effective dates",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-031",
+      "category": "authority",
+      "source": "CMVR Rule 100",
+      "stages": [
+        "1",
+        "1.25"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "C-02",
+        "C-04"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Confirm text, scope, amendments and effective dates",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-032",
+      "category": "authority",
+      "source": "MeitY DPDP Rules 2025",
+      "stages": [
+        "1",
+        "1.25"
+      ],
+      "access": "open-access",
+      "expected_mime": "text/html",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "C-13",
+        "D4"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Confirm text, scope, amendments and effective dates",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-033",
+      "category": "patent",
+      "source": "Inoptec WO2015181340A1",
+      "stages": [
+        "1"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "RV-10",
+        "C-09"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Electronic spectacle and glare-control claims. Chart the retained clear optical functions against live family claims.",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-034",
+      "category": "patent",
+      "source": "Valeo US9915831B2",
+      "stages": [
+        "1"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "RV-10",
+        "C-09"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Adaptive optical filtering. Document the clear waveguide implementation and its correspondence to claim elements.",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-035",
+      "category": "patent",
+      "source": "Bosch US11932088B2",
+      "stages": [
+        "1"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "RV-10",
+        "C-09"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Virtual visor and stabilization. Review spatial processing, display geometry and stabilization claims.",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-036",
+      "category": "patent",
+      "source": "Samsung US11767024B2",
+      "stages": [
+        "1"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "RV-10",
+        "C-09"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Driving AR degradation and graphics. Compare binary blanking with claim elements, including latency-triggered transformations.",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-037",
+      "category": "patent",
+      "source": "Toyota US9922236B2",
+      "stages": [
+        "1"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "RV-10",
+        "C-11"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Wearable environmental awareness. Independently check reported expiry, related applications and territorial status.",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-038",
+      "category": "patent",
+      "source": "Wipro US10262211B2",
+      "stages": [
+        "1"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "RV-10",
+        "C-09"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Glare mitigation. Review retained functions and Indian family members.",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "OA-039",
+      "category": "patent",
+      "source": "DigiLens US10690916B2",
+      "stages": [
+        "1"
+      ],
+      "access": "open-access",
+      "expected_mime": "application/pdf",
+      "license": "Terms and permitted use pending review",
+      "supported_requirements": [
+        "RV-10",
+        "C-09"
+      ],
+      "evidence_classification": "public lead unverified",
+      "open_question": "Waveguide display. Obtain supplier rights, scope of supply, restrictions and applicable indemnity evidence.",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "PORTAL-001",
+      "category": "supplier",
+      "source": "Curved LiPo assembly dossier",
+      "stages": [
+        "1",
+        "1.5",
+        "8"
+      ],
+      "access": "nda/portal",
+      "expected_mime": "application/pdf",
+      "license": "Supplier approval and terms pending",
+      "supported_requirements": [
+        "C-01",
+        "C-03"
+      ],
+      "evidence_classification": "supplier evidence required",
+      "open_question": "Cell, protection, swelling, charging and enclosure limits",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "PORTAL-002",
+      "category": "supplier",
+      "source": "JBD JBD4UM480P",
+      "stages": [
+        "1",
+        "1.5",
+        "8"
+      ],
+      "access": "nda/portal",
+      "expected_mime": "application/pdf",
+      "license": "Supplier approval and terms pending",
+      "supported_requirements": [
+        "C-08",
+        "C-09",
+        "D2"
+      ],
+      "evidence_classification": "supplier evidence required",
+      "open_question": "Reset, thermal impedance, display disable and response",
+      "revision": null,
+      "page": null,
+      "restriction": "[NDA-GATED — VERIFY IN STAGE 1/8]"
+    },
+    {
+      "id": "PORTAL-003",
+      "category": "supplier",
+      "source": "Dispelix-class waveguide",
+      "stages": [
+        "1",
+        "1.5",
+        "8"
+      ],
+      "access": "nda/portal",
+      "expected_mime": "application/pdf",
+      "license": "Supplier approval and terms pending",
+      "supported_requirements": [
+        "C-02",
+        "C-09"
+      ],
+      "evidence_classification": "supplier evidence required",
+      "open_question": "Transmission, eyebox, efficiency and straylight",
+      "revision": null,
+      "page": null,
+      "restriction": "[NDA-GATED — VERIFY IN STAGE 1/8]"
+    },
+    {
+      "id": "PORTAL-004",
+      "category": "supplier",
+      "source": "OmniVision OX08B40",
+      "stages": [
+        "1",
+        "1.5",
+        "8"
+      ],
+      "access": "nda/portal",
+      "expected_mime": "application/pdf",
+      "license": "Supplier approval and terms pending",
+      "supported_requirements": [
+        "C-06",
+        "D3"
+      ],
+      "evidence_classification": "supplier evidence required",
+      "open_question": "Register map, exposure midpoint, HDR and flicker timing",
+      "revision": null,
+      "page": null,
+      "restriction": "[NDA-GATED — VERIFY IN STAGE 1/8]"
+    },
+    {
+      "id": "PORTAL-005",
+      "category": "supplier",
+      "source": "TI AWR2944 installed profile report",
+      "stages": [
+        "1",
+        "1.5",
+        "8"
+      ],
+      "access": "nda/portal",
+      "expected_mime": "application/pdf",
+      "license": "Supplier approval and terms pending",
+      "supported_requirements": [
+        "C-14",
+        "D1"
+      ],
+      "evidence_classification": "supplier evidence required",
+      "open_question": "Antenna, ambiguity and occupied spectrum per profile",
+      "revision": null,
+      "page": null
+    },
+    {
+      "id": "PORTAL-006",
+      "category": "supplier",
+      "source": "Hailo-8L compiler support matrix",
+      "stages": [
+        "1",
+        "1.5",
+        "8"
+      ],
+      "access": "nda/portal",
+      "expected_mime": "application/pdf",
+      "license": "Supplier approval and terms pending",
+      "supported_requirements": [
+        "C-06",
+        "D3"
+      ],
+      "evidence_classification": "supplier evidence required",
+      "open_question": "Operator, version, memory and concurrency limits",
+      "revision": null,
+      "page": null
+    }
+  ]
+}

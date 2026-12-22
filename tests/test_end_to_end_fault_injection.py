@@ -1,10 +1,12 @@
 import pytest
 
-from glasses.hud_desktop_sim import CrashSos, HeadNodMonitor
-from protocol.hazard_packet import Kind, State, Weather
+from glasses.hud_desktop_sim import CrashSos, DesktopHud, HeadNodMonitor
+from protocol.hazard_packet import HazardPacket, Kind, State, Threat, Weather
+from protocol.link_transport import Receiver, SimulatedLink
 from sim.replay.adverse_weather_sim import (
     fault_replay,
     mirror_check,
+    optical_extinction_us,
     pothole_policy,
     weather_replay,
 )
@@ -16,12 +18,30 @@ def test_dense_fog_truck_confirmation_and_rendering() -> None:
     assert all(row.radar_power_retained > 0.90 for row in rows)
     assert rows[0].packet.threats == rows[1].packet.threats == ()
     confirmed = rows[2]
-    assert confirmed.packet_delay_us is not None and confirmed.packet_delay_us < 10_000
+    assert confirmed.packet_delay_us is not None and confirmed.packet_delay_us < 8_000
     assert confirmed.time_us + confirmed.packet_delay_us - rows[0].time_us <= 120_000
     assert confirmed.packet.threats[0].kind == Kind.FCW
     assert confirmed.hud.chime == "left"
     assert {glyph.name for glyph in confirmed.hud.glyphs} == {"❯", "VISION LIMITED"}
     assert all(abs(glyph.x_deg or glyph.y_deg) == 8 for glyph in confirmed.hud.glyphs)
+
+
+def test_thermal_ble_only_and_glyph_priority() -> None:
+    link = SimulatedLink(wifi_delay_us=0)
+    hud = DesktopHud(Receiver(link.session))
+    threats = tuple(Threat(k, 90, 100, 120, 10, 1500) for k in reversed(Kind))
+    packet = HazardPacket(1, 0, State.NOMINAL_FUSION, threats=threats,
+                          session_id=link.session.session_id, observed_us=0)
+    delivery = link.transmit(packet)
+    assert delivery and hud.receiver.accept(delivery, 0)
+    cold = hud.tick(1, 40, 40, 0)
+    assert cold.green_nits == 5 and not cold.ble_only
+    assert [g.name for g in cold.glyphs] == ["❯"]
+    hot = hud.tick(2, 40, 41.5, 0)
+    assert hot.ble_only and not hot.glyphs and hot.green_nits == 0
+    assert hot.chime == "right"
+    assert hud.tick(3, 41.5, 40, 50).green_nits == 5
+    assert hud.tick(4, 41.5, 40, 100).green_nits == 7.5
 
 
 def test_heavy_rain_and_wet_radome() -> None:
@@ -49,6 +69,36 @@ def test_fault_clears_composed_frame_deterministically(thermal: bool) -> None:
     assert fault.state == State.CRITICAL_FAULT and not fault.glyphs
     assert fault.green_nits == 0 and fault.chime is None and fault.hard_shutdown == thermal
     assert 0 <= latency < 15_000
+
+
+@pytest.mark.parametrize("thermal", [False, True])
+def test_direct_enable_works_during_zephyr_stall(thermal: bool) -> None:
+    before, dark, delay = fault_replay(hard_thermal_fault=thermal, scheduler_stalled=True)
+    assert before.glyphs and not dark.glyphs and dark.green_nits == 0
+    assert dark.hard_shutdown == thermal and delay == 8_000 < 15_000
+
+
+def test_extinction_deadline_is_optical_and_strict() -> None:
+    sw = optical_extinction_us(independent=False, scheduler_stalled=False)
+    assert sw is not None and sw == pytest.approx(16_666.667) and sw > 15_000
+    assert optical_extinction_us(independent=False, scheduler_stalled=True) is None
+    for phase in (0, 8_333, 16_666):
+        for stalled in (True, False):
+            assert optical_extinction_us(independent=True, scheduler_stalled=stalled,
+                                         refresh_phase_us=phase) == 8_000
+    # A slow watchdog must expose a deadline violation, never clamp to the target.
+    assert optical_extinction_us(independent=True, scheduler_stalled=True,
+                                 watchdog_us=12_000) == 15_000
+
+
+@pytest.mark.parametrize(("hz", "span"), [(40, 50_000), (20, 100_000)])
+def test_primary_and_comparison_profile(hz: int, span: int) -> None:
+    frames = weather_replay(frame_rate_hz=hz)
+    assert frames[2].time_us - frames[0].time_us == span
+    assert (frames[1].packet_delay_us is None) == (hz == 40)
+    assert not frames[1].packet.threats and frames[2].packet.threats
+    assert frames[2].packet_delay_us == 4_000
+    assert bool(frames[2].hud.glyphs)
 
 
 def test_synthetic_sos_and_nod_events() -> None:

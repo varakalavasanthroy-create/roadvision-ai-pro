@@ -33,7 +33,7 @@ def test_clock_alignment_and_loss_of_lock() -> None:
         captures[sensor] = offset + 1_500_075
     assert sync.coincident(captures)
     assert set(sync.align(captures).values()) == {2_500_000}
-    assert set(SENSOR_RATE_HZ.values()) == {20, 30, 200, 10}
+    assert set(SENSOR_RATE_HZ.values()) == {40, 30, 200, 10}
     captures[Sensor.CAMERA] += 1000
     assert not sync.coincident(captures)
     with pytest.raises(ValueError, match="discontinuity"):
@@ -52,7 +52,7 @@ def test_projection_and_track_confirmation() -> None:
     assert fused.range_m == pytest.approx(30.5)
     assert fused.range_variance == pytest.approx(0.75)
     assert fuse_camera(raw, calibration, (observation, observation)) == raw
-    tracker = KalmanTracker()
+    tracker = KalmanTracker(frame_rate_hz=20)
     for index in range(3):
         tracker.step(50_000 * index, (
             RadarDetection(30 - 0.75 * index, 15, in_ego_path=True),
@@ -66,7 +66,7 @@ def test_projection_and_track_confirmation() -> None:
 
 
 def test_probability_overlap_and_speed_gates() -> None:
-    tracker = KalmanTracker()
+    tracker = KalmanTracker(frame_rate_hz=20)
     for index in range(3):
         tracker.step(50_000 * index, (
             RadarDetection(79 - index, 20, range_variance=200, speed_variance=30, in_ego_path=True),

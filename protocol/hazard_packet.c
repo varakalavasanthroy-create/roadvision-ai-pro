@@ -26,13 +26,14 @@ uint32_t rv_crc32(const uint8_t *bytes, size_t size) {
 }
 
 static bool payload_valid(const roadvision_hazard_packet_t *packet) {
-    if (memcmp(packet->magic, "RVAI", 4) || packet->version != RV_PROTOCOL_VERSION ||
-        packet->fsm_state > 3 || (packet->weather_flags & ~RV_WEATHER_MASK) ||
-        packet->threat_count > RV_MAX_THREATS) return false;
+    if (!rv_get_le(packet->session_le, 4) || packet->version != RV_PROTOCOL_VERSION ||
+        (packet->weather_flags & ~RV_WEATHER_MASK) || rv_threat_count(packet) > RV_MAX_THREATS ||
+        packet->observation_age_ms > RV_MAX_AGE_MS ||
+        rv_get_le(packet->tx_us_le, 8) < packet->observation_age_ms * 1000u) return false;
     const rv_threat_t empty = {0};
     for (unsigned i = 0; i < RV_MAX_THREATS; ++i) {
         const rv_threat_t *t = &packet->threats[i];
-        if (i >= packet->threat_count) {
+        if (i >= rv_threat_count(packet)) {
             if (memcmp(t, &empty, sizeof empty)) return false;
         } else {
             const uint64_t az = rv_get_le(t->azimuth_cdeg_le, 2);

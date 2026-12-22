@@ -1,20 +1,34 @@
 #include "sotif_fsm.h"
+#include <string.h>
 
 static bool fresh(uint64_t now, uint64_t then) {
     return now >= then && now - then <= RV_WATCHDOG_US;
 }
 
-bool rv_receive(rv_receiver_t *receiver, const uint8_t *wire, size_t size, uint64_t now_us) {
+bool rv_bind_session(rv_receiver_t *receiver, uint32_t session_id) {
+    if (!receiver || !session_id || receiver->session_id == session_id) return false;
+    *receiver = (rv_receiver_t){.session_id = session_id};
+    return true;
+}
+
+bool rv_receive(rv_receiver_t *receiver, const uint8_t *wire, size_t size, uint64_t now_us,
+                uint32_t authenticated_session) {
     roadvision_hazard_packet_t next;
     if (!receiver || !rv_packet_decode(&next, wire, size)) return false;
     const uint64_t tx = rv_get_le(next.tx_us_le, 8);
-    if (!fresh(now_us, tx)) return false;
+    const uint64_t observed = tx - next.observation_age_ms * 1000u;
+    if (!authenticated_session || authenticated_session != receiver->session_id ||
+        authenticated_session != rv_get_le(next.session_le, 4) ||
+        !fresh(now_us, tx) || !fresh(now_us, observed)) return false;
     if (receiver->has_packet) {
-        const uint32_t delta = (uint32_t)rv_get_le(next.seq_le, 4) -
-                               (uint32_t)rv_get_le(receiver->latest.seq_le, 4);
-        if (!delta || delta >= UINT32_C(0x80000000) || now_us < receiver->last_rx_us ||
-            tx <= rv_get_le(receiver->latest.tx_us_le, 8)) return false;
+        const roadvision_hazard_packet_t *prev = &receiver->latest;
+        if (rv_get_le(next.seq_le, 4) <= rv_get_le(prev->seq_le, 4) ||
+            now_us < receiver->last_rx_us || tx <= rv_get_le(prev->tx_us_le, 8) ||
+            observed < receiver->observed_us ||
+            (observed == receiver->observed_us && rv_threat_count(&next) &&
+             memcmp(next.threats, prev->threats, sizeof next.threats))) return false;
     }
+    receiver->observed_us = observed;
     receiver->latest = next;
     receiver->last_rx_us = now_us;
     receiver->has_packet = true;
@@ -29,8 +43,8 @@ rv_state_t rv_state(bool vision_bad, bool radar_bad, bool fatal) {
 
 rv_state_t rv_receiver_state(const rv_receiver_t *receiver, uint64_t now_us) {
     if (!receiver || !receiver->has_packet || !fresh(now_us, receiver->last_rx_us) ||
-        !fresh(now_us, rv_get_le(receiver->latest.tx_us_le, 8))) return RV_CRITICAL_FAULT;
-    return (rv_state_t)receiver->latest.fsm_state;
+        !fresh(now_us, receiver->observed_us)) return RV_CRITICAL_FAULT;
+    return (rv_state_t)rv_packet_state(&receiver->latest);
 }
 
 bool rv_threat_allowed(rv_state_t state, rv_threat_kind_t kind) {

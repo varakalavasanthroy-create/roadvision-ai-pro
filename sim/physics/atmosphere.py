@@ -49,6 +49,21 @@ def rain_loss_db(rain_mm_h: float, distance_m: float, *, two_way: bool = True,
     return k * pow(rain_mm_h, alpha) * distance_m / 1000 * (2 if two_way else 1)
 
 
+def radar_rain_budget_db(rain_mm_h: float, target_m: float, *, film_two_way_db: float,
+                         polarization_tilt_deg: float = 0) -> float:
+    """77 GHz reference for the 77–81 GHz profile. Add measured two-pass film loss once.
+
+    At 50 mm/h and 100 m, the report's 2.25 dB implies 11.25 dB/km.
+    The SRS uses P.838-3 at zero elevation and 200 m round trip. Horizontal
+    (k=1.1320, alpha=0.7177) yields about 3.76 dB. Vertical (1.1276, 0.7073)
+    does not explain 2.25 dB either. Use the SRS reference at 77 GHz.
+    Do not extrapolate this single coefficient pair across the band.
+    """
+    nonnegative(film_two_way_db)
+    path = rain_loss_db(rain_mm_h, target_m, polarization_tilt_deg=polarization_tilt_deg)
+    return path + film_two_way_db
+
+
 def fog_loss_db(freq_ghz: float, temperature_k: float, water_g_m3: float,
                 distance_m: float, *, two_way: bool = True) -> float:
     """ITU-R P.840 double-Debye model for small droplets."""

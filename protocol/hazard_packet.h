@@ -6,7 +6,8 @@
 
 #define RV_PACKET_SIZE 64u
 #define RV_MAX_THREATS 4u
-#define RV_PROTOCOL_VERSION 1u
+#define RV_PROTOCOL_VERSION 2u
+#define RV_MAX_AGE_MS 150u
 #define RV_WEATHER_MASK 0x0fu
 
 typedef enum {
@@ -24,17 +25,28 @@ typedef struct {
 } rv_threat_t;
 
 typedef struct {
-    uint8_t magic[4];
+    uint8_t session_le[4];
     uint8_t version;
-    uint8_t fsm_state;
+    uint8_t control; /* count in bits 2..4, FSM in bits 0..1, high bits zero */
     uint8_t weather_flags;
-    uint8_t threat_count;
+    uint8_t observation_age_ms; /* ceil((tx - oldest observation) / 1000 us) */
     uint8_t seq_le[4];
     uint8_t tx_us_le[8];
     rv_threat_t threats[RV_MAX_THREATS];
     uint8_t crc32_le[4];
 } roadvision_hazard_packet_t;
 #pragma pack(pop)
+
+static inline unsigned rv_threat_count(const roadvision_hazard_packet_t *p) {
+    return p->control >> 2;
+}
+
+static inline unsigned rv_packet_state(const roadvision_hazard_packet_t *p) {
+    return p->control & 3u;
+}
+
+#define RV_CONTROL(state, count) ((uint8_t)(((count) << 2) | (state)))
+_Static_assert(offsetof(roadvision_hazard_packet_t, threats) == 20, "threat offset");
 
 _Static_assert(sizeof(roadvision_hazard_packet_t) == RV_PACKET_SIZE, "packet size");
 _Static_assert(offsetof(roadvision_hazard_packet_t, crc32_le) == 60, "CRC position");

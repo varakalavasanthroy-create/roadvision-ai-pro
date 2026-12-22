@@ -9,7 +9,7 @@ in [the validation plan](docs/VALIDATION_5GATES.md).
 | --- | --- |
 | Glasses | ≤44 g monochrome-green MicroLED waveguide, ≤0.65 W active, VLT ≥85%, dual TMP112, VEML7700, ICM-42688-P |
 | Pod | ≤340 g, tool-free dual retention, 12 V/24 V vehicle supply, TI AWR2944 77–81 GHz, 140 dB HDR imager, NXP i.MX 8M Plus + Hailo-8L 13 TOPS, ICM-42688-P, u-blox MAX-M10S |
-| Safety link | 64-byte metadata packet, 5 GHz UDP with BLE fallback, 50 Hz heartbeat, HUD blank on stale or invalid system state |
+| Safety link | [ICD-07](docs/icd/ICD-07_pod_to_glasses_transport.md) v2 authenticated 64-byte snapshots, non-DFS 5 GHz, BLE or USB-C, 25 Hz heartbeat plus immediate changes, HUD blank on stale or invalid system state |
 
 Wearable stereo uncertainty grows quadratically with distance. A ground-plane
 pothole needs enough vertical image pixels and stops being a viable visual

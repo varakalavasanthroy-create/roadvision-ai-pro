@@ -135,7 +135,11 @@ def alert_allowed(kind: Kind, speed_kmh: float, *, imminent: bool = False) -> bo
 
 
 class KalmanTracker:
-    def __init__(self, critical_ttc_s: float = 4.0) -> None:
+    def __init__(self, critical_ttc_s: float = 4.0, *, frame_rate_hz: int = 40) -> None:
+        if frame_rate_hz not in (20, 40):
+            raise ValueError("unsupported radar profile")
+        self.frame_rate_hz = frame_rate_hz
+        self.period_us = 1_000_000 // frame_rate_hz
         if not isfinite(critical_ttc_s) or critical_ttc_s <= 0:
             raise ValueError("invalid TTC horizon")
         self.critical_ttc_s = critical_ttc_s
@@ -143,12 +147,18 @@ class KalmanTracker:
         self.tracks: dict[int, Track] = {}
         self.next_id = 1
 
+    @property
+    def confirmation_ms(self) -> float:
+        return 2 * self.period_us / 1000
+
     def _advance(self, now_us: int) -> None:
         if now_us < 0 or (self.timestamp_us is not None and now_us <= self.timestamp_us):
             raise ValueError("radar frames must increase in time")
         dt = 0.0 if self.timestamp_us is None else (now_us - self.timestamp_us) / 1e6
+        if self.timestamp_us is not None and now_us - self.timestamp_us < self.period_us:
+            raise ValueError("radar capture too early for an independent frame")
         self.timestamp_us = now_us
-        if dt > 0.075:
+        if dt > 1.5 / self.frame_rate_hz:
             self.tracks.clear()
         f = np.array([[1, -dt], [0, 1]])
         acceleration = np.array([-0.5 * dt**2, dt])

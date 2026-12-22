@@ -1,4 +1,15 @@
 # Candidate list. Artifact-level source, exact license and commercial rights still require evidence.
+primary_baseline_detector: YOLOX
+stage_4_5_challengers:
+  RT-DETR: PekingU/rtdetr_v2_r18vd
+  RF-DETR: [nano, small, medium, large]
+
+isolated_pending_written_clearance:
+  RDD2022:
+    decision: D4
+    rule: IP-011
+    reported_license: CC-BY-SA-4.0
+
 approved:
   RT-DETR: Apache-2.0
   RF-DETR-Nano: Apache-2.0
@@ -10,14 +21,19 @@ approved:
   LaneATT: MIT
   LaneDet: Apache-2.0
   Depth-Anything-V2-Small: Apache-2.0
-  MobileNetV2: Apache-2.0
-  MobileNetV3: Apache-2.0
+  MobileNetV2:
+    license_reconciliation_required: true
+    candidates: [BSD-3-Clause, Apache-2.0]
+    gate: Verify exact upstream implementation and checkpoint before Stage 4 release
+  MobileNetV3:
+    license_reconciliation_required: true
+    candidates: [BSD-3-Clause, Apache-2.0]
+    gate: Verify exact upstream implementation and checkpoint before Stage 4 release
   OpenCV: Apache-2.0
   ONNX Runtime: MIT
   LiteRT: Apache-2.0
   MediaPipe: Apache-2.0
   OpenXR: Apache-2.0
   TI mmWave SDK: review-required
-  RDD2022: review-required
-  N-RDD2024: review-required
+  N-RDD2024: CC-BY-4.0
   proprietary consented Indian dataset: permission-required

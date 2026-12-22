@@ -23,7 +23,7 @@ class Frame:
     glyphs: tuple[Glyph, ...] = ()
     green_nits: float = 0
     chime: str | None = None
-    prefer_ble: bool = False
+    ble_only: bool = False
     hard_shutdown: bool = False
 
     def preview(self) -> str:
@@ -42,7 +42,7 @@ ALLOWED = {
 
 @dataclass
 class DesktopHud:
-    receiver: Receiver = field(default_factory=Receiver)
+    receiver: Receiver
     thermal: int = 0
     day: bool = False
     since_us: int | None = None
@@ -76,28 +76,35 @@ class DesktopHud:
 
     def tick(self, now_us: int, left_c: float, right_c: float, lux: float) -> Frame:
         self.thermal = self._thermal(left_c, right_c)
-        ble = self.thermal >= 1
+        ble_only = self.thermal >= 1
         hard = self.thermal == 3
         packet = self.receiver.packet
         if (hard or packet is None or self.receiver.stale(now_us)
                 or packet.state == State.CRITICAL_FAULT):
-            return Frame(State.CRITICAL_FAULT, prefer_ble=ble, hard_shutdown=hard)
+            return Frame(State.CRITICAL_FAULT, ble_only=ble_only, hard_shutdown=hard)
         nits = self._nits(lux, now_us)
-        draw = self.thermal < 2 and nits > 0
+        if self.thermal == 1:
+            nits *= 0.5
+        if not self.day or lux < 200:
+            nits = min(15.0, nits)
+        draw = self.thermal < 2 and nits >= 5.0
         glyphs: list[Glyph] = []
         if draw and packet.state == State.VISION_DEGRADED:
             glyphs.append(Glyph("VISION LIMITED", 0, 8))
         chime = None
-        for threat in packet.threats:
+        priority = (Kind.FCW, Kind.LANE, Kind.POTHOLE, Kind.SIGN)
+        occupied: set[int] = set()
+        for threat in sorted(packet.threats, key=lambda t: priority.index(t.kind)):
             if threat.kind not in ALLOWED[packet.state]:
                 continue
             left = threat.azimuth_cdeg < 0
             if threat.kind == Kind.FCW and chime is None:
                 chime = "left" if left else "right" if threat.azimuth_cdeg else "center"
-            if draw:
-                glyphs.append(Glyph(GLYPHS[threat.kind], -8 if left else 8, 0))
-        luminance = nits * (0.5 if self.thermal == 1 else 1) if glyphs else 0.0
-        return Frame(packet.state, tuple(glyphs), luminance, chime, ble)
+            slot = -8 if left else 8
+            if draw and slot not in occupied:
+                glyphs.append(Glyph(GLYPHS[threat.kind], slot, 0))
+                occupied.add(slot)
+        return Frame(packet.state, tuple(glyphs), nits if glyphs else 0.0, chime, ble_only)
 
 
 @dataclass

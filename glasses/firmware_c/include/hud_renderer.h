@@ -24,7 +24,7 @@ typedef struct {
     rv_hud_frame_t frame;
     rv_chime_t chime;
     rv_state_t state;
-    bool prefer_ble;
+    bool ble_only; /* Inhibit Wi-Fi even when BLE is unavailable. Shutdown overrides both. */
     bool hard_shutdown;
 } rv_glasses_t;
 

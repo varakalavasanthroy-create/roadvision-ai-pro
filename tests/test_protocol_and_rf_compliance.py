@@ -1,5 +1,6 @@
 import os
 import subprocess
+from dataclasses import replace
 from pathlib import Path
 from struct import pack_into
 from zlib import crc32
@@ -8,7 +9,13 @@ import pytest
 
 from pod.radar_fmcw import ChirpProfile, radar_health, reject_near_field_clutter
 from protocol.hazard_packet import HazardPacket, Kind, State, Threat, Weather
-from protocol.link_transport import Bearer, Receiver, RegulatoryComplianceError, SimulatedLink
+from protocol.link_transport import (
+    Bearer,
+    Receiver,
+    RegulatoryComplianceError,
+    Session,
+    SimulatedLink,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -29,29 +36,40 @@ def test_c_python_wire_roundtrip(executable: Path) -> None:
     packet = HazardPacket(
         2**32 - 1, 1_000_000, State.VISION_DEGRADED, Weather.FOG | Weather.OPTICAL_OBSCURATION,
         tuple(Threat(kind, 98, -800, 800, 2222, 3600) for kind in Kind),
+        session_id=0x01020304, observed_us=1_000_000,
     )
     c_wire = bytes.fromhex(subprocess.check_output([executable, "--emit"], text=True))
     assert HazardPacket.decode(c_wire) == packet
     assert packet.encode() == c_wire
+    assert c_wire.hex() == "0403020102110500ffffffff40420f00000000000162e0fc2003ae08100e0262e0fc2003ae08100e0362e0fc2003ae08100e0462e0fc2003ae08100e6fc29e3c"
     second = HazardPacket(2, 2**52, State.RADAR_BLOCKED, Weather.WET_RADOME,
-                          (Threat(Kind.SIGN, 100, 18000, 65535, -32768, 65535),))
+                          (Threat(Kind.SIGN, 100, 18000, 65535, -32768, 65535),),
+                          session_id=42, observed_us=2**52 - 9000)
     second_wire = second.encode()
     assert subprocess.check_output(
         [executable, second_wire.hex()], text=True
     ).strip() == second_wire.hex()
 
 
-@pytest.mark.parametrize("mode", ["crc", "reserved", "confidence", "azimuth", "weather", "size"])
+@pytest.mark.parametrize("mode", ["crc", "reserved", "confidence", "azimuth", "weather", "size", "session", "age", "version", "count"])
 def test_both_decoders_reject_noncanonical_packet(executable: Path, mode: str) -> None:
     wire = bytearray(HazardPacket(1, 10, State.VISION_DEGRADED, threats=(
         Threat(Kind.FCW, 99, 2, 92, 80, 500),
-    )).encode())
+    ), session_id=42, observed_us=10).encode())
     if mode == "size":
         wire.pop()
     elif mode == "crc":
         wire[10] ^= 16
     else:
-        if mode == "reserved":
+        if mode == "session":
+            wire[:4] = bytes(4)
+        elif mode == "age":
+            wire[7] = 151
+        elif mode == "version":
+            wire[4] = 1
+        elif mode == "count":
+            wire[5] = 20
+        elif mode == "reserved":
             wire[45] = 1
         elif mode == "confidence":
             wire[21] = 101
@@ -90,20 +108,94 @@ def test_chirp_nominal_and_rain_diagnostics() -> None:
     assert radar_health(0, -8, True).blocked
 
 
-def test_heartbeat_watchdog_fallback_and_sequence_wrap() -> None:
-    link, rx = SimulatedLink(), Receiver()
-    first = HazardPacket(2**32 - 1, 100_000, State.NOMINAL_FUSION)
-    delivery = link.transmit(first)
-    assert delivery and delivery.bearer == Bearer.WIFI and rx.accept(delivery.wire, delivery.at_us)
-    assert not rx.accept(delivery.wire, delivery.at_us)
-    with pytest.raises(ValueError, match="heartbeat"):
-        link.transmit(HazardPacket(0, 119_999, State.NOMINAL_FUSION))
-    second = HazardPacket(0, 120_000, State.NOMINAL_FUSION)
-    delivered = link.transmit(second, wifi=False)
-    assert delivered and delivered.bearer == Bearer.BLE
-    assert not rx.accept(delivered.wire, 119_999)
-    assert rx.accept(delivered.wire, delivered.at_us)
-    assert not rx.stale(second.tx_us + 150_000)
-    assert rx.stale(second.tx_us + 150_001)
-    third = HazardPacket(1, 140_000, State.NOMINAL_FUSION)
-    assert link.transmit(third, ble=False, prefer_ble=True) is None
+SESSION = 0x01020304
+ALERT = (Threat(Kind.FCW, 100, 0, 100, 200, 500),)
+
+
+def snapshot(seq: int, tx: int, *, observed: int | None = None,
+             active: bool = False) -> HazardPacket:
+    return HazardPacket(seq, tx, State.NOMINAL_FUSION, threats=ALERT if active else (),
+                        session_id=SESSION, observed_us=tx if observed is None else observed)
+
+
+def test_fixed_wire_vectors(executable: Path) -> None:
+    vectors = [
+        (snapshot(1, 1_000_000), "04030201020000000100000040420f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003102ed2b"),
+        (snapshot(2, 2_000_000, observed=1_990_000, active=True),
+         "040302010204000a0200000080841e0000000000016400006400c800f401000000000000000000000000000000000000000000000000000000000000f2252fa8"),
+    ]
+    for packet, expected in vectors:
+        assert packet.encode().hex() == expected
+        assert HazardPacket.decode(bytes.fromhex(expected)) == packet
+        assert subprocess.check_output([executable, expected], text=True).strip() == expected
+
+
+def test_authenticated_session_and_counter_exhaustion() -> None:
+    link = SimulatedLink(session=Session(SESSION))
+    rx = Receiver(link.session)
+    frame = link.transmit(snapshot(2**32 - 1, 100_000))
+    assert frame and not Receiver(Session(SESSION)).accept(frame, frame.at_us)
+    assert not rx.accept(replace(frame, tag=b""), frame.at_us)
+    assert not rx.accept(frame, 99_999)
+    assert rx.accept(frame, frame.at_us)
+    assert not rx.accept(frame, frame.at_us)
+    with pytest.raises(ValueError, match="session"):
+        link.transmit(snapshot(0, 140_000))
+    reset = snapshot(0, 140_000).encode()
+    assert not rx.accept(replace(frame, wire=reset, tag=link.session.tag(reset)), 141_000)
+    other = replace(snapshot(3, 140_000), session_id=SESSION + 1).encode()
+    assert not rx.accept(replace(frame, wire=other, tag=link.session.tag(other)), 141_000)
+    assert not rx.stale(250_000)
+    assert rx.stale(250_001)
+
+
+def test_observation_expiry_across_retransmission() -> None:
+    link = SimulatedLink(session=Session(SESSION))
+    rx = Receiver(link.session)
+    first = snapshot(1, 100_000, active=True)
+    repeat = replace(first, seq=2, tx_us=240_000)
+    assert repeat.age_ms == 140
+    a, b = link.transmit(first), link.transmit(repeat)
+    assert a and b and rx.accept(a, a.at_us) and rx.accept(b, b.at_us)
+    assert not rx.stale(250_000) and rx.stale(250_001)
+    assert not Receiver(link.session).accept(b, 250_001)
+    assert replace(first, tx_us=100_001).age_ms == 1
+    for invalid in (replace(first, tx_us=250_001), replace(first, observed_us=100_001),
+                    replace(first, session_id=0)):
+        with pytest.raises(ValueError):
+            invalid.encode()
+
+
+def test_cross_bearer_withdrawal_and_fallback() -> None:
+    link = SimulatedLink(session=Session(SESSION))
+    rx = Receiver(link.session)
+    first = link.transmit(snapshot(1, 100_000, active=True), ble_only=True)
+    assert first and first.bearer == Bearer.BLE and rx.accept(first, first.at_us)
+    clear = link.transmit(snapshot(2, 110_000))
+    assert clear and clear.bearer == Bearer.WIFI and rx.accept(clear, clear.at_us)
+    assert not rx.accept(replace(first, bearer=Bearer.BLE), 115_000)
+    old = link.transmit(snapshot(3, 120_000, observed=100_000, active=True),
+                        wifi=False, ble=False, usb=True)
+    assert old and old.bearer == Bearer.USB and not rx.accept(old, old.at_us)
+    assert rx.packet and rx.packet.threats == () and rx.last_rx_us == clear.at_us
+    assert link.transmit(snapshot(4, 130_000), ble=False, usb=True, ble_only=True) is None
+    new = link.transmit(snapshot(5, 170_000, active=True), wifi=False)
+    assert new and rx.accept(new, new.at_us)
+
+
+def test_payload_cadence_and_overhead() -> None:
+    link = SimulatedLink(session=Session(SESSION))
+    sent = [link.transmit(snapshot(i, i * 20_000), framing_bytes=28) for i in range(50)]
+    assert sum(d is not None for d in sent) == 25
+    assert link.meter.rates_bps(1_000_000) == (12_800, 25 * (32 + 28) * 8)
+    for n in range(4):
+        assert link.transmit(snapshot(50 + n, 981_000 + n * 1000, active=n % 2 == 0))
+    assert link.meter.rates_bps(1_000_000)[0] == 14_848
+
+
+@pytest.mark.parametrize("channel", [52, 56, 100, 144])
+def test_non_dfs_pinning(channel: int) -> None:
+    with pytest.raises(RegulatoryComplianceError):
+        SimulatedLink(wifi_center_mhz=5000 + channel * 5)
+    for legal in (5745, 5765, 5785, 5805, 5825):
+        SimulatedLink(wifi_center_mhz=legal)

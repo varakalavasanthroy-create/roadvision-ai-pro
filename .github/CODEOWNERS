@@ -1,0 +1,22 @@
+# Preserve the local default owner. Require a non-author code-owner approval
+# in protected branch settings. This file alone only routes review requests.
+* @varakalavasanthroy-create
+
+# Safety Assessor — independent review required before Stage 11.5 (GOV-01).
+/docs/SRS_ARCHITECTURE_C.md @varakalavasanthroy-create
+/docs/HARA_FMEA_SOTIF.md @varakalavasanthroy-create
+/docs/VALIDATION_5GATES.md @varakalavasanthroy-create
+/docs/RTM_V2.csv @varakalavasanthroy-create
+/docs/DISCREPANCY_REGISTER_V2.md @varakalavasanthroy-create
+# Cybersecurity Reviewer — wire format, freshness and bearer policy.
+/protocol/ @varakalavasanthroy-create
+# Embedded Safety Reviewer — fault handling, thermal guards and HUD.
+/glasses/firmware_c/ @varakalavasanthroy-create
+/glasses/hud_desktop_sim.py @varakalavasanthroy-create
+# Licensing Reviewer — commercial rights, provenance and policy fixtures.
+/scripts/check_license_firewall.py @varakalavasanthroy-create
+/tests/test_license_firewall.py @varakalavasanthroy-create
+/config/approved_commercial_stack.yaml @varakalavasanthroy-create
+# Cybersecurity Reviewer and Licensing Reviewer — CI and ownership policy.
+/.github/workflows/ @varakalavasanthroy-create
+/.github/CODEOWNERS @varakalavasanthroy-create

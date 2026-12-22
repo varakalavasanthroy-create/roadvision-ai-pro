@@ -1,0 +1,46 @@
+# RoadVision AI Pro — v2 discrepancy register
+
+This register compares the local prototype on `main` at `cb5b8e9` with the [approved v2.0 baseline](ROADVISION_AI_PRO_MASTER_PLAN_V2.0.md). It covers Runs 1–4 through the Stage 2.5 analytical review. The [RTM](RTM_V2.csv) links 14 requirements and six decisions to risks, owners, interfaces and verification work. Pipe-separated values within a cell denote multiple links.
+
+**Closure scope.** A closed discrepancy means the specified local document, software or policy change has a matching check. It grants no hardware, commercial, legal or release qualification. Later-stage proof stays open in the RTM.
+
+| ID | Status | Observed discrepancy and risk | Disposition and evidence |
+| --- | --- | --- | --- |
+| DISC-01 | CLOSED IN RUN 1 | C-07 and Gate 2 used <10 ms for the qualified radio path. RV-02. | [SRS](SRS_ARCHITECTURE_C.md), [G2](VALIDATION_5GATES.md) and [replay assertion](../tests/test_end_to_end_fault_injection.py) now use <8 ms for qualified 5 GHz delivery. Measure radio performance at Stage 6.5 and G2. |
+| DISC-02 | CLOSED IN RUN 1 | C-10 used a BLE preference. The renderer could emit 2.5 nits after halving a 5-nit request and place multiple warnings in one slot. RV-01 and RV-03. | [Renderer](../glasses/firmware_c/src/hud_renderer.c) and desktop mirror enforce BLE-only, apply one thermal reduction and blank below 5 nits. The simulator forbids Wi-Fi fallback in BLE-only mode. [C tests](../glasses/firmware_c/tests/test_glasses_safety.c) cover dimming, recovery, pairwise priority, stroke geometry and audio. Verify radio inhibition and photometry on hardware at Stage 7.5. |
+| DISC-03 | CLOSED IN RUN 4 | The original [thermal calculation](../sim/physics/thermal_battery.py) gave 41.12 °C at 38 °C and 0.65 W. RV-01. | The preventive cap reduces the modeled upper contact bound to 40.9 °C. [ICD-09](icd/ICD-09_thermal_to_power_controller.md) requires recovery checks. Validate on a worn fixture before accepting C-03. |
+| DISC-04 | CLOSED IN RUN 4 | Three matched observations at 20 Hz consumed 100 ms. RV-02. | The [tracker](../pod/fusion_kalman.py) uses the [ICD-02](icd/ICD-02_radar_to_tracker.md) 40 Hz candidate with a 50 ms span and explicit 20 Hz comparison. Validate installed detection, Doppler, timing and emissions. |
+| DISC-05 | CLOSED IN RUN 4 | A software tick omitted the 60 Hz scan boundary and scheduler stall. RV-03. | [ICD-08](icd/ICD-08_safety_supervisor_to_hud.md) and [fault replay](../sim/replay/adverse_weather_sim.py) separate the 16.67 ms refresh from modeled 8 ms independent cutoff. Photodiode proof and Stage 7 implementation remain open. |
+| DISC-06 | CLOSED IN RUN 2 | TX-only freshness and 50 full frames per second allowed stale evidence and 25.60 kbps payload. RV-09. | [ICD-07](icd/ICD-07_pod_to_glasses_transport.md) v2 binds source age and session to a sequenced snapshot. [Wire and link tests](../tests/test_protocol_and_rf_compliance.py) exercise withdrawals, parity and metering. 25 Hz plus four events/s yields 14.848 kbps payload. Validate actual radio and authentication integration. |
+| DISC-07 | CLOSED IN RUN 1 | The checker accepted a mislabeled RDD2022 record and lacked the v2.0 static policy checks. RV-06 and RV-10. | [Strict firewall](../scripts/check_license_firewall.py) and [independent fixtures](../tests/test_license_firewall.py) reject the false license, enforce path restrictions and validate manifest structure. Release-only controls require separate evidence as described below. |
+| DISC-08 | CLOSED IN RUN 1 | Detector roles, D4 isolation and contradictory MobileNet license claims were unresolved. RV-06 and RV-08. | [Stack configuration](../config/approved_commercial_stack.yaml) locks D3, isolates RDD2022 under IP-011 and holds MobileNetV2/V3 for exact checkpoint reconciliation before Stage 4 release. |
+| DISC-09 | CLOSED IN RUN 2 | Original sensor grouping conflicted with D6. RV-04 and RV-09. | Run 1 corrected the [SRS](SRS_ARCHITECTURE_C.md). [ICD-04](icd/ICD-04_dual_imu_pose.md) freezes body frames, placement, lever-arm convention and invalidation. Survey the actual offsets per assembly. |
+| DISC-10 | LOGGED FOR STAGE 3 | The [redaction function](../pod/dpdp_anonymizer.py) masks reported boxes. It already rejects invalid consent, detector exceptions and unreviewable frames, but cannot detect every missed box or enforce every storage sink. RV-06 and RV-10. | Stage 3, DP-001–DP-005. Recheck consent at persistence, suppress writes on uncertainty, validate annotated misses and inspect all storage and export paths. Run 1 checks raw cabin audio flags only. |
+
+See the [Stage 2.5 review](STAGE_2_5_FEASIBILITY_REVIEW.md) for numerical limits and remaining bench work. DISC-10 is the only open engineering discrepancy in this set.
+
+## Governance
+
+**GOV-01 — OPEN.** The owner confirmed a solo repository. Keep `@varakalavasanthroy-create` as the sole active [.github/CODEOWNERS](../.github/CODEOWNERS) entry. Before Stage 11.5 or release freeze, whichever comes first, assign independent write-access reviewers for Safety Assessor, Embedded Safety Reviewer, Cybersecurity Reviewer and Licensing Reviewer. Verify non-author review enforcement and branch protections separately. Local ownership routing cannot establish those settings.
+
+The [main workflow](../.github/workflows/ci.yml) checks lint, types and the strict firewall, builds the firmware and runs CTest before the full Python suite uses the C executable. The [standalone firewall job](../.github/workflows/license-firewall.yml) has no cross-job dependency. Neither waits for later-stage training, HIL or fleet jobs. This is a local workflow inspection. No remote settings or jobs were accessed.
+
+## Scope of the source checks
+
+- Use `python3 scripts/check_license_firewall.py --root . --strict` in CI. The original command without the flag remains available. Strict mode additionally validates the approved detector, dataset isolation and reconciliation blocks.
+- A negative fixture may use a trailing `# firewall: ignore IP-001` on that line under the top-level `tests/` directory only. It suppresses only the named rule. Production paths, nested test directories under production, filenames and structured manifest checks cannot opt out.
+- Commercial model JSON needs a reviewed name, source, exact license and commercial rights evidence plus a 64-hex-digit SHA-256 identity and nonempty approved dataset lineage per artifact. A structured lineage entry carries name, version and digest. A source check cannot prove that the underlying training process used only the declared inputs.
+- A declared `deployment/prod/release_manifest.json` must include `evidence` keyed by release control ID with a PASS disposition, reviewer and evidence digest. This covers the SBOM, vendor and generated dependencies, dataset versions, reproducibility, policy review, RF, privacy and security records. Missing individual records fail a declared release. A source-only checkout needs no placeholder release files.
+- The scanner screens source and declared evidence. It does not resolve an entire dependency graph, authenticate reviewer identities, certify the radio, verify consent at runtime or qualify signed updates. Those checks remain with the corresponding master-plan stages.
+
+## Run 1 local verification record
+
+At the start of Run 1 the sole pre-existing working-tree entry was the untracked approved master plan. Baseline checks ran before any source or document edit. CMake used Ninja and the existing Zig C compiler with `-Wall -Wextra -Werror -pedantic -UNDEBUG`. Python checks used the local Python 3 virtual environment.
+
+| Check | Before Run 1 | After Run 1 |
+| --- | --- | --- |
+| Full pytest suite | 74 passed, 0 failed | 216 passed, 0 failed |
+| Clean firmware build and CTest | 1 passed, 0 failed | 1 passed, 0 failed |
+| Firewall invocation | 1 passed, 0 failed, 0 findings with original CLI | 1 passed, 0 failed, 0 findings with `--strict` |
+
+The original checker had no strict CLI option. The CTest count refers to the registered executable. Individual assertions inside it are not separate CTest cases.

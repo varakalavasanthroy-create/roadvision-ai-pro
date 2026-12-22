@@ -19,10 +19,9 @@ jobs:
       - run: python -m pip install -e ".[dev]"
       - run: ruff check .
       - run: mypy
-      - run: python scripts/check_license_firewall.py
+      - run: python3 scripts/check_license_firewall.py --root . --strict
       - run: cmake -S glasses/firmware_c -B build/glasses -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build/glasses --parallel
       - run: ctest --test-dir build/glasses --output-on-failure --verbose
-      - name: RF guards and C/Python wire verification
-        run: python -m pytest -v tests/test_protocol_and_rf_compliance.py
-      - run: python -m pytest -v
+      - name: Full Python suite including C/Python wire verification
+        run: python -m pytest -v

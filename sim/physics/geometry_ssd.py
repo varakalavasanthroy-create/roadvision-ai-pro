@@ -1,4 +1,5 @@
 """Ideal pinhole, FMCW and braking relations with explicit units."""
+from dataclasses import dataclass
 from math import radians, sqrt, tan
 
 from sim.physics.atmosphere import nonnegative
@@ -58,3 +59,30 @@ def horne_hydroplaning_kmh(pressure_psi: float) -> float:
     """Horne rotating pneumatic tire relation, an aviation screening model."""
     nonnegative(pressure_psi)
     return 9 * sqrt(pressure_psi) * 1.852
+
+
+@dataclass(frozen=True)
+class WarningEnvelope:
+    speed_kmh: float
+    friction: float
+    grade: float
+    ssd_m: float
+    horizon_m: float
+
+    @property
+    def shortfall_m(self) -> float:
+        return max(0.0, self.ssd_m - self.horizon_m)
+
+
+def warning_envelope(speed_kmh: float, friction: float, grade: float = 0) -> WarningEnvelope:
+    """Stationary obstacle. Grade is a signed slope fraction, positive uphill."""
+    if friction <= 0:
+        raise ValueError("positive tire friction required")
+    ssd = stopping_distance_m(speed_kmh, friction, reaction_s=2.5 + 0.12, grade=grade)
+    return WarningEnvelope(speed_kmh, friction, grade, ssd, speed_kmh / 3.6 * 4)
+
+
+def warning_sweep() -> tuple[WarningEnvelope, ...]:
+    return tuple(warning_envelope(speed, mu, grade)
+                 for mu in (0.70, 0.35) for grade in (-0.05, 0, 0.05)
+                 for speed in (40, 60, 80, 100))
