@@ -1,6 +1,6 @@
 # RoadVision AI Pro — v2 discrepancy register
 
-This register compares the local prototype on `main` at `cb5b8e9` with the [approved v2.0 baseline](ROADVISION_AI_PRO_MASTER_PLAN_V2.0.md). It covers Runs 1–4 through the Stage 2.5 analytical review. The [RTM](RTM_V2.csv) links 14 requirements and six decisions to risks, owners, interfaces and verification work. Pipe-separated values within a cell denote multiple links.
+This register compares the local prototype on `main` at `cb5b8e9` with the [approved v2.0 baseline](ROADVISION_AI_PRO_MASTER_PLAN_V2.0.md). It covers Runs 1–5 through the Stage 7 software review. The [RTM](RTM_V2.csv) links 14 requirements and six decisions to risks, owners, interfaces and verification work. Pipe-separated values within a cell denote multiple links.
 
 **Closure scope.** A closed discrepancy means the specified local document, software or policy change has a matching check. It grants no hardware, commercial, legal or release qualification. Later-stage proof stays open in the RTM.
 
@@ -15,9 +15,9 @@ This register compares the local prototype on `main` at `cb5b8e9` with the [appr
 | DISC-07 | CLOSED IN RUN 1 | The checker accepted a mislabeled RDD2022 record and lacked the v2.0 static policy checks. RV-06 and RV-10. | [Strict firewall](../scripts/check_license_firewall.py) and [independent fixtures](../tests/test_license_firewall.py) reject the false license, enforce path restrictions and validate manifest structure. Release-only controls require separate evidence as described below. |
 | DISC-08 | CLOSED IN RUN 1 | Detector roles, D4 isolation and contradictory MobileNet license claims were unresolved. RV-06 and RV-08. | [Stack configuration](../config/approved_commercial_stack.yaml) locks D3, isolates RDD2022 under IP-011 and holds MobileNetV2/V3 for exact checkpoint reconciliation before Stage 4 release. |
 | DISC-09 | CLOSED IN RUN 2 | Original sensor grouping conflicted with D6. RV-04 and RV-09. | Run 1 corrected the [SRS](SRS_ARCHITECTURE_C.md). [ICD-04](icd/ICD-04_dual_imu_pose.md) freezes body frames, placement, lever-arm convention and invalidation. Survey the actual offsets per assembly. |
-| DISC-10 | LOGGED FOR STAGE 3 | The [redaction function](../pod/dpdp_anonymizer.py) masks reported boxes. It already rejects invalid consent, detector exceptions and unreviewable frames, but cannot detect every missed box or enforce every storage sink. RV-06 and RV-10. | Stage 3, DP-001–DP-005. Recheck consent at persistence, suppress writes on uncertainty, validate annotated misses and inspect all storage and export paths. Run 1 checks raw cabin audio flags only. |
+| DISC-10 | CLOSED IN RUN 5 | Box masking alone did not enforce authorization at the storage boundary. RV-06 and RV-10. | [RoadLogger](../pod/dpdp_anonymizer.py) checks the grant and both detectors before capture and at persistence. [Privacy tests](../tests/test_dpdp_privacy.py) exercise suppression, expiry, withdrawal and separate synthetic face and plate recall. Independent review and detector qualification remain open before collection. |
 
-See the [Stage 2.5 review](STAGE_2_5_FEASIBILITY_REVIEW.md) for numerical limits and remaining bench work. DISC-10 is the only open engineering discrepancy in this set.
+See the [Stage 2.5 review](STAGE_2_5_FEASIBILITY_REVIEW.md) for numerical limits and remaining bench work. All ten engineering discrepancies are closed in software scope. Run 5 evidence is SIL / MOCKED VERIFICATION.
 
 ## Governance
 

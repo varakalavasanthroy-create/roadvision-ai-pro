@@ -12,7 +12,10 @@ dependencies = ["numpy>=2", "scipy>=1.14", "PyYAML>=6"]
 dev = ["pytest>=8", "ruff>=0.11", "mypy>=1.15", "types-PyYAML>=6"]
 
 [tool.setuptools.packages.find]
-include = ["sim*", "pod*", "protocol*", "glasses*", "economics*"]
+include = ["sim*", "pod*", "protocol*", "glasses*", "economics*", "datasets*"]
+
+[tool.setuptools.package-data]
+"datasets.pipelines" = ["*.yaml"]
 namespaces = false
 
 [tool.pytest.ini_options]
@@ -26,7 +29,7 @@ target-version = "py311"
 select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
 
 [tool.mypy]
-files = ["sim", "protocol", "pod", "glasses", "economics", "scripts", "tests"]
+files = ["sim", "protocol", "pod", "glasses", "economics", "scripts", "tests", "datasets"]
 strict = true
 warn_unreachable = true
 follow_imports = "normal"

@@ -1,0 +1,10 @@
+version: IN-1
+classes:
+  tractor_trolley: [unlit_rear, protruding_load, slow_movement]
+  cattle_dog: [night, stationary, crossing, lying_down]
+  two_three_wheeler: [wrong_way, cut_in, single_headlamp, mixed_traffic]
+  speed_breaker: [unmarked, worn, rain, shadow]
+  temp_barrier: [construction, reflective_clutter, changed_flow]
+  pothole: [dry, shadowed, waterlogged, repaired]
+  stalled_truck: [missing_rear_lights, spray]
+  pedestrian: [dark_clothing, emergent, partial_occlusion]
