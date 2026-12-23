@@ -1,0 +1,16 @@
+RoadVision dual TMP112 ALERT backup with latched supply removal
+* Temperature analogue 1 V per degree C. Comparator model represents programmed ALERT.
+Vleft l 0 PWL(0 38 10m 42 20m 43 30m 44 40m 38)
+Vright r 0 40
+Btrip trip 0 V=3.3*u(max(V(l),V(r))-43)
+Dset trip latch di
+.model di D(Is=1e-10 Rs=2)
+Chold latch 0 100n
+Rleak latch 0 100meg
+Ben power 0 V=3.3*u(1.5-V(latch))
+.tran 1u 45m
+.meas tran cutoff WHEN V(power)=1.65 FALL=1
+.meas tran threshold FIND V(l) WHEN V(power)=1.65 FALL=1
+.meas tran before FIND V(power) AT=19m
+.meas tran held FIND V(power) AT=43m
+.end

@@ -1,0 +1,44 @@
+{
+  "evidence": "SIL_HARNESS_PASS",
+  "radar": {
+    "resolution_cm": 3.747405725,
+    "avg_dbm": 43.228787452803374,
+    "peak_dbm": 48,
+    "worst_unwanted_dbm_per_mhz": -101.99851118101694,
+    "air_db": 3.752,
+    "film_db": 2,
+    "mask_screen": true,
+    "hz40": {
+      "matched": 3,
+      "span_ms": 50,
+      "ranges_m": [
+        70.001538943,
+        69.81416865675,
+        69.66427242775
+      ]
+    },
+    "hz20": {
+      "matched": 3,
+      "span_ms": 100,
+      "ranges_m": [
+        70.001538943,
+        69.66427242775,
+        69.28953185525
+      ]
+    }
+  },
+  "fusion": {
+    "yaw_error_deg": 0.0046259712644314277,
+    "actionable": 21,
+    "inhibited": 3,
+    "inhibit_at_s": 40
+  },
+  "optics": {
+    "wavelength_nm": 525,
+    "headlamp_K": 6000,
+    "contrast_at_3_5deg": 0.81294068851099133,
+    "foveal_pixels": 0,
+    "derated_5_nits": 0
+  },
+  "evidence_scope": "Synthetic inputs only. RF and optical qualification remain open."
+}

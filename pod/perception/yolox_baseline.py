@@ -42,6 +42,10 @@ class Detector:
         raise NotImplementedError
 
     def decode(self, outputs: tuple[Tensor, ...]) -> tuple[Tensor, Tensor]:
+        return self.decode_export(outputs)
+
+    @staticmethod
+    def decode_export(outputs: tuple[Tensor, ...]) -> tuple[Tensor, Tensor]:
         # Decoded export ABI: N x (normalized cx, cy, w, h, objectness, class probabilities).
         rows, = outputs
         if (rows.ndim != 2 or rows.shape[1] != 5 + len(CLASSES)

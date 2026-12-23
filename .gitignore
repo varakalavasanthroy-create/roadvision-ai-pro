@@ -32,3 +32,9 @@ datasets/raw/
 secrets/
 *.pem
 *.key
+research/corpus/
+research/summary_cards/
+mechanical/ansys/**/outputs/
+hardware/spice/*.raw
+hardware/kicad/**/*.kicad_prl
+hardware/kicad/**/*-backups/

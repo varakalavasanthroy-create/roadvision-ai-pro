@@ -1,0 +1,45 @@
+! Symmetric half-frame solid beam in SI. Replace provisional width brackets
+! with reviewed Indian anthropometry before human-fit validation.
+/CLEAR
+/PREP7
+*DIM,headmm,ARRAY,3
+headmm(1)=134,145,156
+freegap=130
+padarea=55e-6
+ET,1,SOLID185
+MP,EX,1,1.65E9
+MP,PRXY,1,0.36
+BLOCK,0,0.004,0,0.120,0,0.006
+ESIZE,0.002
+VMESH,ALL
+NSEL,S,LOC,Y,0
+D,ALL,ALL
+ALLSEL
+FINISH
+/SOLU
+ANTYPE,STATIC
+OUTRES,ALL,ALL
+*DO,k,1,3
+NSEL,S,LOC,Y,0.120
+D,ALL,UX,(headmm(k)-freegap)/2000
+ALLSEL
+TIME,k
+SOLVE
+*ENDDO
+FINISH
+/POST1
+*CFOPEN,fit,csv
+*DO,k,1,3
+SET,k,LAST
+NSEL,S,LOC,Y,0.120
+FSUM
+*GET,clampn,FSUM,0,ITEM,FX
+clampn=ABS(clampn)
+! Assumed 40 percent weight on two pads plus 10 percent lateral transfer.
+nosepa=(0.4*0.044*9.80665/2+0.1*clampn)/padarea
+*VWRITE,headmm(k),clampn,nosepa
+(F8.2,',',E16.8,',',E16.8)
+ALLSEL
+*ENDDO
+*CFCLOS
+FINISH

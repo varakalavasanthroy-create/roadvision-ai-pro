@@ -78,4 +78,17 @@ def test_stage_2_5_evidence_links() -> None:
     register = paths[0].read_text("utf8")
     rows = re.findall(r"^\| (DISC-\d\d) \| ([^|]+) \|", register, re.M)
     assert len(rows) == 10 and {k for k, _ in rows} == {f"DISC-{i:02}" for i in range(1, 11)}
-    assert {k for k, status in rows if not status.startswith("CLOSED")} <= {"DISC-10"}
+    assert not {k for k, status in rows if not status.startswith("CLOSED")}
+
+
+def test_run6_harness_links_preserve_physical_gates() -> None:
+    with (DOCS / "RTM_V2.csv").open(encoding="utf8", newline="") as source:
+        rows = list(csv.DictReader(source))
+    assert len(rows) == 20
+    methods = " ".join(r["verification_method"] for r in rows)
+    for label in ("7.5 HIL", "10A", "10B", "12 EOL-1", "12 EOL-2", "12 EOL-3",
+                  "12 EOL-4", "12 unit trace"):
+        assert f"[{label}]" in methods
+    assert all("OPEN_PHYSICAL_GATE" in r["status"] and "G1-G5" in r["status"] for r in rows)
+    assert all("MOCKED_STATION_PASS" in r["evidence_type"] for r in rows)
+    assert "SIL_HARNESS_PASS" in (DOCS / "RUN_6_VERIFICATION.md").read_text("utf8")

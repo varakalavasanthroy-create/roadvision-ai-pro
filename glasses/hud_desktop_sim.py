@@ -1,6 +1,8 @@
 """Desktop mirror of firmware policy, plus synthetic SOS and head-nod events."""
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from math import hypot, isfinite
+from typing import Any
 
 from protocol.hazard_packet import Kind, State
 from protocol.link_transport import Receiver
@@ -160,3 +162,58 @@ class HeadNodMonitor:
             self.down_us = None
         self.events = [t for t in self.events if now_us - t <= 60_000_000]
         return len(self.events) >= 3
+
+
+
+def show_lab(source: Callable[[], Iterator[dict[str, Any]]]) -> None:
+    """Draw C strokes on a calibrated angular grid. Telemetry stays outside the HUD."""
+    import tkinter as tk
+    from time import monotonic
+
+    window=tk.Tk()
+    window.title("RoadVision   /   Architecture C    •    SIL cockpit")
+    canvas=tk.Canvas(window,width=980,height=620,bg="#080f14",highlightthickness=0)
+    canvas.pack()
+    def label(x: int,y: int,s: str,size: int=11,color: str="#a6bdcb") -> None:
+        canvas.create_text(x,y,text=s,fill=color,font=("Consolas",size),anchor="w")
+    stream=source()
+    paused=False
+    def toggle(event: tk.Event[tk.Misc]) -> None:
+        nonlocal paused
+        paused=not paused
+    window.bind("<space>",toggle)
+    window.bind("<Escape>",lambda e:window.destroy())
+    def update() -> None:
+        nonlocal stream
+        start=monotonic()
+        if not paused:
+            row=next(stream,None)
+            if row is None:
+                stream=source()
+                window.after(300,update)
+                return
+            canvas.delete("all")
+            label(30,33,"ROADVISION    /    C     +     "+row["scene"].upper(),15,"#dfecf1")
+            label(650,33,"VIRTUAL  •  525 nm   /   SIL",11,"#6edbb4")
+            canvas.create_rectangle(24,71,622,577,fill="#020706",outline="#263943")
+            # Guides are simulator overlays. No telemetry enters the foveal region.
+            for r in (5,6,10):
+                d=r*22
+                canvas.create_oval(323-d,324-d,323+d,324+d,outline="#20313b",dash=(3,7))
+                label(334,316-d,str(r)+"°",9,"#627882")
+            for x,y,u,v in row["strokes"]:
+                canvas.create_line(323+22*x,324-22*y,323+22*u,324-22*v,
+                   fill=f"#18{int(255*row['nits']/15):02x}46",width=3,capstyle="round")
+            fields=[("SUPERVISOR",row["state"]),("DISPLAY ENABLE",f"{row['nits']:g} nit"),
+                    ("TRANSPORT",row["bearer"]),("EGO SPEED",f"{row['speed']:g} km/h"),
+                    ("TTC",str(row["ttc_ms"])+" ms" if row["ttc_ms"] else "INHIBITED / NONE"),
+                    ("D6 RELATIVE YAW",f"{row['relative_yaw']:.2f}°" if row["relative_yaw"] is not None else "INHIBITED"),
+                    ("D2 MODELED CUTOFF",f"{row['cutoff_us']/1000:g} ms" if row["cutoff_us"] else "ARMED")]
+            for j,(k,val) in enumerate(fields):
+                label(650,90+64*j,k,10)
+                label(650,114+64*j,val,14,"#66edb3" if j else "#ffffff")
+            label(650,550,row["advisory"] or "5° EXCLUSION   /   PASS",10,"#f8c767")
+            label(30,600,"SPACE  pause/resume      ESC  close       "+f"RADAR FRAME   {row['tick']:04d}",10)
+        window.after(max(1,25-round((monotonic()-start)*1000)),update)
+    window.after(1,update)
+    window.mainloop()

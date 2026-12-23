@@ -1,0 +1,3 @@
+The model uses deterministic radar targets and a synthetic wet film to screen the D1 confirmation schedule.
+The MATLAB result contains three independent matched frames at both candidate frame rates.
+The assumed film loss requires a calibrated chamber comparison before hardware acceptance.

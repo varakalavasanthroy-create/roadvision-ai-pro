@@ -1,0 +1,19 @@
+net,endpoints,impedance_ohm,rule,construction
+VIN,J1|D1,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
+GND,J1|D1|U1|U2|AE1|U3|U4|J2|U5|U6|U7|AE2,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
+CAN_NC,J1,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
+SHIELD,J1|D1,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
+VPROT,D1|U1,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
+V3V3,U1|U2|U3|J2|U5|U6|U7,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
+V5,U1|U4,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
+RF_77G,U2|AE1,50,F.Cu microstrip continuous ground keepout,RO4350B L1 / GND L2 / power L3 / signal L4
+RADAR_SPI,U2|U4,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
+CSI2_P,U3|U4,100,diff pair skew <=0.15mm,RO4350B L1 / GND L2 / power L3 / signal L4
+CSI2_N,U3|U4,100,diff pair skew <=0.15mm,RO4350B L1 / GND L2 / power L3 / signal L4
+PCIE_P,U4|J2,100,diff pair skew <=0.15mm,RO4350B L1 / GND L2 / power L3 / signal L4
+PCIE_N,U4|J2,100,diff pair skew <=0.15mm,RO4350B L1 / GND L2 / power L3 / signal L4
+PPS,U4|U6,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
+IMU_SPI,U4|U5,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
+RADIO,U4|U7,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
+GNSS_RF,U6|AE2,50,F.Cu microstrip continuous ground keepout,RO4350B L1 / GND L2 / power L3 / signal L4
+ANT_RF,U7|AE2,50,F.Cu microstrip continuous ground keepout,RO4350B L1 / GND L2 / power L3 / signal L4

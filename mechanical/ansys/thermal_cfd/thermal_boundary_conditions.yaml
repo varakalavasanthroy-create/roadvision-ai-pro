@@ -1,0 +1,15 @@
+ambient_c: [25, 38, 45]
+soak_c: [60, 65, 70, 75]
+power_w: [0.5625, 0.65]
+materials:
+  AZ91D: {k_w_mk: 72.0, rho_kg_m3: 1810, cp_j_kgk: 1000}
+  TR90: {k_w_mk: 0.20, rho_kg_m3: 1010, cp_j_kgk: 1600}
+limit_c: 41.0
+uncertainty_c: 0.30
+# Equivalent spreading paths, SI units. Calibrate by chamber coupon.
+brow_length_m: 0.018
+brow_area_m2: 0.00025
+sleeve_thickness_m: 0.0006
+contact_area_m2: 0.0015
+air_conductance_w_k: 0.555555555555556
+source_volume_m3: 0.0000042

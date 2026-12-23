@@ -12,6 +12,7 @@ class Approval:
     source_sha256: str
     training_run: str
     edge_redacted: bool
+    synthetic_asset_rights: bool = False
 
 
 def validate_manifest(manifest: Mapping[str, object], artifact: bytes,
@@ -28,11 +29,15 @@ def validate_manifest(manifest: Mapping[str, object], artifact: bytes,
     }:
         raise ValueError("IP-010 invalid ancestry")
     dataset = parent["dataset"]
-    if dataset not in ("N-RDD2024", "proprietary_fleet"):
+    if dataset not in ("N-RDD2024", "proprietary_fleet", "CARLA-synthetic"):
         raise ValueError("IP-011 dataset outside D4 allowlist")
     if dataset == "proprietary_fleet" and parent["edge_redacted"] is not True:
         raise ValueError("fleet data must be edge redacted")
     approval = registry.get(digest)
+    if dataset == "CARLA-synthetic" and (
+        approval is None or approval.synthetic_asset_rights is not True
+    ):
+        raise ValueError("IP-016 synthetic assets require separate rights review")
     if (approval is None or not re.fullmatch("[a-f0-9]{64}", approval.source_sha256)
             or not all(re.fullmatch("[A-Za-z0-9][A-Za-z0-9._-]{0,95}", value)
                        for value in (approval.release, approval.training_run))

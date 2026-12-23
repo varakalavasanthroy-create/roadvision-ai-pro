@@ -1,0 +1,5 @@
+(version 1)
+# Provisional geometry only. Confirm impedance against final dielectric stack.
+(rule "RF 50 ohm"
+  (condition "A.NetClass == 'RF50'")
+  (constraint track_width (min 0.21mm) (opt 0.22mm) (max 0.23mm)))

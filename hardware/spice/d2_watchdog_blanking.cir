@@ -1,0 +1,25 @@
+RoadVision D2 progress timeout and direct display-enable MOSFET
+* Last MCU progress at 5 ms. Independent RC timer, comparator and default pull down.
+Vdd rail 0 3.3
+Vprogress beat 0 PULSE(0 3.3 0.1m 1u 1u 4.898m 100m)
+Sfeed rail timer beat 0 swfeed
+.model swfeed SW(Ron=2 Roff=1e12 Vt=1.65 Vh=0.01)
+Rtimeout timer 0 5k
+Ctimeout timer 0 1u
+Bwatchdog wd 0 V=3.3*u(V(timer)-1.214)
+Rdrive wd gate 470
+Rdefault gate 0 47k
+Cgate gate 0 47n
+Mcut enable gate 0 0 ncut
+.model ncut NMOS(Level=1 Vto=1 Kp=1)
+Rpull rail enable 1k
+* Active-low driver input. RC is an assumed optical tail, not a diode measurement.
+Bflux commanded 0 V=1-u(V(enable)-1.65)
+Rdecay commanded flux 330
+Cdecay flux 0 1u
+.tran 2u 24m
+.meas tran electrical TRIG V(wd) VAL=1.65 FALL=1 TARG V(enable) VAL=1.65 RISE=1 TD=6m
+.meas tran optical TRIG V(beat) VAL=1.65 FALL=1 TARG V(flux) VAL=0.01 FALL=1
+.meas tran lit FIND V(flux) AT=4m
+.meas tran dark FIND V(flux) AT=21m
+.end

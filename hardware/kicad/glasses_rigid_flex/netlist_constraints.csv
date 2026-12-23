@@ -1,0 +1,18 @@
+net,endpoints,impedance_ohm,rule,construction
+VBAT,BT1|U1,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
+GND,BT1|U1|U2|U3|Q1|U4|U5|U6|U7|U8|U9|AE1,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
+NTC,BT1|U1,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
+VDD,U1|U2|U3|U4|U5|U6|U7|U8|U9,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
+I2C_SCL,U1|U2|U5|U6|U7,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
+I2C_SDA,U1|U2|U5|U6|U7,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
+SUP_PROGRESS,U2|U3,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
+RENDER_PROGRESS,U2|U3,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
+DISPLAY_DATA,U2|U4,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
+RADIO,U2|U9,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
+BROW_SPI,U2|U8,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
+DISPLAY_REQ,U2|Q1,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
+WD_OK,U3|Q1,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
+LED_ENABLE,Q1|U4,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
+THERM_L,Q1|U5,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
+THERM_R,Q1|U6,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
+ANT_RF,U9|AE1,50,F.Cu microstrip continuous ground keepout,rigid-flex rigid islands / avoid vias in bends

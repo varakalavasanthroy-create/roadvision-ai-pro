@@ -1,0 +1,54 @@
+{
+  "meta": {
+    "filename": "glasses_rigid_flex.kicad_pro",
+    "version": 1
+  },
+  "board": {
+    "design_settings": {
+      "rules": {
+        "min_clearance": 0.15,
+        "min_track_width": 0.13
+      }
+    }
+  },
+  "net_settings": {
+    "meta": {
+      "version": 3
+    },
+    "classes": [
+      {
+        "name": "Default",
+        "clearance": 0.15,
+        "track_width": 0.2,
+        "diff_pair_width": 0,
+        "diff_pair_gap": 0,
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
+        "name": "RF50",
+        "clearance": 0.15,
+        "track_width": 0.22,
+        "diff_pair_width": 0,
+        "diff_pair_gap": 0,
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
+        "name": "DIFF100",
+        "clearance": 0.15,
+        "track_width": 0.15,
+        "diff_pair_width": 0.15,
+        "diff_pair_gap": 0.18,
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      }
+    ],
+    "netclass_patterns": [
+      {
+        "pattern": "ANT_RF",
+        "netclass": "RF50"
+      }
+    ]
+  }
+}

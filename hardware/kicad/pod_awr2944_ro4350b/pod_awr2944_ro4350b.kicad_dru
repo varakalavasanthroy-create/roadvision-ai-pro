@@ -1,0 +1,9 @@
+(version 1)
+# Provisional geometry only. Confirm impedance against final dielectric stack.
+(rule "RF 50 ohm"
+  (condition "A.NetClass == 'RF50'")
+  (constraint track_width (min 0.21mm) (opt 0.22mm) (max 0.23mm)))
+(rule "CSI-2 and PCIe 100 ohm"
+  (condition "A.NetClass == 'DIFF100'")
+  (constraint track_width (min 0.14mm) (opt 0.15mm) (max 0.16mm))
+  (constraint diff_pair_gap (min 0.17mm) (opt 0.18mm) (max 0.19mm)))

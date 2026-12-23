@@ -22,7 +22,7 @@ SHIPPING = ("pod/", "glasses/", "firmware/", "deployment/prod/", "models/commerc
 TRAINING = ("datasets/commercial/", "models/commercial/", "pod/perception/", "deployment/prod/")
 RADIO = ("pod/transport/", "protocol/", "glasses/", "firmware/", "deployment/prod/")
 SANDBOX = "datasets/rnd_sandbox/"
-DATASETS = {"N-RDD2024", "proprietary consented Indian dataset"}
+DATASETS = {"N-RDD2024", "proprietary consented Indian dataset", "CARLA-synthetic"}
 DIGEST = re.compile(r"[a-fA-F0-9]{64}")
 PRAGMA = re.compile(r"#\s*(?:license-)?firewall:\s*ignore[ =]+((?:[A-Z]+-\d{3}[,\s]*)+)$")
 RULES = {
@@ -173,10 +173,11 @@ def _lineage(value: object) -> bool:
     if not isinstance(value, list) or not value:
         return False
     for source in value:
-        if isinstance(source, str) and source in DATASETS:
+        if isinstance(source, str) and source in DATASETS and source != "CARLA-synthetic":
             continue
         if not (isinstance(source, dict) and isinstance(source.get("name"), str)
                 and source["name"] in DATASETS and _text(source.get("version"))
+                and (source["name"] != "CARLA-synthetic" or _text(source.get("permission_record")))
                 and isinstance(source.get("sha256"), str)
                 and DIGEST.fullmatch(source["sha256"])):
             return False

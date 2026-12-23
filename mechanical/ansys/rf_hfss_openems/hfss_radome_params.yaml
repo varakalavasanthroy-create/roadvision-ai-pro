@@ -1,0 +1,14 @@
+# Provisional complex permittivity at 79 GHz. Replace with temperature-specific data.
+frequency_ghz: [77, 78, 79, 80, 81]
+asa: {epsilon_r: 3.0, loss_tangent: 0.012, thickness_mm: 2.0}
+water: {epsilon_r: 9.2, loss_tangent: 1.82, films_mm: [0, 0.2, 0.5, 1.0]}
+hfss:
+  solution: DrivenModal
+  boundaries: [PEC_x, PMC_y, TEM_z]
+  ports_mm: [-6, 9]
+  cross_section_mm: [0.4, 0.4]
+  adaptive_ghz: 81
+  delta_s: 0.01
+  max_cell_mm: 0.04
+  export: [S11, S21]
+  reference: empty_fixture
