@@ -23,10 +23,21 @@ try {
     }
     Invoke-RoadVisionLocal 'cmake' @('--build','build/glasses')
     Invoke-RoadVisionLocal 'ctest' @('--test-dir','build/glasses','--output-on-failure')
-    foreach ($module in @('hardware.spice.validate','mechanical.cad.opensource.mass_cog_budget_verifier',
+    foreach ($module in @('hardware.spice.validate','hardware.spice.transient_reference','mechanical.cad.opensource.mass_cog_budget_verifier',
         'mechanical.ansys.thermal_cfd.prepost','mechanical.ansys.rf_hfss_openems.awr2944_asa_radome_openems',
         'mechanical.ansys.structural_fea.prepost','research.scripts.fetch_research_corpus')) {
         Invoke-RoadVisionLocal 'python' @('-m',$module)
+    }
+    # Fusion discovers one same-named Python file and manifest per script folder.
+    $fusion = Join-Path $root 'build/fusion360'
+    New-Item -ItemType Directory -Path $fusion -Force | Out-Null
+    Copy-Item -LiteralPath 'mechanical/cad/budget.json' -Destination $fusion
+    foreach ($script in Get-ChildItem -Path 'mechanical/cad/fusion360/build_*.py') {
+        $folder = Join-Path $fusion $script.BaseName
+        New-Item -ItemType Directory -Path $folder -Force | Out-Null
+        Copy-Item -LiteralPath $script.FullName -Destination $folder
+        $manifest = Join-Path $folder ($script.BaseName + '.manifest')
+        '{"autodeskProduct":"Fusion360","type":"script","author":"RoadVision","description":{"":"Architecture C envelope"},"version":"1.0.0","supportedOS":"windows|mac","editEnabled":true}' | Set-Content -LiteralPath $manifest -Encoding ASCII
     }
     Invoke-RoadVisionLocal 'python' @('scripts/check_license_firewall.py','--root','.','--strict')
 } finally {

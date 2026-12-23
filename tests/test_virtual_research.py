@@ -64,6 +64,15 @@ def test_cards(tmp_path: Path) -> None:
         card(sample, ["C-99"], tmp_path)
 
 
+def test_synthetic_model_lineage_requires_traceable_permission() -> None:
+    from scripts.check_license_firewall import _lineage
+
+    source = {"name": "CARLA-synthetic", "version": "rv-town-01", "sha256": "1" * 64}
+    assert not _lineage(["CARLA-synthetic"])
+    assert not _lineage([source])
+    assert _lineage([{**source, "permission_record": "fixture-only"}])
+
+
 def test_synthetic_requires_review() -> None:
     body = b"synthetic"
     sha = sha256(body).hexdigest()

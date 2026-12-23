@@ -1,4 +1,6 @@
 """Desktop mirror of firmware policy, plus synthetic SOS and head-nod events."""
+from __future__ import annotations
+
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from math import hypot, isfinite

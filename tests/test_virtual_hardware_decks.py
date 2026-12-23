@@ -11,8 +11,11 @@ from pathlib import Path
 import pytest
 import yaml
 
+from hardware.spice.transient_reference import screen
 from hardware.spice.validate import LIMITS, ROOT, check_output, validate
 from mechanical.ansys.rf_hfss_openems.awr2944_asa_radome_openems import sweep
+from mechanical.ansys.structural_fea.prepost import loads
+from mechanical.ansys.structural_fea.prepost import prepare as structures
 from mechanical.ansys.thermal_cfd.prepost import prepare
 from mechanical.cad.opensource.mass_cog_budget_verifier import BUDGET, scad, verify
 
@@ -31,6 +34,13 @@ def test_spice(name: str) -> None:
             check_output(name, report + f"\n{key} = {hi}")
     with pytest.raises(ValueError):
         check_output(name, "")
+
+
+def test_transient_reference() -> None:
+    result = screen()
+    assert result["tmp112_thermal_cutoff"]["threshold"] == 43
+    assert result["d2_watchdog_blanking"]["optical"] < 0.015
+    assert result["iso7637_power_protection"]["reverse5"] == 0
 
 
 def test_independent_cutoff_budget() -> None:
@@ -145,6 +155,19 @@ def test_apdl_structure(name: str) -> None:
     assert text.count("*DO,") == text.count("*ENDDO") > 0
     assert text.count("*IF,") == text.count("*ENDIF")
     assert text.index("/PREP7") < text.index("/SOLU") < text.index("SOLVE") < text.index("/POST1")
+
+
+def test_mechanical_equivalents(tmp_path: Path) -> None:
+    forces = loads()
+    assert 0 < forces["drag"] < forces["vibration"] < forces["drop"]
+    structures(tmp_path)
+    coupons = list(tmp_path.glob("*.inp"))
+    assert len(coupons) == 6
+    for deck in coupons:
+        assert "*CLOAD" in deck.read_text() and "*END STEP" in deck.read_text()
+    (tmp_path / "fit.csv").write_text("134,nan,2")
+    with pytest.raises(ValueError):
+        structures(tmp_path)
 
 
 def test_matlab_batch_outputs() -> None:
