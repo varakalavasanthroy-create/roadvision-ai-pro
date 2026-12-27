@@ -1,0 +1,131 @@
+{
+  "source": "REG-001",
+  "file_number": "R-11014/03/2025-NT",
+  "rule": "G.S.R. 468(E) Rule 4(3)",
+  "pages": [
+    8,
+    9
+  ],
+  "sections": {
+    "A": {
+      "title": "Details of applicant",
+      "items": {
+        "01": {
+          "label": "Name of manufacturing agency applying for equipment type approval"
+        },
+        "02": {
+          "label": "Postal address of manufacturing agency"
+        },
+        "03": {
+          "label": "Name and address of Indian agency applying for the type approval"
+        },
+        "04": {
+          "label": "Name of product and the product identification (model number etc.)"
+        }
+      }
+    },
+    "B": {
+      "title": "Details of transmitter",
+      "items": {
+        "05": {
+          "label": "Frequency range"
+        },
+        "06": {
+          "label": "Number of preset switchable channels"
+        },
+        "07": {
+          "label": "Number of voice/data/television channels (In case of multi-channel equipment)"
+        },
+        "08": {
+          "label": "Tx-Rx channel separation (In case of duplex/multi-channel equipment)"
+        },
+        "09": {
+          "label": "Adjacent channel separation (In case of multi-channel equipment)"
+        },
+        "10": {
+          "label": "Frequency stability"
+        },
+        "11": {
+          "label": "Spurious/harmonic radiations",
+          "parts": {
+            "a": "Carrier suppression (In case of carrier suppressed systems)",
+            "b": "Unwanted side band suppression (In case of single side band systems)",
+            "c": "2nd harmonic radiations",
+            "d": "3rd harmonic radiations"
+          }
+        },
+        "12": {
+          "label": "Maximum frequency deviation"
+        },
+        "13": {
+          "label": "Mode of emission"
+        },
+        "14": {
+          "label": "Bandwidth of emission"
+        },
+        "15": {
+          "label": "Test tone deviation"
+        },
+        "16": {
+          "label": "Base band frequency (In case of multi-channel equipment)"
+        },
+        "17": {
+          "label": "Type of modulation to be required"
+        },
+        "18": {
+          "label": "Pre-emphasis"
+        },
+        "19": {
+          "label": "Power output (At the input of antenna)"
+        },
+        "20": {
+          "label": "Any other information"
+        }
+      }
+    },
+    "C": {
+      "title": "Details of receivers",
+      "items": {
+        "21": {
+          "label": "Frequency range"
+        },
+        "22": {
+          "label": "Mode of reception"
+        },
+        "23": {
+          "label": "Spurious response of receiver"
+        },
+        "24": {
+          "label": "Sensitivity"
+        },
+        "25": {
+          "label": "Frequency stability"
+        },
+        "26": {
+          "label": "Effective noise temperature and threshold input level",
+          "parts": {
+            "a": "Effective noise temperature",
+            "b": "Threshold input level"
+          }
+        },
+        "27": {
+          "label": "Intermediate frequency"
+        },
+        "28": {
+          "label": "De-emphasis"
+        },
+        "29": {
+          "label": "Selectivity"
+        },
+        "30": {
+          "label": "Any other particulars"
+        }
+      }
+    }
+  },
+  "declaration": [
+    "Signature of the applicant",
+    "Place",
+    "Date"
+  ]
+}

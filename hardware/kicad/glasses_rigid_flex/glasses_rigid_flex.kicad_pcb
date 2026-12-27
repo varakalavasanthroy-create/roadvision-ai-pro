@@ -22,6 +22,7 @@
   (net 15 "THERM_L")
   (net 16 "THERM_R")
   (net 17 "ANT_RF")
+  (net 18 "IMU_CLKIN_32K")
   (gr_rect (start 50 50) (end 189 64) (stroke (width 0.05) (type default)) (fill none) (layer "Edge.Cuts") (uuid "7be8d24f-f724-48bc-9bfd-000000000266"))
   (zone (net 0) (net_name "") (layers "*.Cu") (uuid "7be8d24f-f724-48bc-9bfd-000000000267") (name "Wi-Fi 6 + BLE 5.4")
     (hatch edge 0.5) (connect_pads (clearance 0)) (min_thickness 0.15)

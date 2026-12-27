@@ -25,8 +25,9 @@ def test_ontology_and_ancestry() -> None:
     assert len(labels) == 8 and "waterlogged" in labels["pothole"]
     data = b"synthetic artifact"
     digest = sha256(data).hexdigest()
-    for dataset in ("N-RDD2024", "proprietary_fleet"):
-        approval = Approval(dataset, "v1", "b" * 64, "run-1", True)
+    for dataset in ("proprietary_fleet", "CARLA-synthetic"):
+        approval = Approval(dataset, "v1", "b" * 64, "run-1", True,
+                            synthetic_asset_rights=dataset == "CARLA-synthetic")
         registry = {digest: approval}
         parent = dict(dataset=dataset, release="v1", sha256="b" * 64, edge_redacted=True)
         m = {"sha256": digest, "dataset_lineage": parent, "training_lineage": "run-1"}
@@ -35,6 +36,7 @@ def test_ontology_and_ancestry() -> None:
             {**m, "sha256": "x"}, {**m, "training_lineage": "other"},
             {**m, "credentials": "sandbox"}, {**m, "dataset_lineage": []},
             {**m, "dataset_lineage": {**parent, "dataset": "RDD2022"}},
+            {**m, "dataset_lineage": {**parent, "dataset": "N-RDD2024"}},
             {**m, "dataset_lineage": {**parent, "path": "datasets/rnd_sandbox/"}},
             {**m, "dataset_lineage": {**parent, "edge_redacted": False}},
         ]:

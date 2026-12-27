@@ -3,9 +3,11 @@
 import csv
 import json
 import math
+import os
 import re
 import shutil
 import subprocess
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
@@ -71,14 +73,31 @@ def test_kicad_projects(name: str, tmp_path: Path) -> None:
     assert "(keepout " in board and "Edge.Cuts" in board
     with (directory / "BOM.csv").open() as f:
         refs = {item["reference"] for item in csv.DictReader(f)}
-    assert len(refs) == 12
-    assert refs == set(re.findall(r'\(reference "(\w+)"\)', sheet))
+    assert len(refs) == (13 if name == "pod_awr2944_ro4350b" else 12)
+    # Logical PPS resistor ID is retained in the BOM. KiCad requires a numeric suffix.
+    cad_refs = {ref: "R1" if ref == "R_PPS_1K" else ref for ref in refs}
+    assert set(cad_refs.values()) == set(re.findall(r'\(reference "(\w+)"\)', sheet))
+    expected: dict[str, set[str]] = {}
     with (directory / "netlist_constraints.csv").open() as f:
         for row in csv.DictReader(f):
             assert set(row["endpoints"].split("|")) <= refs
+            if row["net"] == "CAN_NC":
+                assert '(name "CAN_NC"' in sheet and "(no_connect (at 31.75 31.75)" in sheet
+                continue
             assert f'(label "{row["net"]}"' in sheet and f'"{row["net"]}"' in board
+            expected[row["net"]] = {cad_refs[ref] for ref in row["endpoints"].split("|")}
     cli = shutil.which("kicad-cli")
     if cli:
+        # Keep tool settings, project locks and generated files out of the working tree.
+        for suffix in (".kicad_pro", ".kicad_sch", ".kicad_pcb", ".kicad_dru"):
+            shutil.copy2(project.with_suffix(suffix), tmp_path)
+        for file in ("RV.kicad_sym", "sym-lib-table"):
+            shutil.copy2(directory / file, tmp_path)
+        env = {
+            **os.environ,
+            "KICAD_CONFIG_HOME": str(tmp_path / "cfg"),
+            "KICAD_DISABLE_UPDATE_CHECK": "1",
+        }
         for sub, action, ext in [("sch", "erc", "sch"), ("pcb", "drc", "pcb")]:
             subprocess.run(
                 [
@@ -87,10 +106,41 @@ def test_kicad_projects(name: str, tmp_path: Path) -> None:
                     action,
                     "-o",
                     str(tmp_path / sub),
-                    str(project.with_suffix(".kicad_" + ext)),
+                    "--exit-code-violations",
+                    str((tmp_path / name).with_suffix(".kicad_" + ext)),
                 ],
+                env=env,
                 check=True,
             )
+        xml = tmp_path / "nets.xml"
+        subprocess.run(
+            [
+                cli,
+                "sch",
+                "export",
+                "netlist",
+                "--format",
+                "kicadxml",
+                "-o",
+                str(xml),
+                str(tmp_path / (name + ".kicad_sch")),
+            ],
+            env=env,
+            check=True,
+        )
+        nets = {
+            node.attrib["name"].lstrip("/"): {
+                (pin.attrib["ref"], pin.attrib["pin"]) for pin in node.findall("node")
+            }
+            for node in ET.parse(xml).findall("./nets/net")
+        }
+        for net, endpoints in expected.items():
+            assert {ref for ref, _ in nets[net]} == endpoints
+        imu = "U5" if name == "pod_awr2944_ro4350b" else "U8"
+        assert (imu, "9") in nets["IMU_CLKIN_32K"]
+        if "R_PPS_1K" in refs:
+            assert nets["TIMEPULSE_RAW"] == {("U6", "4"), ("R1", "1")}
+            assert nets["PPS"] == {("R1", "2"), ("U4", "8")}
 
 
 @pytest.mark.parametrize("product", ["pod", "glasses"])

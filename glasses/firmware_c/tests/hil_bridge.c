@@ -86,7 +86,7 @@ int main(int argc, char **argv) {
             printf(" %u", cutoff_us);
             for (unsigned i = 0; g.gate.enabled && i < g.frame.count; ++i) {
                 rv_hud_stroke_t s[4];
-                size_t n = rv_hud_strokes(&g.frame.glyphs[i], s, 4);
+                size_t n = rv_frame_strokes(&g.frame, i, s, 4);
                 if (!n) return 7;
                 for (size_t j = 0; j < n; ++j)
                     printf(" %.4f %.4f %.4f %.4f", s[j].x0, s[j].y0, s[j].x1, s[j].y1);

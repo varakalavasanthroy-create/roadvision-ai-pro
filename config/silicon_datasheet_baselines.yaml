@@ -1,0 +1,169 @@
+{
+  "awr2944": {
+    "source_id": "DS-001",
+    "pages": {
+      "freq_ghz": 39,
+      "channels": 1,
+      "transceiver": 39,
+      "package": [
+        85,
+        90
+      ],
+      "supplies": [
+        32,
+        35,
+        37,
+        41
+      ]
+    },
+    "evidence": "DATASHEET_CALIBRATED",
+    "freq_ghz": [
+      76,
+      81
+    ],
+    "india_legal_band_ghz": [
+      77,
+      81
+    ],
+    "bw_ghz": 4,
+    "tx_channels": 4,
+    "rx_channels": 4,
+    "tx_power_dbm": 13.5,
+    "rx_noise_figure_db": 12,
+    "phase_noise_1mhz_dbc_hz": -95,
+    "package": "FCBGA-266 12x12mm 0.65mm pitch",
+    "ordering_package": "ALT FCCSP 266, verify exact orderable before layout",
+    "rails_v": [
+      1.2,
+      1.8,
+      3.3
+    ],
+    "rf_rails_v": [
+      1
+    ],
+    "if_max_mhz": 15,
+    "adc_msps": 37.5,
+    "gsr_468e_avg_eirp_dbm": 50,
+    "gsr_468e_peak_eirp_dbm": 55,
+    "gsr_468e_oob_dbm_mhz": -30,
+    "regulatory_source": "REG-001",
+    "regulatory_pages": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "regulatory_status": "REGULATORY_LOCKED policy, installed measurements and ETA open",
+    "assumed_net_gain_dbi": 26.5,
+    "average_rbw_mhz": 1,
+    "peak_rbw_mhz": 1,
+    "average_integrated": true,
+    "peak_integrated": false,
+    "phase_noise_vco1_dbc_hz": -96,
+    "phase_noise_vco1_ghz": [
+      76,
+      77
+    ]
+  },
+  "icm42688p": {
+    "source_id": "DS-002",
+    "pages": [
+      1,
+      9,
+      11,
+      12,
+      18,
+      20,
+      24,
+      58,
+      59,
+      94
+    ],
+    "basis": "DS-000347 rev 1.6. ZRO temp characterization from 0 to 70 C.",
+    "odr_hz": 200,
+    "gyro_noise_mdps_rt_hz": 2.8,
+    "gyro_offset_temp_stability_mdps_c": 5,
+    "accel_noise_xy_ug_rt_hz": 65,
+    "accel_noise_z_ug_rt_hz": 70,
+    "ext_rtc_clk_khz": 32.768,
+    "spi_max_mhz": 24,
+    "vdd_range_v": [
+      1.71,
+      3.6
+    ],
+    "temp_range_c": [
+      -40,
+      85
+    ],
+    "package": "14-Pin LGA 2.5x3mm",
+    "evidence": "DATASHEET_CALIBRATED",
+    "clkin_pin": 9,
+    "clkin_range_khz": [
+      31,
+      50
+    ],
+    "clkin_nominal_khz": 32,
+    "odr_max_hz": 32000,
+    "clocked_odr_hz": 204.8,
+    "retime_ratio": [
+      125,
+      128
+    ],
+    "zro_temp_range_c": [
+      0,
+      70
+    ]
+  },
+  "max_m10s": {
+    "source_id": "DS-003",
+    "pages": [
+      4,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "basis": "UBX-20035208 R08 p.9 note 15 specifies an internal resistor. R1 is a separate project requirement.",
+    "tracking_power_mw": 25,
+    "cep_m": 1.5,
+    "tracking_sens_dbm": -167,
+    "cold_start_sens_dbm": -148,
+    "timepulse_pin": 4,
+    "timepulse_series_resistor_ohm": 1000,
+    "secure_boot": true,
+    "evidence": "DATASHEET_CALIBRATED",
+    "timepulse_default_hz": 1,
+    "safeboot_pin": 18,
+    "internal_safeboot_series_ohm": 1000,
+    "reacquisition_sens_dbm": -160,
+    "dual_gps_galileo_nav_hz": [
+      10,
+      20
+    ],
+    "default_gps_galileo_bds_b1i_nav_hz": [
+      3,
+      12
+    ]
+  },
+  "optics": {
+    "emitter_nm": 525,
+    "comparison_nm": 521,
+    "pupil_mm": [
+      2.5,
+      4
+    ],
+    "neutral_transmission": [
+      0.85,
+      0.85,
+      0.85
+    ],
+    "flash_hz": 4,
+    "source_ids": [
+      "PAPER-004",
+      "PAPER-013",
+      "PAPER-021"
+    ],
+    "basis": "PAPER-004 pp.2-9, PAPER-013 pp.5 and 10, PAPER-021 PDF p.56 (printed 6-12). Apply as a project comparison, optical and human validation open."
+  }
+}

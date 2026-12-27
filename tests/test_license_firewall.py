@@ -144,7 +144,7 @@ def artifact() -> dict[str, object]:
     return {
         "name": "YOLOX", "license": "Apache-2.0", "source": "registry/detector",
         "commercial_rights_evidence": "review-10", "sha256": "a2" * 32,
-        "dataset_lineage": ["N-RDD2024"],
+        "dataset_lineage": ["proprietary consented Indian dataset"],
     }
 
 
@@ -215,15 +215,20 @@ def test_strict_cli_and_missing_rights(project: Path) -> None:
     assert "missing artifact provenance" in run.stdout
 
 
-@pytest.mark.parametrize(("file", "bad", "rule"), [
-    ("wifi.yaml", "channels:\n  - 149\n  - 144\n", "RF-003"),
-    ("wifi.yml", "center_mhz: 5915\nbandwidth_mhz: 20", "RF-002"),
-    ("wifi.json", '{"center_ghz": 6.125}', "RF-002"),
-    ("wifi.toml", 'band = "6GHz"', "RF-002"),
-    ("settings.h", "#define CONFIG_RAW_CABIN_AUDIO 1", "DP-005"),
-    ("settings.json", r'{"verify_sign\u0061ture": false}', "SEC-001"),
-])
-def test_structured_and_preprocessor_settings(project: Path, file: str, bad: str, rule: str) -> None:
+@pytest.mark.parametrize(
+    ("file", "bad", "rule"),
+    [
+        ("wifi.yaml", "channels:\n  - 149\n  - 144\n", "RF-003"),
+        ("wifi.yml", "center_mhz: 5915\nbandwidth_mhz: 20", "RF-002"),
+        ("wifi.json", '{"center_ghz": 6.125}', "RF-002"),
+        ("wifi.toml", 'band = "6GHz"', "RF-002"),
+        ("settings.h", "#define CONFIG_RAW_CABIN_AUDIO 1", "DP-005"),
+        ("settings.json", r'{"verify_sign\u0061ture": false}', "SEC-001"),
+    ],
+)
+def test_structured_and_preprocessor_settings(
+    project: Path, file: str, bad: str, rule: str
+) -> None:
     put(project, f"firmware/{file}", bad)
     expect(project, rule)
 
@@ -236,13 +241,74 @@ def test_malformed_model_manifests(project: Path, bad: str) -> None:
 
 
 def test_dataset_version_and_isolation(project: Path) -> None:
-    entry = dict(artifact(), name="N-RDD2024", license="CC-BY-4.0")
-    path = put(project, "datasets/commercial/dataset_manifest.json", json.dumps({"artifacts": [entry]}))
+    entry = dict(
+        artifact(),
+        name="proprietary consented Indian dataset",
+        license="signed-grant",
+        permission_record="review-42",
+    )
+    path = put(
+        project, "datasets/commercial/dataset_manifest.json", json.dumps({"artifacts": [entry]})
+    )
     expect(project, "IP-016")
     entry["version"] = "fixture-release"
     path.write_text(json.dumps({"artifacts": [entry]}), encoding="utf-8")
     assert scan(project) == []
-    put(project, "models/commercial/model.json", json.dumps(dict(artifact(), dataset_lineage=["RDD2022"])))
+    put(
+        project,
+        "models/commercial/model.json",
+        json.dumps(dict(artifact(), dataset_lineage=["RDD2022"])),
+    )
+    expect(project, "IP-011")
+
+
+@pytest.mark.parametrize(
+    "token", ["N-RDD2024", "nrdd2024", "27c8pwsd6v", "21431547.zip", "RDD2022"]
+)
+@pytest.mark.parametrize(
+    "where",
+    [
+        "datasets/pipelines/load.py",
+        "train.py",
+        "models/commercial/config.yml",
+        "scripts/dataset_loader.py",
+        "config/train.json",
+        "pod/perception/data.py",
+    ],
+)
+def test_ip011_paths(project: Path, token: str, where: str) -> None:
+    for prefix in ("datasets/rnd_sandbox/", "tests/", "docs/"):
+        put(project, prefix + "index.json", json.dumps([token]))
+    assert scan(project) == []
+    put(project, where, json.dumps({"training": [token]}))
+    expect(project, "IP-011")
+
+
+def test_quarantine_archive_and_alias(project: Path) -> None:
+    put(project, "datasets/rnd_sandbox/rdd2022/21431547.zip", "fixture")
+    assert not scan(project)
+    put(project, "datasets/commercial/21431547.zip", "fixture")
+    expect(project, "IP-011")
+
+
+def test_policy_rejects_active_training_override(project: Path) -> None:
+    config = yaml.safe_load((project / CONFIG).read_text("utf8"))
+    config["training_data"] = ["N-RDD2024"]
+    (project / CONFIG).write_text(yaml.safe_dump(config), encoding="utf8")
+    expect(project, "IP-011")
+
+
+@pytest.mark.parametrize(
+    ("name", "content"),
+    [
+        ("training/prepare.sql", "SELECT * FROM nrdd2024"),
+        ("training/config.json", r'{"n\u002drdd2024": []}'),
+        ("datasets/pipelines/input.json", "[21431547]"),
+        ("training/N-RDD2024.parquet", "fixture"),
+    ],
+)
+def test_restricted_pipeline_inputs(project: Path, name: str, content: str) -> None:
+    put(project, name, content)
     expect(project, "IP-011")
 
 

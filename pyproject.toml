@@ -17,7 +17,9 @@ namespaces = false
 
 [tool.setuptools.package-data]
 "datasets.pipelines" = ["*.yaml"]
+"validation.eol" = ["wpc_eta_schedule.json"]
 "simulation.scenarios" = ["*.yaml"]
+"simulation.virtual_loop" = ["windshield/*.html", "windshield/*.js"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

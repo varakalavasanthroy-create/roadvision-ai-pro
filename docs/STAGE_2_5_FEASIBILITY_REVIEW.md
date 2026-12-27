@@ -66,3 +66,7 @@ Each node follows T(t) = T∞ + (T₀ − T∞) exp(−t/τ), with T∞ = ambien
 - Stages 6–7 may integrate the frozen contracts on the bench. Verify authentication, actual radio delay, interference, clock drift, direct optical disable and signed A/B recovery on both devices. Maintain GOV-01 in the [register](DISCREPANCY_REGISTER_V2.md).
 
 Reproduce with `python -m pytest -v` after building the firmware tests. See [physical reference tests](../tests/test_physics_verification.py), [Stage 2 regression](../tests/test_stage2_models.py), [replay](../tests/test_end_to_end_fault_injection.py) and [wire tests](../tests/test_protocol_and_rf_compliance.py). Physical evidence, independent signatures and deployment authorization remain open.
+
+## Run 8 national context
+
+MoRTH, *Road Accidents in India 2024* (REG-004, PDF pp. 28 and 34–35), reports 4,87,707 accidents, 1,77,175 fatalities and 4,71,441 people injured in calendar 2024. The [source register](evidence_register_v2.json) distinguishes this statistical report from REG-005, the 2024–25 annual report. These national counts do not establish warning effectiveness or a predicted reduction in casualties.

@@ -21,6 +21,14 @@ def disposition(ambient: float, power: float, upper: float) -> str:
 
 def prepare(out: Path) -> list[dict[str, Any]]:
     cfg = yaml.safe_load((ROOT / "thermal_boundary_conditions.yaml").read_text("utf8"))
+    anchors = cfg["literature"]
+    if anchors != {
+        "low_temp_burn_floor_c": 43.0,
+        "dual_temple_split_reduction_pct": 51.4,
+        "distal_source_placement_reduction_pct": 11.1,
+        "high_k_spreader_plus_low_k_temple_reduction_pct": 65.3,
+    }:
+        raise ValueError("PAPER-008 comparison conditions changed")
     journal = (ROOT / "glasses_thermal_fluent.jou").read_text("utf8")
     out.mkdir(parents=True, exist_ok=True)
     mat = cfg["materials"]
@@ -29,6 +37,11 @@ def prepare(out: Path) -> list[dict[str, Any]]:
         + cfg["sleeve_thickness_m"] / cfg["contact_area_m2"] / mat["TR90"]["k_w_mk"]
         + 1 / cfg["air_conductance_w_k"]
     )
+    # Do not stack literature reductions on the independently modelled heat path.
+    nominal = 38 + r * 0.5625 + cfg["uncertainty_c"]
+    margin = anchors["low_temp_burn_floor_c"] - nominal
+    if cfg["limit_c"] != 41 or nominal > 41 + 1e-9 or margin < 2 - 1e-9:
+        raise ValueError("C-03 uncertainty-inclusive margin below 2 C")
     rows = []
     for ambient in cfg["ambient_c"] + cfg["soak_c"]:
         for power in [0.0] if ambient in cfg["soak_c"] else cfg["power_w"]:
@@ -43,6 +56,7 @@ def prepare(out: Path) -> list[dict[str, Any]]:
             row = dict(
                 case=tag,
                 screen_upper_c=upper,
+                reference_margin_c=round(anchors["low_temp_burn_floor_c"]-upper,6),
                 screen=disposition(ambient, power, upper),
                 fluent_upper_c="",
                 fluent="OPEN",

@@ -29,7 +29,7 @@ def validate_manifest(manifest: Mapping[str, object], artifact: bytes,
     }:
         raise ValueError("IP-010 invalid ancestry")
     dataset = parent["dataset"]
-    if dataset not in ("N-RDD2024", "proprietary_fleet", "CARLA-synthetic"):
+    if dataset not in ("proprietary_fleet", "CARLA-synthetic"):
         raise ValueError("IP-011 dataset outside D4 allowlist")
     if dataset == "proprietary_fleet" and parent["edge_redacted"] is not True:
         raise ValueError("fleet data must be edge redacted")

@@ -428,6 +428,35 @@ static void test_local_sos(void) {
     assert(rv_sos_update(&sos, impact, 2*t, false) == RV_LOCAL_EVENT);
 }
 
+static void test_urgent_cadence(void) {
+    assert(RV_HUD_EMITTER_NM == 525 && RV_URGENT_FLASH_HZ == 4);
+    assert(rv_urgent_flash_on(124999) && !rv_urgent_flash_on(125000));
+    assert(!rv_urgent_flash_on(249999) && rv_urgent_flash_on(250000));
+    rv_glasses_t g = {0};
+    unsigned rising = 0;
+    bool last = false;
+    for (unsigned i=0; i<1000; ++i) {
+        const uint64_t now = 1000000u + i*1000u;
+        send_test_packet(&g, now, i+1, RV_NOMINAL_FUSION, RV_FCW, 2000, 0);
+        fixture_tick(&g, now, 38, 38, 60);
+        rv_hud_stroke_t strokes[4];
+        size_t n = rv_frame_strokes(&g.frame, 0, strokes, 4);
+        assert(n==2 || n==4);
+        assert(g.frame.green_nits>=5 && g.frame.green_nits<=15);
+        for (unsigned j=0; j<n; ++j) {
+            assert(strokes[j].x0>6 && strokes[j].x1>6);
+            assert(hypot(strokes[j].x0,strokes[j].y0)<10);
+            assert(hypot(strokes[j].x1,strokes[j].y1)<10);
+        }
+        if (n==4 && !last) ++rising;
+        last = n==4;
+    }
+    assert(rising==4);
+    send_test_packet(&g, 2000000, 1001, RV_NOMINAL_FUSION, RV_FCW, 2001, 0);
+    fixture_tick(&g, 2000000, 38, 38, 60);
+    assert(!g.frame.accent[0]);
+}
+
 int main(int argc, char **argv) {
     uint8_t wire[RV_PACKET_SIZE];
     test_packet(wire);
@@ -453,6 +482,7 @@ int main(int argc, char **argv) {
         puts("");
         return 0;
     }
+    test_urgent_cadence();
     test_progress();
     test_local_overrides();
     test_thermal_inputs();

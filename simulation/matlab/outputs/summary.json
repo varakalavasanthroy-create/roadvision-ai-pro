@@ -2,19 +2,27 @@
   "evidence": "SIL_HARNESS_PASS",
   "radar": {
     "resolution_cm": 3.747405725,
-    "avg_dbm": 43.228787452803374,
-    "peak_dbm": 48,
-    "worst_unwanted_dbm_per_mhz": -101.99851118101694,
+    "avg_dbm": 35.228787452803374,
+    "peak_dbm": 40,
+    "worst_unwanted_dbm_per_mhz": -109.99851118101694,
     "air_db": 3.752,
     "film_db": 2,
+    "tx_power_dbm": 13.5,
+    "rx_noise_figure_db": 12,
+    "phase_noise_1mhz_dbc_hz": -95,
+    "noise_floor_dbm": -90.239087409443187,
+    "sideband_dbc": -65,
     "mask_screen": true,
+    "tracking_resolution_cm": 14.9896229,
+    "if_mhz_at_150m": 12.512448195077674,
+    "full_sweep_if_mhz_at_70m": 23.353281289017612,
     "hz40": {
       "matched": 3,
       "span_ms": 50,
       "ranges_m": [
         70.001538943,
-        69.81416865675,
-        69.66427242775
+        69.851642714,
+        69.701746485
       ]
     },
     "hz20": {
@@ -22,20 +30,66 @@
       "span_ms": 100,
       "ranges_m": [
         70.001538943,
-        69.66427242775,
-        69.28953185525
+        69.701746485,
+        69.401954027
       ]
     }
   },
   "fusion": {
-    "yaw_error_deg": 0.0046259712644314277,
+    "clocked_odr_hz": 204.8,
+    "Qbias": [
+      6.25E-10,
+      6.25E-10,
+      6.25E-10
+    ],
+    "Rimu": [
+      0.000784,
+      0.000784,
+      0.000784,
+      4.0631987334006258E-5,
+      4.0631987334006258E-5,
+      4.7123488269025E-5
+    ],
+    "relative_accel_variance": [
+      8.1263974668012516E-5,
+      8.1263974668012516E-5,
+      9.424697653805E-5
+    ],
+    "yaw_error_deg": 0.023921110975116733,
     "actionable": 21,
     "inhibited": 3,
+    "wet_trigger_kmh": 58.54844148224614,
+    "nasa_reference_kmh": 94.224583008803933,
+    "wet_speed_kmh": [
+      40,
+      60,
+      80,
+      100
+    ],
+    "wet_ssd_m": [
+      47.095524038411433,
+      87.925182854944808,
+      136.90402877916114,
+      195.71810052299483
+    ],
+    "wet_advisory": [
+      false,
+      false,
+      false,
+      true
+    ],
     "inhibit_at_s": 40
   },
   "optics": {
     "wavelength_nm": 525,
     "headlamp_K": 6000,
+    "comparison_nm": 521,
+    "pupil_mm": [
+      2.5,
+      4
+    ],
+    "yellow_bias": 0,
+    "flash_hz": 4,
     "contrast_at_3_5deg": 0.81294068851099133,
     "foveal_pixels": 0,
     "derated_5_nits": 0

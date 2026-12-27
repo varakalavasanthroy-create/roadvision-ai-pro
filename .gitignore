@@ -27,6 +27,12 @@ compile_commands.json
 *.pt
 data/raw/
 datasets/raw/
+# IP-011. Keep restricted inputs and temporary transfers out of Git.
+/datasets/rnd_sandbox/
+21431547.zip
+/PAPER*.zip
+/PAPER/
+/*.pdf
 .env
 .env.*
 secrets/

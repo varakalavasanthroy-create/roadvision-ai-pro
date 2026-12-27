@@ -32,6 +32,30 @@ size_t rv_hud_strokes(const rv_vector_glyph_t *glyph, rv_hud_stroke_t *out, size
     return count;
 }
 
+_Static_assert(RV_URGENT_FLASH_HZ >= 3 && RV_URGENT_FLASH_HZ <= 4, "urgent flash rate");
+bool rv_urgent_flash_on(uint64_t now_us) {
+    return ((now_us % UINT64_C(1000000)) * (2u * RV_URGENT_FLASH_HZ) / 1000000u) % 2u == 0;
+}
+
+/* Pulse only an accent. The primary direction remains legible at every phase. */
+size_t rv_frame_strokes(const rv_hud_frame_t *frame, unsigned index,
+                        rv_hud_stroke_t *out, size_t capacity) {
+    if (!frame || index >= frame->count || index >= RV_MAX_THREATS + 1) return 0;
+    const rv_vector_glyph_t *glyph = &frame->glyphs[index];
+    size_t count = rv_hud_strokes(glyph, out, capacity);
+    if (count == 2 && capacity >= 4 && glyph->kind == RV_CHEVRON &&
+        frame->accent[index] && fabs(glyph->x_deg) == 8.0 && glyph->y_deg == 0) {
+        const double dx = glyph->x_deg < 0 ? -.32 : .32;
+        for (unsigned j = 0; j < 2; ++j) {
+            out[2+j] = out[j];
+            out[2+j].x0 += dx;
+            out[2+j].x1 += dx;
+        }
+        count = 4;
+    }
+    return count;
+}
+
 /* Glyph templates have at most a one-degree radius in angular coordinates. */
 bool rv_hud_place(rv_hud_frame_t *frame, rv_glyph_t kind, double x_deg, double y_deg) {
     const double radius = hypot(x_deg, y_deg);
@@ -116,8 +140,13 @@ void rv_render_task(rv_glasses_t *glasses, uint64_t now_us) {
             if (threat->kind == RV_FCW && glasses->chime == RV_SILENT)
                 glasses->chime = signed_az < 0 ? RV_CHIME_LEFT :
                     signed_az > 0 ? RV_CHIME_RIGHT : RV_CHIME_CENTER;
-            if (draw) rv_hud_place(&glasses->frame, (rv_glyph_t)threat->kind,
-                                   signed_az < 0 ? -8 : 8, 0);
+            if (draw && rv_hud_place(&glasses->frame, (rv_glyph_t)threat->kind,
+                                     signed_az < 0 ? -8 : 8, 0)) {
+                glasses->frame.accent[glasses->frame.count-1] =
+                    threat->kind == RV_FCW &&
+                    rv_get_le(threat->ttc_ms_le, 2) <= RV_URGENT_TTC_MS &&
+                    rv_urgent_flash_on(now_us);
+            }
         }
     }
     if (glasses->frame.count) glasses->frame.green_nits = nits;

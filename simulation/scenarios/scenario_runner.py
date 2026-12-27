@@ -2,6 +2,7 @@
 import hashlib
 from dataclasses import asdict, dataclass
 from itertools import product
+from math import isfinite, sqrt
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +33,29 @@ class ScenarioResult:
     actual: Observation
     advisory: str | None
     evidence_type: str = SIL
+
+
+def hydroplaning_speed_kmh(tire_psi: float) -> float:
+    """RoadVision's deliberately early SIL trigger in km/h, independent of lift."""
+    if not isfinite(tire_psi) or tire_psi <= 0:
+        raise ValueError("positive finite tire pressure required")
+    return 10.35 * sqrt(tire_psi)
+
+
+def nasa_reference_kmh(tire_psi: float) -> float:
+    """TN D-2056, eq. (5), statute mph to km/h under the stated test assumptions."""
+    if not isfinite(tire_psi) or tire_psi <= 0:
+        raise ValueError("positive finite tire pressure required")
+    return 10.35 * sqrt(tire_psi) * 1.609344
+
+
+def braking_friction(case: dict[str, Any], speed: float, *, heavy_rain: bool = False) -> float:
+    if not isfinite(speed) or speed < 0:
+        raise ValueError("nonnegative finite speed required")
+    if not (case.get("wet") or heavy_rain):
+        return 0.70
+    # Analytical sensitivity only. Keep the ODD range inhibit above 150 m.
+    return 0.32 if speed >= hydroplaning_speed_kmh(float(case.get("tire_psi", 32))) else 0.35
 
 
 def transitions() -> tuple[tuple[State, State], ...]:
@@ -66,7 +90,11 @@ def prepare(case: dict[str, Any], mode: str, hz: int
                                      15 if detection == "swap" and k == 2 else 2,
                                      in_ego_path=in_path or detection == "single_false_track")
         tracker.step(k * tracker.period_us, (measurement,) if seen else ())
-    alerts = tracker.alerts(speed, friction=0.35 if case.get("wet") else 0.70)
+    friction = braking_friction(case, speed)
+    risk = friction == 0.32
+    if "hydroplaning_risk" in case and case["hydroplaning_risk"] is not risk:
+        raise ValueError("hydroplaning tag does not match pressure and speed")
+    alerts = tracker.alerts(speed, friction=friction)
     kind: Kind | None = Kind.FCW if alerts else None
     if case["label"] == "pothole":
         kind = Kind.POTHOLE if alert_allowed(
@@ -83,9 +111,18 @@ def prepare(case: dict[str, Any], mode: str, hz: int
                 ota="incompatible" if fault == "incompatible" else "none",
                 delay_us={"link_loss": 150001, "camera_timeout": 1}.get(str(fault), 0),
                 capture_age_us=150000 if fault == "camera_timeout" else 0)
-    truth = {"in_path": in_path, "range_m": distance, "speed_kmh": speed,
+    truth = {"hydroplaning_risk": risk, "friction": friction, "in_path": in_path, "range_m": distance, "speed_kmh": speed,
              "target_present": detection != "single_false_track",
              "class": case["label"], "condition": case["condition"]}
+    if case.get("wet"):
+        psi = float(case.get("tire_psi", 32))
+        reference = nasa_reference_kmh(psi)
+        if "nasa_reference_exceeded" in case and case["nasa_reference_exceeded"] is not (
+            speed >= reference
+        ):
+            raise ValueError("inconsistent NASA reference, verify speed units")
+        truth.update(early_trigger_kmh=hydroplaning_speed_kmh(psi),
+                     nasa_reference_kmh=reference, nasa_reference_exceeded=speed >= reference)
     return row, truth, tracker.advisory
 
 

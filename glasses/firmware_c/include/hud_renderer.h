@@ -11,7 +11,12 @@ typedef enum { RV_SILENT, RV_CHIME_LEFT, RV_CHIME_RIGHT, RV_CHIME_CENTER } rv_ch
 typedef struct { rv_glyph_t kind; double x_deg; double y_deg; } rv_vector_glyph_t;
 typedef struct { double x0, y0, x1, y1; } rv_hud_stroke_t;
 
+#define RV_URGENT_FLASH_HZ 4u
+#define RV_HUD_EMITTER_NM 525u
+#define RV_URGENT_TTC_MS 2000u
+bool rv_urgent_flash_on(uint64_t now_us);
 typedef struct {
+    bool accent[RV_MAX_THREATS + 1];
     rv_vector_glyph_t glyphs[RV_MAX_THREATS + 1];
     unsigned count;
     double green_nits;
@@ -50,6 +55,8 @@ typedef struct {
 
 bool rv_hud_place(rv_hud_frame_t *frame, rv_glyph_t kind, double x_deg, double y_deg);
 size_t rv_hud_strokes(const rv_vector_glyph_t *glyph, rv_hud_stroke_t *out, size_t capacity);
+size_t rv_frame_strokes(const rv_hud_frame_t *frame, unsigned index,
+                        rv_hud_stroke_t *out, size_t capacity);
 const char *rv_hud_label(rv_glyph_t glyph);
 void rv_supervise(rv_glasses_t *g, uint64_t now, rv_safety_inputs_t inputs);
 void rv_render_task(rv_glasses_t *g, uint64_t now);

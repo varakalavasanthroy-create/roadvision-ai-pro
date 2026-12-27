@@ -21,7 +21,8 @@ UNIT = Unit("SIL-01", "mock-C", digest({"reference": 1}), "v2",
 POWER = electrical.Reading(UNIT.serial, True, .5625, 38, 9, 32, True, True, True)
 LIGHT = optics.Reading(True, 85, 3, .8, .6, .6, .6, 5, 15, 1500, 0, 100, 15098, 1)
 RF = rf.Reading(0, 0, .5, -.5, True, "SUV", "FRP", True, True,
-                77, 4, 50, 55, -30, "IN", 5180, 20, False)
+                77, 4, 50, 55, -30, "IN", 5180, 20, False,
+                1, 1, "average", "peak", True, False, True)
 
 
 def local_openssl() -> str:
@@ -113,6 +114,9 @@ def test_eol2_reject(change: dict[str, Any]) -> None:
     {"observed_yaw": .501}, {"observed_pitch": -.501}, {"survey_valid": False},
     {"keyed": False}, {"retained": False}, {"material": "unknown"}, {"vehicle": "unknown"},
     {"start_ghz": 76.99}, {"start_ghz": 77.01}, {"bandwidth_ghz": 4.01},
+    {"average_rbw_mhz": 0.1}, {"peak_rbw_mhz": 2}, {"peak_integrated": True},
+    {"average_integrated": False}, {"full_band_sweep": False},
+    {"average_detector": "peak"}, {"peak_detector": "average"},
     {"average_dbm": 50.01}, {"peak_dbm": 55.01}, {"unwanted_dbm_mhz": -29.99},
     {"country": "other"}, {"dfs_enabled": True}, {"width_mhz": 40},
     {"center_mhz": 5260}, {"center_mhz": 5720}, {"center_mhz": 5915},

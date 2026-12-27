@@ -6,6 +6,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from pod.mount import Mount
+from pod.silicon import BASELINES
 from sim.physics.atmosphere import nonnegative
 
 Matrix = NDArray[np.float64]
@@ -35,27 +36,95 @@ def _yaw(rotation: Matrix) -> float:
     return degrees(atan2(float(rotation[1, 0]), float(rotation[0, 0])))
 
 
+def clocked_rate_hz(clock_khz: float) -> float:
+    """DS-002 §12.5. Nominal register rates assume a 32 kHz reference."""
+    cfg = BASELINES["icm42688p"]
+    lo, hi = cfg["clkin_range_khz"]
+    if not isfinite(clock_khz) or not lo <= clock_khz <= hi:
+        raise ValueError("clock outside DS-002 input range")
+    return float(cfg["odr_hz"] * clock_khz / cfg["clkin_nominal_khz"])
+
+
+def retime_imu(times_s: Matrix, samples: Matrix, grid_s: Matrix) -> Matrix:
+    """Replay band-limited captures onto the common D6 clock without extrapolation.
+
+    Inputs must already use the same verified clock mapping. Each device must
+    cover the requested grid. A gap invalidates the batch, never forward-fill.
+    """
+    nominal = 1.0 / clocked_rate_hz(BASELINES["icm42688p"]["ext_rtc_clk_khz"])
+    if (
+        times_s.ndim != 1
+        or times_s.size < 2
+        or grid_s.ndim != 1
+        or not grid_s.size
+        or samples.ndim != 2
+        or samples.shape[0] != times_s.size
+        or samples.shape[1] != 6
+        or any(not np.all(np.isfinite(x)) for x in (times_s, samples, grid_s))
+        or not np.allclose(np.diff(times_s), nominal, rtol=0, atol=0.0001)
+        or not np.allclose(np.diff(grid_s), 1 / BASELINES["icm42688p"]["odr_hz"], rtol=0, atol=1e-8)
+        or grid_s[0] < times_s[0]
+        or grid_s[-1] > times_s[-1]
+    ):
+        raise ValueError("invalid IMU timebase or missing sample")
+    return np.column_stack([np.interp(grid_s, times_s, axis) for axis in samples.T])
+
+
+def imu_covariances(delta_c: float = 0.005) -> tuple[Matrix, Matrix]:
+    """Per IMU. Bias Q in (deg/s)^2 and measurement R for gyro then acceleration.
+
+    One-sided white density and ideal ODR/2 bandwidth. Treat the specified
+    temperature sensitivity times a chosen per-step excursion as a bias sigma
+    for this sensitivity run only. Accelerometers do not observe absolute yaw.
+    """
+    if not isfinite(delta_c) or delta_c < 0:
+        raise ValueError("invalid temperature increment")
+    cfg = BASELINES["icm42688p"]
+    gyro = cfg["gyro_noise_mdps_rt_hz"] / 1000
+    xy = cfg["accel_noise_xy_ug_rt_hz"] * 9.80665e-6
+    z = cfg["accel_noise_z_ug_rt_hz"] * 9.80665e-6
+    r = np.diag(np.square([gyro, gyro, gyro, xy, xy, z]) * cfg["odr_hz"] / 2)
+    q = _identity() * (cfg["gyro_offset_temp_stability_mdps_c"] * delta_c / 1000) ** 2
+    return q, r
+
+
 @dataclass
 class DualImu:
     world_vehicle: Matrix = field(default_factory=_identity)
     world_glasses: Matrix = field(default_factory=_identity)
     vehicle_bias: Matrix = field(default_factory=_zero)
     glasses_bias: Matrix = field(default_factory=_zero)
+    bias_cov: Matrix = field(default_factory=_identity)
 
-    def update(self, vehicle_dps: Matrix, glasses_dps: Matrix, dt_s: float, *,
-               verified_stationary: bool = False) -> tuple[float, float]:
+    def update(
+        self,
+        vehicle_dps: Matrix,
+        glasses_dps: Matrix,
+        dt_s: float,
+        *,
+        verified_stationary: bool = False,
+    ) -> tuple[float, float]:
         if not 0 < dt_s <= 0.05 or any(
             sample.shape != (3,) or not np.isfinite(sample).all()
             for sample in (vehicle_dps, glasses_dps)
         ):
             raise ValueError("invalid synchronized gyro sample")
+        # Identical per-device covariance recursion, independent bias states.
+        # A 1 C/s sensitivity input gives 0.005 C per nominal 200 Hz sample.
+        q, r = imu_covariances(dt_s)
+        self.bias_cov += q
         if verified_stationary:
-            weight = min(1.0, dt_s / 2)
-            self.vehicle_bias += weight * (vehicle_dps - self.vehicle_bias)
-            self.glasses_bias += weight * (glasses_dps - self.glasses_bias)
+            gain = np.linalg.solve(self.bias_cov + r[:3, :3], self.bias_cov).T
+            self.vehicle_bias += gain @ (vehicle_dps - self.vehicle_bias)
+            self.glasses_bias += gain @ (glasses_dps - self.glasses_bias)
+            self.bias_cov = (_identity() - gain) @ self.bias_cov
         scale = radians(dt_s)
-        self.world_vehicle = _rotation((vehicle_dps - self.vehicle_bias) * scale) @ self.world_vehicle
-        self.world_glasses = _rotation((glasses_dps - self.glasses_bias) * scale) @ self.world_glasses
+        self.world_vehicle = (
+            _rotation((vehicle_dps - self.vehicle_bias) * scale) @ self.world_vehicle
+        )
+        self.world_glasses = (
+            _rotation((glasses_dps - self.glasses_bias) * scale) @ self.world_glasses
+        )
         # World->glasses = vehicle->glasses @ world->vehicle.
         vehicle_glasses = self.world_glasses @ self.world_vehicle.T
         return _yaw(self.world_vehicle), _yaw(vehicle_glasses)

@@ -1,0 +1,286 @@
+{
+  "namespace": "RUN8_LOCAL",
+  "expected": 36,
+  "available": 36,
+  "missing": 0,
+  "optional_expected": 3,
+  "optional_available": 3,
+  "total_available": 39,
+  "documents": [
+    {
+      "id": "PAPER-001",
+      "path": "research/corpus/pdfs/papers/applsci-09-02843.pdf",
+      "sha256": "51ccb23f44d7909b7d7020c537d1c127504e580d955fc2b056660cc9c5183c73",
+      "bytes": 2161495,
+      "status": "PRESENT"
+    },
+    {
+      "id": "PAPER-002",
+      "path": "research/corpus/pdfs/papers/atmosphere-11-00596-v3.pdf",
+      "sha256": "e78c698eb883eada37778e07bed7cd27a463e811ecdf20ce882ab40f434c246e",
+      "bytes": 3514408,
+      "status": "PRESENT"
+    },
+    {
+      "id": "PAPER-003",
+      "path": "research/corpus/pdfs/papers/Seeing_Through_Fog_Without_Seeing_Fog_Deep_Multimodal_Sensor_Fusion_in_Unseen_Adverse_Weather.pdf",
+      "sha256": "2812bd4929f7e979955fda44ea6cf9d6a4a7f9bdb1540276bcee044cfdba45e8",
+      "bytes": 1166105,
+      "status": "PRESENT"
+    },
+    {
+      "id": "PAPER-004",
+      "path": "research/corpus/pdfs/papers/eoi190051supp1_prod.pdf",
+      "sha256": "a66ef1e910ffdd1279d9da122bc9f737574aa93a62a4d6707881a414eef85911",
+      "bytes": 248021,
+      "status": "PRESENT"
+    },
+    {
+      "id": "PAPER-005",
+      "path": "research/corpus/pdfs/papers/2410.04928v1.pdf",
+      "sha256": "cf5d6e89f3d912748fe6aebaaca45d4a529a0b49556222ee36ebcbb35d968a26",
+      "bytes": 1406671,
+      "status": "PRESENT"
+    },
+    {
+      "id": "PAPER-006",
+      "path": "research/corpus/pdfs/papers/jimaging-08-00306.pdf",
+      "sha256": "04335e1992a5ade0fba90772fde6da21755d9491d5fec88fe837c592aeb9dd4f",
+      "bytes": 10632967,
+      "status": "PRESENT"
+    },
+    {
+      "id": "PAPER-008",
+      "path": "research/corpus/pdfs/papers/sensors-20-01446.pdf",
+      "sha256": "ede2c22da1c4a0bf5cc24651b353da392ff4f78023f77b6bda4f4d0df06dbeb5",
+      "bytes": 9320979,
+      "status": "PRESENT"
+    },
+    {
+      "id": "PAPER-009",
+      "path": "research/corpus/pdfs/papers/electronics-12-01684.pdf",
+      "sha256": "bb4b2504769b0cd45b15e75b82254d8be7f0aa18438c1506dc1cd8aa47553f07",
+      "bytes": 511002,
+      "status": "PRESENT"
+    },
+    {
+      "id": "PAPER-010",
+      "path": "research/corpus/pdfs/papers/tr_104096v010101p.pdf",
+      "sha256": "d30a7759b1cd809e7662f0701a89f64dd7c76ba394f219d6c2c3f1a752e8cacb",
+      "bytes": 871607,
+      "status": "PRESENT"
+    },
+    {
+      "id": "PAPER-011",
+      "path": "research/corpus/pdfs/papers/coatings-11-00116-v3.pdf",
+      "sha256": "76a8b6f41a8112930778130011881e804d578665db3019be8b58e7beb5a6f5e2",
+      "bytes": 5615293,
+      "status": "PRESENT"
+    },
+    {
+      "id": "PAPER-012",
+      "path": "research/corpus/pdfs/papers/19640000612.pdf",
+      "sha256": "ac4dad29733bc6203654c27f74e7cd3dfa6066482190cb473b50df0d710ad92d",
+      "bytes": 1966077,
+      "status": "PRESENT"
+    },
+    {
+      "id": "PAPER-013",
+      "path": "research/corpus/pdfs/papers/2412.00831v1.pdf",
+      "sha256": "4cccb896756a9818a9a1afbca2d43d3c10fd9fcf06923f9512ad04553715a9c9",
+      "bytes": 786405,
+      "status": "PRESENT"
+    },
+    {
+      "id": "PAPER-014",
+      "path": "research/corpus/pdfs/papers/Meyer2022A.pdf",
+      "sha256": "2ac96452b142f7dce74f33b2c4ab4d9d6ed7475e966602037e0aa841a042ce17",
+      "bytes": 1115034,
+      "status": "PRESENT"
+    },
+    {
+      "id": "PAPER-015",
+      "path": "research/corpus/pdfs/papers/2406.09414v2.pdf",
+      "sha256": "b156a023aa9a5e33bda60489962af809a67e748797d4357c790d063739fed2d7",
+      "bytes": 47749421,
+      "status": "PRESENT"
+    },
+    {
+      "id": "PAPER-016",
+      "path": "research/corpus/pdfs/papers/2104.13395v5.pdf",
+      "sha256": "2925fa4d127784f0500cb0c579409dd860097f16a0da22c02ebca8764bcdb5bc",
+      "bytes": 19151448,
+      "status": "PRESENT"
+    },
+    {
+      "id": "PAPER-018",
+      "path": "research/corpus/pdfs/papers/2209.08716v2.pdf",
+      "sha256": "11f6b291c5bd47a714a8cd57fa25f1c2f4384360b0bfb2f0549c7be546a13492",
+      "bytes": 2965799,
+      "status": "PRESENT"
+    },
+    {
+      "id": "PAPER-019",
+      "path": "research/corpus/pdfs/papers/2602.12877v1.pdf",
+      "sha256": "01b6ad413c4da6ffe8a0a6b66882997c97b0adf339ebe75e89d73eade76456d0",
+      "bytes": 22411103,
+      "status": "PRESENT"
+    },
+    {
+      "id": "PAPER-020",
+      "path": "research/corpus/pdfs/papers/Chen_Unpaired_Image_Deraining_Using_Reward-Guided_Self-Reinforcement_Strategy_CVPR_2026_paper.pdf",
+      "sha256": "11737574283c7b6a6408d0a34da3bc19a608f7a1c3bc3a0a8eeeae0b6c290bec",
+      "bytes": 17707408,
+      "status": "PRESENT"
+    },
+    {
+      "id": "PAPER-021",
+      "path": "research/corpus/pdfs/papers/812360_humanfactorsdesignguidance.pdf",
+      "sha256": "4dc1a7fd5175e09c4419991fcd0ec6f937f6e43363e472d166f8a7ad0082e491",
+      "bytes": 6594364,
+      "status": "PRESENT"
+    },
+    {
+      "id": "REG-001",
+      "path": "research/corpus/pdfs/regulatory/GSR_468E_77_81GHz_Radar_2026.pdf",
+      "sha256": "1a2efdf45066449759ce9cf936fc9888e46bee7e32400630e0ecb127b1b8a44d",
+      "bytes": 741661,
+      "status": "PRESENT"
+    },
+    {
+      "id": "REG-002",
+      "path": "research/corpus/pdfs/regulatory/GSR_47E_Lower_6GHz_2026.pdf",
+      "sha256": "2209230f8c4414896e9b8ac0206b7dc630a785bd7bab3603bae9f4ae4b42c443",
+      "bytes": 749771,
+      "status": "PRESENT"
+    },
+    {
+      "id": "REG-003",
+      "path": "research/corpus/pdfs/regulatory/Guidance_on_product_categories_under_Compulsory_Registration_Scheme_(CRS).pdf",
+      "sha256": "85c72fd7c8fc0647b7e55b6f117abb53819c88f3cbe5ba8b74693da5766ad45a",
+      "bytes": 347244,
+      "status": "PRESENT"
+    },
+    {
+      "id": "REG-004",
+      "path": "research/corpus/pdfs/regulatory/MoRTH_Road_Accidents_India_2024.pdf",
+      "sha256": "b45b0e4d8e14a8d4653790f9080a01b9b95b79008359ba93dc12497064be69b2",
+      "bytes": 21376701,
+      "status": "PRESENT"
+    },
+    {
+      "id": "REG-006",
+      "path": "research/corpus/pdfs/regulatory/ICAT_Manesar_Testing_Facilities.pdf",
+      "sha256": "1e6c7381e6ec571d596b19f6e73619d951c9daf470dee84495d764018a89f999",
+      "bytes": 4937370,
+      "status": "PRESENT"
+    },
+    {
+      "id": "REG-007",
+      "path": "research/corpus/pdfs/regulatory/Scenarios-Towards-Viksit-Bharat-and-Net-Zero-Sectoral-Insights-Transport.pdf",
+      "sha256": "b2865d6b3046c381dcc420b71a0f56782f057962c7c2d5658da620471d9184ae",
+      "bytes": 3444923,
+      "status": "PRESENT"
+    },
+    {
+      "id": "REG-008",
+      "path": "research/corpus/pdfs/regulatory/Startup-Schemes-Playbook-June-2026.pdf",
+      "sha256": "26740889858fa7b14d271329703065f8f7d2a980697d0eafd99fc42dbe529c80",
+      "bytes": 6101738,
+      "status": "PRESENT"
+    },
+    {
+      "id": "DS-001",
+      "path": "research/corpus/pdfs/datasheets/awr2944.pdf",
+      "sha256": "2c99cc339bc4327b414e108784d85ec6624f8dcf3a9fbf57d2f3c37d21a158d4",
+      "bytes": 2507073,
+      "status": "PRESENT"
+    },
+    {
+      "id": "DS-002",
+      "path": "research/corpus/pdfs/datasheets/ds-000347-icm-42688-p-v1.6.pdf",
+      "sha256": "5710af9388adbb311557e99203e5834e17fb0b6e16baf9c09a8bce18b2ce1b9c",
+      "bytes": 1829798,
+      "status": "PRESENT"
+    },
+    {
+      "id": "DS-003",
+      "path": "research/corpus/pdfs/datasheets/MAX-M10S_DataSheet_UBX-20035208.pdf",
+      "sha256": "e36d9c8585809c0dc486804d2634c66cd1888ad71af0f28ce0b830ffa8df6bec",
+      "bytes": 3259178,
+      "status": "PRESENT"
+    },
+    {
+      "id": "DS-004",
+      "path": "research/corpus/pdfs/datasheets/iwr6843.pdf",
+      "sha256": "49801e90d813ff2e7f31a4c2fce777894070e3abbae694705dc24e14ff007918",
+      "bytes": 2356851,
+      "status": "PRESENT"
+    },
+    {
+      "id": "DS-005",
+      "path": "research/corpus/pdfs/datasheets/infineon-bgt60tr13c-datasheet-en.pdf",
+      "sha256": "73ca26134fae1bf734e029404526d919d0e31ab025fc656761fe214020ddee0e",
+      "bytes": 2274363,
+      "status": "PRESENT"
+    },
+    {
+      "id": "DS-006",
+      "path": "research/corpus/pdfs/datasheets/flir-boson-datasheet.pdf",
+      "sha256": "e4c5ed9bc017325f8b07c5158a8239df1e8778f5e1ca91c69b8f4e47ef610243",
+      "bytes": 450343,
+      "status": "PRESENT"
+    },
+    {
+      "id": "DS-007",
+      "path": "research/corpus/pdfs/datasheets/Lepton3_3_5_Data_Sheet-2580086.pdf",
+      "sha256": "bf50ee0c0dc9edd3332516aa1b8aaec11ad51987e1efb6f34bc8ff52c838bdba",
+      "bytes": 499436,
+      "status": "PRESENT"
+    },
+    {
+      "id": "DS-008",
+      "path": "research/corpus/pdfs/datasheets/87-86507-1_REV_B_Snapdragon_AR1_Gen_1_Platform_Product_Brief.pdf",
+      "sha256": "6f2cd677674270f9d45a269f5ada1e35574f31e5b7066506473925122da5b9f1",
+      "bytes": 833161,
+      "status": "PRESENT"
+    },
+    {
+      "id": "DS-009",
+      "path": "research/corpus/pdfs/datasheets/Factsheet-Genio-700.pdf",
+      "sha256": "032de22d25c210798696c297444be16ce3ca266382221db55e7b02acba4b0f30",
+      "bytes": 3868175,
+      "status": "PRESENT"
+    },
+    {
+      "id": "DS-010",
+      "path": "research/corpus/pdfs/datasheets/RK3588 datasheet V1.3.pdf",
+      "sha256": "e289466d633e61196f6c05adebdaa2fb5a16fe1a20c4cdf3c6622ef7bc9584fd",
+      "bytes": 1415652,
+      "status": "PRESENT"
+    },
+    {
+      "id": "PAPER-007",
+      "path": "research/corpus/pdfs/papers/2304.07013v4.pdf",
+      "sha256": "c60329664bba63029d0444177904ced1d4a683e7488bf7835e3baed5fe1661b7",
+      "bytes": 3541449,
+      "status": "PRESENT"
+    },
+    {
+      "id": "PAPER-017",
+      "path": "research/corpus/pdfs/papers/2209.08538v1.pdf",
+      "sha256": "d413681ae6dc7c7e0bad58d60a885c64e679e5942d755e7241dcf6d319fc701c",
+      "bytes": 3003268,
+      "status": "PRESENT"
+    },
+    {
+      "id": "REG-005",
+      "path": "research/corpus/pdfs/regulatory/1755600919_Annual-Report-English-with-Cover.pdf",
+      "sha256": "59f3693bddda349aef2e87c4c344bca7d7028167e6e12d840468e8bc67624251",
+      "bytes": 19474671,
+      "status": "PRESENT"
+    }
+  ],
+  "duplicates": [],
+  "quarantine": []
+}

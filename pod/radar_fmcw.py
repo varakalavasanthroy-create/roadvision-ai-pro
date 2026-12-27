@@ -1,6 +1,10 @@
 """AWR2944 profile validation and radar health from explicit observables."""
+
 from dataclasses import dataclass
 
+import numpy as np
+
+from pod.silicon import BASELINES
 from protocol.link_transport import RegulatoryComplianceError
 from sim.physics.atmosphere import nonnegative
 from sim.physics.geometry_ssd import radar_resolution_m
@@ -18,16 +22,27 @@ class ChirpProfile:
 
     def __post_init__(self) -> None:
         try:
-            nonnegative(self.start_ghz, self.bandwidth_ghz, self.ramp_us,
-                        abs(self.average_eirp_dbm), abs(self.peak_eirp_dbm),
-                        abs(self.unwanted_dbm_mhz))
+            nonnegative(
+                self.start_ghz,
+                self.bandwidth_ghz,
+                self.ramp_us,
+                abs(self.average_eirp_dbm),
+                abs(self.peak_eirp_dbm),
+                abs(self.unwanted_dbm_mhz),
+            )
         except ValueError as exc:
             raise RegulatoryComplianceError("invalid radar profile values") from exc
-        if (self.frame_rate_hz not in (20, 40) or self.ramp_us * self.frame_rate_hz > 1e6
-                or self.start_ghz < 77 or self.start_ghz + self.bandwidth_ghz > 81
-                or not 0 < self.bandwidth_ghz <= 4 or self.ramp_us == 0
-                or not self.average_eirp_dbm <= min(50, self.peak_eirp_dbm)
-                or self.peak_eirp_dbm > 55 or self.unwanted_dbm_mhz > -30):
+        if (
+            self.frame_rate_hz not in (20, 40)
+            or self.ramp_us * self.frame_rate_hz > 1e6
+            or self.start_ghz < 77
+            or self.start_ghz + self.bandwidth_ghz > 81
+            or not 0 < self.bandwidth_ghz <= 4
+            or self.ramp_us == 0
+            or not self.average_eirp_dbm <= min(50, self.peak_eirp_dbm)
+            or self.peak_eirp_dbm > 55
+            or self.unwanted_dbm_mhz > -30
+        ):
             raise RegulatoryComplianceError("profile outside Architecture C radar mask")
 
     @property
@@ -39,6 +54,45 @@ class ChirpProfile:
         return 1000 * self.bandwidth_ghz / self.ramp_us
 
 
+def analytical_rf_screen() -> dict[str, float]:
+    """Mirror the Hann chirp in 1 MHz bins. No installed antenna measurement."""
+    cfg = BASELINES["awr2944"]
+    n = 400000
+    duration = 80e-6
+    time = np.arange(n) / 5e9
+    phase = np.pi * (cfg["bw_ghz"] * 1e9 / duration) * (time - duration / 2) ** 2
+    signal = np.exp(1j * phase) * (0.5 - 0.5 * np.cos(2 * np.pi * time / duration))
+    bins = (abs(np.fft.fftshift(np.fft.fft(signal))) ** 2).reshape(5000, -1).sum(axis=1)
+    peak = float(cfg["tx_power_dbm"] + cfg["assumed_net_gain_dbi"])
+    avg = float(peak + 10 * np.log10(np.mean(abs(signal) ** 2) * duration / 90e-6))
+    dbm = avg + 10 * np.log10(bins / bins.sum() + np.finfo(float).eps)
+    ghz = 76.5 + (np.arange(5000) + 0.5) / 1000
+    lo, hi = cfg["india_legal_band_ghz"]
+    oob = float(dbm[(ghz < lo) | (ghz > hi)].max())
+    if (
+        avg > cfg["gsr_468e_avg_eirp_dbm"]
+        or peak > cfg["gsr_468e_peak_eirp_dbm"]
+        or oob > cfg["gsr_468e_oob_dbm_mhz"]
+    ):
+        raise RegulatoryComplianceError("exceeds configured RF screen")
+    ChirpProfile(
+        start_ghz=lo,
+        bandwidth_ghz=cfg["bw_ghz"],
+        average_eirp_dbm=avg,
+        peak_eirp_dbm=peak,
+        unwanted_dbm_mhz=oob,
+    )
+    return dict(
+        peak_dbm=peak,
+        avg_dbm=avg,
+        worst_unwanted_dbm_per_mhz=oob,
+        noise_floor_dbm=float(
+            -174 + cfg["rx_noise_figure_db"] + 10 * np.log10(cfg["if_max_mhz"] * 1e6)
+        ),
+        sideband_dbc=float(cfg["phase_noise_1mhz_dbc_hz"] + 30),
+    )
+
+
 @dataclass(frozen=True)
 class RadarHealth:
     wet_radome: bool
@@ -46,8 +100,9 @@ class RadarHealth:
     wet_antenna_attenuation_db: float
 
 
-def radar_health(reference_db: float, current_db: float, wet: bool,
-                 calibrated_reference_valid: bool = True) -> RadarHealth:
+def radar_health(
+    reference_db: float, current_db: float, wet: bool, calibrated_reference_valid: bool = True
+) -> RadarHealth:
     nonnegative(abs(reference_db), abs(current_db))
     drop_db = max(0.0, reference_db - current_db)
     waa = drop_db if wet else 0.0

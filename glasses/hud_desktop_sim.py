@@ -1,4 +1,5 @@
 """Desktop mirror of firmware policy, plus synthetic SOS and head-nod events."""
+
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
@@ -8,6 +9,31 @@ from typing import Any
 
 from protocol.hazard_packet import Kind, State
 from protocol.link_transport import Receiver
+
+
+def urgent_accent(now_us: int, ttc_ms: int) -> bool:
+    """Four pulses per second, only on urgent collision chevrons."""
+    if now_us < 0 or ttc_ms < 0:
+        raise ValueError("invalid clock or TTC")
+    return ttc_ms <= 2000 and (now_us // 125_000) % 2 == 0
+
+
+def optical_screen(
+    transmission: tuple[float, float, float], emitter_nm: int, pupil_mm: float, nits: float
+) -> float:
+    """Return differential transmission for a neutral, three-band SIL fixture."""
+    if (
+        emitter_nm != 525
+        or not 2.5 <= pupil_mm <= 4
+        or not 5 <= nits <= 15
+        or len(transmission) != 3
+        or not all(0.85 <= t <= 1 for t in transmission)
+    ):
+        raise ValueError("outside optical screen")
+    bias = max(transmission) - min(transmission)
+    if bias:
+        raise ValueError("non-neutral transmission")
+    return bias
 
 
 @dataclass(frozen=True)

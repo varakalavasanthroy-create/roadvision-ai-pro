@@ -13,3 +13,9 @@ sleeve_thickness_m: 0.0006
 contact_area_m2: 0.0015
 air_conductance_w_k: 0.555555555555556
 source_volume_m3: 0.0000042
+# PAPER-008 pp. 1–2, 13–15. These are comparative temperature rises, not absolute temperatures.
+literature:
+  low_temp_burn_floor_c: 43.0
+  dual_temple_split_reduction_pct: 51.4
+  distal_source_placement_reduction_pct: 11.1
+  high_k_spreader_plus_low_k_temple_reduction_pct: 65.3

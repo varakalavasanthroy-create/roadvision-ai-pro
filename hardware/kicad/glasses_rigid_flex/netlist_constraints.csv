@@ -16,3 +16,4 @@ LED_ENABLE,Q1|U4,,verify domain and fanout,rigid-flex rigid islands / avoid vias
 THERM_L,Q1|U5,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
 THERM_R,Q1|U6,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
 ANT_RF,U9|AE1,50,F.Cu microstrip continuous ground keepout,rigid-flex rigid islands / avoid vias in bends
+IMU_CLKIN_32K,U2|U8,,32.768 kHz external RTC reference - D6 brow IMU - DS-002 pp.20/58/94 pin 9 CLKIN mux 10 - retime 204.8 Hz to D6 200 Hz,rigid-flex rigid islands / avoid vias in bends

@@ -12,14 +12,15 @@ cases:
   - {id: defect, label: pothole, condition: shadowed, speed: 40, range_m: 12, fault: brownout, risks: [H-01, RV-03]}
   - {id: truck, label: stalled_truck, condition: missing_rear_lights, fault: dual_loss, risks: [H-03, RV-07]}
   - {id: pedestrian, label: pedestrian, condition: partial_occlusion, fault: hot, risks: [H-05, RV-01]}
+# hydroplaning_risk triggers conservative SIL braking. The NASA reference uses statute mph.
 compound:
-  - {id: wet_glare, label: stalled_truck, condition: spray, film_db: 9, glare_k: 6000, expected: CRITICAL_FAULT, cue: none}
+  - {id: wet_glare, tire_psi: 32, nasa_reference_exceeded: false, hydroplaning_risk: true, label: stalled_truck, condition: spray, wet: true, film_db: 9, glare_k: 6000, expected: CRITICAL_FAULT, cue: none}
   - {id: night_cattle, label: cattle_dog, condition: night, glare_k: 6000, unlit: true, expected: VISION_DEGRADED, cue: FCW}
-  - {id: monsoon, label: speed_breaker, condition: rain, spray: true, markings: missing, expected: VISION_DEGRADED, cue: none}
+  - {id: monsoon, tire_psi: 32, nasa_reference_exceeded: false, hydroplaning_risk: true, label: speed_breaker, condition: rain, wet: true, spray: true, markings: missing, expected: VISION_DEGRADED, cue: none}
   - {id: adjacent, label: two_three_wheeler, condition: mixed_traffic, yaw: 2, in_path: false, expected: CRITICAL_FAULT, cue: none}
-  - {id: wet80, label: tractor_trolley, condition: unlit_rear, wet: true, speed: 80, range_m: 120, expected: NOMINAL_FUSION, cue: FCW}
-  - {id: wet100, label: stalled_truck, condition: spray, wet: true, speed: 100, range_m: 120, expected: NOMINAL_FUSION, cue: none, advisory: ODD_SPEED_EXCEEDS_ACTIONABLE_RANGE}
-  - {id: flooded, label: pothole, condition: waterlogged, speed: 40, range_m: 12, wet: true, spray: true, expected: VISION_DEGRADED, cue: none}
+  - {id: wet80, tire_psi: 32, nasa_reference_exceeded: false, hydroplaning_risk: true, label: tractor_trolley, condition: unlit_rear, wet: true, speed: 80, range_m: 120, expected: NOMINAL_FUSION, cue: FCW}
+  - {id: wet100, tire_psi: 32, nasa_reference_exceeded: true, hydroplaning_risk: true, label: stalled_truck, condition: spray, wet: true, speed: 100, range_m: 120, expected: NOMINAL_FUSION, cue: none, advisory: ODD_SPEED_EXCEEDS_ACTIONABLE_RANGE}
+  - {id: flooded, tire_psi: 32, nasa_reference_exceeded: false, hydroplaning_risk: false, label: pothole, condition: waterlogged, speed: 40, range_m: 12, wet: true, spray: true, expected: VISION_DEGRADED, cue: none}
   - {id: occluded, label: pedestrian, condition: emergent, detection: missed, expected: NOMINAL_FUSION, cue: none}
   - {id: reflection, label: temp_barrier, condition: reflective_clutter, detection: single_false_track, in_path: false, expected: NOMINAL_FUSION, cue: none}
   - {id: identity_swap, label: two_three_wheeler, condition: wrong_way, detection: swap, expected: NOMINAL_FUSION, cue: none}

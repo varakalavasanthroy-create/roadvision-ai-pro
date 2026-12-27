@@ -7,3 +7,15 @@
   (condition "A.NetClass == 'DIFF100'")
   (constraint track_width (min 0.14mm) (opt 0.15mm) (max 0.16mm))
   (constraint diff_pair_gap (min 0.17mm) (opt 0.18mm) (max 0.19mm)))
+# DS-001 p.90 U2 ball pitch is 0.65 mm. These are provisional DFM assumptions.
+# Apply only within the pad field of U2. Do not override controlled-impedance pairs.
+(rule "U2 0.65 mm pitch BGA escape clearance"
+  (condition "A.Type == 'Pad' && A.Parent == 'U2'")
+  (constraint clearance (min 0.10mm)))
+(rule "U2 0.65 mm pitch via envelope"
+  (condition "A.Type == 'Via' && A.intersectsCourtyard('U2')")
+  (constraint via_diameter (max 0.35mm))
+  (constraint hole_size (max 0.20mm)))
+(rule "U2 0.65 mm pitch digital escape"
+  (condition "A.Type == 'Track' && A.intersectsCourtyard('U2') && A.NetClass == 'Default'")
+  (constraint track_width (min 0.10mm) (max 0.15mm)))

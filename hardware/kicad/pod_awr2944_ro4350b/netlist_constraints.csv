@@ -4,7 +4,7 @@ GND,J1|D1|U1|U2|AE1|U3|U4|J2|U5|U6|U7|AE2,,verify domain and fanout,RO4350B L1 /
 CAN_NC,J1,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
 SHIELD,J1|D1,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
 VPROT,D1|U1,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
-V3V3,U1|U2|U3|J2|U5|U6|U7,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
+V3V3,U1|U3|J2|U5|U6|U7,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
 V5,U1|U4,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
 RF_77G,U2|AE1,50,F.Cu microstrip continuous ground keepout,RO4350B L1 / GND L2 / power L3 / signal L4
 RADAR_SPI,U2|U4,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
@@ -12,8 +12,23 @@ CSI2_P,U3|U4,100,diff pair skew <=0.15mm,RO4350B L1 / GND L2 / power L3 / signal
 CSI2_N,U3|U4,100,diff pair skew <=0.15mm,RO4350B L1 / GND L2 / power L3 / signal L4
 PCIE_P,U4|J2,100,diff pair skew <=0.15mm,RO4350B L1 / GND L2 / power L3 / signal L4
 PCIE_N,U4|J2,100,diff pair skew <=0.15mm,RO4350B L1 / GND L2 / power L3 / signal L4
-PPS,U4|U6,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
+PPS,U4|R_PPS_1K,,1 kOhm series to capture input - no bypass,RO4350B L1 / GND L2 / power L3 / signal L4
 IMU_SPI,U4|U5,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
 RADIO,U4|U7,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
 GNSS_RF,U6|AE2,50,F.Cu microstrip continuous ground keepout,RO4350B L1 / GND L2 / power L3 / signal L4
 ANT_RF,U7|AE2,50,F.Cu microstrip continuous ground keepout,RO4350B L1 / GND L2 / power L3 / signal L4
+TIMEPULSE_RAW,U6|R_PPS_1K,,MAX-M10S pin 4 TIMEPULSE via external 1 kOhm project isolation - pin 18 SAFEBOOT_N internally coupled by 1 kOhm per DS-003 p.9 - verify loading,RO4350B L1 / GND L2 / power L3 / signal L4
+VDD_1V2,U1|U2,,DS-001 p.35 1.2 V 0.65 mm pitch BGA breakout - verify fanout via clearance and local decoupling,RO4350B L1 / GND L2 / power L3 / signal L4
+VDD_SRAM_1V2,U1|U2,,DS-001 p.35 1.2 V 0.65 mm pitch BGA breakout - verify fanout via clearance and local decoupling,RO4350B L1 / GND L2 / power L3 / signal L4
+VNWA_1V2,U1|U2,,DS-001 p.35 1.2 V 0.65 mm pitch BGA breakout - verify fanout via clearance and local decoupling,RO4350B L1 / GND L2 / power L3 / signal L4
+VIOIN_18_1V8,U1|U2,,DS-001 p.35 1.8 V 0.65 mm pitch BGA breakout - verify fanout via clearance and local decoupling,RO4350B L1 / GND L2 / power L3 / signal L4
+VDDA_18CLK_1V8,U1|U2,,DS-001 p.35 1.8 V 0.65 mm pitch BGA breakout - verify fanout via clearance and local decoupling,RO4350B L1 / GND L2 / power L3 / signal L4
+VIOIN_3V3,U1|U2,,DS-001 p.35 3.3 V 0.65 mm pitch BGA breakout - verify fanout via clearance and local decoupling,RO4350B L1 / GND L2 / power L3 / signal L4
+VDDA_10RF1_1V0,U1|U2,,DS-001 p.35 1.0 V 0.65 mm pitch BGA breakout - verify fanout via clearance and local decoupling,RO4350B L1 / GND L2 / power L3 / signal L4
+VDDA_10RF2_1V0,U1|U2,,DS-001 p.35 1.0 V 0.65 mm pitch BGA breakout - verify fanout via clearance and local decoupling,RO4350B L1 / GND L2 / power L3 / signal L4
+VDDA_18BB_1V8,U1|U2,,DS-001 p.35 1.8 V 0.65 mm pitch BGA breakout - verify fanout via clearance and local decoupling,RO4350B L1 / GND L2 / power L3 / signal L4
+VDDA_18PM_1V8,U1|U2,,DS-001 p.35 1.8 V 0.65 mm pitch BGA breakout - verify fanout via clearance and local decoupling,RO4350B L1 / GND L2 / power L3 / signal L4
+VIOIN_18CSI_1V8,U1|U2,,DS-001 p.35 1.8 V 0.65 mm pitch BGA breakout - verify fanout via clearance and local decoupling,RO4350B L1 / GND L2 / power L3 / signal L4
+VIOIN_18LVDS_1V8,U1|U2,,DS-001 p.35 1.8 V 0.65 mm pitch BGA breakout - verify fanout via clearance and local decoupling,RO4350B L1 / GND L2 / power L3 / signal L4
+VDDA_18VCO_1V8,U1|U2,,DS-001 p.35 1.8 V 0.65 mm pitch BGA breakout - verify fanout via clearance and local decoupling,RO4350B L1 / GND L2 / power L3 / signal L4
+IMU_CLKIN_32K,U4|U5,,32.768 kHz external RTC reference - D6 chassis IMU - DS-002 pp.20/58/94 pin 9 CLKIN mux 10 - retime 204.8 Hz to D6 200 Hz,RO4350B L1 / GND L2 / power L3 / signal L4

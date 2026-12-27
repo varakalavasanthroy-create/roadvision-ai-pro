@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "RV")(type "KiCad")(uri "${KIPRJMOD}/RV.kicad_sym")(options "")(descr "RoadVision interface blocks"))
+)

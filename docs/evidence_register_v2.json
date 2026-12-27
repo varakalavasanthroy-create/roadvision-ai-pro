@@ -1,0 +1,713 @@
+{
+  "namespace": "RUN8_LOCAL",
+  "discovery_register": "research/manifest/evidence_register_v2.json",
+  "coverage_report": "research/analysis/corpus_coverage_report.json",
+  "scope": "Run 8 IDs belong to the local corpus only. REGULATORY_LOCKED denotes an internal policy. All physical, approval and independent review gates remain open.",
+  "reviewed_pages": {
+    "DS-001": [
+      1,
+      32,
+      35,
+      37,
+      39,
+      41,
+      85,
+      90
+    ],
+    "PAPER-008": [
+      1,
+      2,
+      13,
+      14,
+      15
+    ],
+    "PAPER-002": [
+      1,
+      5,
+      6
+    ],
+    "REG-001": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "REG-002": [
+      7,
+      8
+    ],
+    "REG-003": [
+      1,
+      2
+    ],
+    "REG-004": [
+      28,
+      34,
+      35
+    ],
+    "REG-005": [
+      1,
+      2
+    ],
+    "DS-002": [
+      1,
+      11,
+      12,
+      18,
+      20,
+      24,
+      58,
+      59,
+      94
+    ],
+    "DS-003": [
+      4,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "DS-005": [
+      110
+    ],
+    "DS-009": [
+      1
+    ],
+    "DS-010": [
+      16
+    ],
+    "PAPER-001": [
+      15,
+      17
+    ],
+    "PAPER-003": [
+      7,
+      8
+    ],
+    "PAPER-004": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "PAPER-005": [
+      8
+    ],
+    "PAPER-006": [
+      19,
+      24,
+      25
+    ],
+    "PAPER-007": [
+      1
+    ],
+    "PAPER-009": [
+      11
+    ],
+    "PAPER-010": [
+      22,
+      23
+    ],
+    "PAPER-011": [
+      8
+    ],
+    "PAPER-012": [
+      9
+    ],
+    "PAPER-013": [
+      5,
+      10
+    ],
+    "PAPER-014": [
+      9,
+      12
+    ],
+    "PAPER-015": [
+      10,
+      16
+    ],
+    "PAPER-016": [
+      1,
+      23,
+      27
+    ],
+    "PAPER-017": [
+      1
+    ],
+    "PAPER-018": [
+      1
+    ],
+    "PAPER-019": [
+      1,
+      2
+    ],
+    "PAPER-020": [
+      1
+    ],
+    "PAPER-021": [
+      56,
+      57
+    ]
+  },
+  "source_locks": {
+    "PAPER-001": "51ccb23f44d7909b7d7020c537d1c127504e580d955fc2b056660cc9c5183c73",
+    "PAPER-002": "e78c698eb883eada37778e07bed7cd27a463e811ecdf20ce882ab40f434c246e",
+    "PAPER-003": "2812bd4929f7e979955fda44ea6cf9d6a4a7f9bdb1540276bcee044cfdba45e8",
+    "PAPER-004": "a66ef1e910ffdd1279d9da122bc9f737574aa93a62a4d6707881a414eef85911",
+    "PAPER-005": "cf5d6e89f3d912748fe6aebaaca45d4a529a0b49556222ee36ebcbb35d968a26",
+    "PAPER-006": "04335e1992a5ade0fba90772fde6da21755d9491d5fec88fe837c592aeb9dd4f",
+    "PAPER-008": "ede2c22da1c4a0bf5cc24651b353da392ff4f78023f77b6bda4f4d0df06dbeb5",
+    "PAPER-009": "bb4b2504769b0cd45b15e75b82254d8be7f0aa18438c1506dc1cd8aa47553f07",
+    "PAPER-010": "d30a7759b1cd809e7662f0701a89f64dd7c76ba394f219d6c2c3f1a752e8cacb",
+    "PAPER-011": "76a8b6f41a8112930778130011881e804d578665db3019be8b58e7beb5a6f5e2",
+    "PAPER-012": "ac4dad29733bc6203654c27f74e7cd3dfa6066482190cb473b50df0d710ad92d",
+    "PAPER-013": "4cccb896756a9818a9a1afbca2d43d3c10fd9fcf06923f9512ad04553715a9c9",
+    "PAPER-014": "2ac96452b142f7dce74f33b2c4ab4d9d6ed7475e966602037e0aa841a042ce17",
+    "PAPER-015": "b156a023aa9a5e33bda60489962af809a67e748797d4357c790d063739fed2d7",
+    "PAPER-016": "2925fa4d127784f0500cb0c579409dd860097f16a0da22c02ebca8764bcdb5bc",
+    "PAPER-018": "11f6b291c5bd47a714a8cd57fa25f1c2f4384360b0bfb2f0549c7be546a13492",
+    "PAPER-019": "01b6ad413c4da6ffe8a0a6b66882997c97b0adf339ebe75e89d73eade76456d0",
+    "PAPER-020": "11737574283c7b6a6408d0a34da3bc19a608f7a1c3bc3a0a8eeeae0b6c290bec",
+    "PAPER-021": "4dc1a7fd5175e09c4419991fcd0ec6f937f6e43363e472d166f8a7ad0082e491",
+    "REG-001": "1a2efdf45066449759ce9cf936fc9888e46bee7e32400630e0ecb127b1b8a44d",
+    "REG-002": "2209230f8c4414896e9b8ac0206b7dc630a785bd7bab3603bae9f4ae4b42c443",
+    "REG-003": "85c72fd7c8fc0647b7e55b6f117abb53819c88f3cbe5ba8b74693da5766ad45a",
+    "REG-004": "b45b0e4d8e14a8d4653790f9080a01b9b95b79008359ba93dc12497064be69b2",
+    "REG-006": "1e6c7381e6ec571d596b19f6e73619d951c9daf470dee84495d764018a89f999",
+    "REG-007": "b2865d6b3046c381dcc420b71a0f56782f057962c7c2d5658da620471d9184ae",
+    "REG-008": "26740889858fa7b14d271329703065f8f7d2a980697d0eafd99fc42dbe529c80",
+    "DS-001": "2c99cc339bc4327b414e108784d85ec6624f8dcf3a9fbf57d2f3c37d21a158d4",
+    "DS-002": "5710af9388adbb311557e99203e5834e17fb0b6e16baf9c09a8bce18b2ce1b9c",
+    "DS-003": "e36d9c8585809c0dc486804d2634c66cd1888ad71af0f28ce0b830ffa8df6bec",
+    "DS-004": "49801e90d813ff2e7f31a4c2fce777894070e3abbae694705dc24e14ff007918",
+    "DS-005": "73ca26134fae1bf734e029404526d919d0e31ab025fc656761fe214020ddee0e",
+    "DS-006": "e4c5ed9bc017325f8b07c5158a8239df1e8778f5e1ca91c69b8f4e47ef610243",
+    "DS-007": "bf50ee0c0dc9edd3332516aa1b8aaec11ad51987e1efb6f34bc8ff52c838bdba",
+    "DS-008": "6f2cd677674270f9d45a269f5ada1e35574f31e5b7066506473925122da5b9f1",
+    "DS-009": "032de22d25c210798696c297444be16ce3ca266382221db55e7b02acba4b0f30",
+    "DS-010": "e289466d633e61196f6c05adebdaa2fb5a16fe1a20c4cdf3c6622ef7bc9584fd",
+    "PAPER-007": "c60329664bba63029d0444177904ced1d4a683e7488bf7835e3baed5fe1661b7",
+    "PAPER-017": "d413681ae6dc7c7e0bad58d60a885c64e679e5942d755e7241dcf6d319fc701c",
+    "REG-005": "59f3693bddda349aef2e87c4c344bca7d7028167e6e12d840468e8bc67624251"
+  },
+  "entries": [
+    {
+      "id": "R8-CORPUS",
+      "requirements": [
+        "C-13",
+        "D3",
+        "D4"
+      ],
+      "sources": [
+        "PAPER-001",
+        "PAPER-002",
+        "PAPER-003",
+        "PAPER-004",
+        "PAPER-005",
+        "PAPER-006",
+        "PAPER-008",
+        "PAPER-009",
+        "PAPER-010",
+        "PAPER-011",
+        "PAPER-012",
+        "PAPER-013",
+        "PAPER-014",
+        "PAPER-015",
+        "PAPER-016",
+        "PAPER-018",
+        "PAPER-019",
+        "PAPER-020",
+        "PAPER-021",
+        "REG-001",
+        "REG-002",
+        "REG-003",
+        "REG-004",
+        "REG-006",
+        "REG-007",
+        "REG-008",
+        "DS-001",
+        "DS-002",
+        "DS-003",
+        "DS-004",
+        "DS-005",
+        "DS-006",
+        "DS-007",
+        "DS-008",
+        "DS-009",
+        "DS-010",
+        "PAPER-007",
+        "PAPER-017",
+        "REG-005"
+      ],
+      "scope": "Local inventory, SHA-256 and scanned-page fallback. No training rights inferred.",
+      "artifacts": [
+        "research/scripts/ingest_drive_paper_folder.py",
+        "research/analysis/paper_card_generator.py",
+        "research/analysis/corpus_coverage_report.json",
+        "docs/RUN_8_SOURCE_AUDIT.md"
+      ],
+      "tests": [
+        "tests/test_paper_ingestion.py::test_dry_run_all_names_and_quarantine",
+        "tests/test_paper_ingestion.py::test_drive_part_and_digest_conflict",
+        "tests/test_paper_ingestion.py::test_scanned_card",
+        "tests/test_paper_ingestion.py::test_local_card_mapping_and_locks",
+        "tests/test_paper_ingestion.py::test_optional_papers_only_by_explicit_name",
+        "tests/test_run8_sources.py::test_delivery_inventory"
+      ],
+      "evidence_type": "SIL_HARNESS_PASS"
+    },
+    {
+      "id": "R8-IP011",
+      "requirements": [
+        "C-13",
+        "D4"
+      ],
+      "sources": [
+        "PAPER-017"
+      ],
+      "scope": "Policy and provenance denial pending written clearance for both image lineages.",
+      "artifacts": [
+        "config/approved_commercial_stack.yaml",
+        "datasets/commercial/provenance.py",
+        "scripts/check_license_firewall.py",
+        ".gitignore"
+      ],
+      "tests": [
+        "tests/test_license_firewall.py::test_ip011_paths",
+        "tests/test_license_firewall.py::test_quarantine_archive_and_alias",
+        "tests/test_license_firewall.py::test_config_locks",
+        "tests/test_dataset_controls.py::test_ontology_and_ancestry",
+        "tests/test_license_firewall.py::test_policy_rejects_active_training_override",
+        "tests/test_license_firewall.py::test_restricted_pipeline_inputs",
+        "tests/test_run8_sources.py::test_delivery_inventory"
+      ],
+      "evidence_type": "SIL_HARNESS_PASS"
+    },
+    {
+      "id": "R8-TI",
+      "requirements": [
+        "C-05",
+        "C-06",
+        "C-11",
+        "C-14",
+        "D1"
+      ],
+      "sources": [
+        "DS-001"
+      ],
+      "scope": "Device figures and project supply nets only. Confirm orderable package and physical escape routing.",
+      "artifacts": [
+        "config/silicon_datasheet_baselines.yaml",
+        "pod/silicon.py",
+        "hardware/kicad/pod_awr2944_ro4350b/BOM.csv",
+        "hardware/kicad/pod_awr2944_ro4350b/netlist_constraints.csv",
+        "hardware/kicad/pod_awr2944_ro4350b/pod_awr2944_ro4350b.kicad_sch",
+        "hardware/kicad/pod_awr2944_ro4350b/pod_awr2944_ro4350b.kicad_pcb",
+        "hardware/kicad/pod_awr2944_ro4350b/RV.kicad_sym",
+        "hardware/kicad/pod_awr2944_ro4350b/sym-lib-table",
+        "hardware/kicad/pod_awr2944_ro4350b/pod_awr2944_ro4350b.kicad_dru"
+      ],
+      "tests": [
+        "tests/test_run8_calibration.py::test_awr2944_datasheet_and_matlab_mirror",
+        "tests/test_run8_calibration.py::test_gnss_series_and_clkin",
+        "tests/test_virtual_hardware_decks.py::test_kicad_projects",
+        "tests/test_run8_sources.py::test_datasheet_interpretation"
+      ],
+      "evidence_type": "DATASHEET_CALIBRATED"
+    },
+    {
+      "id": "R8-RF",
+      "requirements": [
+        "C-06",
+        "C-11",
+        "C-14",
+        "D1"
+      ],
+      "sources": [
+        "DS-001",
+        "REG-001"
+      ],
+      "scope": "Analytical comparison with REG-001 detector definitions. Installed RF measurements open.",
+      "artifacts": [
+        "pod/radar_fmcw.py",
+        "simulation/matlab/awr2944_fmcw_40hz_sim.m",
+        "simulation/matlab/outputs/radar.png",
+        "simulation/matlab/outputs/summary.json",
+        "validation/eol/eol3_radar_camera_rf_mount.py"
+      ],
+      "tests": [
+        "tests/test_run8_calibration.py::test_awr2944_datasheet_and_matlab_mirror",
+        "tests/test_eol_stations.py::test_eol3_reject"
+      ],
+      "evidence_type": "ANALYTICAL_PASS",
+      "control_state": "REGULATORY_LOCKED"
+    },
+    {
+      "id": "R8-IMU",
+      "requirements": [
+        "C-07",
+        "D6"
+      ],
+      "sources": [
+        "DS-002"
+      ],
+      "scope": "DS-002 noise and clock values. 204.8 Hz capture to a common 200 Hz replay grid. Physical synchronization open.",
+      "artifacts": [
+        "config/silicon_datasheet_baselines.yaml",
+        "pod/dual_imu_decoupler.py",
+        "simulation/matlab/dual_imu_kalman_fusion.m",
+        "simulation/matlab/outputs/fusion.png",
+        "simulation/matlab/outputs/summary.json",
+        "hardware/kicad/glasses_rigid_flex/netlist_constraints.csv",
+        "hardware/kicad/glasses_rigid_flex/glasses_rigid_flex.kicad_pcb",
+        "hardware/kicad/glasses_rigid_flex/glasses_rigid_flex.kicad_sch",
+        "hardware/kicad/pod_awr2944_ro4350b/netlist_constraints.csv",
+        "hardware/kicad/glasses_rigid_flex/RV.kicad_sym",
+        "hardware/kicad/glasses_rigid_flex/sym-lib-table"
+      ],
+      "tests": [
+        "tests/test_run8_calibration.py::test_d6_noise_and_relative_yaw",
+        "tests/test_run8_calibration.py::test_gnss_series_and_clkin",
+        "tests/test_virtual_hardware_decks.py::test_kicad_projects",
+        "tests/test_run8_sources.py::test_clocked_stream_retiming"
+      ],
+      "evidence_type": "DATASHEET_CALIBRATED"
+    },
+    {
+      "id": "R8-PPS",
+      "requirements": [
+        "C-07",
+        "D6"
+      ],
+      "sources": [
+        "DS-003"
+      ],
+      "scope": "DS-003 specifies internal coupling to pin 18. External R1 retained for board review.",
+      "artifacts": [
+        "config/silicon_datasheet_baselines.yaml",
+        "hardware/kicad/pod_awr2944_ro4350b/BOM.csv",
+        "hardware/kicad/pod_awr2944_ro4350b/netlist_constraints.csv",
+        "hardware/kicad/pod_awr2944_ro4350b/pod_awr2944_ro4350b.kicad_sch"
+      ],
+      "tests": [
+        "tests/test_run8_calibration.py::test_gnss_series_and_clkin",
+        "tests/test_virtual_hardware_decks.py::test_kicad_projects",
+        "tests/test_run8_sources.py::test_datasheet_interpretation"
+      ],
+      "evidence_type": "DATASHEET_CALIBRATED"
+    },
+    {
+      "id": "R8-THERMAL",
+      "requirements": [
+        "C-01",
+        "C-03",
+        "C-10"
+      ],
+      "sources": [
+        "PAPER-008"
+      ],
+      "scope": "Reference arithmetic only. Literature reductions are separate comparisons.",
+      "artifacts": [
+        "mechanical/ansys/thermal_cfd/thermal_boundary_conditions.yaml",
+        "mechanical/ansys/thermal_cfd/prepost.py"
+      ],
+      "tests": [
+        "tests/test_run8_calibration.py::test_thermal_reference_margin"
+      ],
+      "evidence_type": "ANALYTICAL_PASS"
+    },
+    {
+      "id": "R8-HUD",
+      "requirements": [
+        "C-02",
+        "C-08",
+        "C-09",
+        "C-10",
+        "D2"
+      ],
+      "sources": [
+        "PAPER-004",
+        "PAPER-013",
+        "PAPER-021"
+      ],
+      "scope": "Modeled optics and C cadence. Human factors and physical optics remain open.",
+      "artifacts": [
+        "config/silicon_datasheet_baselines.yaml",
+        "glasses/hud_desktop_sim.py",
+        "glasses/firmware_c/include/hud_renderer.h",
+        "glasses/firmware_c/src/hud_renderer.c",
+        "glasses/firmware_c/tests/hil_bridge.c",
+        "simulation/matlab/waveguide_glare_optics_sim.m",
+        "simulation/matlab/outputs/optics.png",
+        "simulation/matlab/outputs/summary.json"
+      ],
+      "tests": [
+        "tests/test_run8_calibration.py::test_hfe_flash_and_neutral_optics",
+        "glasses/firmware_c/tests/test_glasses_safety.c::test_urgent_cadence",
+        "tests/test_night_drive.py::test_night_driving_radar_degradation_and_recovery"
+      ],
+      "evidence_type": "SIL_HARNESS_PASS"
+    },
+    {
+      "id": "R8-WEATHER",
+      "requirements": [
+        "C-11",
+        "C-12",
+        "D1"
+      ],
+      "sources": [
+        "PAPER-001",
+        "PAPER-002",
+        "PAPER-006",
+        "PAPER-012",
+        "PAPER-011"
+      ],
+      "scope": "Pressure-based early warning, converted NASA reference and MOR regression. Vehicle applicability open.",
+      "artifacts": [
+        "simulation/scenarios/scenario_runner.py",
+        "simulation/scenarios/indian_odd_library.yaml",
+        "simulation/virtual_loop/run_virtual_glasses_e2e.py",
+        "sim/physics/atmosphere.py",
+        "docs/SIM_TO_REAL_GAP_LEDGER.md",
+        "simulation/matlab/dual_imu_kalman_fusion.m",
+        "simulation/matlab/outputs/summary.json",
+        "simulation/matlab/outputs/speed_mu_grade_ssd_ttc_trigger.csv",
+        "simulation/matlab/outputs/fusion.png",
+        "docs/COATING_VERIFICATION.md"
+      ],
+      "tests": [
+        "tests/test_run8_calibration.py::test_nasa_project_trigger_and_mor",
+        "tests/test_run8_calibration.py::test_wet_trigger_matlab_policy_parity",
+        "tests/test_run8_sources.py::test_physical_units_independent_of_early_warning"
+      ],
+      "evidence_type": "SIL_HARNESS_PASS"
+    },
+    {
+      "id": "R8-INDIA",
+      "requirements": [
+        "C-02",
+        "C-07",
+        "C-14",
+        "D1"
+      ],
+      "sources": [
+        "REG-001",
+        "REG-002",
+        "REG-003",
+        "REG-004"
+      ],
+      "scope": "REG-001 pp. 8–9, REG-002 pp. 7–8, REG-003 pp. 1–2 and REG-004 pp. 28, 34–35. Source review only. No filing or certification.",
+      "artifacts": [
+        "docs/REGULATORY_INDIA.md",
+        "docs/RUN_8_CORPUS_CALIBRATION.md",
+        "docs/RTM_V2.csv",
+        "docs/STAGE_2_5_FEASIBILITY_REVIEW.md",
+        "validation/eol/wpc_eta_schedule.json",
+        "validation/eol/wpc_eta.py"
+      ],
+      "tests": [
+        "tests/test_run8_calibration.py::test_evidence_links_and_open_gates",
+        "tests/test_license_firewall.py::test_band_exclusion",
+        "tests/test_run8_sources.py::test_wpc_schedule",
+        "tests/test_run8_sources.py::test_wpc_missing_responses"
+      ],
+      "evidence_type": "SIL_HARNESS_PASS",
+      "control_state": "REGULATORY_LOCKED"
+    }
+  ],
+  "card_targets": {
+    "PAPER-002": [
+      "C-11",
+      "RV-02"
+    ],
+    "PAPER-008": [
+      "C-03",
+      "C-10",
+      "RV-01"
+    ],
+    "PAPER-015": [
+      "D3",
+      "D4"
+    ],
+    "DS-001": [
+      "C-11",
+      "C-14",
+      "D1"
+    ],
+    "DS-008": [
+      "C-01",
+      "C-06"
+    ],
+    "DS-010": [
+      "C-06",
+      "D3"
+    ],
+    "REG-006": [
+      "C-14"
+    ],
+    "PAPER-017": [
+      "C-13",
+      "D4"
+    ],
+    "REG-001": [
+      "C-06",
+      "C-11",
+      "C-14",
+      "D1"
+    ],
+    "DS-002": [
+      "C-07",
+      "D6"
+    ],
+    "DS-003": [
+      "C-07",
+      "D6"
+    ],
+    "PAPER-004": [
+      "C-02",
+      "C-08",
+      "C-09",
+      "C-10",
+      "D2"
+    ],
+    "PAPER-013": [
+      "C-02",
+      "C-08",
+      "C-09",
+      "C-10",
+      "D2"
+    ],
+    "PAPER-021": [
+      "C-02",
+      "C-08",
+      "C-09",
+      "C-10",
+      "D2"
+    ],
+    "PAPER-001": [
+      "C-11",
+      "C-12",
+      "D1"
+    ],
+    "PAPER-006": [
+      "C-11",
+      "C-12",
+      "D1"
+    ],
+    "PAPER-012": [
+      "C-11",
+      "C-12",
+      "D1"
+    ],
+    "REG-002": [
+      "C-02",
+      "C-07",
+      "C-14",
+      "D1"
+    ],
+    "REG-003": [
+      "C-02",
+      "C-07",
+      "C-14",
+      "D1"
+    ],
+    "REG-004": [
+      "C-02",
+      "C-07",
+      "C-14",
+      "D1"
+    ],
+    "PAPER-003": [
+      "D1",
+      "C-11"
+    ],
+    "PAPER-005": [
+      "C-04",
+      "C-11"
+    ],
+    "PAPER-007": [
+      "C-02",
+      "C-09"
+    ],
+    "PAPER-009": [
+      "D1",
+      "C-14"
+    ],
+    "PAPER-010": [
+      "C-14"
+    ],
+    "PAPER-011": [
+      "C-01",
+      "C-04"
+    ],
+    "PAPER-014": [
+      "D6",
+      "C-13"
+    ],
+    "PAPER-016": [
+      "D3",
+      "D4"
+    ],
+    "PAPER-018": [
+      "D3",
+      "C-12"
+    ],
+    "PAPER-019": [
+      "D3",
+      "D4"
+    ],
+    "PAPER-020": [
+      "C-08",
+      "D3"
+    ],
+    "DS-004": [
+      "C-14",
+      "D1"
+    ],
+    "DS-005": [
+      "C-14",
+      "D1"
+    ],
+    "DS-006": [
+      "C-04",
+      "C-11"
+    ],
+    "DS-007": [
+      "C-04",
+      "C-11"
+    ],
+    "DS-009": [
+      "C-06",
+      "D3"
+    ],
+    "REG-005": [
+      "C-12"
+    ],
+    "REG-007": [
+      "C-04"
+    ],
+    "REG-008": [
+      "RV-10"
+    ]
+  },
+  "delivery": {
+    "drive_inventory": 39,
+    "drive_unique_pdf": 36,
+    "additional_local_pdf": 3,
+    "duplicates_trashed": [
+      "electronics-12-01684 (1).pdf",
+      "electronics-12-01684 (2).pdf"
+    ],
+    "original": "PAPER-009",
+    "duplicate_sha256": "bb4b2504769b0cd45b15e75b82254d8be7f0aa18438c1506dc1cd8aa47553f07",
+    "dataset_archive": {
+      "name": "21431547.zip",
+      "bytes": 13267425313,
+      "drive_sha256": "7eafb33e15f02b3c8ee616bf165021d113fe4a1310fc6e772b02ec3c5df8a2fe",
+      "state": "DRIVE_ONLY_TRANSFER_PENDING",
+      "rule": "IP-011",
+      "included_in_corpus": false
+    }
+  }
+}

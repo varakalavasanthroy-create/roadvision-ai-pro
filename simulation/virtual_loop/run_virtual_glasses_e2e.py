@@ -4,11 +4,11 @@ import argparse
 import json
 import socket
 import subprocess
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 from dataclasses import asdict, dataclass, replace
 from importlib import import_module
 from math import hypot, sin
-from typing import Any
+from typing import Any, Protocol
 
 import numpy as np
 import yaml
@@ -22,8 +22,17 @@ from pod.perception.yolox_baseline import YOLOX
 from protocol.hazard_packet import HazardPacket, Kind, State, Threat, Weather
 from protocol.link_transport import Bearer, Delivery, Receiver, Session, SimulatedLink
 from sim.replay.adverse_weather_sim import calibrated_fixture
-from simulation.scenarios.scenario_runner import LIBRARY, prepare
+from simulation.scenarios.scenario_runner import LIBRARY, braking_friction, prepare
+from simulation.virtual_loop.manual_drive import ManualDrive
 from validation.hil.hil_replay_harness import bridge
+
+DRIVE_LABELS = {
+    "pedestrian": "pedestrian",
+    "bike": "two_three_wheeler",
+    "cattle": "cattle_dog",
+    "breaker": "speed_breaker",
+    "pothole": "pothole",
+}
 
 
 @dataclass(frozen=True)
@@ -63,6 +72,12 @@ def loopback(packet: Delivery) -> Delivery:
         if source != sock.getsockname() or len(wire) != 64:
             raise ValueError("unexpected UDP sender or frame size")
         return replace(packet, wire=wire)
+
+
+class MotionSource(Protocol):
+    """Independent source of ego speed (km/h), lead range and closing rate (SI)."""
+
+    def read(self) -> tuple[float, float, float]: ...
 
 
 class CarlaFeed:
@@ -111,8 +126,12 @@ def run(
     hot: int = -1,
     radar_off: int = -1,
     udp: bool = False,
-    carla: CarlaFeed | None = None,
-) -> Iterator[Output]:
+    carla: MotionSource | None = None,
+    driver: ManualDrive | None = None,
+) -> Generator[Output, None, None]:
+    if driver is not None and carla is not None:
+        raise ValueError("choose exactly one motion source")
+    tracked_target = None
     case = scenes()[scene]
     trace, truth, _ = prepare(case, "nominal", 40)
     mount = calibrated_fixture()
@@ -134,6 +153,7 @@ def run(
     rng = np.random.default_rng(2944)
     with subprocess.Popen(
         [str(bridge()), "--hud"],
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         text=True,
@@ -145,7 +165,13 @@ def run(
             speed = trace.speed_kmh
             closing = speed / 3.6
             distance = truth["range_m"] - closing * i / 40
-            if carla:
+            if driver is not None:
+                speed, distance, closing = driver.read()
+                # The single-target feed must not carry closing evidence across lane changes.
+                if tracked_target != driver.target:
+                    tracker.tracks.clear()
+                    tracked_target = driver.target
+            elif carla:
                 speed, distance, closing = carla.read()
             relative = None
             for now in range(at - 20000, at + 1, 5000):
@@ -156,13 +182,22 @@ def run(
                 )
                 relative = pose.update(a, b, now)
             image = rng.integers(5, 85, (60, 96), dtype=np.uint8)
+            lighting = driver.night_scene if driver else None
+            heavy = trace.heavy_rain or bool(driver and driver.inputs.heavy_rain)
+            if lighting and driver:
+                lighting.expose(image, driver.inputs.dense_fog, heavy)
             if trace.camera_bad:
                 image[:] = 255 if case.get("glare_k") else 10
             health = monitor.update(image)
             # Exercise the D3 export decoder with synthetic class scores only.
             logits = np.zeros((1, 5 + len(CLASSES)), dtype=np.float32)
             logits[0, :5] = (0.5, 0.5, 0.3, 0.3, 0.95)
-            logits[0, 5 + CLASSES.index(case["label"])] = 0.95
+            label = case["label"]
+            if driver is not None:
+                subject = driver.actor or driver.road_cue
+                if subject is not None:
+                    label = DRIVE_LABELS[subject.kind]
+            logits[0, 5 + CLASSES.index(label)] = 0.95
             _, scores = YOLOX.decode_export((logits,))
             bad = health.degraded
             blocked = trace.radar_blocked or 0 <= radar_off <= i
@@ -170,11 +205,32 @@ def run(
             if case.get("detection") == "single_false_track":
                 seen = seen and i == 2
             angle = 15 if case.get("detection") == "swap" and i >= 2 else 2
-            radar = RadarDetection(max(0.1, distance), closing, angle, in_ego_path=truth["in_path"])
+            if driver is not None:
+                seen = seen and not driver.collision
+            radar = RadarDetection(
+                max(0.1, distance),
+                closing,
+                driver.bearing_deg if driver is not None else angle,
+                in_ego_path=truth["in_path"],
+            )
             tracker.step(at, (radar,) if seen else ())
-            threats = tracker.alerts(speed, friction=0.35 if case.get("wet") else 0.70)
+            friction = braking_friction(case, speed, heavy_rain=heavy)
+            threats = tracker.alerts(speed, friction=friction)
             if blocked or not seen:
                 threats = ()
+            if driver and driver.road_cue and not bad and not threats:
+                cue = driver.road_cue
+                if cue.kind == "pothole" and not heavy and speed <= 40:
+                    threats = (
+                        Threat(
+                            Kind.POTHOLE,
+                            90,
+                            round(100 * cue.heading(driver.lateral)),
+                            round(cue.gap * 10),
+                            round(driver.speed * 100),
+                            min(65535, round(1000 * cue.gap / driver.speed)),
+                        ),
+                    )
             if case["label"] in ("pothole", "speed_breaker"):
                 threats = ()
                 if (
@@ -185,13 +241,21 @@ def run(
                 ):
                     threats = (Threat(trace.hazard, 90, 100, round(distance * 10), 0, 0),)
             state = State(int(bad) + 2 * int(blocked)) if mount.enabled else State.CRITICAL_FAULT
+            if driver is not None and driver.collision:
+                state = State.CRITICAL_FAULT
             if state == State.CRITICAL_FAULT:
                 threats = ()
+            weather = Weather.RAIN if heavy else Weather.CLEAR
+            if lighting and driver:
+                if driver.inputs.dense_fog:
+                    weather |= Weather.FOG
+                if bad:
+                    weather |= Weather.OPTICAL_OBSCURATION
             packet = HazardPacket(
                 i + 1,
                 at + 1000,
                 state,
-                Weather.RAIN if trace.heavy_rain else Weather.CLEAR,
+                weather,
                 threats,
                 session_id=42,
                 observed_us=at,
@@ -206,11 +270,10 @@ def run(
             wire = delivery.wire if delivery else bytes(64)
             temp = 41.5 if 0 <= hot <= i else 38.0
             flags = int(bad) + 2 * int(blocked) + 4 * int(not mount.enabled or link.inhibited)
-            flags += (
-                8 * int(radio == Bearer.BLE) + 16 * int(trace.heavy_rain) + 64 * int(i == stall)
-            )
+            flags += 8 * int(radio == Bearer.BLE) + 16 * int(heavy) + 64 * int(i == stall)
+            lux = lighting.lux if lighting else 60.0
             c.stdin.write(
-                f"{now_us} {auth} 3 {flags} 1 1 0 {speed} {temp} {temp} 60 {wire.hex()}\n"
+                f"{now_us} {auth} 3 {flags} 1 1 0 {speed} {temp} {temp} {lux} {wire.hex()}\n"
             )
             values = c.stdout.readline().split()
             if len(values) < 10 or int(values[6]) != bool(auth):

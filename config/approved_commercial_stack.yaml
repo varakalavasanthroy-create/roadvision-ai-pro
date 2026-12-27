@@ -4,11 +4,22 @@ stage_4_5_challengers:
   RT-DETR: PekingU/rtdetr_v2_r18vd
   RF-DETR: [nano, small, medium, large]
 
-isolated_pending_written_clearance:
+isolated_pending_written_clearance: &ip011
   RDD2022:
     decision: D4
     rule: IP-011
     reported_license: CC-BY-SA-4.0
+    doi: "10.6084/m9.figshare.21431547"
+    archive: 21431547.zip
+    reason: Upstream image rights require written clearance
+  N-RDD2024:
+    decision: D4
+    rule: IP-011
+    doi: "10.17632/27c8pwsd6v.5"
+    reported_license: CC-BY-4.0
+    reason: "Relabels RDD2022 six-country photos without new image capture; inherits upstream RDD2022 CC BY-SA 4.0 Share-Alike taint despite Mendeley CC BY 4.0 listing — isolated pending written legal clearance"
+quarantined_datasets:
+  IP-011: *ip011
 
 approved:
   RT-DETR: Apache-2.0
@@ -35,6 +46,5 @@ approved:
   MediaPipe: Apache-2.0
   OpenXR: Apache-2.0
   TI mmWave SDK: review-required
-  N-RDD2024: CC-BY-4.0
   proprietary consented Indian dataset: permission-required
   CARLA-synthetic: permission-required
