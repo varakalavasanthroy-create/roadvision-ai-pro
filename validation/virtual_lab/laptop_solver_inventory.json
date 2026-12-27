@@ -1,0 +1,81 @@
+{
+  "ngspice": {
+    "path": "D:\\tools\\ngspice\\Spice64\\bin\\ngspice_con.exe",
+    "version": "ngspice-47 : Circuit level simulation program",
+    "found": true
+  },
+  "openEMS": {
+    "path": "",
+    "version": "",
+    "found": false
+  },
+  "CARLA": {
+    "path": "D:\\tools\\carla_0_9_16\\CarlaUE4.exe",
+    "version": "0.9.16",
+    "found": true,
+    "wheels": [
+      "D:\\tools\\carla_0_9_16\\PythonAPI\\carla\\dist\\carla-0.9.16-cp312-cp312-win_amd64.whl"
+    ],
+    "source": "last matching loopback server handshake",
+    "summary": "simulation/virtual_loop/outputs/carla_live_summary.json"
+  },
+  "west": {
+    "path": "",
+    "version": "",
+    "found": false
+  },
+  "OpenSCAD": {
+    "path": "D:\\tools\\openscad\\OpenSCAD-2026.11-RC1-x86-64\\openscad.com",
+    "version": "OpenSCAD version 2026.11-RC1",
+    "found": true
+  },
+  "MATLAB": {
+    "path": "C:\\Program Files\\MATLAB\\R2025a\\bin\\matlab.EXE",
+    "version": "25.1.0.2973910 R2025a",
+    "found": true
+  },
+  "KiCad": {
+    "path": "D:\\tools\\KiCad\\10.0\\bin\\kicad-cli.EXE",
+    "version": "10.0.9",
+    "found": true
+  },
+  "zephyr": {
+    "ZEPHYR_BASE": "",
+    "native_boards": [],
+    "cc": null,
+    "cmake": "D:\\roadvision ai\\roadvision-ai-pro\\.venv\\Scripts\\cmake.EXE",
+    "ninja": "D:\\roadvision ai\\roadvision-ai-pro\\.venv\\Scripts\\ninja.EXE"
+  },
+  "wsl": {
+    "OpenClawGateway": [
+      "/usr/bin/python3",
+      "ZEPHYR_BASE=",
+      "[]",
+      "wsl: Failed to configure network (networkingMode Nat), falling back to networkingMode VirtioProxy."
+    ]
+  },
+  "python": {
+    "D:\\roadvision ai\\roadvision-ai-pro\\.venv\\Scripts\\python.exe": {
+      "version": "3.13.14"
+    },
+    "C:\\Users\\vasan\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe": {
+      "version": "3.13.14",
+      "matplotlib": "3.10.8"
+    },
+    "D:\\tools\\verification\\roadvision-carla-0.9.16\\venv\\Scripts\\python.exe": {
+      "version": "3.12.16",
+      "carla": "0.9.16"
+    },
+    "D:\\tools\\python\\cpython-3.12-windows-x86_64-none\\python.exe": {
+      "version": "3.12.16"
+    },
+    "D:\\tools\\python\\cpython-3.12.16-windows-x86_64-none\\python.exe": {
+      "version": "3.12.16"
+    }
+  },
+  "college": {
+    "ANSYS": "PENDING_COLLEGE_DESKTOP_EXECUTION",
+    "Fusion360": "PENDING_COLLEGE_DESKTOP_EXECUTION"
+  },
+  "physical": "PHYSICAL_GATE_OPEN"
+}

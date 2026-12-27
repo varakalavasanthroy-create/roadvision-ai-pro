@@ -60,7 +60,7 @@ def validate(path: Path) -> str:
             names.add(fields[0])
     if set(re.findall(r"\.meas tran (\w+)", data)) != LIMITS[path.stem].keys():
         raise ValueError("missing probe")
-    exe = shutil.which("ngspice")
+    exe = shutil.which("ngspice_con") or shutil.which("ngspice")
     if not exe:
         return "STATIC_ONLY"
     result = subprocess.run(

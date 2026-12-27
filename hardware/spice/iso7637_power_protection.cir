@@ -1,13 +1,17 @@
 RoadVision 12 V and 24 V pulse 5a and 5b engineering surrogates
 * Input PWL in seconds. Source resistance and avalanche are assumptions.
 * 12 V: 87/35 V. 24 V: 174/58 V. Crank and sustained reverse follow.
-Vbat bat 0 PWL(0 12 10m 12 11m 87 211m 12 220m 12 221m 35 421m 12
+Vbat bat 0 PWL(0 12 2m 12 2.001m 62 2.051m 12
++ 4m 12 4.000005m -138 4.000105m 12 6m 12 6.000005m 162 6.000105m 12
++ 10m 12 11m 87 211m 12 220m 12 221m 35 421m 12
 + 430m 24 440m 24 441m 174 641m 24 650m 24 651m 58 851m 24
 + 860m 6 890m 6 900m 12 910m -24 960m -24 970m 12 1 12)
 Rsource bat raw 2
 Dreverse raw bus series
 .model series D(Is=1e-6 Rs=0.01 Bv=250)
-Dtvs 0 bus avalanche
+* Additional 2a, 3a and 3b stimuli share the lumped source. No fixture qualification.
+Vtvs bus sense 0
+Dtvs 0 sense avalanche
 .model avalanche D(Bv=35 Ibv=1m Rs=.05)
 Cbus bus 0 10u
 Rbleed bus 0 200

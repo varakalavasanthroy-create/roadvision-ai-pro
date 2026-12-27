@@ -1,0 +1,24 @@
+{
+  "status": "ANALYTICAL_PASS",
+  "engine": "Independent 1-D Yee",
+  "version": "2.4.3",
+  "mesh_change_db": 0.06843267121529095,
+  "interpreter": "C:\\Users\\vasan\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe",
+  "files": [
+    "yee_reference_s_params.csv",
+    "yee_reference_s_params.png"
+  ],
+  "dry_worst_s11_db": -9.49771791308288,
+  "dry_max_two_way_db": 1.6898210041790844,
+  "max_two_way_db": {
+    "0": 1.6898210041790844,
+    "0.2": 22.67779254820981,
+    "0.5": 40.48388960112709,
+    "1.0": 72.8606969914978
+  },
+  "dry_targets_met": false,
+  "avg_cap_dbm": 50,
+  "pre_wall_dbm": 35.23,
+  "max_effective_dbm": 34.69556046629808,
+  "physical": "PHYSICAL_GATE_OPEN"
+}

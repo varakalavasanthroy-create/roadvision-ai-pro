@@ -17,6 +17,9 @@ Rpull rail enable 1k
 Bflux commanded 0 V=1-u(V(enable)-1.65)
 Rdecay commanded flux 330
 Cdecay flux 0 1u
+* Transconductance proxy for LED array current, 10 mA at nominal brightness.
+Bled 0 diode I=0.010*V(flux)
+Vledsense diode 0 0
 .tran 2u 24m
 .meas tran electrical TRIG V(wd) VAL=1.65 FALL=1 TARG V(enable) VAL=1.65 RISE=1 TD=6m
 .meas tran optical TRIG V(beat) VAL=1.65 FALL=1 TARG V(flux) VAL=0.01 FALL=1

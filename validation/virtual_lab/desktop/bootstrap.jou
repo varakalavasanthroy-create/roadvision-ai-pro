@@ -1,0 +1,14 @@
+; Fluent 3ddp. Structured conformal CHT coupon in SI. Check prompts on the installed release.
+/file/read-mesh coupon.msh
+/mesh/check
+/define/models/energy yes no no no yes
+/define/models/viscous/laminar yes
+/define/materials/change-create aluminum az91d yes constant 1810 yes constant 1000 yes constant 72 no
+/define/materials/change-create aluminum tr90 yes constant 1010 yes constant 1600 yes constant 0.2 no
+/define/user-defined/compiled-functions compile libudf yes thermal_profiles.c "" ""
+/define/user-defined/compiled-functions load libudf
+/define/boundary-conditions/set/solid az91d () material yes az91d quit
+/define/boundary-conditions/set/solid tr90 () material yes tr90 quit
+/define/boundary-conditions/set/solid az91d () sources yes energy 1 yes "brow_generation::libudf" quit
+/define/boundary-conditions/set/velocity-inlet cabin-inlet () vmag no 0.5 temperature yes "cabin_k::libudf" quit
+/define/boundary-conditions/set/pressure-outlet outlet () backflow-total-temperature no 311.15 quit

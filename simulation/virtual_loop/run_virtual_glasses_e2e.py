@@ -52,6 +52,8 @@ class Output:
     cutoff_us: int
     optical_faults: tuple[str, ...]
     evidence: str = "SIL_HARNESS_PASS"
+    simulated_delivery_us: int = 0
+    udp_sequence: int = 0
 
 
 def verify_stroke(x: float, y: float, u: float, v: float) -> None:
@@ -180,13 +182,22 @@ def run(
                 b = ImuSample(
                     now, np.array([0.0, 0.0, base + 0.4 * sin(now / 200000)]), np.zeros(3)
                 )
+                live_samples = getattr(carla, "imu_samples", None)
+                if live_samples is not None:
+                    a, b = live_samples(now, (now // 5000 - 1) % 5)
                 relative = pose.update(a, b, now)
             image = rng.integers(5, 85, (60, 96), dtype=np.uint8)
             lighting = driver.night_scene if driver else None
-            heavy = trace.heavy_rain or bool(driver and driver.inputs.heavy_rain)
+            heavy = trace.heavy_rain or bool(driver and driver.inputs.heavy_rain) or bool(getattr(carla, "rain", False))
             if lighting and driver:
                 lighting.expose(image, driver.inputs.dense_fog, heavy)
-            if trace.camera_bad:
+            if getattr(carla, "fog", False):
+                depth_m = float(getattr(carla, "gap", distance))
+                contrast = 0.05 ** (max(depth_m, 0.0) / 30.0)
+                image[:] = np.rint(130.0 + contrast * (image.astype(float) - 130.0))
+            elif getattr(carla, "low_visibility", False):
+                image[:] = 255
+            elif trace.camera_bad:
                 image[:] = 255 if case.get("glare_k") else 10
             health = monitor.update(image)
             # Exercise the D3 export decoder with synthetic class scores only.
@@ -204,7 +215,7 @@ def run(
             seen = not blocked and 5 <= distance <= 150 and case.get("detection") != "missed"
             if case.get("detection") == "single_false_track":
                 seen = seen and i == 2
-            angle = 15 if case.get("detection") == "swap" and i >= 2 else 2
+            angle = 15 if case.get("detection") == "swap" and i >= 2 else getattr(carla, "bearing", 2)
             if driver is not None:
                 seen = seen and not driver.collision
             radar = RadarDetection(
@@ -246,6 +257,10 @@ def run(
             if state == State.CRITICAL_FAULT:
                 threats = ()
             weather = Weather.RAIN if heavy else Weather.CLEAR
+            if getattr(carla, "fog", False):
+                weather |= Weather.FOG
+            if carla and bad:
+                weather |= Weather.OPTICAL_OBSCURATION
             if lighting and driver:
                 if driver.inputs.dense_fog:
                     weather |= Weather.FOG
@@ -305,6 +320,8 @@ def run(
                 tracker.advisory,
                 int(values[9]),
                 health.reasons,
+                simulated_delivery_us=now_us-at if auth else 0,
+                udp_sequence=i+1 if udp and auth and delivery and delivery.bearer == Bearer.WIFI else 0,
             )
         c.stdin.close()
         if c.wait() != 0:

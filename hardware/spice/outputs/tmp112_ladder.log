@@ -1,0 +1,100 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: roadvision dual tmp112 alert backup with latched supply removal
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+l                                           38
+r                                           40
+hot                                         40
+hi                                           1
+dim                                      1e-07
+sound                                    1e-07
+ble                                          0
+power                                      3.3
+brightness                                   1
+audio_w                                      0
+trip                                         0
+latch                             -3.21799e-19
+ben#branch                                   0
+btrip#branch                       3.21799e-27
+baudio#branch                                0
+bbrightness#branch                           0
+bble#branch                                  0
+bmax#branch                                  0
+vlogic#branch                           -2e-12
+vright#branch                                0
+vleft#branch                                 0
+
+ Reference value :  3.72805e-02
+
+No. of Data Rows : 45050
+
+  Measurements for Transient Analysis
+
+cutoff              =   2.00001e-02
+threshold           =  4.30000e+01
+before              =  3.30000e+00
+held                =  0.00000e+00
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+l                                           38
+r                                           40
+hot                                         40
+hi                                           1
+dim                                      1e-07
+sound                                    1e-07
+ble                                          0
+power                                      3.3
+brightness                                   1
+audio_w                                      0
+trip                                         0
+latch                             -3.21799e-19
+ben#branch                                   0
+btrip#branch                       3.21799e-27
+baudio#branch                                0
+bbrightness#branch                           0
+bble#branch                                  0
+bmax#branch                                  0
+vlogic#branch                           -2e-12
+vright#branch                                0
+vleft#branch                                 0
+
+ Reference value :  0.00000e+00
+ Reference value :  3.81495e-02
+
+No. of Data Rows : 45050
+
+  Measurements for Transient Analysis
+
+cutoff              =   2.00001e-02
+threshold           =  4.30000e+01
+before              =  3.30000e+00
+held                =  0.00000e+00
+
+
+Total analysis time (seconds) = 0.578595
+
+Total elapsed time (seconds) = 0.846
+
+Total DRAM available = 15805.367 MB.
+DRAM currently available = 1534.727 MB.
+Maximum ngspice program size =   22.621 MB.
+Current ngspice program size =   18.852 MB.

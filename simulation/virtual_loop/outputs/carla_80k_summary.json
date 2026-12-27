@@ -1,0 +1,38 @@
+{
+  "server": "0.9.16",
+  "map": "Carla/Maps/Town10HD_Opt",
+  "scope": "Simulation clock. Rigid brow proxy. Synthetic optical degradation. Fog MOR is a requested scenario label only. PHYSICAL_GATE_OPEN",
+  "cases": {
+    "fog30": {
+      "frames": 36,
+      "warnings": 33,
+      "udp_frames": 23,
+      "foveal_pixels": 0,
+      "sim_e2e_ms": 55.0,
+      "flash_hz": 4.0,
+      "modeled_blank_us": 8000,
+      "peak_host_processing_ms": 322.1438
+    },
+    "monsoon": {
+      "frames": 36,
+      "warnings": 33,
+      "udp_frames": 22,
+      "foveal_pixels": 0,
+      "sim_e2e_ms": 55.0,
+      "flash_hz": 4.0,
+      "modeled_blank_us": 8000,
+      "peak_host_processing_ms": 44.3908
+    },
+    "night_glare": {
+      "frames": 36,
+      "warnings": 33,
+      "udp_frames": 24,
+      "foveal_pixels": 0,
+      "sim_e2e_ms": 55.0,
+      "flash_hz": 4.0,
+      "modeled_blank_us": 8000,
+      "peak_host_processing_ms": 51.817
+    }
+  },
+  "status": "NATIVE_SOLVER_PASS"
+}

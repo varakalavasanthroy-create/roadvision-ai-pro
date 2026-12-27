@@ -1,0 +1,83 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: roadvision d2 progress timeout and direct display-enable mosfet
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+rail                                       3.3
+beat                                         0
+timer                                 1.65e-08
+wd                                           0
+gate                                         0
+enable                                     3.3
+commanded                                    0
+flux                                         0
+diode                                        0
+bflux#branch                                 0
+bwatchdog#branch                             0
+vledsense#branch                             0
+vprogress#branch                             0
+vdd#branch                           -6.61e-12
+
+
+No. of Data Rows : 12043
+
+  Measurements for Transient Analysis
+
+electrical          =  2.43587e-05 targ=  1.00216e-02 trig=  9.99727e-03
+optical             =  6.54147e-03 targ=  1.15410e-02 trig=  4.99950e-03
+lit                 =  9.99992e-01
+dark                =  3.56013e-15
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+rail                                       3.3
+beat                                         0
+timer                                 1.65e-08
+wd                                           0
+gate                                         0
+enable                                     3.3
+commanded                                    0
+flux                                         0
+diode                                        0
+bflux#branch                                 0
+bwatchdog#branch                             0
+vledsense#branch                             0
+vprogress#branch                             0
+vdd#branch                           -6.61e-12
+
+
+No. of Data Rows : 12043
+
+  Measurements for Transient Analysis
+
+electrical          =  2.43587e-05 targ=  1.00216e-02 trig=  9.99727e-03
+optical             =  6.54147e-03 targ=  1.15410e-02 trig=  4.99950e-03
+lit                 =  9.99992e-01
+dark                =  3.56013e-15
+
+
+Total analysis time (seconds) = 0.118645
+
+Total elapsed time (seconds) = 0.189
+
+Total DRAM available = 15805.367 MB.
+DRAM currently available = 1775.332 MB.
+Maximum ngspice program size =   12.227 MB.
+Current ngspice program size =   12.062 MB.

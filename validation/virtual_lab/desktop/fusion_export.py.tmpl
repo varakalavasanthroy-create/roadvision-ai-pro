@@ -1,0 +1,21 @@
+
+    # Direct geometry uses cm in Fusion and budget densities in g/cm3.
+    root = design.rootComponent
+    out = Path(__file__).resolve().parents[2] / "results_from_college_desktop" / "fusion360"
+    out.mkdir(exist_ok=True,parents=True)
+    key="@MODEL@"
+    step=out/(key+".step")
+    report=out/(key+".json")
+    if step.exists() or report.exists():
+        raise RuntimeError("Archive prior exports before rerunning")
+    rows=[]
+    for p in data["parts"][key]:
+        item=root.bRepBodies.itemByName(p["name"])
+        v=item.volume
+        if not v>0: raise RuntimeError("invalid body")
+        rows.append({"name":p["name"],"volume_cm3":v,"density_g_cm3":p["density"],"mass_g":v*p["density"]})
+    payload=sum(item[1] for item in data["payloads"][key])
+    total=payload+sum(r["mass_g"] for r in rows)
+    if not design.exportManager.execute(design.exportManager.createSTEPExportOptions(str(step),root)):
+        raise RuntimeError("STEP export failed")
+    report.write_text(json.dumps({"product":key,"fusion_version":app.version,"parts":rows,"allocated_payload_g":payload,"total_g":total},indent=2),"utf8")

@@ -1,0 +1,86 @@
+{
+  "status": "NATIVE_SOLVER_PASS",
+  "version": "ngspice-47",
+  "binary": "D:\\tools\\ngspice\\Spice64\\bin\\ngspice_con.EXE",
+  "scope": "Modeled LED tail, sources, TVS and audio load. PHYSICAL_GATE_OPEN",
+  "native": {
+    "t_blank_ms": 6.541473708810482,
+    "nominal_A": 0.009999980575223034,
+    "electrical_ms": 0.024358728538257865,
+    "delta_run7_ms": -0.006526291189517863,
+    "delta_firmware_ms": -1.4585262911895178,
+    "V_clamp_peak_V": 38.63358234098664,
+    "P_tvs_peak_W": 2585.50554822408,
+    "trips_c": [
+      41.50019999999978,
+      42.30004999999978,
+      43.00002016584532
+    ],
+    "releases_c": [
+      41.2996999999973,
+      42.0994999999981
+    ],
+    "latched": true,
+    "extra_transitions": 0,
+    "peak_audio_W": 0.18
+  },
+  "analytical": {
+    "iso7637_power_protection": {
+      "maxbus": 38.34049746438058,
+      "max5": 4.987531172069826,
+      "min5": 4.987531172069826,
+      "max3": 3.2900302114803623,
+      "min3": 3.2900302114803623,
+      "reverse5": 0.0,
+      "reverse3": 0.0,
+      "recover": 4.987531172069826
+    },
+    "d2_watchdog_blanking": {
+      "electrical": 2.7000000000000114e-05,
+      "optical": 0.006548,
+      "lit": 1.0,
+      "dark": 3.633845836096157e-15
+    },
+    "tmp112_thermal_cutoff": {
+      "cutoff": 0.02,
+      "threshold": 43.0,
+      "before": 3.3,
+      "held": 0.0
+    }
+  },
+  "measures": {
+    "d2_watchdog_blanking": {
+      "electrical": 2.43587e-05,
+      "optical": 0.00654147,
+      "lit": 0.999992,
+      "dark": 3.56013e-15
+    },
+    "iso7637_power_protection": {
+      "maxbus": 38.6336,
+      "max5": 4.98902,
+      "min5": 4.98753,
+      "max3": 3.29375,
+      "min3": 3.29003,
+      "reverse5": 2.446e-321,
+      "reverse3": 4.8517e-320,
+      "recover": 4.98753
+    },
+    "tmp112_thermal_cutoff": {
+      "cutoff": 0.0200001,
+      "threshold": 43.0,
+      "before": 3.3,
+      "held": 0.0
+    }
+  },
+  "outputs": [
+    "d2_blanking.csv.gz",
+    "d2_blanking.png",
+    "d2_blanking.log",
+    "iso7637_clamp.csv.gz",
+    "iso7637_clamp.png",
+    "iso7637_clamp.log",
+    "tmp112_ladder.csv.gz",
+    "tmp112_ladder.png",
+    "tmp112_ladder.log"
+  ]
+}

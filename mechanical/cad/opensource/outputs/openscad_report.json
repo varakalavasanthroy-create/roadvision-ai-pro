@@ -1,0 +1,75 @@
+{
+  "binary": "D:\\tools\\openscad\\OpenSCAD-2026.11-RC1-x86-64\\openscad.com",
+  "version": "OpenSCAD version 2026.11-RC1",
+  "scope": "CSG volume and allocated payload masses. PHYSICAL_GATE_OPEN",
+  "glasses": {
+    "analytical": {
+      "mass_g": 38.5045364,
+      "rear_fraction": 0.5119033960112814,
+      "envelope_mm": [
+        152,
+        140,
+        41
+      ]
+    },
+    "assembly_mm3": 12671.236801002135,
+    "parts_mm3": 12671.331228375437,
+    "overlap_mm3": 0.09442737330209638,
+    "mesh_plus_payload_g": 38.504605373903516,
+    "volume_by_part_mm3": {
+      "AZ91D brow": 3659.999988555908,
+      "D6 IMU boss": 64.00000000000001,
+      "Magnetic Rx clip": 144.0,
+      "JBD4UM480P bay insert": 212.8000144958496,
+      "Waveguide 0.7 mm": 1213.8000826835632,
+      "Titanium spring hinge -1": 96.0,
+      "TR90 temple -1": 2394.0,
+      "TMP112 pad -1": 5.99853515625,
+      "Titanium spring hinge 1": 95.99999999999989,
+      "TR90 temple 1": 2394.0,
+      "TMP112 pad 1": 5.99853515625,
+      "Rear pack sleeve -1": 1192.3670361638087,
+      "Rear pack sleeve 1": 1192.367036163807
+    },
+    "outputs": [
+      "glasses.stl",
+      "glasses.png"
+    ]
+  },
+  "pod": {
+    "analytical": {
+      "mass_g": 302.82939999999996,
+      "rear_fraction": 0.5206861859981814,
+      "envelope_mm": [
+        115,
+        68,
+        42
+      ]
+    },
+    "assembly_mm3": 61317.999999999935,
+    "parts_mm3": 61318.00000000007,
+    "overlap_mm3": 1.382431946694851e-10,
+    "mesh_plus_payload_g": 302.8294,
+    "volume_by_part_mm3": {
+      "Pod enclosure": 43010.00000000007,
+      "ASA radome": 8740.0,
+      "Keyed release base": 7120.0,
+      "Independent tether lug": 768.0,
+      "Rear fin 0": 168.00000000000006,
+      "Rear fin 1": 168.0,
+      "Rear fin 2": 168.0,
+      "Rear fin 3": 168.0,
+      "Rear fin 4": 168.0,
+      "Rear fin 5": 168.0,
+      "Rear fin 6": 168.00000000000045,
+      "Rear fin 7": 168.0,
+      "Rear fin 8": 168.0,
+      "Rear fin 9": 168.0
+    },
+    "outputs": [
+      "pod.stl",
+      "pod.png"
+    ]
+  },
+  "status": "NATIVE_SOLVER_PASS"
+}

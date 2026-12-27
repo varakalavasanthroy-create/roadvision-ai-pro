@@ -1,0 +1,61 @@
+{
+  "server": "offline",
+  "radar_points_per_second": null,
+  "sensor_step_s": 0.005,
+  "stationary_boot_frames_per_case": 0,
+  "clock": "fixture",
+  "files": [
+    "carla_contract_trace.jsonl",
+    "carla_contract_summary.json"
+  ],
+  "map": "fixture",
+  "scope": "Simulation clock. Rigid brow proxy. Synthetic optical degradation. The optical fixture uses a 30 m MOR contrast law. CARLA fog density is uncalibrated. PHYSICAL_GATE_OPEN",
+  "cases": {
+    "fog30": {
+      "frames": 36,
+      "sensor_udp_frames": 36,
+      "target": "offline",
+      "warnings": 33,
+      "udp_frames": 18,
+      "foveal_pixels": 0,
+      "sim_e2e_ms": 55.0,
+      "flash_hz": 4.0,
+      "modeled_blank_us": 8000,
+      "peak_host_processing_ms": 51.373,
+      "processing_over_120_ms": 0,
+      "wall_to_first_warning_ms": 64.99789999999996,
+      "wall_first_under_limit": true
+    },
+    "monsoon": {
+      "frames": 36,
+      "sensor_udp_frames": 36,
+      "target": "offline",
+      "warnings": 33,
+      "udp_frames": 18,
+      "foveal_pixels": 0,
+      "sim_e2e_ms": 55.0,
+      "flash_hz": 4.0,
+      "modeled_blank_us": 8000,
+      "peak_host_processing_ms": 32.8027,
+      "processing_over_120_ms": 0,
+      "wall_to_first_warning_ms": 41.104400000000005,
+      "wall_first_under_limit": true
+    },
+    "night_glare": {
+      "frames": 36,
+      "sensor_udp_frames": 36,
+      "target": "offline",
+      "warnings": 33,
+      "udp_frames": 18,
+      "foveal_pixels": 0,
+      "sim_e2e_ms": 55.0,
+      "flash_hz": 4.0,
+      "modeled_blank_us": 8000,
+      "peak_host_processing_ms": 34.925,
+      "processing_over_120_ms": 0,
+      "wall_to_first_warning_ms": 45.701499999999996,
+      "wall_first_under_limit": true
+    }
+  },
+  "status": "SIL_HARNESS_PASS"
+}

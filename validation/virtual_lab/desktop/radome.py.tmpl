@@ -1,0 +1,55 @@
+# AEDT embedded IronPython. TEM coupon, not an antenna pattern.
+import os
+import csv
+import ScriptEnv
+ScriptEnv.Initialize("Ansoft.ElectronicsDesktop")
+folder = os.environ["RV9_RESULT"]
+project = oDesktop.NewProject()
+out = open(os.path.join(folder,"radome.csv"),"wb")
+writer = csv.writer(out)
+writer.writerow(["ghz","film_mm","s11_db","s21_db"])
+def mm(z):
+    return str(z)+"mm"
+for index, film in enumerate([0.0,0.2,0.5,1.0]):
+    design = "Film"+str(index)
+    project.InsertDesign("HFSS",design,"DrivenModal","")
+    d = project.SetActiveDesign(design)
+    e = d.SetActiveEditor("3D Modeler")
+    boundaries = d.GetModule("BoundarySetup")
+    if index==0:
+        for mat,eps,tan in [("ASA9",3.0,0.012),("Water9",9.2,1.82)]:
+            project.GetDefinitionManager().AddMaterial(["NAME:"+mat,"CoordinateSystemType:=","Cartesian", "permittivity:=",str(eps),"dielectric_loss_tangent:=",str(tan)])
+    zones=[(-6.,0.,"vacuum"),(0.,2.,"ASA9")]
+    if film:zones.append((2.,2.+film,"Water9"))
+    zones.append((2.+film,9.,"vacuum"))
+    sides=[[],[]]
+    ports=[]
+    for k,(lo,hi,mat) in enumerate(zones):
+        name="Layer"+str(k)
+        e.CreateBox(["NAME:BoxParameters","XPosition:=","0mm","YPosition:=","0mm","ZPosition:=",mm(lo),"XSize:=","0.4mm","YSize:=","0.4mm","ZSize:=",mm(hi-lo)],["NAME:Attributes","Name:=",name,"MaterialValue:=",'"'+mat+'"',"SolveInside:=",True])
+        for face in e.GetFaceIDs(name):
+            x,y,z=map(float,e.GetFaceCenter(int(face)))
+            if min(abs(x),abs(x-0.4))<1e-6:sides[0].append(int(face))
+            elif min(abs(y),abs(y-0.4))<1e-6:sides[1].append(int(face))
+            elif abs(z+6)<1e-6 or abs(z-9)<1e-6:ports.append((z,int(face)))
+    if len(ports)!=2 or min(map(len,sides))!=2*len(zones):raise ValueError("face classification")
+    boundaries.AssignPerfectE(["NAME:Electric","Faces:=",sides[0],"InfGroundPlane:=",False])
+    boundaries.AssignPerfectH(["NAME:Magnetic","Faces:=",sides[1]])
+    for i,(z,face) in enumerate(sorted(ports)):
+        boundaries.AssignWavePort(["NAME:"+str(i+1),"Faces:=",[face],"NumModes:=",1,"RenormalizeAllTerminals:=",False,"DoDeembed:=",False,["NAME:Modes",["NAME:Mode1","ModeNum:=",1,"UseIntLine:=",True,["NAME:IntLine","Start:=",["0mm","0.2mm",mm(z)],"End:=",["0.4mm","0.2mm",mm(z)]],"CharImp:=","Zpi"]]])
+    setup=d.GetModule("AnalysisSetup")
+    setup.InsertSetup("HfssDriven",["NAME:Band","Frequency:=","81GHz","MaxDeltaS:=",0.01,"MaximumPasses:=",15,"MinimumPasses:=",2,"MinimumConvergedPasses:=",2])
+    setup.InsertFrequencySweep("Band",["NAME:Sweep","IsEnabled:=",True,"RangeType:=","LinearStep","RangeStart:=","77GHz","RangeEnd:=","81GHz","RangeStep:=","1GHz","Type:=","Discrete","SaveFields:=",False])
+    project.SaveAs(os.path.join(folder,"RoadVision.aedt"),True) if not index else project.Save()
+    d.AnalyzeAll()
+    reports=d.GetModule("ReportSetup")
+    reports.CreateReport("S","Modal Solution Data","Rectangular Plot","Band : Sweep",["Domain:=","Sweep"],["Freq:=",["All"]],["X Component:=","Freq","Y Component:=",["dB(S(1,1))","dB(S(2,1))"]])
+    path=os.path.join(folder,design+".csv")
+    reports.ExportToFile("S",path)
+    with open(path,"rb") as stream:
+        table=csv.reader(stream)
+        header=next(table)
+        if "GHz" not in header[0]:raise ValueError("expected GHz")
+        for row in table:writer.writerow([float(row[0]),film,float(row[1]),float(row[2])])
+    project.Save()
+out.close()

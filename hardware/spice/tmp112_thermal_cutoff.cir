@@ -1,7 +1,21 @@
 RoadVision dual TMP112 ALERT backup with latched supply removal
 * Temperature analogue 1 V per degree C. Comparator model represents programmed ALERT.
 Vleft l 0 PWL(0 38 10m 42 20m 43 30m 44 40m 38)
-Vright r 0 40
+* Right probe sweeps each hysteresis loop first, including threshold recrossings.
+Vright r 0 PWL(0 40 1m 41.6 2m 41.45 3m 41.55 4m 41.2 5m 42.4
++ 6m 42.25 7m 42.35 8m 41 9m 40 45m 40)
+Bmax hot 0 V=max(V(l),V(r))
+Vlogic hi 0 1
+Sdim hi dim hot 0 dimcmp
+Ssound hi sound hot 0 audiocmp
+.model dimcmp SW(Ron=1 Roff=1e12 Vt=41.4 Vh=0.1)
+.model audiocmp SW(Ron=1 Roff=1e12 Vt=42.2 Vh=0.1)
+Rdim dim 0 100k
+Rsound sound 0 100k
+* Logical outputs and assumed 180 mW audio load. Latch dominates both.
+Bble ble 0 V=u(V(dim)-0.5)*u(V(power)-1)
+Bbrightness brightness 0 V=(1-0.5*u(V(dim)-0.5))*u(0.5-V(sound))*u(V(power)-1)
+Baudio audio_w 0 V=0.18*u(V(sound)-0.5)*u(V(power)-1)
 Btrip trip 0 V=3.3*u(max(V(l),V(r))-43)
 Dset trip latch di
 .model di D(Is=1e-10 Rs=2)
