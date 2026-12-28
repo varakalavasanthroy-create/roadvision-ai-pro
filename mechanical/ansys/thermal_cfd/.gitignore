@@ -1,0 +1,6 @@
+!outputs/
+outputs/*
+!outputs/fluent_thermal_summary.json
+!outputs/fluent_residuals.csv
+!outputs/fluent_skin_temp_contour.png
+*.msh

@@ -97,11 +97,12 @@ def fdtd(
     wall: float | None = None,
     gap: float | None = None,
     screening: bool = False,
+    liner: float = 0.0,
 ) -> tuple[Any, Any]:
     wall = float(CFG["asa"]["thickness_mm"]) if wall is None else wall
     gap = float(CFG["d_gap_opt_mm"]) if gap is None else gap
     # Ensure both interfaces fall on mesh lines for all dry and wet cases.
-    if any(abs(mm / dz - round(mm / dz)) > 1e-8 for mm in (wall, gap, film or 0)):
+    if any(abs(mm / dz - round(mm / dz)) > 1e-8 for mm in (wall, gap, liner, film or 0)):
         raise ValueError("geometry is off grid")
     # PEC normal to E and PMC normal to H form a TEM guide along z.
     solver = import_module("openEMS").openEMS(NrTS=60000, EndCriteria=1e-8 if screening else 1e-10)
@@ -118,10 +119,10 @@ def fdtd(
     mesh.AddLine("z", np.linspace(-9, 12, round(21 / dz) + 1))
     if film is not None:
         end = PLANE + gap
-        for label, mm in [("asa", wall), ("water", film)]:
+        for label, mm in [("liner", liner), ("asa", wall), ("water", film)]:
             if mm == 0:
                 continue
-            prop = CFG[label]
+            prop = CFG["wet_candidate"]["liner"] if label == "liner" else CFG[label]
             sigma = 2 * pi * 79e9 * 8.8541878128e-12 * prop["epsilon_r"] * prop["loss_tangent"]
             mat = cs.AddMaterial(label, epsilon=prop["epsilon_r"], kappa=sigma)
             mat.AddBox([0, 0, end], [0.4, 0.4, end + mm], priority=2)

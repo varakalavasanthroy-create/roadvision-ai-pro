@@ -22,3 +22,15 @@ hfss:
   max_cell_mm: 0.04
   export: [S11, S21]
   reference: empty_fixture
+
+# Secondary coupon only. The single-wall dry baseline above stays reproducible.
+wet_candidate:
+  liner: {epsilon_r: 2.1, loss_tangent: 0.001}
+  material_basis: provisional unfilled PTFE inner sheet at 79 GHz
+  variant: antenna / 1.90 mm air / liner / ASA / water / air
+  wall_mm: 1.50
+  liner_mm: 0.65
+  tolerance_each_mm: 0.05
+  max_stack_mm: 2.30
+  films_mm: [0, 0.025, 0.05, 0.1, 0.2, 0.5, 1.0]
+  qualification: PHYSICAL_GATE_OPEN

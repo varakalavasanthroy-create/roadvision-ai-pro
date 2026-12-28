@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "status": "BLOCKED_AUTHENTICATION",
+  "requirements_status": "OPEN",
+  "software_version": "2703.1.20",
+  "native_run_attempted": false,
+  "geometry_built": false,
+  "glasses": {
+    "mass_g": null,
+    "rear_fraction": null,
+    "center_of_mass_mm": null,
+    "openscad_reference_mass_g": 38.505,
+    "analytical_reference_rear_pct": 51.19
+  },
+  "pod": {
+    "mass_g": null,
+    "bounding_box_mm": null,
+    "radome_wall_mm": null,
+    "openscad_reference_mass_g": 302.829,
+    "ip67_gasket_and_d5_clearance_verified": null
+  },
+  "radome_optimization_applied": false,
+  "blockers": [
+    "Fusion opened at Autodesk sign-in; user confirmed sign-in unavailable.",
+    "Existing builder scripts have not executed and no native CAD properties exist.",
+    "No HFSS optimum exists to propagate into the pod geometry."
+  ],
+  "physical_gates": {
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  }
+}

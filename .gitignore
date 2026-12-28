@@ -45,6 +45,9 @@ mechanical/ansys/**/outputs/
 !mechanical/ansys/rf_hfss_openems/outputs/
 mechanical/ansys/rf_hfss_openems/outputs/*
 !mechanical/ansys/rf_hfss_openems/outputs/openems_tuning.json
+!mechanical/ansys/rf_hfss_openems/outputs/openems_wet.json
+!mechanical/ansys/rf_hfss_openems/outputs/openems_wet.png
+!mechanical/ansys/rf_hfss_openems/outputs/openems_wet.csv
 !mechanical/ansys/rf_hfss_openems/outputs/baseline_2mm/
 mechanical/ansys/rf_hfss_openems/outputs/baseline_2mm/*
 !mechanical/ansys/rf_hfss_openems/outputs/baseline_2mm/openems_correlation.json

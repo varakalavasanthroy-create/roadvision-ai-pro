@@ -1,0 +1,74 @@
+"""Enforce Run 9B ownership and lightweight-only staged artifacts."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+from pathlib import Path, PurePosixPath
+
+ROOT = Path(__file__).resolve().parents[3]
+DIRECTORIES = (
+    "mechanical/ansys/thermal_cfd/", "mechanical/ansys/structural_fea/",
+    "mechanical/cad/fusion360/",
+)
+EXACT_FILES = {
+    "mechanical/ansys/college_desktop_solver_inventory.json",
+    "docs/RUN_9B_COLLEGE_ANSYS_FUSION.md", "tests/test_run9b_college_solvers.py",
+}
+HFSS_DIRECTORY = "mechanical/ansys/rf_hfss_openems/"
+LIGHTWEIGHT = {".py", ".c", ".mac", ".jou", ".yaml", ".json", ".csv", ".png", ".step", ".md"}
+
+
+def path_is_owned(name: str) -> bool:
+    if name in EXACT_FILES or name.startswith(DIRECTORIES):
+        return True
+    if name.startswith(HFSS_DIRECTORY):
+        leaf = PurePosixPath(name).name
+        return leaf.startswith("hfss_") or name == HFSS_DIRECTORY + ".gitignore"
+    return False
+
+
+def audit_entry(name: str, size: int) -> list[str]:
+    errors = []
+    path = PurePosixPath(name)
+    if not path_is_owned(name):
+        errors.append(f"Outside Run 9B ownership: {name}")
+    if size > 50_000_000:
+        errors.append(f"Exceeds 50 MB: {name}")
+    if path.suffix.lower() == ".step" and size >= 10_000_000:
+        errors.append(f"STEP must be strictly below 10 MB: {name}")
+    if path.suffix.lower() not in LIGHTWEIGHT and path.name != ".gitignore":
+        errors.append(f"Not a permitted compact deliverable: {name}")
+    if any(p.lower().endswith(".aedtresults") for p in path.parts) or (
+        path.suffix.lower().startswith((".cas", ".dat"))
+        or path.suffix.lower() in {".rst", ".db", ".aedt", ".aedtz", ".h5", ".hdf5", ".msh"}
+        or any(s.lower().startswith((".cas", ".dat")) for s in path.suffixes)
+    ):
+        errors.append(f"Native solver binary or mesh prohibited: {name}")
+    return errors
+
+
+def main() -> int:
+    names = subprocess.check_output(
+        ["git", "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"], cwd=ROOT,
+    ).decode("utf8").split("\0")
+    errors: list[str] = []
+    entries = []
+    maximum = 0
+    for name in filter(None, names):
+        size = int(subprocess.check_output(["git", "cat-file", "-s", f":{name}"], cwd=ROOT))
+        entries.append({"path": name, "bytes": size})
+        maximum = max(maximum, size)
+        errors.extend(audit_entry(name, size))
+    changed = subprocess.check_output(
+        ["git", "diff", "--name-only", "origin/main"], cwd=ROOT, text=True,
+    ).splitlines()
+    errors.extend(f"Protected/unowned content changed: {name}" for name in changed if not path_is_owned(name))
+    print(json.dumps({"status": "FAIL" if errors else "PASS", "staged_count": len(entries),
+                      "max_staged_bytes": maximum,
+                      "errors": errors, "entries": entries}, indent=2))
+    return int(bool(errors))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

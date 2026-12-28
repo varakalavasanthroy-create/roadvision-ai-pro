@@ -1,0 +1,6 @@
+outputs/*
+!outputs/fusion360_mass_cog_report.json
+!outputs/glasses_*.png
+!outputs/pod_*.png
+!outputs/glasses_arch_c.step
+!outputs/exterior_pod.step

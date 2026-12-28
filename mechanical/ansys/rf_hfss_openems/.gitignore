@@ -1,0 +1,5 @@
+!outputs/hfss_s_params.csv
+!outputs/hfss_s_params.png
+!outputs/hfss_optimization_sweep.csv
+!outputs/hfss_radome_summary.json
+hfss_scratch/

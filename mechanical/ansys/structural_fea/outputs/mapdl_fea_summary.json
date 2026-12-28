@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "status": "NATIVE_SOLVER_PASS",
+  "requirements_status": "OPEN_MODEL_SCOPE",
+  "native_execution_scope": "Inherited linear elastic beam and isolated lug coupons only",
+  "software_version": "2026 R1            Build: 26.1       Update: UP20260202",
+  "runs": {
+    "glasses": {
+      "status": "NATIVE_SOLVER_PASS",
+      "started_utc": "2026-12-28T06:07:15.750167+00:00",
+      "version": "2026 R1            Build: 26.1       Update: UP20260202",
+      "license_product": "Ansys Mechanical Enterprise Academic Research",
+      "command": [
+        "C:\\Program Files\\ANSYS Inc\\v261\\ansys\\bin\\winx64\\ANSYS261.exe",
+        "-b",
+        "-smp",
+        "-np",
+        "2",
+        "-dir",
+        "D:\\LABVYRA\\roadvison\\mechanical\\ansys\\structural_fea\\outputs\\native_fit",
+        "-j",
+        "fit",
+        "-i",
+        "D:\\LABVYRA\\roadvison\\mechanical\\ansys\\structural_fea\\glasses_frame_fit_apdl.mac",
+        "-o",
+        "D:\\LABVYRA\\roadvison\\mechanical\\ansys\\structural_fea\\outputs\\native_fit\\fit.out"
+      ],
+      "exit_code": 0,
+      "error_count": 0,
+      "warning_count": 0,
+      "input_sha256": "bbb4b5a531d1af33b2ae45b18192748421c5a1c3ba0e66ed9c3efc7089241ed4",
+      "transcript_sha256": "3fabea30819ac8bbf4f2ed9cdb1c7d2a19ee2f00aef76d9aa1414f2e21f1196d",
+      "transcript_local_only": "mechanical\\ansys\\structural_fea\\outputs\\native_fit\\fit.out"
+    },
+    "mount": {
+      "status": "NATIVE_SOLVER_PASS",
+      "started_utc": "2026-12-28T06:07:32.587880+00:00",
+      "version": "2026 R1            Build: 26.1       Update: UP20260202",
+      "license_product": "Ansys Mechanical Enterprise Academic Research",
+      "command": [
+        "C:\\Program Files\\ANSYS Inc\\v261\\ansys\\bin\\winx64\\ANSYS261.exe",
+        "-b",
+        "-smp",
+        "-np",
+        "2",
+        "-dir",
+        "D:\\LABVYRA\\roadvison\\mechanical\\ansys\\structural_fea\\outputs\\native_mount",
+        "-j",
+        "mount",
+        "-i",
+        "D:\\LABVYRA\\roadvison\\mechanical\\ansys\\structural_fea\\pod_mount_120kmh_apdl.mac",
+        "-o",
+        "D:\\LABVYRA\\roadvison\\mechanical\\ansys\\structural_fea\\outputs\\native_mount\\mount.out"
+      ],
+      "exit_code": 0,
+      "error_count": 0,
+      "warning_count": 0,
+      "input_sha256": "8088aebb368fb7c26df224c1ad8a8c2c7d634f0f7dc70d3c0dc561554779b5fa",
+      "transcript_sha256": "36478cf716bc354b427d9867cdaf53b3ca13951ea53c406add888a39137a54f9",
+      "transcript_local_only": "mechanical\\ansys\\structural_fea\\outputs\\native_mount\\mount.out"
+    }
+  },
+  "glasses": {
+    "head_widths_mm": [
+      134.0,
+      145.0,
+      156.0
+    ],
+    "max_clamp_force_n_per_temple": 1.2180246785283,
+    "tr90_peak_von_mises_pa": 8192823.9715517,
+    "az91d_peak_von_mises_pa": null,
+    "peak_deflection_m": 0.013004067497049,
+    "first_unloaded_coupon_mode_hz": 57.999447107079,
+    "zero_plastic_yielding_verified": null,
+    "cases": [
+      {
+        "head_width_mm": 134.0,
+        "clamp_n": 0.1873884126544,
+        "nose_pad_pa": 1909.7702048262,
+        "peak_vm_pa": 1260434.4636125,
+        "peak_deflection_m": 0.0020006257687767
+      },
+      {
+        "head_width_mm": 145.0,
+        "clamp_n": 0.70270653814077,
+        "nose_pad_pa": 2846.712251165,
+        "peak_vm_pa": 4726629.3257081,
+        "peak_deflection_m": 0.0075023466329126
+      },
+      {
+        "head_width_mm": 156.0,
+        "clamp_n": 1.2180246785283,
+        "nose_pad_pa": 3783.6543245969,
+        "peak_vm_pa": 8192823.9715517,
+        "peak_deflection_m": 0.013004067497049
+      }
+    ]
+  },
+  "mount": {
+    "speed_kmh": 120.0,
+    "independent_paths": [
+      "key",
+      "secondary_tether_lug"
+    ],
+    "load_cases": [
+      "aero",
+      "aero_plus_equivalent_road_vibration",
+      "aero_plus_drop"
+    ],
+    "factor_of_safety_min": null,
+    "no_permanent_deformation_verified": null,
+    "cases": [
+      {
+        "case_id": 1.0,
+        "path_id": 1.0,
+        "peak_vm_pa": 195502.24456916,
+        "peak_deflection_m": 1.1417360571764e-06,
+        "drag_n": 3.9445,
+        "axial_n": 3.1931666666667
+      },
+      {
+        "case_id": 1.0,
+        "path_id": 2.0,
+        "peak_vm_pa": 1039355.906653,
+        "peak_deflection_m": 2.8635747345417e-07,
+        "drag_n": 3.9445,
+        "axial_n": 3.1931666666667
+      },
+      {
+        "case_id": 2.0,
+        "path_id": 1.0,
+        "peak_vm_pa": 1183922.1586276,
+        "peak_deflection_m": 3.0958982750765e-06,
+        "drag_n": 3.9445,
+        "axial_n": 35.652158970122
+      },
+      {
+        "case_id": 2.0,
+        "path_id": 2.0,
+        "peak_vm_pa": 3752227.8429904,
+        "peak_deflection_m": 4.7109109537385e-07,
+        "drag_n": 3.9445,
+        "axial_n": 35.652158970122
+      },
+      {
+        "case_id": 3.0,
+        "path_id": 1.0,
+        "peak_vm_pa": 106211296.12345,
+        "peak_deflection_m": 0.00022369235119864,
+        "drag_n": 3.9445,
+        "axial_n": 3344.1226886667
+      },
+      {
+        "case_id": 3.0,
+        "path_id": 2.0,
+        "peak_vm_pa": 340106714.88273,
+        "peak_deflection_m": 2.5671790891707e-05,
+        "drag_n": 3.9445,
+        "axial_n": 3344.1226886667
+      }
+    ]
+  },
+  "limitations": [
+    "AZ91D brow, hinges, joints and actual frame assembly are absent from the fit mesh.",
+    "First mode belongs to the unloaded TR90 cantilever, not the complete glasses.",
+    "Fit displacements reach 13 mm on a 120 mm beam; geometric nonlinearity is absent.",
+    "No reviewed yield allowables or plastic material curves are supplied for either deck.",
+    "Mount is isolated ideal fixed lugs; no mating mount, contacts, tether or fasteners.",
+    "Road PSD and impact stop assumptions are inherited and unqualified.",
+    "Linear elastic solution does not establish zero plasticity or permanent set.",
+    "No FoS plot is emitted without reviewed material strength allowables."
+  ],
+  "physical_gates": {
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN",
+    "fit": "PHYSICAL_GATE_OPEN",
+    "120kmh_retention": "PHYSICAL_GATE_OPEN"
+  }
+}

@@ -709,5 +709,224 @@
       "rule": "IP-011",
       "included_in_corpus": false
     }
+  },
+  "run9_virtual": {
+    "report": "docs/RUN_9_COMBINED_VIRTUAL_SIGN_OFF.md",
+    "release": "BLOCKED",
+    "release_tests": "validation/virtual_lab/test_release_acceptance.py",
+    "physical_gates": {
+      "Hardware": "PHYSICAL_GATE_OPEN",
+      "Thermal": "PHYSICAL_GATE_OPEN",
+      "EMC": "PHYSICAL_GATE_OPEN",
+      "RF chamber": "PHYSICAL_GATE_OPEN",
+      "Optical lab": "PHYSICAL_GATE_OPEN",
+      "G1–G5": "PHYSICAL_GATE_OPEN",
+      "BIS CRS": "PHYSICAL_GATE_OPEN",
+      "WPC ETA": "PHYSICAL_GATE_OPEN"
+    },
+    "entries": [
+      {
+        "id": "R9-NGSPICE",
+        "requirements": [
+          "C-05",
+          "C-08",
+          "C-10",
+          "D2"
+        ],
+        "status": "NATIVE_SOLVER_PASS",
+        "requirements_status": "VIRTUAL_SCOPE_ONLY",
+        "artifacts": [
+          "hardware/spice/outputs/ngspice_correlation_report.json"
+        ],
+        "test": "tests/test_cross_solver_correlation.py::test_signed_virtual_snapshot",
+        "physical": "PHYSICAL_GATE_OPEN"
+      },
+      {
+        "id": "R9-OPENEMS",
+        "requirements": [
+          "C-04",
+          "C-14",
+          "D1"
+        ],
+        "status": "NATIVE_SOLVER_PASS",
+        "requirements_status": "VIRTUAL_SCOPE_ONLY",
+        "artifacts": [
+          "mechanical/ansys/rf_hfss_openems/outputs/openems_correlation.json"
+        ],
+        "test": "tests/test_cross_solver_correlation.py::test_signed_virtual_snapshot",
+        "physical": "PHYSICAL_GATE_OPEN"
+      },
+      {
+        "id": "R9-WET",
+        "requirements": [
+          "C-04",
+          "C-11",
+          "C-14",
+          "D1"
+        ],
+        "status": "NATIVE_SOLVER_PASS",
+        "requirements_status": "VIRTUAL_SCOPE_ONLY",
+        "artifacts": [
+          "mechanical/ansys/rf_hfss_openems/outputs/openems_wet.json",
+          "mechanical/ansys/rf_hfss_openems/outputs/openems_wet.csv",
+          "mechanical/ansys/rf_hfss_openems/outputs/openems_wet.png"
+        ],
+        "test": "tests/test_cross_solver_correlation.py::test_signed_virtual_snapshot",
+        "physical": "PHYSICAL_GATE_OPEN"
+      },
+      {
+        "id": "R9-MATLAB",
+        "requirements": [
+          "C-07",
+          "C-09",
+          "C-11",
+          "C-12",
+          "C-14",
+          "D1",
+          "D6"
+        ],
+        "status": "NATIVE_SOLVER_PASS",
+        "requirements_status": "VIRTUAL_SCOPE_ONLY",
+        "artifacts": [
+          "simulation/matlab/outputs/summary.json",
+          "docs/RUN_9A_LAPTOP_SOLVERS.md"
+        ],
+        "test": "tests/test_cross_solver_correlation.py::test_signed_virtual_snapshot",
+        "physical": "PHYSICAL_GATE_OPEN"
+      },
+      {
+        "id": "R9-OPENSCAD",
+        "requirements": [
+          "C-01",
+          "C-04",
+          "D5"
+        ],
+        "status": "NATIVE_SOLVER_PASS",
+        "requirements_status": "VIRTUAL_SCOPE_ONLY",
+        "artifacts": [
+          "mechanical/cad/opensource/outputs/openscad_report.json"
+        ],
+        "test": "tests/test_cross_solver_correlation.py::test_signed_virtual_snapshot",
+        "physical": "PHYSICAL_GATE_OPEN"
+      },
+      {
+        "id": "R9-CARLA",
+        "requirements": [
+          "C-06",
+          "C-08",
+          "C-09",
+          "C-11",
+          "C-12",
+          "D1",
+          "D2",
+          "D6"
+        ],
+        "status": "NATIVE_SOLVER_PASS",
+        "requirements_status": "VIRTUAL_SCOPE_ONLY",
+        "artifacts": [
+          "simulation/virtual_loop/outputs/carla_live_summary.json",
+          "simulation/virtual_loop/outputs/run9_final/carla_live_summary.json"
+        ],
+        "test": "tests/test_cross_solver_correlation.py::test_signed_virtual_snapshot",
+        "physical": "PHYSICAL_GATE_OPEN"
+      },
+      {
+        "id": "R9-ZEPHYR",
+        "requirements": [
+          "C-08",
+          "C-09",
+          "C-10",
+          "D2"
+        ],
+        "status": "NATIVE_SOLVER_PASS",
+        "requirements_status": "VIRTUAL_SCOPE_ONLY",
+        "artifacts": [
+          "glasses/firmware_zephyr/outputs/zephyr_native_sim_report.json"
+        ],
+        "test": "tests/test_cross_solver_correlation.py::test_signed_virtual_snapshot",
+        "physical": "PHYSICAL_GATE_OPEN"
+      },
+      {
+        "id": "R9-KICAD",
+        "requirements": [
+          "C-05",
+          "C-07",
+          "C-08",
+          "C-10",
+          "D2",
+          "D6"
+        ],
+        "status": "NATIVE_SOLVER_PASS",
+        "requirements_status": "VIRTUAL_SCOPE_ONLY",
+        "artifacts": [
+          "validation/virtual_lab/run9_kicad.json"
+        ],
+        "test": "tests/test_cross_solver_correlation.py::test_signed_virtual_snapshot",
+        "physical": "PHYSICAL_GATE_OPEN"
+      },
+      {
+        "id": "R9-MAPDL",
+        "requirements": [
+          "C-01",
+          "C-04",
+          "D5"
+        ],
+        "status": "NATIVE_SOLVER_PASS",
+        "requirements_status": "OPEN_MODEL_SCOPE",
+        "artifacts": [
+          "mechanical/ansys/structural_fea/outputs/mapdl_fea_summary.json",
+          "mechanical/ansys/structural_fea/outputs/glasses_von_mises.png",
+          "mechanical/ansys/structural_fea/outputs/pod_mount_120kmh_stress.png",
+          "mechanical/ansys/structural_fea/outputs/mapdl_fit_metrics.csv",
+          "mechanical/ansys/structural_fea/outputs/mapdl_mount_metrics.csv"
+        ],
+        "test": "tests/test_cross_solver_correlation.py::test_signed_virtual_snapshot",
+        "physical": "PHYSICAL_GATE_OPEN"
+      },
+      {
+        "id": "R9-FLUENT",
+        "requirements": [
+          "C-03",
+          "C-10"
+        ],
+        "status": "BLOCKED_MISSING_INPUT",
+        "requirements_status": "OPEN",
+        "artifacts": [
+          "mechanical/ansys/thermal_cfd/outputs/fluent_thermal_summary.json"
+        ],
+        "test": "tests/test_cross_solver_correlation.py::test_signed_virtual_snapshot",
+        "physical": "PHYSICAL_GATE_OPEN"
+      },
+      {
+        "id": "R9-HFSS",
+        "requirements": [
+          "C-04",
+          "C-14",
+          "D1"
+        ],
+        "status": "BLOCKED_SOLVER_UNAVAILABLE",
+        "requirements_status": "OPEN",
+        "artifacts": [
+          "mechanical/ansys/rf_hfss_openems/outputs/hfss_radome_summary.json"
+        ],
+        "test": "tests/test_cross_solver_correlation.py::test_signed_virtual_snapshot",
+        "physical": "PHYSICAL_GATE_OPEN"
+      },
+      {
+        "id": "R9-FUSION360",
+        "requirements": [
+          "C-01",
+          "C-04",
+          "D5"
+        ],
+        "status": "BLOCKED_AUTHENTICATION",
+        "requirements_status": "OPEN",
+        "artifacts": [
+          "mechanical/cad/fusion360/outputs/fusion360_mass_cog_report.json"
+        ],
+        "test": "tests/test_cross_solver_correlation.py::test_signed_virtual_snapshot",
+        "physical": "PHYSICAL_GATE_OPEN"
+      }
+    ]
   }
 }

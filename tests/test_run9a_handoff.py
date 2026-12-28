@@ -14,8 +14,10 @@ from validation.virtual_lab.package_run9b import copy_structural_decks
 def test_desktop_postprocessor_is_self_contained(tmp_path: Path) -> None:
     copy_structural_decks(tmp_path)
     body = (tmp_path / "pod_mount_120kmh_apdl.mac").read_text("ascii")
-    assert body.count("*CFOPEN,mount,csv") == 1
-    assert "*VWRITE,k,pathid,umax" in body and body.count("*CFCLOS") == 1
+    assert body.count("*CFOPEN,mount_metrics,csv") == 1
+    assert "*VWRITE,k,pathid,peakvm,peakdef,drag,axial" in body and body.count("*CFCLOS") == 1
+    fit = (tmp_path / "glasses_frame_fit_apdl.mac").read_text("ascii")
+    assert "*CFOPEN,fit_metrics,csv" in fit and "*CFOPEN,fit_modal,csv" in fit
 
 
 def test_coupled_coupon(tmp_path: Path) -> None:
@@ -101,6 +103,14 @@ def test_return_validation(tmp_path: Path) -> None:
     report = ingest(tmp_path)
     assert report["status"] == "REVIEW_REQUIRED" and len(report["dry_rf_misses_ghz"]) == 5
     assert not report["thermal_within_limit"]
+    emit("mapdl/fit_metrics.csv", "".join(f"{w},1,12,1e6,0.01\n" for w in (134, 145, 156)))
+    with pytest.raises(ValueError, match="mount_metrics"):
+        ingest(tmp_path)
+    emit(
+        "mapdl/mount_metrics.csv",
+        "".join(f"{i},{j},2e6,0.002,4,3\n" for i in (1, 2, 3) for j in (1, 2)),
+    )
+    assert ingest(tmp_path)["mount"][0] == [1, 1, 0.002]
     for bad in [rf.replace(",1,-9", ",0,-9"), rf.replace("-9", "nan")]:
         emit("hfss/radome.csv", bad)
         with pytest.raises(ValueError):

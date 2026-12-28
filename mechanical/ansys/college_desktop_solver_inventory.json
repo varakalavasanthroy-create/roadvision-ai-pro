@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "probed_utc": "2026-12-28T06:10:36.585006+00:00",
+  "repository": "https://github.com/varakalavasanthroy-create/roadvision-ai-pro.git",
+  "branch": "feat/run9b-college-ansys-fusion",
+  "base_origin_main_commit": "98b32f958e4dbb90e8f9a09c07086bb2bce479e3",
+  "software": {
+    "fluent": {
+      "installed": true,
+      "executable": "C:\\Program Files\\ANSYS Inc\\v261\\fluent\\ntbin\\win64\\fluent.exe",
+      "version": "26.1.0",
+      "build": "3d Build Time: Feb  2 2026 16:37:12 EST  Build Id: 10262",
+      "run_status": "BLOCKED_MISSING_INPUT",
+      "reason": "glasses_cht.cas.h5 is absent; template has no mesh or zone bindings"
+    },
+    "mapdl": {
+      "installed": true,
+      "executable": "C:\\Program Files\\ANSYS Inc\\v261\\ansys\\bin\\winx64\\ANSYS261.exe",
+      "version": "2026 R1            Build: 26.1       Update: UP20260202",
+      "run_status": "NATIVE_SOLVER_PASS",
+      "requirements_status": "OPEN_MODEL_SCOPE",
+      "license_product": "Ansys Mechanical Enterprise Academic Research"
+    },
+    "hfss": {
+      "installed": false,
+      "executables": [],
+      "version": null,
+      "searched_roots": [
+        "C:\\Program Files\\ANSYS Inc",
+        "C:\\Program Files (x86)\\AnsysEM",
+        "C:\\Program Files\\AnsysEM",
+        "D:\\Ansys"
+      ],
+      "run_status": "BLOCKED_SOLVER_UNAVAILABLE",
+      "reason": "No AEDT executable found; fluid/structures media is not HFSS"
+    },
+    "fusion360": {
+      "installed": true,
+      "executables": [
+        "C:\\Users\\Admin\\AppData\\Local\\Autodesk\\webdeploy\\production\\441fa886a8bddbe651a2c8bfe18605e72308757a\\Fusion360.exe"
+      ],
+      "version": "2703.1.20",
+      "run_status": "BLOCKED_AUTHENTICATION",
+      "reason": "Fusion sign-in UI observed; user cannot sign in in this session"
+    }
+  },
+  "ansys_environment_roots": {
+    "ANSYS251_DIR": {
+      "path": "C:\\Program Files\\ANSYS Inc\\v251\\ANSYS",
+      "exists": false
+    },
+    "ANSYS261_DIR": {
+      "path": "C:\\Program Files\\ANSYS Inc\\v261\\ANSYS",
+      "exists": true
+    },
+    "AWP_ROOT251": {
+      "path": "C:\\Program Files\\ANSYS Inc\\v251",
+      "exists": false
+    },
+    "AWP_ROOT261": {
+      "path": "C:\\Program Files\\ANSYS Inc\\v261",
+      "exists": true
+    }
+  },
+  "physical_gates": {
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  }
+}

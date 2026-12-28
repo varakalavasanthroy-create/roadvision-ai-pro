@@ -89,16 +89,17 @@ real sample;
 
 
 def copy_structural_decks(dest: Path) -> None:
-    """Include the desktop CSV exporter without editing the shared solver inputs."""
-    for src in (DECKS / "structural_fea").glob("*.mac"):
-        deck = src.read_text("ascii")
-        if src.name == "pod_mount_120kmh_apdl.mac" and "*CFOPEN,mount,csv" not in deck:
-            command = "/POST1\n"
-            if deck.count(command) != 1:
-                raise ValueError("Unrecognized mount postprocessor")
-            export = (DESKTOP / "mount_export.mac.tmpl").read_text("ascii")
-            deck = deck.split(command)[0] + command + export
-        (dest / src.name).write_text(deck, "ascii")
+    """Materialize the exact CRLF inputs hashed by MAPDL on the desktop."""
+    structural = DECKS / "structural_fea"
+    evidence = json.loads((structural / "outputs/mapdl_fea_summary.json").read_text("utf8"))
+    for key, name in [
+        ("glasses", "glasses_frame_fit_apdl.mac"),
+        ("mount", "pod_mount_120kmh_apdl.mac"),
+    ]:
+        deck = (structural / name).read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+        if hashlib.sha256(deck).hexdigest() != evidence["runs"][key]["input_sha256"]:
+            raise ValueError(f"Unverified MAPDL input {name}")
+        (dest / name).write_bytes(deck)
 
 
 def render_radome(params: Path) -> str:

@@ -1,0 +1,55 @@
+{
+  "status": "NATIVE_SOLVER_PASS",
+  "version": "0.37.0",
+  "scope": "Normal incidence. Uniform contiguous layers. Perfect contact. No runoff credited.",
+  "physical": "PHYSICAL_GATE_OPEN",
+  "gap_mm": 1.9,
+  "grids_mm": [
+    0.0125,
+    0.00625
+  ],
+  "max_mesh_difference_db": 0.021599271341500526,
+  "max_analytic_difference_db": 0.02703557388417721,
+  "selection": {
+    "eligible": 72,
+    "wall_mm": 1.5,
+    "liner_mm": 0.65,
+    "worst_corner_db": 20.86380517503397,
+    "bare_best_wall_mm": 1.2,
+    "bare_worst_corner_db": 22.648369376942004
+  },
+  "dry_max": {
+    "control": {
+      "s11_db": -25.448774846221596,
+      "two_way_db": 0.40759374165898093,
+      "eirp_dbm": 35.04085421578116
+    },
+    "matched": {
+      "s11_db": -12.445003801707077,
+      "two_way_db": 1.0599064697902103,
+      "eirp_dbm": 34.82090076050142
+    }
+  },
+  "max_loss_db": {
+    "control": {
+      "0.0": 0.40759374165898093,
+      "0.025": 5.6971063189030975,
+      "0.05": 9.75647815052208,
+      "0.1": 15.573631538503497,
+      "0.2": 22.779482654477455,
+      "0.5": 40.01473034703054,
+      "1.0": 72.36555459977981
+    },
+    "matched": {
+      "0.0": 1.0599064697902103,
+      "0.025": 5.098205140566102,
+      "0.05": 8.60016063521609,
+      "0.1": 13.90608921648694,
+      "0.2": 20.76331478008592,
+      "0.5": 38.61016531398596,
+      "1.0": 70.9479185152862
+    }
+  },
+  "min_improvement_db": 1.7720916490705356,
+  "reduction_of_max_db": 2.0161678743915346
+}

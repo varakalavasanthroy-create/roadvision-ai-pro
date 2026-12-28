@@ -11,6 +11,7 @@ try {
         Confirm-ResultFile "$deck.out"
         if (Select-String -Path "$deck.out" -Pattern '\*{3}\s*ERROR\s*\*{3}') {throw "Review $deck.out"}
     }
-    Confirm-ResultFile 'fit.csv'
-    Confirm-ResultFile 'mount.csv'
+    Confirm-ResultFile 'fit_metrics.csv'
+    Confirm-ResultFile 'fit_modal.csv'
+    Confirm-ResultFile 'mount_metrics.csv'
 } finally {Pop-Location}

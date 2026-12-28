@@ -51,15 +51,20 @@ def ingest(path: Path) -> dict[str, Any]:
         ):
             raise ValueError("solver error in " + log)
 
-    def rows(name: str) -> list[list[float]]:
+    def rows(name: str, width: int = 3) -> list[list[float]]:
         with require("mapdl/" + name + ".csv").open(encoding="utf-8-sig") as file:
             data = [[number(x) for x in row] for row in csv.reader(file)]
-        if any(len(row) != 3 or min(row) <= 0 for row in data):
+        if any(len(row) != width or min(row) <= 0 for row in data):
             raise ValueError("bad MAPDL table")
         return data
 
-    fit = rows("fit")
-    mount = rows("mount")
+    # The verified college macros export scalar fit results and six-column lug data.
+    if any((folder / "mapdl" / name).exists() for name in ("fit_metrics.csv", "mount_metrics.csv")):
+        fit = [r[:3] for r in rows("fit_metrics", 5)]
+        mount = [[r[0], r[1], r[3]] for r in rows("mount_metrics", 6)]
+    else:
+        fit = rows("fit")
+        mount = rows("mount")
     if sorted(r[0] for r in fit) != [134, 145, 156] or sorted((r[0], r[1]) for r in mount) != [
         (i, j) for i in (1, 2, 3) for j in (1, 2)
     ]:
