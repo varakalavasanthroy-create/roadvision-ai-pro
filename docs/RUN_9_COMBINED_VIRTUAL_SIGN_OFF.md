@@ -70,11 +70,11 @@ The [Run 9A report](RUN_9A_LAPTOP_SOLVERS.md) records the MATLAB batch execution
 
 ## Reproduction
 
-Use the interpreter with openEMS bindings for the first command. The second command regenerates this document and both traceability files. Default pytest verifies the virtual comparison. The last command runs the mandatory release checks separately and currently returns four failures.
+Use the interpreter with openEMS bindings for the first command. The second command regenerates this document and both traceability files. The virtual suite verifies the comparison. The last command runs the mandatory release checks separately and currently returns four failures.
 
 ~~~powershell
 python -m mechanical.ansys.rf_hfss_openems.wet_radome
 python -m validation.virtual_lab.cross_solver_correlation
-python -m pytest
-python -m pytest validation/virtual_lab/test_release_acceptance.py -v
+python -m pytest -m "not release_gate"
+python -m pytest -m release_gate -v
 ~~~

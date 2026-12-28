@@ -20,12 +20,34 @@ static int exercise(void) {
     if (!rv_bind_session(&g.receiver, 42)) return 1;
     rv_gate_poll(&g, 0, false);
     if (g.gate.enabled) return 2;
-    const double temperatures[] = {38,38,38,41.5,42.3,43,38};
-    const char *const labels[] = {"NOMINAL_FUSION","DEGRADED_RADAR_ONLY","RADAR_BLOCKED",
-        "THERMAL_BLE_FALLBACK","AUDIO_ONLY","HARD_SHUTDOWN","LATCH_HELD"};
-    const rv_state_t states[] = {RV_NOMINAL_FUSION,RV_VISION_DEGRADED,RV_RADAR_BLOCKED,
-        RV_NOMINAL_FUSION,RV_NOMINAL_FUSION,RV_CRITICAL_FAULT,RV_CRITICAL_FAULT};
-    for (unsigned i=0; i<7; ++i) {
+    /* Sideband SNR is never inserted into the authenticated 64-byte frame. */
+    static const struct {
+        const char *label;
+        double temp, observed;
+        unsigned flag;
+        rv_state_t state;
+        bool blind, blocked;
+    } samples[] = {
+        {"NOMINAL_FUSION",38,20,0,RV_NOMINAL_FUSION,false,false},
+        {"DEGRADED_RADAR_ONLY",38,20,0,RV_VISION_DEGRADED,true,false},
+        {"RADAR_BLOCKED",38,20,0,RV_RADAR_BLOCKED,false,true},
+        {"BELOW_ONSET",38,18.01,0,RV_NOMINAL_FUSION,false,false},
+        {"WET_ONSET",38,18,RADAR_WET_DEGRADED,RV_RADAR_BLOCKED,false,false},
+        {"WET_BLIND",38,-0.763,RADAR_WET_DEGRADED,RV_CRITICAL_FAULT,true,false},
+        {"INVALID_SNR",38,NAN,RADAR_REFERENCE_INVALID,RV_RADAR_BLOCKED,false,false},
+        {"DRY_RECOVERY",38,20,0,RV_NOMINAL_FUSION,false,false},
+        {"THERMAL_BLE_FALLBACK",41.5,20,0,RV_NOMINAL_FUSION,false,false},
+        {"WET_BLE",41.5,17,RADAR_WET_DEGRADED,RV_RADAR_BLOCKED,false,false},
+        {"AUDIO_ONLY",42.3,20,0,RV_NOMINAL_FUSION,false,false},
+        {"HARD_SHUTDOWN",43,20,0,RV_CRITICAL_FAULT,false,false},
+        {"WET_LATCH",38,18,RADAR_WET_DEGRADED,RV_CRITICAL_FAULT,false,false},
+        {"LATCH_HELD",38,20,0,RV_CRITICAL_FAULT,false,false},
+    };
+    bool latched = false;
+    for (unsigned i=0; i<sizeof samples / sizeof samples[0]; ++i) {
+        const double temp = samples[i].temp;
+        const unsigned telemetry = rv_radar_telemetry(20.0, samples[i].observed);
+        if (telemetry != samples[i].flag) return 13;
         uint64_t at=(i+1)*25000u;
         roadvision_hazard_packet_t frame = {
             .session_le={42}, .version=RV_PROTOCOL_VERSION, .control=RV_CONTROL(0,1)
@@ -39,19 +61,26 @@ static int exercise(void) {
         if (!rv_packet_encode(wire,&frame) ||
             !rv_receive(&g.receiver,wire,sizeof wire,at,42)) return 3;
         rv_safety_inputs_t in = {
-            .left={temperatures[i],at,RV_TMP_OK}, .right={temperatures[i],at,RV_TMP_OK},
+            .left={temp,at,RV_TMP_OK}, .right={temp,at,RV_TMP_OK},
             .ambient_c=38, .speed_kmh=60, .speed_valid=true, .self_test_ok=true,
-            .vision_bad=i==1, .radar_bad=i==2, .ble_link=i>=3, .lux=60
+            .vision_bad=samples[i].blind, .radar_bad=samples[i].blocked || telemetry != 0,
+            .ble_link=temp>=41.5, .lux=60
         };
         rv_supervise(&g,at,in);
         rv_render_task(&g,at);
-        if (g.state!=states[i] || (i<2 && !g.gate.enabled)) return 4;
-        if (i>=3 && !g.ble_only) return 5;
-        if (i==3 && (g.thermal.mode!=RV_THERMAL_DIM ||
+        if (g.state!=samples[i].state) return 4;
+        if (temp>=41.5 && !g.ble_only) return 5;
+        if (temp==41.5 && (g.thermal.mode!=RV_THERMAL_DIM ||
             (g.gate.enabled && g.frame.green_nits>7.5))) return 6;
-        if (i==4 && (g.gate.enabled || g.thermal.mode!=RV_THERMAL_AUDIO ||
+        if (temp==42.3 && (g.gate.enabled || g.thermal.mode!=RV_THERMAL_AUDIO ||
             g.thermal.power_limit_w>=.20 || g.chime==RV_SILENT)) return 7;
-        if (i>=5 && (!g.hard_shutdown || g.gate.enabled)) return 8;
+        latched = latched || temp>=43;
+        if (latched) {
+            if (!g.hard_shutdown || g.gate.enabled) return 8;
+        }
+        if (telemetry && (g.gate.enabled || g.frame.count || g.chime!=RV_SILENT)) return 14;
+        if (temp==38 && (g.state==RV_NOMINAL_FUSION || g.state==RV_VISION_DEGRADED)
+            && !g.gate.enabled) return 15;
         for (unsigned j=0; j<g.frame.count; ++j) {
             rv_hud_stroke_t s[4];
             size_t n=rv_frame_strokes(&g.frame,j,s,4);
@@ -63,9 +92,17 @@ static int exercise(void) {
                 if (!(hypot(s[k].x0+r*dx,s[k].y0+r*dy)>=6.1)) return 10;
             }
         }
-        REPORT("RV9 %s temp_deciC=%u state=%u light=%u ble=%u\n",labels[i],
-               (unsigned)(temperatures[i]*10+.5),(unsigned)g.state,
-               (unsigned)g.gate.enabled,(unsigned)g.ble_only);
+        if (telemetry || (i>0 && temp==38 && g.state==RV_NOMINAL_FUSION)) {
+            const char *flag=telemetry==RADAR_WET_DEGRADED ? "RADAR_WET_DEGRADED" :
+                telemetry==RADAR_REFERENCE_INVALID ? "RADAR_REFERENCE_INVALID" : "NONE";
+            REPORT("RV10 %s flag=%s state=%u light=%u ble=%u shutdown=%u\n",
+                   samples[i].label,flag,(unsigned)g.state,(unsigned)g.gate.enabled,
+                   (unsigned)g.ble_only,(unsigned)g.hard_shutdown);
+        } else {
+            REPORT("RV9 %s temp_deciC=%u state=%u light=%u ble=%u\n",samples[i].label,
+                   (unsigned)(temp*10+.5),(unsigned)g.state,
+                   (unsigned)g.gate.enabled,(unsigned)g.ble_only);
+        }
         if (i==0) {
             rv_gate_poll(&g,at+RV_PROGRESS_LIMIT_US-1,false);
             if (!g.gate.enabled) return 11;

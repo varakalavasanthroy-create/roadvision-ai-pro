@@ -23,5 +23,5 @@ jobs:
       - run: cmake -S glasses/firmware_c -B build/glasses -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build/glasses --parallel
       - run: ctest --test-dir build/glasses --output-on-failure --verbose
-      - name: Full Python suite including C/Python wire verification
-        run: python -m pytest -v
+      - name: Virtual suite including C/Python wire verification
+        run: python -m pytest -v -m "not release_gate"

@@ -98,11 +98,18 @@ def fdtd(
     gap: float | None = None,
     screening: bool = False,
     liner: float = 0.0,
+    coat: float = 0.0,
+    surface_step: float | None = None,
 ) -> tuple[Any, Any]:
     wall = float(CFG["asa"]["thickness_mm"]) if wall is None else wall
     gap = float(CFG["d_gap_opt_mm"]) if gap is None else gap
     # Ensure both interfaces fall on mesh lines for all dry and wet cases.
-    if any(abs(mm / dz - round(mm / dz)) > 1e-8 for mm in (wall, gap, liner, film or 0)):
+    step = surface_step or dz
+    if any(
+        abs(mm / delta - round(mm / delta)) > 1e-8
+        for delta, values in [(dz, (wall, gap, liner)), (step, (coat, film or 0))]
+        for mm in values
+    ):
         raise ValueError("geometry is off grid")
     # PEC normal to E and PMC normal to H form a TEM guide along z.
     solver = import_module("openEMS").openEMS(NrTS=60000, EndCriteria=1e-8 if screening else 1e-10)
@@ -116,10 +123,19 @@ def fdtd(
     for axis in ("x", "y"):
         # The TEM sheet is uniform in x and y. Refine along the material normal.
         mesh.AddLine(axis, np.linspace(0, 0.4, 5))
-    mesh.AddLine("z", np.linspace(-9, 12, round(21 / dz) + 1))
+    z = np.linspace(-9, 12, round(21 / dz) + 1)
+    if surface_step is not None:
+        # Use exactly the same local grid for empty, bare and coated coupons.
+        front = PLANE + gap + wall + liner
+        if coat < 0 or not 0 <= (film or 0) <= 0.2 or coat > 0.01:
+            raise ValueError("outside refined region")
+        lo, hi = front - 0.025, front + 0.225
+        local = np.linspace(lo, hi, round(0.25 / step) + 1)
+        z = np.concatenate([z[z < lo - 1e-8], local, z[z > hi + 1e-8]])
+    mesh.AddLine("z", z)
     if film is not None:
         end = PLANE + gap
-        for label, mm in [("liner", liner), ("asa", wall), ("water", film)]:
+        for label, mm in [("liner", liner), ("asa", wall), ("coating", coat), ("water", film)]:
             if mm == 0:
                 continue
             prop = CFG["wet_candidate"]["liner"] if label == "liner" else CFG[label]
@@ -131,8 +147,8 @@ def fdtd(
     # Empty-guide subtraction removes the incident field at the reflection probe.
     source = cs.AddExcitation("source", exc_type=0, exc_val=[1, 0, 0])
     source.AddBox([0, 0, -6], [0.4, 0.4, -6])
-    for name, z in (("input", PLANE), ("output", 9)):
-        cs.AddProbe(name, p_type=0).AddBox([0, 0.2, z], [0.4, 0.2, z])
+    for name, probe_z in (("input", PLANE), ("output", 9)):
+        cs.AddProbe(name, p_type=0).AddBox([0, 0.2, probe_z], [0.4, 0.2, probe_z])
     folder.mkdir(exist_ok=True, parents=True)
     # The Windows binding leaves the process in its output directory.
     # Restore the caller before reading probes or launching another solve.

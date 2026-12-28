@@ -23,6 +23,8 @@ static bool recover(unsigned event, uint8_t hardware) {
 
 int main(int argc, char **argv) {
     const bool hud = argc == 2 && strcmp(argv[1], "--hud") == 0;
+    /* --snr adds dry and observed dB after each legacy frame. */
+    const bool snr = argc == 2 && strcmp(argv[1], "--snr") == 0;
     rv_glasses_t g = {0};
     if (!rv_bind_session(&g.receiver, 42)) return 2;
     char line[768], hex[129];
@@ -31,9 +33,17 @@ int main(int argc, char **argv) {
         uint64_t now;
         unsigned auth, actions, flags, left, right, ota;
         double speed, l, r, lux;
-        if (sscanf(line, "%" SCNu64 " %u %u %u %u %u %u %lf %lf %lf %lf %128s",
+        int consumed = 0;
+        if (sscanf(line, "%" SCNu64 " %u %u %u %u %u %u %lf %lf %lf %lf %128s%n",
                    &now, &auth, &actions, &flags, &left, &right, &ota, &speed, &l, &r,
-                   &lux, hex) != 12 || strlen(hex) != 128) return 3;
+                   &lux, hex, &consumed) != 12 || strlen(hex) != 128) return 3;
+        unsigned telemetry = 0;
+        if (snr) {
+            double dry, observed;
+            char extra;
+            telemetry = sscanf(line + consumed, "%lf %lf %c", &dry, &observed, &extra) == 2
+                ? rv_radar_telemetry(dry, observed) : RADAR_REFERENCE_INVALID;
+        }
         uint8_t wire[RV_PACKET_SIZE];
         for (size_t i = 0; i < sizeof wire; i++)
             if (sscanf(hex + 2*i, "%2hhx", &wire[i]) != 1) return 4;
@@ -52,7 +62,7 @@ int main(int argc, char **argv) {
         rv_safety_inputs_t in = {
             .left={l, now, (rv_tmp_status_t)left}, .right={r, now, (rv_tmp_status_t)right},
             .ambient_c=38, .speed_kmh=speed, .lux=lux, .self_test_ok=compatible,
-            .speed_valid=true, .vision_bad=(flags & 1), .radar_bad=(flags & 2),
+            .speed_valid=true, .vision_bad=(flags & 1), .radar_bad=(flags & 2) || telemetry != 0,
             .critical_fault=(flags & 4), .ble_link=(flags & 8), .heavy_rain=(flags & 16)
         };
         if (actions & 1) rv_supervise(&g, now, in);
@@ -92,6 +102,8 @@ int main(int argc, char **argv) {
                     printf(" %.4f %.4f %.4f %.4f", s[j].x0, s[j].y0, s[j].x1, s[j].y1);
             }
         }
+        if (snr) printf(" %s", telemetry == RADAR_WET_DEGRADED ? "RADAR_WET_DEGRADED" :
+                       telemetry ? "RADAR_REFERENCE_INVALID" : "0");
         putchar('\n');
         fflush(stdout);
     }

@@ -137,7 +137,7 @@ def package(dest: Path = BUNDLE) -> Path:
     for name in ["coupon.geo", "thermal_profiles.c", "thermal_boundary_conditions.yaml"]:
         shutil.copyfile(src / name, target / name)
     generated = dest.parent / "run9a/thermal"
-    prepare(generated)
+    prepare(generated, DESKTOP / "coupon_template.jou")
     template = (generated / "38C_5625.jou").read_text("ascii")
     tokens = template[template.index("(rp-var") : template.index("/solve/initialize")]
     run = template[template.index("/solve/initialize") :]

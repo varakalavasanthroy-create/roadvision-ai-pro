@@ -22,7 +22,8 @@ namespaces = false
 "simulation.virtual_loop" = ["windshield/*.html", "windshield/*.js"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "validation/virtual_lab/test_release_acceptance.py"]
+markers = ["release_gate: mandatory physical and full-assembly release evidence, separate from virtual checks"]
 
 [tool.ruff]
 line-length = 100

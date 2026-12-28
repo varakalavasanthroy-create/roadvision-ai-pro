@@ -113,6 +113,7 @@ def validate_fusion(data: dict[str, Any]) -> None:
     assert data["pod"]["ip67_gasket_and_d5_clearance_verified"] is True
 
 
+@pytest.mark.release_gate
 @pytest.mark.parametrize("name", list(REPORTS))
 def test_native_architecture_c_acceptance(name: str) -> None:
     """These are release gates: blocked evidence must fail, never skip or pass."""

@@ -482,6 +482,9 @@ int main(int argc, char **argv) {
         puts("");
         return 0;
     }
+    assert(rv_radar_telemetry(20, 18.01) == 0);
+    assert(rv_radar_telemetry(20, 18) == RADAR_WET_DEGRADED);
+    assert(rv_radar_telemetry(20, -2.779) == RADAR_WET_DEGRADED);
     test_urgent_cadence();
     test_progress();
     test_local_overrides();

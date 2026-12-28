@@ -14,7 +14,29 @@ APP = ROOT / "glasses/firmware_zephyr"
 OUTPUT = APP / "outputs/zephyr_native_sim_report.json"
 
 
+def wet_checks(trace: str) -> dict[str, str]:
+    """Reject missing, reordered or unsafe wet transitions in the native transcript."""
+    wet = "RADAR_WET_DEGRADED"
+    expected = [
+        ("BELOW_ONSET", "NONE", 0, 1, 0, 0),
+        ("WET_ONSET", wet, 2, 0, 0, 0),
+        ("WET_BLIND", wet, 3, 0, 0, 0),
+        ("INVALID_SNR", "RADAR_REFERENCE_INVALID", 2, 0, 0, 0),
+        ("DRY_RECOVERY", "NONE", 0, 1, 0, 0),
+        ("WET_BLE", wet, 2, 0, 1, 0),
+        ("WET_LATCH", wet, 3, 0, 1, 1),
+    ]
+    rows = [line.strip() for line in trace.splitlines() if line.startswith("RV10 ")]
+    if rows != [
+        f"RV10 {name} flag={flag} state={state} light={light} ble={ble} shutdown={off}"
+        for name, flag, state, light, ble, off in expected
+    ]:
+        raise ValueError("incomplete or unsafe wet telemetry")
+    return {name: flag for name, flag, *_ in expected}
+
+
 def validate(trace: str) -> dict[str, int]:
+    wet_checks(trace)
     labels = [
         "NOMINAL_FUSION",
         "DEGRADED_RADAR_ONLY",
@@ -86,6 +108,7 @@ def main() -> None:
         )
         result.check_returncode()
         report["checks"] = validate(result.stdout)
+        report["wet_telemetry"] = wet_checks(result.stdout)
         if args.host:
             report["host_control"] = "SIL_HARNESS_PASS"
         else:
