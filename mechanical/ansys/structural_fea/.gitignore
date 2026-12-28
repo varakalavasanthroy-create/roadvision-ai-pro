@@ -1,0 +1,9 @@
+!outputs/
+outputs/*
+!outputs/mapdl_fea_summary.json
+!outputs/mapdl_fit_metrics.csv
+!outputs/mapdl_mount_metrics.csv
+!outputs/glasses_von_mises.png
+!outputs/pod_mount_120kmh_stress.png
+!outputs/pod_mount_120kmh_fos.png
+*.msh

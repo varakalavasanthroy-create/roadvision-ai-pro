@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "status": "BLOCKED_MISSING_INPUT",
+  "requirements_status": "OPEN",
+  "software_version": "26.1.0",
+  "native_run_attempted": false,
+  "ambient_c": 38.0,
+  "requested_power_range_w": [
+    0.5,
+    0.65
+  ],
+  "materials": [
+    "AZ91D brow spreader",
+    "TR90 rear temple sleeves"
+  ],
+  "T_skin_max_c": null,
+  "T_brow_max_c": null,
+  "margin_below_43_c": null,
+  "converged": null,
+  "run8_analytical_bound_c": 41.0,
+  "native_minus_run8_bound_c": null,
+  "analytical_screen_only": [
+    {
+      "power_w": 0.5,
+      "upper_c_including_uncertainty": 40.7,
+      "status": "SCREENING_ONLY",
+      "threshold_pass": true
+    },
+    {
+      "power_w": 0.5625,
+      "upper_c_including_uncertainty": 41.0,
+      "status": "SCREENING_ONLY",
+      "threshold_pass": true
+    },
+    {
+      "power_w": 0.65,
+      "upper_c_including_uncertainty": 41.42,
+      "status": "SCREENING_ONLY",
+      "threshold_pass": false
+    }
+  ],
+  "blockers": [
+    "The referenced glasses_cht.cas.h5 is not in this clone.",
+    "coupon.geo is a Gmsh coupon, not a prepared Fluent CHT case or glasses assembly.",
+    "Journal requires case zone/material/UDF bindings and convergence monitoring.",
+    "No converged residual history or native surface temperature field is available."
+  ],
+  "input_sha256": {
+    "glasses_thermal_fluent.jou": "897965defa832eb19a502bf8afd2786c9919abba71960ab05da573032cc19021",
+    "thermal_profiles.c": "e80d2154c1e9041c1f9ec113cc880698d24844bc940521be7d37c20fa920c2c4",
+    "thermal_boundary_conditions.yaml": "f8b12b7ce458a2d8bcb36e893af71328608e54010fee50ba24ca282c02fae1e0",
+    "coupon.geo": "c4785958b99a246458156bf7a1a042c3d775b1ae2dc07f7997d5dcafc7bb7fce"
+  },
+  "physical_gates": {
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  }
+}

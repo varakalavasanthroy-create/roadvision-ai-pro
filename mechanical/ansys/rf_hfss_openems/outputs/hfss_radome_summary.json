@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "status": "BLOCKED_SOLVER_UNAVAILABLE",
+  "requirements_status": "OPEN",
+  "software_version": null,
+  "native_run_attempted": false,
+  "native_samples_count": 0,
+  "frequency_ghz": {
+    "start": 77.0,
+    "stop": 81.0,
+    "proposed_step": 0.1
+  },
+  "dry_grid": {
+    "wall_mm": [
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5,
+      1.6,
+      1.7,
+      1.8,
+      1.9,
+      2.0,
+      2.1,
+      2.2,
+      2.3,
+      2.4
+    ],
+    "gap_mm": [
+      1.2,
+      1.3,
+      1.4,
+      1.5,
+      1.6,
+      1.7,
+      1.8,
+      1.9,
+      2.0,
+      2.1,
+      2.2,
+      2.3,
+      2.4,
+      2.5,
+      2.6,
+      2.7,
+      2.8
+    ],
+    "planned_pairs": 289
+  },
+  "water_films_mm": [
+    0.1,
+    0.2
+  ],
+  "t_wall_opt_mm": null,
+  "d_gap_opt_mm": null,
+  "dry_worst_s11_db": null,
+  "dry_worst_two_way_insertion_loss_db": null,
+  "wet_worst_two_way_insertion_loss_db": null,
+  "native_effective_average_eirp_dbm": null,
+  "native_effective_peak_eirp_dbm": null,
+  "requested_caps_dbm": {
+    "average_strictly_below": 50.0,
+    "peak_strictly_below": 55.0
+  },
+  "run8_baseline_average_eirp_dbm": 35.23,
+  "baseline_average_headroom_db": 14.77,
+  "peak_baseline_eirp_dbm": null,
+  "eirp_status": "OPEN_INSTALLED_PATTERN_AND_PEAK_EVIDENCE",
+  "run9a_context_user_supplied": {
+    "software": "openEMS 0.37.0",
+    "baseline_s11_db": -9.498,
+    "baseline_two_way_insertion_loss_db": 1.69,
+    "status": "FAIL_AT_77_78_GHZ",
+    "independently_rerun_here": false
+  },
+  "blockers": [
+    "ANSYS AEDT/HFSS executable not found in the inventoried roots.",
+    "hfss_radome_params.yaml describes a TEM slab fixture, not an AWR2944 patch/feed.",
+    "Patch geometry, excitation and reviewed material dispersion are missing.",
+    "Air-gap phase in a plane-wave slab is not patch-to-radome matching optimization.",
+    "No native dry/wet solutions exist; no optimum or CAD synchronization is authorized by data.",
+    "Average baseline alone cannot establish peak EIRP or installed antenna directivity."
+  ],
+  "insertion_loss_definition": "S21_dB=20*log10(abs(S21)); two_way_loss_db=-2*S21_dB",
+  "physical_gates": {
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  }
+}

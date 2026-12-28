@@ -9,6 +9,8 @@ padarea=55e-6
 ET,1,SOLID185
 MP,EX,1,1.65E9
 MP,PRXY,1,0.36
+! TR90 density from thermal_boundary_conditions.yaml; modal coupon only.
+MP,DENS,1,1010
 BLOCK,0,0.004,0,0.120,0,0.006
 ESIZE,0.002
 VMESH,ALL
@@ -42,4 +44,58 @@ nosepa=(0.4*0.044*9.80665/2+0.1*clampn)/padarea
 ALLSEL
 *ENDDO
 *CFCLOS
+! Native coupon metrics. This geometry contains no AZ91D brow.
+*CFOPEN,fit_metrics,csv
+*DO,k,1,3
+SET,k,LAST
+ALLSEL
+*GET,ncnt,NODE,0,COUNT
+*GET,nid,NODE,0,NUM,MIN
+peakvm=0
+peakdef=0
+*DO,j,1,ncnt
+*GET,vm,NODE,nid,S,EQV
+*GET,ud,NODE,nid,U,SUM
+peakvm=MAX(peakvm,vm)
+peakdef=MAX(peakdef,ud)
+nid=NDNEXT(nid)
+*ENDDO
+NSEL,S,LOC,Y,0.120
+FSUM
+*GET,clampn,FSUM,0,ITEM,FX
+clampn=ABS(clampn)
+nosepa=(0.4*0.044*9.80665/2+0.1*clampn)/padarea
+! Scalar copy prevents *VWRITE from vectorizing the remainder of headmm.
+headval=headmm(k)
+*VWRITE,headval,clampn,nosepa,peakvm,peakdef
+(F8.2,4(',',E22.14))
+ALLSEL
+*ENDDO
+*CFCLOS
+/TITLE,TR90 beam coupon at 156 mm head width - not an assembled frame
+/SHOW,PNG
+/VIEW,1,1,1,1
+/AUTO,1
+PLNSOL,S,EQV
+/SHOW,CLOSE
 FINISH
+! Remove the imposed fit displacement for an unloaded cantilever modal check.
+/SOLU
+ANTYPE,MODAL
+DDELE,ALL,ALL
+NSEL,S,LOC,Y,0
+D,ALL,ALL
+ALLSEL
+MODOPT,LANB,6
+MXPAND,6
+SOLVE
+FINISH
+/POST1
+SET,FIRST
+*GET,freqone,MODE,1,FREQ
+*CFOPEN,fit_modal,csv
+*VWRITE,freqone
+(E22.14)
+*CFCLOS
+FINISH
+/EXIT,NOSAVE
