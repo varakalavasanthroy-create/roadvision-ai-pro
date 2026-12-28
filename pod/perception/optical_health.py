@@ -25,7 +25,9 @@ class OpticalMonitor:
     recovery: int = 0
     degraded: bool = False
 
-    def update(self, frame: Gray, *, native: bool = True) -> Health:
+    def update(
+        self, frame: Gray, *, native: bool = True, reference_entropy: float | None = None
+    ) -> Health:
         if not native or frame.dtype != np.uint8 or frame.ndim != 2 or min(frame.shape) < 8:
             self.degraded, self.recovery = True, 0
             raise ValueError("native grayscale required")
@@ -48,6 +50,13 @@ class OpticalMonitor:
         self.repeats = self.repeats + 1 if same_shape and delta == 0 else 0
         self.previous = frame.copy()
         faults: list[str] = []
+        # Compare only with a calibrated, scene-matched 8-bit reference.
+        # The radar wet flag remains independent of optical evidence.
+        if reference_entropy is not None:
+            if not 0 < reference_entropy <= 8:
+                faults.append("entropy_reference_invalid")
+            elif entropy < 0.6 * reference_entropy:
+                faults.append("optical_entropy")
         if saturation >= 0.30 or exposure >= 244:
             faults.append("glare")
         if exposure < 1 or (entropy < 1.2 and edges < 0.02):

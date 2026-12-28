@@ -100,6 +100,7 @@ def fdtd(
     liner: float = 0.0,
     coat: float = 0.0,
     surface_step: float | None = None,
+    tolerance_run: bool = False,
 ) -> tuple[Any, Any]:
     wall = float(CFG["asa"]["thickness_mm"]) if wall is None else wall
     gap = float(CFG["d_gap_opt_mm"]) if gap is None else gap
@@ -112,17 +113,20 @@ def fdtd(
     ):
         raise ValueError("geometry is off grid")
     # PEC normal to E and PMC normal to H form a TEM guide along z.
-    solver = import_module("openEMS").openEMS(NrTS=60000, EndCriteria=1e-8 if screening else 1e-10)
+    solver = import_module("openEMS").openEMS(NrTS=400000 if tolerance_run else 60000, EndCriteria=1e-8 if screening else 1e-10)
     cs = import_module("CSXCAD").ContinuousStructure()
     solver.SetCSX(cs)
-    solver.SetGaussExcite(79e9, 14e9)
+    # openEMS 0.0.35 truncates the Gaussian at t = +/-9/(2*pi*fc).
+    # End the carrier on a zero crossing to suppress the pulse-edge transient.
+    bandwidth = 9 * 79e9 / (16.5 * pi) if tolerance_run else 14e9
+    solver.SetGaussExcite(79e9, bandwidth)
     pml = "PML_8" if screening else "PML_16"
     solver.SetBoundaryCond(["PEC", "PEC", "PMC", "PMC", pml, pml])
     mesh = cs.GetGrid()
     mesh.SetDeltaUnit(0.001)
     for axis in ("x", "y"):
         # The TEM sheet is uniform in x and y. Refine along the material normal.
-        mesh.AddLine(axis, np.linspace(0, 0.4, 5))
+        mesh.AddLine(axis, np.linspace(0, 0.4, 3 if tolerance_run else 5))
     z = np.linspace(-9, 12, round(21 / dz) + 1)
     if surface_step is not None:
         # Use exactly the same local grid for empty, bare and coated coupons.
@@ -154,7 +158,7 @@ def fdtd(
     # Restore the caller before reading probes or launching another solve.
     previous = Path.cwd()
     try:
-        if solver.Run(str(folder.resolve()), numThreads=1 if screening else 2) not in (0, None):
+        if solver.Run(str(folder.resolve()), numThreads=1 if screening or tolerance_run else 2) not in (0, None):
             raise RuntimeError("openEMS run failed")
     finally:
         os.chdir(previous)
