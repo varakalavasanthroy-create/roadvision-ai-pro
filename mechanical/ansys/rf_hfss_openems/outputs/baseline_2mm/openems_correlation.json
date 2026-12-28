@@ -1,0 +1,24 @@
+{
+  "status": "NATIVE_SOLVER_PASS",
+  "engine": "openEMS",
+  "version": "0.37.0",
+  "mesh_change_db": 0.0580976915400484,
+  "interpreter": "C:\\Users\\vasan\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe",
+  "files": [
+    "openems_s_params.csv",
+    "openems_s_params.png"
+  ],
+  "dry_worst_s11_db": -9.478545608148094,
+  "dry_max_two_way_db": 1.6884825647676065,
+  "max_two_way_db": {
+    "0": 1.6884825647676065,
+    "0.2": 22.668120495821384,
+    "0.5": 40.49102625202809,
+    "1.0": 72.86273897869502
+  },
+  "dry_targets_met": false,
+  "avg_cap_dbm": 50,
+  "pre_wall_dbm": 35.23,
+  "max_effective_dbm": 34.69579658849995,
+  "physical": "PHYSICAL_GATE_OPEN"
+}

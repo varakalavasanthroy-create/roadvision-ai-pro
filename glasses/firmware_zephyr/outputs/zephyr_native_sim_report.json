@@ -1,11 +1,11 @@
 {
-  "status": "BLOCKED",
+  "status": "NATIVE_SOLVER_PASS",
   "board": "native_sim/native/64",
   "physical": "PHYSICAL_GATE_OPEN",
   "protocol": "ICD-07 v2",
-  "blocker": "Host control only. Zephyr native_sim ELF not executed.",
-  "binary": "D:\\roadvision ai\\roadvision-ai-pro\\build\\run9a\\firmware\\native_cycle_host.exe",
-  "stdout": "RV9 NOMINAL_FUSION temp_deciC=380 state=0 light=1 ble=0\nRV9 FAULT_BLANKED watchdog_us=5000 modeled_cutoff_us=8000\nRV9 DEGRADED_RADAR_ONLY temp_deciC=380 state=1 light=1 ble=0\nRV9 RADAR_BLOCKED temp_deciC=380 state=2 light=0 ble=0\nRV9 THERMAL_BLE_FALLBACK temp_deciC=415 state=0 light=1 ble=1\nRV9 AUDIO_ONLY temp_deciC=423 state=0 light=0 ble=1\nRV9 HARD_SHUTDOWN temp_deciC=430 state=3 light=0 ble=1\nRV9 LATCH_HELD temp_deciC=380 state=3 light=0 ble=1\nRV9 PASS bytes=64 foveal_pixels=0\n",
+  "west": "West version: v1.5.0",
+  "binary": "/home/roadvision/roadvision-lab/build/run9a/zephyr/zephyr/zephyr.exe",
+  "stdout": "*** Booting Zephyr OS build 4.5.1 ***\nRV9 NOMINAL_FUSION temp_deciC=380 state=0 light=1 ble=0\nRV9 FAULT_BLANKED watchdog_us=5000 modeled_cutoff_us=8000\nRV9 DEGRADED_RADAR_ONLY temp_deciC=380 state=1 light=1 ble=0\nRV9 RADAR_BLOCKED temp_deciC=380 state=2 light=0 ble=0\nRV9 THERMAL_BLE_FALLBACK temp_deciC=415 state=0 light=1 ble=1\nRV9 AUDIO_ONLY temp_deciC=423 state=0 light=0 ble=1\nRV9 HARD_SHUTDOWN temp_deciC=430 state=3 light=0 ble=1\nRV9 LATCH_HELD temp_deciC=380 state=3 light=0 ble=1\nRV9 PASS bytes=64 foveal_pixels=0\n",
   "stderr": "",
   "exit_code": 0,
   "checks": {
@@ -14,5 +14,7 @@
     "bytes": 64,
     "foveal_pixels": 0
   },
-  "host_control": "SIL_HARNESS_PASS"
+  "distribution": "RoadVisionLab",
+  "zephyr_base": "/home/roadvision/zephyrproject/zephyr",
+  "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
 }

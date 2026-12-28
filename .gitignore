@@ -44,6 +44,12 @@ mechanical/ansys/**/outputs/
 # Only compact laptop RF results may enter the feature branch.
 !mechanical/ansys/rf_hfss_openems/outputs/
 mechanical/ansys/rf_hfss_openems/outputs/*
+!mechanical/ansys/rf_hfss_openems/outputs/openems_tuning.json
+!mechanical/ansys/rf_hfss_openems/outputs/baseline_2mm/
+mechanical/ansys/rf_hfss_openems/outputs/baseline_2mm/*
+!mechanical/ansys/rf_hfss_openems/outputs/baseline_2mm/openems_correlation.json
+!mechanical/ansys/rf_hfss_openems/outputs/baseline_2mm/openems_s_params.csv
+!mechanical/ansys/rf_hfss_openems/outputs/baseline_2mm/openems_s_params.png
 !mechanical/ansys/rf_hfss_openems/outputs/openems_correlation.json
 !mechanical/ansys/rf_hfss_openems/outputs/openems_s_params.csv
 !mechanical/ansys/rf_hfss_openems/outputs/openems_s_params.png

@@ -62,6 +62,12 @@ def version(tool: str, path: str) -> str:
         return Path(path).parents[1].name
     if tool == "CARLA":
         return "verify via client/server handshake"
+    # Windows openEMS 0.37 prints its version in the supported help banner.
+    if tool == "openEMS":
+        banner = capture([path, "--help"])
+        match = re.search(r"openEMS.*?version\s+v?([0-9.]+)", banner, re.IGNORECASE)
+        if match:
+            return match[1]
     out = capture([path, {"KiCad": "version", "ngspice": "-v"}.get(tool, "--version")])
     return next(
         (line.strip("* ") for line in out.splitlines() if re.search(r"\d+\.\d+|ngspice-\d+", line)),
@@ -98,6 +104,10 @@ def discover() -> dict[str, Any]:
                 continue
             cmd = """for x in west gcc cmake ninja openEMS ngspice openscad python3; do command -v "$x"; done
 echo "ZEPHYR_BASE=$ZEPHYR_BASE"
+if command -v west >/dev/null; then west --version; fi
+if [ -n "$ZEPHYR_BASE" ] && [ -r "$ZEPHYR_BASE/VERSION" ]; then
+  awk '/^VERSION_MAJOR /{a=$3}/^VERSION_MINOR /{b=$3}/^PATCHLEVEL /{print "Zephyr " a "." b "." $3}' "$ZEPHYR_BASE/VERSION"
+fi
 find /home /opt /root /usr/local -name native_sim -o -name native_posix -o -name west -o -name zephyr-env.sh -o -name openEMS 2>/dev/null
 python3 -c 'import importlib.util as u;print([m for m in ("CSXCAD","openEMS") if u.find_spec(m)])' 2>/dev/null || true"""
             items["wsl"][distro] = capture(

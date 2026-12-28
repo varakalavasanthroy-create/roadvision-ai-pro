@@ -8,6 +8,9 @@ project = oDesktop.NewProject()
 out = open(os.path.join(folder,"radome.csv"),"wb")
 writer = csv.writer(out)
 writer.writerow(["ghz","film_mm","s11_db","s21_db"])
+wall_mm = @WALL_MM@
+gap_mm = @GAP_MM@
+plane_mm = @PLANE_MM@
 def mm(z):
     return str(z)+"mm"
 for index, film in enumerate([0.0,0.2,0.5,1.0]):
@@ -19,9 +22,11 @@ for index, film in enumerate([0.0,0.2,0.5,1.0]):
     if index==0:
         for mat,eps,tan in [("ASA9",3.0,0.012),("Water9",9.2,1.82)]:
             project.GetDefinitionManager().AddMaterial(["NAME:"+mat,"CoordinateSystemType:=","Cartesian", "permittivity:=",str(eps),"dielectric_loss_tangent:=",str(tan)])
-    zones=[(-6.,0.,"vacuum"),(0.,2.,"ASA9")]
-    if film:zones.append((2.,2.+film,"Water9"))
-    zones.append((2.+film,9.,"vacuum"))
+    front = plane_mm + gap_mm
+    back = front + wall_mm
+    zones=[(-6.,front,"vacuum"),(front,back,"ASA9")]
+    if film:zones.append((back,back+film,"Water9"))
+    zones.append((back+film,9.,"vacuum"))
     sides=[[],[]]
     ports=[]
     for k,(lo,hi,mat) in enumerate(zones):

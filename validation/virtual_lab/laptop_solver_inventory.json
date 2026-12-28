@@ -5,9 +5,9 @@
     "found": true
   },
   "openEMS": {
-    "path": "",
-    "version": "",
-    "found": false
+    "path": "D:\\tools\\roadvision-native\\openEMS\\openEMS\\openEMS.EXE",
+    "version": "0.37.0",
+    "found": true
   },
   "CARLA": {
     "path": "D:\\tools\\carla_0_9_16\\CarlaUE4.exe",
@@ -50,8 +50,27 @@
     "OpenClawGateway": [
       "/usr/bin/python3",
       "ZEPHYR_BASE=",
-      "[]",
-      "wsl: Failed to configure network (networkingMode Nat), falling back to networkingMode VirtioProxy."
+      "[]"
+    ],
+    "RoadVisionLab": [
+      "/home/roadvision/zephyrproject/.venv/bin/west",
+      "/usr/bin/gcc",
+      "/usr/bin/cmake",
+      "/usr/bin/ninja",
+      "/home/roadvision/zephyrproject/.venv/bin/python3",
+      "ZEPHYR_BASE=/home/roadvision/zephyrproject/zephyr",
+      "West version: v1.5.0",
+      "Zephyr 4.5.1",
+      "/home/roadvision/zephyrproject/zephyr/zephyr-env.sh",
+      "/home/roadvision/zephyrproject/zephyr/boards/native/native_sim",
+      "/home/roadvision/zephyrproject/zephyr/tests/boards/native_sim",
+      "/home/roadvision/zephyrproject/zephyr/doc/develop/west",
+      "/home/roadvision/zephyrproject/zephyr/drivers/wifi/native_sim",
+      "/home/roadvision/zephyrproject/.venv/lib/python3.12/site-packages/west",
+      "/home/roadvision/zephyrproject/.venv/bin/west",
+      "/home/roadvision/zephyrproject/hello64/zephyr/boards/native/native_sim",
+      "/home/roadvision/roadvision-lab/build/run9a/zephyr/zephyr/boards/native/native_sim",
+      "[]"
     ]
   },
   "python": {
@@ -60,6 +79,8 @@
     },
     "C:\\Users\\vasan\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe": {
       "version": "3.13.14",
+      "CSXCAD": "0.7.0",
+      "openEMS": "0.37.0",
       "matplotlib": "3.10.8"
     },
     "D:\\tools\\verification\\roadvision-carla-0.9.16\\venv\\Scripts\\python.exe": {

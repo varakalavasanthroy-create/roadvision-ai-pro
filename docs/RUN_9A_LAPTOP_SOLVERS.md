@@ -1,22 +1,24 @@
 # Run 9A · Laptop solver results and Run 9B handoff
 
-Run 8 baseline `334ced9` was reconciled with GitHub on `main` at `98b32f9`. The clean baseline passed 543 Python tests, both CTest suites, Ruff, mypy and the strict firewall. `feat/run9a-laptop-solvers` builds on that revision. Architecture C, D1–D6 and the IP-011 hold remain in force. No weights, datasets, drivers, packages or papers were fetched. No release decision follows from a desktop solver result.
+Run 8 baseline `334ced9` was reconciled with GitHub on `main` at `98b32f9`. The clean baseline passed 543 Python tests, both CTest suites, Ruff, mypy and the strict firewall. `feat/run9a-laptop-solvers` builds on that revision. Architecture C, D1–D6 and the IP-011 hold remain in force. The follow-up installation fetched the requested solvers, Ubuntu base image and build dependencies. No model weights, datasets or papers were fetched. No release decision follows from a desktop solver result.
 
 ## Evidence and decision
 
-- **Keep the RF design open.** The independent calculation misses both dry targets at 77 GHz and the loss target at 78 GHz. Recheck dielectric properties, tolerances and wall thickness in HFSS and the instrumented coupon. Do not infer a usable wet range from the dry gain budget.
-- **Two native executions remain blocked.** No openEMS executable or importable openEMS/CSXCAD pair was found. The local Windows and WSL search also found no west workspace, Zephyr tree or native board toolchain. No package installation was attempted.
+- **Lock the dry coupon candidate for desktop comparison.** The ASA RF window is 1.10 mm thick with 1.90 mm nominal clearance. Normal-incidence simulation meets all three dry limits. Antenna loading, wet performance and manufacturing validation remain open.
+- **Both previously blocked engines ran in a local follow-up.** The laptop now has openEMS 0.37.0 with CSXCAD 0.7.0 for Windows Python 3.13 and Zephyr 4.5.1 with west 1.5.0 in the dedicated RoadVisionLab Ubuntu WSL2 environment. The original offline run preceded these installations.
 - **PENDING_COLLEGE_DESKTOP_EXECUTION** applies to Fluent, MAPDL, HFSS and Fusion 360. **PHYSICAL_GATE_OPEN** applies to hardware timing, photodiode measurements, thermal and power safety, mechanical qualification, EMC, RF, optics, human factors, track, fleet, BIS and WPC.
 
-[Machine inventory](../validation/virtual_lab/laptop_solver_inventory.json) lists the executable paths, Python environments and WSL results. Python 3.13.14 runs the laptop tests. A local interpreter with Matplotlib 3.10.8 produces the scientific charts. MATLAB 25.1.0.2973910 R2025a and KiCad 10.0.9 were inventoried only. Run 8 measurements remain historical.
+[Machine inventory](../validation/virtual_lab/laptop_solver_inventory.json) lists the executable paths, Python environments and WSL results. Python 3.13.14 runs the laptop tests. A local interpreter with Matplotlib 3.10.8 produces the scientific charts. The laptop checks include the MATLAB batch and KiCad ERC/DRC runs below.
 
 | Engine | Disposition | Evidence |
 | --- | --- | --- |
 | ngspice 47 console | NATIVE_SOLVER_PASS for all three behavioral decks | [Correlation and probes](../hardware/spice/outputs/ngspice_correlation_report.json) |
 | OpenSCAD 2026.11-RC1 | NATIVE_SOLVER_PASS for both assembly and separated exports | [Volume and mass](../mechanical/cad/opensource/outputs/openscad_report.json) |
 | CARLA 0.9.16 server and matching Python 3.12.16 client | NATIVE_SOLVER_PASS for the preflighted live smoke suite | [Summary](../simulation/virtual_loop/outputs/carla_live_summary.json) · [Live frames](../simulation/virtual_loop/outputs/carla_live_trace.jsonl) · [Offline contract](../simulation/virtual_loop/outputs/carla_contract_summary.json) |
-| openEMS | BLOCKED. No native S-parameters reported | [Engine diagnostic](../mechanical/ansys/rf_hfss_openems/outputs/openems_correlation.json) · [Independent comparison](../mechanical/ansys/rf_hfss_openems/outputs/yee_reference_correlation.json) |
-| Zephyr native_sim | BLOCKED. CTest host control SIL_HARNESS_PASS | [Host stdout and gate state](../glasses/firmware_zephyr/outputs/zephyr_native_sim_report.json) |
+| MATLAB 25.1.0.2973910 R2025a | NATIVE_SOLVER_PASS for the synthetic batch | [Reproduced summary](../simulation/matlab/outputs/summary.json) · 35.2288 dBm pre-wall average, 0.02392° D6 yaw error |
+| KiCad 10.0.9 | NATIVE_SOLVER_PASS for ERC and DRC | [Board templates](../hardware/kicad/) · zero violations and zero unconnected items on both boards |
+| openEMS 0.37.0 | NATIVE_SOLVER_PASS for solver execution and dry limits | [Native report](../mechanical/ansys/rf_hfss_openems/outputs/openems_correlation.json) · [CSV](../mechanical/ansys/rf_hfss_openems/outputs/openems_s_params.csv) · [Plot](../mechanical/ansys/rf_hfss_openems/outputs/openems_s_params.png) |
+| Zephyr 4.5.1 native_sim/native/64 | NATIVE_SOLVER_PASS for the RoadVision x86-64 ELF | [Boot and firmware evidence](../glasses/firmware_zephyr/outputs/zephyr_native_sim_report.json) |
 
 ## Electrical and thermal correlation
 
@@ -38,17 +40,36 @@ The independent gate includes a modeled current decay. No physical LED or optica
 
 ## RF and mechanical correlation
 
-The [five-frequency table](../mechanical/ansys/rf_hfss_openems/outputs/yee_reference_s_params.csv) and [plot](../mechanical/ansys/rf_hfss_openems/outputs/yee_reference_s_params.png) compare a transfer matrix with an **independent one-dimensional Yee simulation** of a 2 mm ASA wall at normal incidence. Both use provisional material data. The Yee run fixes conductivity at 79 GHz. The maximum change between 25 and 12.5 µm meshes was 0.06843 dB. ANALYTICAL_PASS covers the numerical comparison only.
+### Window selection
 
-| GHz | Matrix S11 dB | Yee S11 dB | Matrix two-way loss dB | Yee two-way loss dB |
+The [original 2 mm coupon](../mechanical/ansys/rf_hfss_openems/outputs/baseline_2mm/openems_s_params.csv) missed both dry limits at 77 GHz (−9.479 dB S11 and 1.688 dB two-way loss) and exceeded the loss limit at 78 GHz (1.521 dB). Its independent Yee reference at 77 GHz gave −9.498 dB and 1.690 dB. The tuned window replaces only the RF aperture thickness in the simulation. Structural CAD, seal lands and quoted assembly masses remain at the Run 9A mechanical baseline.
+
+The [native screening grid](../mechanical/ansys/rf_hfss_openems/outputs/openems_tuning.json) covers 29 walls from 0.90 to 2.30 mm at 0.05 mm increments and five gaps from 1.20 to 2.60 mm. Each pair uses the same empty guide reference and 81 frequencies. All 145 geometries and the empty reference reached the −80 dB energy criterion. The 50 µm mesh screens both half-wave and full-wave regions. The ranking minimizes worst dry two-way loss over all five gaps and adjacent wall sizes (±0.05 mm), subject to all limits. The ±0.05 mm variation is a proposed process allowance. The selected window has worst screening loss **0.571 dB** and worst S11 **−17.305 dB** across those 15 cases.
+
+Air standoff changes the phase of the reflection at the probe. This matched, normal-incidence TEM guide has no radiating patch or antenna cavity. Its reflection magnitudes cannot establish a unique RF-optimal gap. Choose 1.90 mm to center the tested mechanical clearance range. The wall and gap are candidates for tooling review. Check minimum section, warpage, thermal distortion, sealing, material dispersion, oblique incidence and the actual antenna before freezing production CAD.
+
+### Native verification
+
+| GHz | S11 dB | Two-way loss dB | Independent Yee loss dB | Effective EIRP dBm |
 | ---: | ---: | ---: | ---: | ---: |
-| 77 | −9.491 | −9.498 | 1.675 | 1.690 |
-| 78 | −10.227 | −10.231 | 1.515 | 1.522 |
-| 79 | −11.102 | −11.103 | 1.360 | 1.360 |
-| 80 | −12.150 | −12.148 | 1.216 | 1.208 |
-| 81 | −13.422 | −13.418 | 1.085 | 1.069 |
+| 77 | -28.146 | 0.387 | 0.387 | 35.036 |
+| 78 | -34.638 | 0.379 | 0.379 | 35.040 |
+| 79 | -37.706 | 0.380 | 0.380 | 35.040 |
+| 80 | -29.959 | 0.389 | 0.389 | 35.035 |
+| 81 | -25.449 | 0.408 | 0.408 | 35.026 |
 
-Thresholds are S11 ≤ −10 dB and dry two-way loss ≤ 1.5 dB. Worst two-way losses were 22.68, 40.48 and 72.86 dB at 0.2, 0.5 and 1.0 mm uniform water film. These are stress cases. The 35.23 dBm pre-wall average has 14.77 dB margin to the project 50 dBm cap. Maximum modeled effective average is 34.696 dBm after **one** outbound pass. Antenna pattern, mounting and chamber evidence remain open.
+All **81 dry samples** from 77.00 through 81.00 GHz at 0.05 GHz spacing met S11 ≤ −10 dB, two-way loss ≤ 1.5 dB and effective average EIRP ≤ 50 dBm. The respective worst values were −25.449 dB, 0.408 dB and 35.041 dBm. Effective EIRP uses 35.23 dBm plus **one** outbound S21 in dB. The transfer-matrix check also covers each MHz at nominal and both proposed thickness extremes.
+
+The initial 25/12.5 µm grids disagreed by 0.628 dB near the reflection minimum at 78.75 GHz, exceeding the 0.25 dB gate. The final run used 12.5/6.25 µm wall-normal grids, 16-cell absorbing layers, a uniform transverse field and a −100 dB energy stop. All ten final simulations reached the stop. Maximum change across both S-parameters and all films was 0.0224 dB. The [independent Yee check](../mechanical/ansys/rf_hfss_openems/outputs/yee_reference_s_params.csv) changed by at most 0.0194 dB. Conductivity is fixed at 79 GHz with provisional material inputs.
+
+| Uniform film mm | Maximum two-way loss dB |
+| ---: | ---: |
+| 0 | 0.408 |
+| 0.2 | 22.779 |
+| 0.5 | 40.015 |
+| 1.0 | 72.366 |
+
+**Wet-film risk remains open.** These are stress cases. Do not apply the dry envelope to a wet, obstructed or contaminated radome. The desktop generator uses the YAML wall, gap and reference plane and rejects mismatched laptop geometry. Any older 2 mm HFSS results must be identified separately.
 
 | Assembly | STL volume mm³ | Budget g | Separate mesh bodies plus payload g | Rear fraction |
 | --- | ---: | ---: | ---: | ---: |
@@ -59,9 +80,11 @@ Binary STL triangles were integrated separately for each material before adding 
 
 ## CARLA and firmware
 
+The [final live rerun](../simulation/virtual_loop/outputs/run9_final/carla_live_summary.json) recorded first warnings at 70.14 ms in fog, 70.87 ms in monsoon rain and 77.28 ms at night. Each case passed with 55 ms simulated onset, a 4 Hz flash, zero central pixels and 8 ms modeled cutoff. The [fresh frame trace](../simulation/virtual_loop/outputs/run9_final/carla_live_trace.jsonl) is separate from the earlier control series and original timing table below.
+
 The loop uses a dedicated local Town10HD_Opt world with a 5 ms fixed step. Each 40 Hz update carries ego speed, radar hits, range, closing velocity, bearing and five paired IMU samples through a simulation-only 526-byte UDP datagram on loopback. The receiver checks source, length, sequence and finite measurements before feeding the D6 and radar logic. The production path still uses separate 64-byte ICD-07 v2 hazard packets over loopback to the compiled C supervisor and HUD renderer. The speed rig decelerates in response to a warning. A second rigidly attached IMU represents the brow. It cannot establish independent driver head motion. The known target region selects radar hits. Missing hits never become ground-truth detections. The slow tractor is CARLA’s European HGV tractor unit, used as a proxy without an agricultural trailer. The fog case applies a contrast ratio of `0.05^(range_m/30)` for a 30 m MOR assumption. Optical degradation is synthetic. A real CARLA high-beam actor faces the pedestrian scene, but there is no camera photometry. All 36 rain frames triggered the 32 psi hydroplaning screen. The simulated speeds were 69.03–72.00 km/h. A continuous geometric exclusion test covers every stroke and its width. No emitted light was measured.
 
-The final launcher runs an independent offline contract before it arms a new bridge and tracker per live case. The trace contains **10 stationary boot frames and 36 driving frames per case**. No target is accepted before motion. Across 108 driving frames, 540 paired IMU samples and 72 hazard datagrams reached the loop. For each case 33 driving frames show warnings. The last frame stalls the renderer while it is active. Every observed glyph stroke stayed outside the 5° cone, including the urgent accent. Each row reports both the elapsed host time from sensor availability to the returned HUD frame and the model delivery offset.
+The final launcher runs an independent offline contract before it arms a new bridge and tracker per live case. The trace contains **10 stationary boot frames and 36 driving frames per case**. No target is accepted before motion. Across 108 driving frames, 540 paired IMU samples and 73 hazard datagrams reached the loop on the final rerun (72 on the earlier preflighted run). For each case 33 driving frames show warnings. The last frame stalls the renderer while it is active. Every observed glyph stroke stayed outside the 5° cone, including the urgent accent. Each row reports both the elapsed host time from sensor availability to the returned HUD frame and the model delivery offset.
 
 | Live case | Hazard UDP deliveries | Simulated first warning | Host first warning | Peak driving-frame processing | Flash | D2 cutoff |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -73,29 +96,33 @@ The [stationary-only control](../simulation/virtual_loop/outputs/carla_stationar
 
 The [80k-point/s control](../simulation/virtual_loop/outputs/carla_80k_summary.json) recorded 322.144 ms peak host processing in fog. The [20k-point/s cold control](../simulation/virtual_loop/outputs/carla_cold_summary.json) measured 500.84, 119.02 and 147.93 ms wall time from first sensor availability to the first warning. Neither control establishes consistent real-time operation. The simulation clock uses three 40 Hz closing observations and modeled transport. Wall time includes host stepping and scheduling from sensor availability. Neither clock measures optical output.
 
-The C host exercised nominal fusion, vision loss, radar loss and a critical fault. The requested radar-only label maps to VISION_DEGRADED. Thermal BLE fallback is a local override. The wire contract remains **ICD-07 v2**. ICD-01 is still the camera interface. The silent cutoff occurs after 5 ms of lost progress with 1 ms enable and 2 ms light-decay allowances in the model. The host control also exercises BLE-only dimming, audio-only operation and the 43 °C latch. It does not produce a Zephyr ELF.
+The C host exercised nominal fusion, vision loss, radar loss and a critical fault. The requested radar-only label maps to VISION_DEGRADED. Thermal BLE fallback is a local override. The wire contract remains **ICD-07 v2**. ICD-01 is still the camera interface. The silent cutoff occurs after 5 ms of lost progress with 1 ms enable and 2 ms light-decay allowances in the model. The host control also exercises BLE-only dimming, audio-only operation and the 43 °C latch. The follow-up booted the same exercise under Zephyr on native_sim/native/64. It verified 64-byte ingress, all four states, zero central pixels, the three thermal thresholds, a 5 ms gate trip and an 8 ms modeled cutoff. Actual light extinction still requires a photodiode test.
 
 ## Reproduction
 
-Use PowerShell at the repository root with the project virtual environment active. The separate installed Python below provides plotting. The launcher uses only loopback and an idle CARLA server. The FDTD native command and Zephyr build require their missing local toolchains.
+Use PowerShell at the repository root with the project virtual environment active. The separate installed Python below provides plotting. The launcher uses only loopback and an idle CARLA server. The laptop launchers below are local installation files. The RF launcher selects Windows Python with the matching bindings. The Zephyr launcher verifies the firmware sources by SHA-256 before and after a build in a Linux path without spaces.
 
 ~~~powershell
 python scripts/check_laptop_solvers.py
 $env:MPLBACKEND = 'Agg'
 $plot = "$env:LOCALAPPDATA\Microsoft\WindowsApps\python.exe"
 & $plot -m hardware.spice.native
+$env:CSXCAD_INSTALL_PATH = [Environment]::GetEnvironmentVariable("CSXCAD_INSTALL_PATH","User")
+$env:Path = "$env:CSXCAD_INSTALL_PATH;$env:Path"
+& $plot -m mechanical.ansys.rf_hfss_openems.awr2944_asa_radome_openems --tune
 & $plot -m mechanical.ansys.rf_hfss_openems.awr2944_asa_radome_openems --reference
 python -m mechanical.cad.opensource.render
 cmake -S glasses/firmware_c -B build/run9a/firmware -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_C_COMPILER=$HOME/.local/bin/python-zig.exe" -DCMAKE_C_COMPILER_ARG1=cc
 cmake --build build/run9a/firmware --verbose
 $env:ROADVISION_C_TEST_EXE = "$PWD\build\run9a\firmware\test_glasses_safety.exe"
-python -m validation.virtual_lab.zephyr_runner --host build/run9a/firmware/native_cycle_host.exe
+& 'D:\tools\roadvision-native\Run-RoadVisionOpenEMS.cmd'
+& 'D:\tools\roadvision-native\Run-RoadVisionZephyr.cmd'
 .\scripts\run_carla_indian_odd.ps1 -SelfTest
 .\scripts\run_carla_indian_odd.ps1
 python -m validation.virtual_lab.package_run9b
 ~~~
 
-With an interpreter containing openEMS, CSXCAD and plotting support, run `python -m mechanical.ansys.rf_hfss_openems.awr2944_asa_radome_openems --openems` and regenerate the bundle. In a configured Linux or WSL Zephyr workspace run `python -m validation.virtual_lab.zephyr_runner --board native_sim/native/64` from the repository root.
+Use `openEMS --help` to read the Windows version banner. This release exits abnormally with `--version`. The solver ran through its native Python bindings. The Windows west entry in the inventory refers to the PATH on Windows. The working Linux toolchain appears under `wsl.RoadVisionLab`. Run `wsl.exe -d RoadVisionLab -u roadvision --exec /home/roadvision/run-roadvision.sh` to repeat the firmware check directly.
 
 ## Run 9B
 
@@ -105,11 +132,11 @@ The generated `build/college_desktop_run9b/` folder is local and ignored by Git.
 
 | Gate | Result |
 | --- | --- |
-| Python | 561 passed, 0 failed, 0 errors, 0 skipped. Run 8 had 543. |
+| Python | 567 passed, 0 failed, 0 errors, 0 skipped. Run 8 had 543. |
 | Firmware | 11 strict C compile commands with `-Wall -Wextra -Werror` and both CTest suites passed. |
 | Ruff | 129 files, 0 errors |
 | mypy | 128 files, 0 errors |
 | Strict license firewall | 0 findings |
 | Git | `git diff --check` and the staged whitespace check passed. No tracked or staged file exceeded 50 MB. No restricted archive or sandbox data was staged. |
 
-The bundle has 24 hashed payload files plus its manifest and the empty return directory. SHA-256 verification matched all 24. The generated bundle is under the ignored build tree and must be copied directly. The source generator and launcher templates are in `validation/virtual_lab/`.
+The bundle has 26 hashed payload files plus its manifest and the empty return directory. SHA-256 verification matched all 26. The generated bundle is under the ignored build tree and must be copied directly. The source generator and launcher templates are in `validation/virtual_lab/`.

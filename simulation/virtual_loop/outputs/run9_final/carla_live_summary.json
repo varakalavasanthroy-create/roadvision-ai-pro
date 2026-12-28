@@ -1,0 +1,63 @@
+{
+  "server": "0.9.16",
+  "radar_points_per_second": 20000,
+  "sensor_step_s": 0.005,
+  "stationary_boot_frames_per_case": 10,
+  "clock": "CARLA fixed step + modeled wireless transport",
+  "files": [
+    "carla_live_trace.jsonl",
+    "carla_live_summary.json"
+  ],
+  "map": "Carla/Maps/Town10HD_Opt",
+  "scope": "Simulation clock. Rigid brow proxy. Synthetic optical degradation. The optical fixture uses a 30 m MOR contrast law. CARLA fog density is uncalibrated. PHYSICAL_GATE_OPEN",
+  "cases": {
+    "fog30": {
+      "frames": 36,
+      "sensor_udp_frames": 36,
+      "target": "vehicle.carlamotors.european_hgv",
+      "warnings": 33,
+      "udp_frames": 26,
+      "foveal_pixels": 0,
+      "sim_e2e_ms": 55.0,
+      "flash_hz": 4.0,
+      "modeled_blank_us": 8000,
+      "peak_host_processing_ms": 14.8419,
+      "processing_over_120_ms": 0,
+      "wall_to_first_warning_ms": 70.14429999999993,
+      "wall_first_under_limit": true
+    },
+    "monsoon": {
+      "frames": 36,
+      "sensor_udp_frames": 36,
+      "target": "vehicle.carlamotors.carlacola",
+      "warnings": 33,
+      "udp_frames": 24,
+      "foveal_pixels": 0,
+      "sim_e2e_ms": 55.0,
+      "flash_hz": 4.0,
+      "modeled_blank_us": 8000,
+      "peak_host_processing_ms": 19.3576,
+      "processing_over_120_ms": 0,
+      "wall_to_first_warning_ms": 70.87239999999997,
+      "wall_first_under_limit": true
+    },
+    "night_glare": {
+      "frames": 36,
+      "sensor_udp_frames": 36,
+      "target": "walker.pedestrian.0001",
+      "warnings": 33,
+      "udp_frames": 23,
+      "foveal_pixels": 0,
+      "sim_e2e_ms": 55.0,
+      "flash_hz": 4.0,
+      "modeled_blank_us": 8000,
+      "peak_host_processing_ms": 12.4778,
+      "processing_over_120_ms": 0,
+      "wall_to_first_warning_ms": 77.27789999999993,
+      "wall_first_under_limit": true
+    }
+  },
+  "preflight": "SIL_HARNESS_PASS",
+  "host_first_warning_within_120_ms": true,
+  "status": "NATIVE_SOLVER_PASS"
+}

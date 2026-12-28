@@ -1,6 +1,16 @@
 # Provisional complex permittivity at 79 GHz. Replace with temperature-specific data.
 frequency_ghz: [77, 78, 79, 80, 81]
-asa: {epsilon_r: 3.0, loss_tangent: 0.012, thickness_mm: 2.0}
+# Local RF window candidate. Frame and seal lands retain the 2 mm CAD baseline.
+t_wall_opt_mm: &window 1.10
+d_gap_opt_mm: 1.90
+asa: {epsilon_r: 3.0, loss_tangent: 0.012, thickness_mm: *window}
+fixture:
+  patch_reference_z_mm: -4.0
+  wall_variation_mm: 0.05
+  gap_sweep_mm: [1.20, 1.55, 1.90, 2.25, 2.60]
+  gap_basis: midpoint_clearance
+  excitation: normal_incidence_TEM
+  antenna_loading: PHYSICAL_GATE_OPEN
 water: {epsilon_r: 9.2, loss_tangent: 1.82, films_mm: [0, 0.2, 0.5, 1.0]}
 hfss:
   solution: DrivenModal

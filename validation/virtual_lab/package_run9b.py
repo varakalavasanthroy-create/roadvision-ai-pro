@@ -8,6 +8,8 @@ import subprocess
 from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
+import yaml
+
 from mechanical.ansys.thermal_cfd.prepost import prepare
 from validation.virtual_lab.mesh import write_mesh
 
@@ -99,6 +101,23 @@ def copy_structural_decks(dest: Path) -> None:
         (dest / src.name).write_text(deck, "ascii")
 
 
+def render_radome(params: Path) -> str:
+    """Bind the desktop TEM coupon to the same RF window and reference plane."""
+    cfg = yaml.safe_load(params.read_text("utf8"))
+    wall = float(cfg["asa"]["thickness_mm"])
+    gap = float(cfg["d_gap_opt_mm"])
+    plane = float(cfg["fixture"]["patch_reference_z_mm"])
+    if wall != cfg["t_wall_opt_mm"] or not (0.9 <= wall <= 2.3 and 1.2 <= gap <= 2.6):
+        raise ValueError("unverified RF geometry")
+    return (
+        (DESKTOP / "radome.py.tmpl")
+        .read_text("ascii")
+        .replace("@WALL_MM@", str(wall))
+        .replace("@GAP_MM@", str(gap))
+        .replace("@PLANE_MM@", str(plane))
+    )
+
+
 def package(dest: Path = BUNDLE) -> Path:
     for child in (
         "results_from_college_desktop",
@@ -127,13 +146,16 @@ def package(dest: Path = BUNDLE) -> Path:
     write_mesh(target / "coupon.msh")
     rf = DECKS / "rf_hfss_openems"
     shutil.copyfile(rf / "hfss_radome_params.yaml", dest / "rf/hfss_radome_params.yaml")
-    shutil.copyfile(DESKTOP / "radome.py.tmpl", dest / "rf/radome.py")
+    (dest / "rf/radome.py").write_text(render_radome(rf / "hfss_radome_params.yaml"), "ascii")
+    cfg = yaml.safe_load((rf / "hfss_radome_params.yaml").read_text("utf8"))
     for engine in ("openems", "yee_reference"):
         flag = rf / "outputs" / (engine + "_correlation.json")
         if not flag.exists():
             continue
         report = json.loads(flag.read_text("utf8"))
         if report["status"] in ("ANALYTICAL_PASS", "NATIVE_SOLVER_PASS"):
+            if any(report.get(field) != cfg[field] for field in ("t_wall_opt_mm", "d_gap_opt_mm")):
+                raise ValueError(f"Geometry mismatch in {flag.name}")
             shutil.copyfile(flag, dest / "rf" / flag.name)
             table = rf / "outputs" / (engine + "_s_params.csv")
             shutil.copyfile(table, dest / "rf" / table.name)

@@ -2,23 +2,42 @@
   "status": "ANALYTICAL_PASS",
   "engine": "Independent 1-D Yee",
   "version": "2.4.3",
-  "mesh_change_db": 0.06843267121529095,
+  "mesh_change_db": 0.019313941551651226,
+  "meshes_mm": [
+    0.0125,
+    0.00625
+  ],
+  "frequency_ghz": [
+    77,
+    78,
+    79,
+    80,
+    81
+  ],
+  "t_wall_opt_mm": 1.1,
+  "d_gap_opt_mm": 1.9,
+  "scope": "Normal-incidence TEM coupon. Gap referenced to the input plane. Patch loading and housing validation open.",
+  "dry_limits": {
+    "s11_db": -10.0,
+    "two_way_db": 1.5,
+    "eirp_dbm": 50.0
+  },
   "interpreter": "C:\\Users\\vasan\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe",
   "files": [
     "yee_reference_s_params.csv",
     "yee_reference_s_params.png"
   ],
-  "dry_worst_s11_db": -9.49771791308288,
-  "dry_max_two_way_db": 1.6898210041790844,
+  "dry_worst_s11_db": -25.446643568420484,
+  "dry_max_two_way_db": 0.4076667781398885,
   "max_two_way_db": {
-    "0": 1.6898210041790844,
-    "0.2": 22.67779254820981,
-    "0.5": 40.48388960112709,
-    "1.0": 72.8606969914978
+    "0": 0.4076667781398885,
+    "0.2": 22.78094185053093,
+    "0.5": 40.015531447591,
+    "1.0": 72.366660036836
   },
-  "dry_targets_met": false,
+  "dry_targets_met": true,
   "avg_cap_dbm": 50,
   "pre_wall_dbm": 35.23,
-  "max_effective_dbm": 34.69556046629808,
+  "max_effective_dbm": 35.04045581345471,
   "physical": "PHYSICAL_GATE_OPEN"
 }

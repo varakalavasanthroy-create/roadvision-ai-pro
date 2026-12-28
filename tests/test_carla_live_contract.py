@@ -44,13 +44,14 @@ def test_three_cases_through_udp_and_c(tmp_path: Path, monkeypatch: pytest.Monke
             lab.evaluate(rows)
 
 
-def test_archived_live_trace_matches_all_three_summaries() -> None:
-    summary = json.loads((lab.OUT / "carla_live_summary.json").read_text("utf8"))
+@pytest.mark.parametrize("archive", [lab.OUT, lab.OUT / "run9_final"])
+def test_archived_live_trace_matches_all_three_summaries(archive: Path) -> None:
+    summary = json.loads((archive / "carla_live_summary.json").read_text("utf8"))
     assert summary["status"] == "NATIVE_SOLVER_PASS"
     assert set(summary["cases"]) == set(lab.CASES)
     frames = [
         json.loads(line)
-        for line in (lab.OUT / "carla_live_trace.jsonl").read_text("utf8").splitlines()
+        for line in (archive / "carla_live_trace.jsonl").read_text("utf8").splitlines()
     ]
     for name, stats in summary["cases"].items():
         rows = [r for r in frames if r["case"] == name and r["phase"] == "drive"]
