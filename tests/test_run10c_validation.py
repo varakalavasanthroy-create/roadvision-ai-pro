@@ -17,9 +17,9 @@ def test_entropy_snr_and_expiry() -> None:
     monitor = OpticalMonitor()
     chart = np.arange(256, dtype=np.uint8).reshape(16, 16)
     reference = monitor.update(chart).entropy
-    optical_entropy = monitor.update(chart // 16).entropy
-    assert optical_entropy < 0.6 * reference
-    bad = int(optical_entropy < 0.6 * reference)
+    obscured = monitor.update(chart // 16, reference_entropy=reference)
+    assert "optical_entropy" in obscured.reasons
+    bad = int(obscured.degraded)
 
     def line(now: int, seq: int, vision: int, snr: int, auth: int = 42) -> str:
         wire = HazardPacket(
@@ -89,3 +89,108 @@ def test_bench(tmp_path: Path) -> None:
     path.write_text(json.dumps(rows[:2]))
     with pytest.raises(ValueError):
         read_log(path, "glare")
+
+
+def test_entropy_threshold_and_invalid_reference() -> None:
+    # Uniform 8-bin pattern has three bits of entropy, exactly 60% of five.
+    image = np.tile(np.arange(8, dtype=np.uint8) * 30, (16, 2))
+    assert not OpticalMonitor().update(image, reference_entropy=5).degraded
+    assert OpticalMonitor().update(image, reference_entropy=5.01).degraded
+    assert OpticalMonitor().update(image, reference_entropy=float("nan")).degraded
+
+
+def test_native_stop_requires_terminal_evidence() -> None:
+    from mechanical.ansys.rf_hfss_openems.harden import terminal
+
+    log = "Timestep: 18000 || Energy: ~2e-25 (-105.40dB)\nTime for 18000 iterations"
+    assert terminal(log) == (18000, -105.4)
+    for bad in (
+        "",
+        log.replace("105.40", "99.90"),
+        log.replace("18000", "400000"),
+        log.replace("for 18000", "for 24000"),
+        log + " before the end-criteria",
+    ):
+        with pytest.raises(ValueError):
+            terminal(bad)
+
+
+def test_glare_cannot_pool_devices(tmp_path: Path) -> None:
+    path = tmp_path / "glare.csv"
+    path.write_text(
+        Path("validation/bench_stage1_5/glare.csv").read_text()
+        + "".join(f"{angle},trace,ref,40000,{angle},1,90,1,3,0\n" for angle in range(2, 11, 2))
+    )
+    with pytest.raises(ValueError, match="incomplete"):
+        read_log(path, "glare")
+
+
+def test_hailo_approval_binds_inputs(tmp_path: Path) -> None:
+    # Run the optional harness in isolation without installing the model stack.
+    import runpy
+    from hashlib import sha256
+
+    approved = runpy.run_path("tools/run10c/hailo8l.py")["approved"]
+    recipe = tmp_path / "recipe.yaml"
+    image = tmp_path / "frame.png"
+    recipe.write_bytes(b"fixture")
+    image.write_bytes(b"one")
+    digest = "1" * 64
+    record = dict(
+        sha256=digest,
+        rights_record="test-only",
+        calibration_source="CARLA-synthetic",
+        dataset_lineage=["CARLA-synthetic"],
+        recipe_sha256=sha256(b"fixture").hexdigest(),
+        calibration_sha256={"frame.png": sha256(b"one").hexdigest()},
+    )
+    assert approved(record, digest, recipe, [image])
+    for field in record:
+        assert not approved(
+            {k: v for k, v in record.items() if k != field}, digest, recipe, [image]
+        )
+    assert not approved(dict(record, dataset_lineage=["unknown"]), digest, recipe, [image])
+    image.write_bytes(b"two")
+    assert not approved(record, digest, recipe, [image])
+
+
+def test_converged_native_record() -> None:
+    from mechanical.ansys.rf_hfss_openems.harden import DESIGNS, MAX_STEPS, TRIALS, offsets
+
+    rows = [
+        json.loads(line) for line in Path("docs/RADOME_CONVERGED.jsonl").read_text().splitlines()
+    ]
+    expected = {
+        (
+            name,
+            r / 40,
+            (DESIGNS[name][0] + r * a) / 40,
+            (DESIGNS[name][1] + r * b) / 40,
+            (76 + r * c) / 40,
+        )
+        for name, r in TRIALS
+        for a, b, c in offsets(name)
+    }
+    actual = {
+        (d["design"], d["tolerance_mm"], d["wall_mm"], d["liner_mm"], d["gap_mm"]) for d in rows
+    }
+    assert actual == expected and len(rows) == len(expected) == 35
+    for row in rows:
+        for grid in (row, row["coarse"]):
+            for label in ("ref", "dry", "wet"):
+                assert grid[label]["energy_db"] <= -100
+                assert 0 < grid[label]["steps"] < MAX_STEPS
+        assert row["dry"]["s11_db"] <= -10 and 0 <= row["dry"]["two_way_db"] <= 1.5
+        for label in ("dry", "wet"):
+            assert 0 <= row[label]["mesh_delta_db"] <= 0.25
+            assert 0 <= row[label]["max_delta_db"] <= 0.25
+    for name, tol in (("wet50", 0.05), ("wet100", 0.1)):
+
+        def worst(which: str, tolerance: float) -> float:
+            return max(
+                float(row["wet"]["two_way_db"])
+                for row in rows
+                if row["design"] == which and row["tolerance_mm"] == tolerance
+            )
+
+        assert worst("dry", tol) > worst(name, tol) > 20

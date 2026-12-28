@@ -156,3 +156,20 @@ calibration_source and dataset_lineage (list) for the checkpoint. Retain
 the HEF hash, compiler logs, quantized accuracy delta and power trace.
 Measure end-to-end latency <30 ms, sustained ≥25 FPS and typical ≤1.5 W
 on Hailo-8L. None of these hardware targets has been demonstrated.
+
+### Review addendum
+
+Use a flat directory containing only calibration images. The compiler
+approval JSON also requires `recipe_sha256` and `calibration_sha256`, a
+mapping from every image filename to the SHA-256 digest of its file bytes.
+Keep the approval file outside that directory. This prevents a changed
+recipe or calibration set from inheriting a previous approval. The harness
+cannot independently verify consent or who signed the rights record.
+
+For fault injection the optical monitor accepts a scene-matched
+`reference_entropy` in bits. A drop strictly greater than 40% inhibits
+vision. An invalid supplied reference also inhibits vision. Missing
+optional reference preserves the original absolute health checks.
+Radar degradation still requires independent SNR evidence. Trigger
+critical blanking immediately on combined loss. A valid remaining lane
+cue expires when packet age exceeds 150 ms.

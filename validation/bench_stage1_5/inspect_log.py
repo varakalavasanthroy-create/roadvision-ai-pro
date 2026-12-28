@@ -15,7 +15,10 @@ FIELDS = {
 def read_log(path: Path, kind: str) -> list[dict[str, object]]:
     if path.suffix == ".csv":
         with path.open(newline="", encoding="utf8") as handle:
-            rows = list(csv.DictReader(handle))
+            reader = csv.DictReader(handle)
+            if not reader.fieldnames or len(reader.fieldnames) != len(set(reader.fieldnames)):
+                raise ValueError("missing or duplicate columns")
+            rows = list(reader)
     elif path.suffix == ".json":
         rows = json.loads(path.read_text())
     else:
@@ -23,7 +26,7 @@ def read_log(path: Path, kind: str) -> list[dict[str, object]]:
     if not isinstance(rows, list) or not rows:
         raise ValueError("empty run")
     results: list[dict[str, object]] = []
-    angles = set()
+    angles: dict[tuple[str, str], set[float]] = {}
     for row in rows:
         keys = FIELDS[kind].split()
         if (
@@ -58,7 +61,7 @@ def read_log(path: Path, kind: str) -> list[dict[str, object]]:
             result.update(loss_delta_db=delta, removed_pct=100 * (1 - after / 200))
         else:
             cd, angle, haze, vlt, stray, limit, halo = values
-            angles.add(angle)
+            angles.setdefault((row["run"], row["criteria_ref"]), set()).add(angle)
             ok = (
                 cd == 40000
                 and 2 <= angle <= 10
@@ -69,7 +72,7 @@ def read_log(path: Path, kind: str) -> list[dict[str, object]]:
             )
         result["screen"] = "PASS" if ok else "FAIL"
         results.append(result)
-    if kind == "glare" and not {2, 4, 6, 8, 10} <= angles:
+    if kind == "glare" and any(not {2, 4, 6, 8, 10} <= sweep for sweep in angles.values()):
         raise ValueError("incomplete angular sweep")
     return results
 

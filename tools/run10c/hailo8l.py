@@ -8,14 +8,14 @@ import subprocess
 from importlib import metadata
 from pathlib import Path
 
-import onnx
 import yaml
-from PIL import Image
 
 ZOO = "4a189d6ee6c99bdb19a70d998b49a86d25ac61c7"
 
 
 def inspect(path):
+    import onnx
+
     model = onnx.load(path, load_external_data=False)
     if any(i.data_location == onnx.TensorProto.EXTERNAL for i in model.graph.initializer):
         raise ValueError("require a self-contained checkpoint")
@@ -39,7 +39,31 @@ def inspect(path):
     }
 
 
+def approved(record, digest, recipe, images):
+    """Bind the reviewed assets to the actual compiler inputs."""
+    sources = {"CARLA-synthetic", "proprietary consented Indian dataset"}
+    if not isinstance(record, dict):
+        return False
+    lineage = record.get("dataset_lineage")
+    rights = record.get("rights_record")
+    return (
+        isinstance(rights, str)
+        and bool(rights.strip())
+        and record.get("sha256") == digest
+        and isinstance(lineage, list)
+        and bool(lineage)
+        and all(isinstance(name, str) and name in sources for name in lineage)
+        and record.get("calibration_source") in tuple(sources)
+        and record.get("recipe_sha256") == hashlib.sha256(recipe.read_bytes()).hexdigest()
+        and bool(images)
+        and record.get("calibration_sha256")
+        == {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in images}
+    )
+
+
 def main():
+    from PIL import Image
+
     parser = argparse.ArgumentParser()
     parser.add_argument("onnx", type=Path)
     parser.add_argument("--zoo", type=Path, required=True)
@@ -74,6 +98,8 @@ def main():
         for p in args.calib.iterdir()
         if p.is_file() and p.suffix.lower() in (".jpg", ".png", ".jpeg")
     ]
+    if len(images) != len(list(args.calib.iterdir())) or any(p.is_symlink() for p in images):
+        parser.error("use a dedicated flat calibration directory of regular images")
     for image in images:
         with Image.open(image) as im:
             im.verify()
@@ -97,15 +123,7 @@ def main():
     if not args.out or not args.approval:
         parser.error("supply new output directory and reviewed checkpoint lineage")
     record = json.loads(args.approval.read_text())
-    if (
-        record.get("sha256") != info["sha256"]
-        or not record.get("rights_record")
-        or record.get("calibration_source")
-        not in ("CARLA-synthetic", "proprietary consented Indian dataset")
-        or not record.get("dataset_lineage")
-        or not set(record["dataset_lineage"])
-        <= {"CARLA-synthetic", "proprietary consented Indian dataset"}
-    ):
+    if not approved(record, info["sha256"], args.recipe, images):
         parser.error("unverified provenance")
     if (
         metadata.version("hailo-dataflow-compiler") != "3.34.0"
