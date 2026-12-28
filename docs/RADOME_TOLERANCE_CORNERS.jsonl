@@ -1,0 +1,16 @@
+{"tolerance_mm": 0.05, "wall_mm": 0.85, "liner_mm": 0.3, "gap_mm": 1.85, "s11_db": -17.113054769277106, "two_way_db": 0.4446211284461152, "max_delta_db": 0.06058431869034209}
+{"tolerance_mm": 0.05, "wall_mm": 0.85, "liner_mm": 0.3, "gap_mm": 1.95, "s11_db": -17.112740160695704, "two_way_db": 0.44465206875678515, "max_delta_db": 0.06095650329887192}
+{"tolerance_mm": 0.05, "wall_mm": 0.85, "liner_mm": 0.4, "gap_mm": 1.85, "s11_db": -19.58414137993314, "two_way_db": 0.376658900649724, "max_delta_db": 0.026095603406130152}
+{"tolerance_mm": 0.05, "wall_mm": 0.85, "liner_mm": 0.4, "gap_mm": 1.95, "s11_db": -19.58380840787224, "two_way_db": 0.37669659912487596, "max_delta_db": 0.025505528565989977}
+{"tolerance_mm": 0.05, "wall_mm": 0.95, "liner_mm": 0.3, "gap_mm": 1.85, "s11_db": -19.78544688519637, "two_way_db": 0.4126306170270937, "max_delta_db": 0.031767344027528566}
+{"tolerance_mm": 0.05, "wall_mm": 0.95, "liner_mm": 0.3, "gap_mm": 1.95, "s11_db": -19.78494394912736, "two_way_db": 0.4126230091850755, "max_delta_db": 0.03384015300925469}
+{"tolerance_mm": 0.05, "wall_mm": 0.95, "liner_mm": 0.4, "gap_mm": 1.85, "s11_db": -14.433544998172387, "two_way_db": 0.6425282839625637, "max_delta_db": 0.015323886803528808}
+{"tolerance_mm": 0.05, "wall_mm": 0.95, "liner_mm": 0.4, "gap_mm": 1.95, "s11_db": -14.43306146783436, "two_way_db": 0.642514491335942, "max_delta_db": 0.01519063825300293}
+{"tolerance_mm": 0.1, "wall_mm": 0.8, "liner_mm": 0.25, "gap_mm": 1.8, "s11_db": -12.316243361700337, "two_way_db": 0.7804866433549347, "max_delta_db": 0.031810399813295476}
+{"tolerance_mm": 0.1, "wall_mm": 0.8, "liner_mm": 0.25, "gap_mm": 2.0, "s11_db": -12.316156795147048, "two_way_db": 0.7804803002381531, "max_delta_db": 0.03270295552338354}
+{"tolerance_mm": 0.1, "wall_mm": 0.8, "liner_mm": 0.45, "gap_mm": 1.8, "s11_db": -18.26992436026041, "two_way_db": 0.39391285786906605, "max_delta_db": 0.022410131202970973}
+{"tolerance_mm": 0.1, "wall_mm": 0.8, "liner_mm": 0.45, "gap_mm": 2.0, "s11_db": -18.269534348221757, "two_way_db": 0.3939534609303247, "max_delta_db": 0.02139549220947856}
+{"tolerance_mm": 0.1, "wall_mm": 1.0, "liner_mm": 0.25, "gap_mm": 1.8, "s11_db": -18.23373316476787, "two_way_db": 0.4748666140287105, "max_delta_db": 0.062253428682506495}
+{"tolerance_mm": 0.1, "wall_mm": 1.0, "liner_mm": 0.25, "gap_mm": 2.0, "s11_db": -18.23304324584595, "two_way_db": 0.47488759257371055, "max_delta_db": 0.06092409176732616}
+{"tolerance_mm": 0.1, "wall_mm": 1.0, "liner_mm": 0.45, "gap_mm": 1.8, "s11_db": -11.430212469350764, "two_way_db": 0.9971149392793512, "max_delta_db": 0.0074335722554206285}
+{"tolerance_mm": 0.1, "wall_mm": 1.0, "liner_mm": 0.45, "gap_mm": 2.0, "s11_db": -11.429063558681518, "two_way_db": 0.9971287172252609, "max_delta_db": 0.00684738524362416}

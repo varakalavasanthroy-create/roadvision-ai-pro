@@ -133,9 +133,16 @@ BFE,ALL,TEMP,5,bt,bt,bt,bt
 ALLSEL,ALL
 TIME,loadid
 SOLVE
+*GET,converged,ACTIVE,0,SOLU,CNVG
+*IF,converged,NE,1,THEN
+/COM,STOP - unconverged assembly load step. Discard all results.
+FINISH
+*RETURN
+*ENDIF
 *ENDDO
 FINISH
 /POST1
+/GRAPHICS,FULL
 /SHOW,PNG
 /VIEW,1,1,1,1
 *CFOPEN,assembly_fos,csv

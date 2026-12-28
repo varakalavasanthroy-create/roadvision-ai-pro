@@ -1,0 +1,15 @@
+[
+  {
+    "run": "",
+    "trace": "",
+    "criteria_ref": "",
+    "angle_deg": "",
+    "tilt_deg": "",
+    "bevel_mm": "",
+    "initial_um": "",
+    "residual_um": "",
+    "dry_snr_db": "",
+    "wet_snr_db": "",
+    "delta_limit_db": ""
+  }
+]

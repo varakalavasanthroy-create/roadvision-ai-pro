@@ -1,0 +1,324 @@
+{
+  "scope": "Discovery only. No modification to commercial allowlist. Null means unverified or inapplicable.",
+  "searches": [
+    "fog driving",
+    "foggy road",
+    "headlight glare",
+    "indian road hazard",
+    "indian roads",
+    "lane detection",
+    "night driving",
+    "night glare",
+    "pothole",
+    "rain driving",
+    "rainy road",
+    "speed breaker"
+  ],
+  "sources": [
+    {
+      "name": "cfzd/Ultra-Fast-Lane-Detection",
+      "kind": "code",
+      "disposition": "CODE_ONLY",
+      "declared_license": "MIT",
+      "license_url": "https://github.com/cfzd/Ultra-Fast-Lane-Detection/blob/353df107756b8c03c22c27201e33fc63d84ecfe6/LICENSE",
+      "revision": "353df107756b8c03c22c27201e33fc63d84ecfe6",
+      "lineage": "ResNet18 CPU, random initialization",
+      "split_counts": null
+    },
+    {
+      "name": "Turoad/lanedet",
+      "kind": "code",
+      "disposition": "CODE_ONLY",
+      "declared_license": "Apache-2.0",
+      "license_url": "https://github.com/Turoad/lanedet/blob/35665fc9dd8d80df207fa86d2152f9f48618ffe7/LICENSE",
+      "revision": "35665fc9dd8d80df207fa86d2152f9f48618ffe7",
+      "lineage": "ResNet18 and LaneCls only, no imported weights",
+      "split_counts": null
+    },
+    {
+      "name": "lucastabelini/LaneATT",
+      "kind": "code",
+      "disposition": "CODE_ONLY",
+      "declared_license": "MIT",
+      "license_url": "https://github.com/lucastabelini/LaneATT/blob/2f8583ba14eccba05e6779668bc3a38bc751984a/LICENSE",
+      "revision": "2f8583ba14eccba05e6779668bc3a38bc751984a",
+      "lineage": "CPU proposals before CUDA NMS",
+      "split_counts": null
+    },
+    {
+      "name": "roboflow/trackers",
+      "kind": "code",
+      "disposition": "CODE_ONLY",
+      "declared_license": "Apache-2.0",
+      "license_url": "https://github.com/roboflow/trackers/blob/3c160fdf338b5e75ced77027cf63a7d8c06b76e7/LICENSE",
+      "revision": "3c160fdf338b5e75ced77027cf63a7d8c06b76e7",
+      "lineage": "Box-only tracking without external weights",
+      "split_counts": null
+    },
+    {
+      "name": "hailo-ai/hailo_model_zoo",
+      "kind": "code",
+      "disposition": "CODE_ONLY",
+      "declared_license": "MIT",
+      "license_url": "https://github.com/hailo-ai/hailo_model_zoo/blob/4a189d6ee6c99bdb19a70d998b49a86d25ac61c7/LICENSE",
+      "revision": "4a189d6ee6c99bdb19a70d998b49a86d25ac61c7",
+      "lineage": "2.20.0 source only. DFC 3.34.0 separately licensed",
+      "split_counts": null
+    },
+    {
+      "name": "carla-simulator/carla",
+      "kind": "code",
+      "disposition": "CODE_ONLY",
+      "declared_license": "MIT",
+      "license_url": "https://github.com/carla-simulator/carla/blob/8bc8bde3b344d993d2bf5d811716fb9ee3fbd057/LICENSE",
+      "revision": "8bc8bde3b344d993d2bf5d811716fb9ee3fbd057",
+      "lineage": "CARLA-specific assets CC-BY per README. Check asset versions and engine separately",
+      "split_counts": null
+    },
+    {
+      "name": "roboflow/notebooks",
+      "kind": "code",
+      "disposition": "REFERENCE_ONLY",
+      "declared_license": null,
+      "license_url": "https://github.com/roboflow/notebooks/blob/9b1a04f0dfea9d08efffa981af590dd3687f1f57/README.md",
+      "revision": "9b1a04f0dfea9d08efffa981af590dd3687f1f57",
+      "lineage": "README links only. No repository license returned by GitHub",
+      "split_counts": null
+    },
+    {
+      "name": "depth-anything/Depth-Anything-V2-Small-hf",
+      "kind": "model",
+      "disposition": "RELATIVE_ONLY",
+      "declared_license": "Apache-2.0",
+      "license_url": "https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf/blob/5426e4f0f36572d16453bbda7a8389317b1bef99/README.md",
+      "revision": "5426e4f0f36572d16453bbda7a8389317b1bef99",
+      "lineage": "Small safetensors only. No metric use or FCW",
+      "split_counts": "upstream model, no local splits"
+    },
+    {
+      "name": "clayrobotics/potholeai",
+      "kind": "dataset",
+      "disposition": "QUARANTINE",
+      "declared_license": "Apache-2.0",
+      "license_url": "https://huggingface.co/datasets/clayrobotics/potholeai/blob/586e0b1b2c7e6f1353115e0e1cdd54f4935f7b2f/README.md",
+      "revision": "586e0b1b2c7e6f1353115e0e1cdd54f4935f7b2f",
+      "lineage": "Calibration service. 20 teaser cards. Source images, rights chain and consent absent. No specific forbidden parent established.",
+      "split_counts": null
+    },
+    {
+      "name": "filipberanek/pandar128-lane-line-detection",
+      "kind": "dataset",
+      "disposition": "EVALUATION_ONLY",
+      "declared_license": "MIT",
+      "license_url": "https://huggingface.co/datasets/filipberanek/pandar128-lane-line-detection/blob/3366842fa701e4e5ec313f9124acb84b502f11ee/LICENSE",
+      "revision": "3366842fa701e4e5ec313f9124acb84b502f11ee",
+      "lineage": "Original German sensor capture. Dataset-specific license, publication approval and prior face/plate anonymization. One held-out frame for shape and parity only.",
+      "split_counts": {
+        "unit": "traces",
+        "train": 17,
+        "validation": 6,
+        "test": 6
+      }
+    },
+    {
+      "name": "Aditya2302/speed-breaker-rumbler-dataset",
+      "kind": "dataset",
+      "disposition": "QUARANTINE",
+      "declared_license": "CC-BY-4.0",
+      "license_url": "https://huggingface.co/datasets/Aditya2302/speed-breaker-rumbler-dataset/blob/main/README.md",
+      "revision": null,
+      "lineage": "Composite. Mendeley daytime and author night images mixed with untraced Universe material.",
+      "split_counts": {
+        "total_images": 967
+      }
+    },
+    {
+      "name": "TIMOTHI07/Pothole_classification",
+      "kind": "dataset",
+      "disposition": "QUARANTINE",
+      "declared_license": "MIT",
+      "license_url": "https://huggingface.co/datasets/TIMOTHI07/Pothole_classification/blob/main/README.md",
+      "revision": null,
+      "lineage": "Kerala 50 km capture claimed. No complete grant, privacy record or upstream proof.",
+      "split_counts": null
+    },
+    {
+      "name": "mabughali/miia-pothole-train",
+      "kind": "dataset",
+      "disposition": "QUARANTINE",
+      "declared_license": "Apache-2.0",
+      "license_url": "https://huggingface.co/datasets/mabughali/miia-pothole-train/blob/main/README.md",
+      "revision": null,
+      "lineage": "MIIA challenge repack. Original redistribution terms unresolved.",
+      "split_counts": {
+        "train": 4026
+      }
+    },
+    {
+      "name": "mabughali/miia-pothole-test",
+      "kind": "dataset",
+      "disposition": "QUARANTINE",
+      "declared_license": "Apache-2.0",
+      "license_url": "https://huggingface.co/datasets/mabughali/miia-pothole-test/blob/main/README.md",
+      "revision": null,
+      "lineage": "Test repack stored as train. Original redistribution terms unresolved.",
+      "split_counts": {
+        "train": 1650
+      }
+    },
+    {
+      "name": "rupesh002/pothole-detection-dataset",
+      "kind": "dataset",
+      "disposition": "QUARANTINE",
+      "declared_license": "MIT",
+      "license_url": "https://huggingface.co/datasets/rupesh002/pothole-detection-dataset/blob/main/README.md",
+      "revision": null,
+      "lineage": "Metadata only. Missing capture lineage.",
+      "split_counts": null
+    },
+    {
+      "name": "thippeswammy/ADAS-for-Indian-Road-Vehicle",
+      "kind": "dataset candidate",
+      "disposition": "QUARANTINE",
+      "declared_license": "MIT",
+      "license_url": "https://api.github.com/repos/thippeswammy/ADAS-for-Indian-Road-Vehicle/license",
+      "revision": null,
+      "lineage": "Indian ADAS training and conversion pipeline. No complete underlying image grants.",
+      "split_counts": null
+    },
+    {
+      "name": "SeokjuLee/VPGNet",
+      "kind": "dataset candidate",
+      "disposition": "QUARANTINE",
+      "declared_license": "MIT",
+      "license_url": "https://api.github.com/repos/SeokjuLee/VPGNet/license",
+      "revision": null,
+      "lineage": "Lane and marking benchmark. Confirm external data terms.",
+      "split_counts": null
+    },
+    {
+      "name": "nqyy/lane-change-prediction-lstm",
+      "kind": "dataset candidate",
+      "disposition": "QUARANTINE",
+      "declared_license": "Apache-2.0",
+      "license_url": "https://api.github.com/repos/nqyy/lane-change-prediction-lstm/license",
+      "revision": null,
+      "lineage": "Lane-change prediction code, no verified sensor grant.",
+      "split_counts": null
+    },
+    {
+      "name": "kaist-avelab/K-Lane",
+      "kind": "dataset candidate",
+      "disposition": "QUARANTINE",
+      "declared_license": "Apache-2.0",
+      "license_url": "https://api.github.com/repos/kaist-avelab/K-Lane/license",
+      "revision": null,
+      "lineage": "K-Lane paper and framework. Confirm separate external archive scope and privacy terms.",
+      "split_counts": null
+    },
+    {
+      "name": "SoraMakes/Carla-Lane-Detection-Dataset-Generation",
+      "kind": "dataset candidate",
+      "disposition": "QUARANTINE",
+      "declared_license": "MIT",
+      "license_url": "https://api.github.com/repos/SoraMakes/Carla-Lane-Detection-Dataset-Generation/license",
+      "revision": null,
+      "lineage": "Synthetic generator only. No real-world capture.",
+      "split_counts": null
+    },
+    {
+      "name": "elnino9ykl/ZJU-Dataset",
+      "kind": "dataset candidate",
+      "disposition": "QUARANTINE",
+      "declared_license": "MIT",
+      "license_url": "https://api.github.com/repos/elnino9ykl/ZJU-Dataset/license",
+      "revision": null,
+      "lineage": "Day/night archive hosted separately. No verified data grant.",
+      "split_counts": null
+    },
+    {
+      "name": "harry-flower/MSE609_project_near-crash_driving_events",
+      "kind": "dataset candidate",
+      "disposition": "QUARANTINE",
+      "declared_license": "MIT",
+      "license_url": "https://api.github.com/repos/harry-flower/MSE609_project_near-crash_driving_events/license",
+      "revision": null,
+      "lineage": "Night shift study analysis, no licensed road frames.",
+      "split_counts": null
+    },
+    {
+      "name": "biankatpas/Cracks-and-Potholes-in-Road-Images-Dataset",
+      "kind": "dataset candidate",
+      "disposition": "QUARANTINE",
+      "declared_license": "MIT",
+      "license_url": "https://api.github.com/repos/biankatpas/Cracks-and-Potholes-in-Road-Images-Dataset/license",
+      "revision": null,
+      "lineage": "Brazilian transport authority disclosure. Public access does not prove relicensing authority.",
+      "split_counts": {
+        "total_images": 2235
+      }
+    },
+    {
+      "name": "ruirangerfan/stereo_pothole_datasets",
+      "kind": "dataset candidate",
+      "disposition": "QUARANTINE",
+      "declared_license": "MIT",
+      "license_url": "https://api.github.com/repos/ruirangerfan/stereo_pothole_datasets/license",
+      "revision": null,
+      "lineage": "Author stereo/disparity dataset. Verify file-level grant and exclusions.",
+      "split_counts": null
+    },
+    {
+      "name": "anantSinghCross/pothole-detection-system-using-convolution-neural-networks",
+      "kind": "dataset candidate",
+      "disposition": "QUARANTINE",
+      "declared_license": "MIT",
+      "license_url": "https://api.github.com/repos/anantSinghCross/pothole-detection-system-using-convolution-neural-networks/license",
+      "revision": null,
+      "lineage": "Training repository with image folder. Capture rights unresolved.",
+      "split_counts": null
+    },
+    {
+      "name": "PeterHdd/pothole-detection-yolo",
+      "kind": "dataset candidate",
+      "disposition": "QUARANTINE",
+      "declared_license": "Apache-2.0",
+      "license_url": "https://api.github.com/repos/PeterHdd/pothole-detection-yolo/license",
+      "revision": null,
+      "lineage": "Detection service. Code grant alone does not clear examples.",
+      "split_counts": null
+    },
+    {
+      "name": "jaygala24/pothole-detection",
+      "kind": "dataset candidate",
+      "disposition": "QUARANTINE",
+      "declared_license": "MIT",
+      "license_url": "https://api.github.com/repos/jaygala24/pothole-detection/license",
+      "revision": null,
+      "lineage": "Web-collected images, no per-source chain.",
+      "split_counts": {
+        "total_images": 1243
+      }
+    },
+    {
+      "name": "biodatlab/learnai-potholes-detection",
+      "kind": "dataset candidate",
+      "disposition": "QUARANTINE",
+      "declared_license": "MIT",
+      "license_url": "https://api.github.com/repos/biodatlab/learnai-potholes-detection/license",
+      "revision": null,
+      "lineage": "Crowdsourced workshop data. Contributor grants missing.",
+      "split_counts": null
+    },
+    {
+      "name": "Nocluee100/Pothole_Detection_AI_YOLO",
+      "kind": "dataset candidate",
+      "disposition": "QUARANTINE",
+      "declared_license": "MIT",
+      "license_url": "https://api.github.com/repos/Nocluee100/Pothole_Detection_AI_YOLO/license",
+      "revision": null,
+      "lineage": "License describes the AI only.",
+      "split_counts": null
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "run": "",
+    "trace": "",
+    "criteria_ref": "",
+    "intensity_cd": "",
+    "angle_deg": 2,
+    "haze_pct": "",
+    "vlt_pct": "",
+    "straylight_cd_m2": "",
+    "straylight_limit_cd_m2": "",
+    "rainbow_visible": ""
+  },
+  {
+    "run": "",
+    "trace": "",
+    "criteria_ref": "",
+    "intensity_cd": "",
+    "angle_deg": 4,
+    "haze_pct": "",
+    "vlt_pct": "",
+    "straylight_cd_m2": "",
+    "straylight_limit_cd_m2": "",
+    "rainbow_visible": ""
+  },
+  {
+    "run": "",
+    "trace": "",
+    "criteria_ref": "",
+    "intensity_cd": "",
+    "angle_deg": 6,
+    "haze_pct": "",
+    "vlt_pct": "",
+    "straylight_cd_m2": "",
+    "straylight_limit_cd_m2": "",
+    "rainbow_visible": ""
+  },
+  {
+    "run": "",
+    "trace": "",
+    "criteria_ref": "",
+    "intensity_cd": "",
+    "angle_deg": 8,
+    "haze_pct": "",
+    "vlt_pct": "",
+    "straylight_cd_m2": "",
+    "straylight_limit_cd_m2": "",
+    "rainbow_visible": ""
+  },
+  {
+    "run": "",
+    "trace": "",
+    "criteria_ref": "",
+    "intensity_cd": "",
+    "angle_deg": 10,
+    "haze_pct": "",
+    "vlt_pct": "",
+    "straylight_cd_m2": "",
+    "straylight_limit_cd_m2": "",
+    "rainbow_visible": ""
+  }
+]

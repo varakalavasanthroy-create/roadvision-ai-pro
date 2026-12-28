@@ -319,3 +319,26 @@ def test_mobilenet_locks(project: Path) -> None:
     config["approved"]["MobileNetV3"] = "Apache-2.0"
     (project / CONFIG).write_text(yaml.safe_dump(config), encoding="utf-8")
     expect(project, "IP-016")
+
+
+@pytest.mark.parametrize("token", [
+    "ultralytics",  # firewall: ignore IP-001
+    "segformer",  # firewall: ignore IP-002
+    "depth-anything-v2-base", "depth-anything-v2-large",  # firewall: ignore IP-003
+    "rf-detr-xl", "rf-detr-2xl",  # firewall: ignore IP-004
+    "rdd2022", "21431547.zip", "n-rdd2024", "ashmeera/rdd2022-yolo", "zhangjs7676/RDD2022",
+    "idd", "indus-ad", "bdd100k", "acdc", "seeingthroughfog",  # firewall: ignore IP-006
+    "nuscenes", "oxford-robotcar", "roadscapesqa",  # firewall: ignore IP-006
+])
+def test_run10c_commercial_paths(project: Path, token: str) -> None:
+    put(project, "datasets/commercial/input.py", f"source = {token!r}")
+    assert any("restricted" in msg for msg in scan(project))
+
+
+@pytest.mark.parametrize("missing", ["license", "source", "commercial_rights_evidence"])
+def test_run10c_missing_metadata(project: Path, missing: str) -> None:
+    entry = dict(name="CARLA-synthetic", license="MIT", source="local",
+                 commercial_rights_evidence="fixture", version="1")
+    del entry[missing]
+    put(project, "datasets/commercial/dataset_manifest.json", json.dumps({"artifacts": [entry]}))
+    expect(project, "missing artifact provenance")
