@@ -14,7 +14,7 @@ BASE = "https://huggingface.co/datasets/filipberanek/pandar128-lane-line-detecti
 START = 0x8A0AA0A03  # ZIP64 central directory offset of the final video member
 
 
-def fetch(dest):
+def fetch(dest: Path) -> None:
     dest.mkdir(parents=True, exist_ok=True)
     for file in ("LICENSE", "Configuration.json"):
         with urllib.request.urlopen(BASE + file, timeout=45) as res:
@@ -33,7 +33,7 @@ def fetch(dest):
     stream = zlib.decompressobj(-15).decompress(data[begin:], 10000000)
     # genops scans opcodes without calling pickle.load or executing constructors.
     for op, arg, _ in pickletools.genops(stream[128:]):
-        if op.name == "BINBYTES" and len(arg) == 1080 * 1920 * 3:
+        if op.name == "BINBYTES" and isinstance(arg, bytes) and len(arg) == 1080 * 1920 * 3:
             image = np.frombuffer(arg, dtype=np.uint8).reshape(1080, 1920, 3)
             if (
                 hashlib.sha256(arg).hexdigest()
