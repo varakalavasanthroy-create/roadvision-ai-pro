@@ -21,7 +21,8 @@ def test_assembly(tmp_path: Path) -> None:
         jou = (tmp_path / f"38C_{tag}.jou").read_text()
         refs = set(" ".join(re.findall(r"(?:/set/\S+|facet-max) (.*?) \(\)", jou)).split())
         assert expected <= refs <= zones.keys()
-        assert "/file/read-mesh glasses_cht.msh" in jou
+        assert jou.splitlines()[1] == '/file/set-tui-version "26.1"'
+        assert "/file/read-case glasses_cht.msh" in jou
         assert "(rpsetvar 'rv/ambient 311.15)" in jou
         assert "heat_source_pcb_0p65w () sources" in jou and jou.count("() sources") == 1
         rate = float(jou.split("rpsetvar 'rv/source ")[1].split(")")[0])

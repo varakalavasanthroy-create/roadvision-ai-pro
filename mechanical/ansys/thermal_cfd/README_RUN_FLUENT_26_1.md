@@ -27,3 +27,21 @@ below 1% of active power. Refine mesh and enlarge air domain before reliance.
 Use the hotter patch in K minus 273.15 plus 0.30 °C against 41.0 °C.
 The CSV screen is analytical. Missing reports stay open. This coarse model
 omits anatomy, radiation, solar loads and transient lag. PHYSICAL_GATE_OPEN.
+
+### Run 10C static review
+
+Use a newly generated copy for this revision. Preserve the archived desktop
+bundle. The Fluent 26.1 solver journal pins the TUI version and reads the
+ASCII mesh through the solver's file/read-case command. The v261 solver TUI
+catalog in ansys-fluent-core 0.45.1 exposes read-case. The separate settings
+API also exposes read-mesh. The catalog cannot validate the interactive
+answers to material, source and boundary prompts. Capture a 26.1 transcript
+and abort on any unexpected prompt or default. Check the two contact zones
+appear separately in the report before accepting it.
+
+The assembly macro checks convergence after each SOLVE before CSV export.
+The 2026 R1 references for [*GET](https://ansyshelp.ansys.com/public/Views/Secured/corp/v261/en/ans_cmd/Hlp_C_GET.html)
+tables 168 and 191, [ETABLE](https://ansyshelp.ansys.com/public/Views/Secured/corp/v261/en/ans_cmd/Hlp_C_ETABLE.html)
+and [ESORT](https://ansyshelp.ansys.com/public/Views/Secured/corp/v261/en/ans_cmd/Hlp_C_ESORT.html)
+define SOLU/CNVG, element nodal MAX, descending ETAB sort and SORT/MAX.
+Treat any aborted or incomplete job as failed, even if stale exports exist.

@@ -1,5 +1,6 @@
 ; Run 10 assembly skin-contact maxima in K
-/file/read-mesh glasses_cht.msh
+/file/set-tui-version "26.1"
+/file/read-case glasses_cht.msh
 /mesh/check
 (rp-var-define 'rv/ambient @KELVIN@ 'real #f)
 (rp-var-define 'rv/source @SOURCE@ 'real #f)
