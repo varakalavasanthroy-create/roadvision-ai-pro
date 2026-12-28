@@ -1,0 +1,12 @@
+; 3D steady CHT template. Run prepost.py to expand tokens in outputs.
+; case must have coupled air/solid interfaces and the supplied profile hooks.
+/file/read-case "../glasses_cht.cas.h5"
+(rp-var-define 'rv/ambient @KELVIN@ 'real #f)
+(rp-var-define 'rv/source @SOURCE@ 'real #f)
+(rpsetvar 'rv/ambient @KELVIN@)
+(rpsetvar 'rv/source @SOURCE@)
+/solve/initialize/initialize-flow
+/solve/iterate 500
+/report/surface-integrals/facet-max skin-contact () temperature yes "skin-@TAG@.txt"
+/file/write-case-data "result-@TAG@.cas.h5"
+/exit yes

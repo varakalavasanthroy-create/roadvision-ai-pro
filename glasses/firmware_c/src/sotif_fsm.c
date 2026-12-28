@@ -1,4 +1,5 @@
 #include "sotif_fsm.h"
+#include <math.h>
 #include <string.h>
 
 static bool fresh(uint64_t now, uint64_t then) {
@@ -55,4 +56,11 @@ bool rv_threat_allowed(rv_state_t state, rv_threat_kind_t kind) {
     case RV_RADAR_BLOCKED: return kind == RV_LANE || kind == RV_SIGN;
     default: return false;
     }
+}
+
+/* Host sideband only. Preserve the authenticated ICD-07 state and wire ABI.
+   Match pod/radar_fmcw.py wet onset even without a rain indication. */
+unsigned rv_radar_telemetry(double dry_db, double current_db) {
+    if (!isfinite(dry_db) || !isfinite(current_db)) return RADAR_REFERENCE_INVALID;
+    return dry_db - current_db >= 2.0 ? RADAR_WET_DEGRADED : 0u;
 }

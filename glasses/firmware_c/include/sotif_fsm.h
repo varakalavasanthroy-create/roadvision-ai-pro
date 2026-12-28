@@ -2,6 +2,9 @@
 #define RV_SOTIF_FSM_H
 #include "hazard_packet.h"
 
+enum { RADAR_WET_DEGRADED = 1u, RADAR_REFERENCE_INVALID = 2u };
+unsigned rv_radar_telemetry(double dry_db, double current_db);
+
 #define RV_WATCHDOG_US UINT64_C(150000)
 #define RV_SAFETY_TICK_US UINT64_C(5000)
 

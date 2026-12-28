@@ -1,0 +1,9 @@
+item,required_qty,vendor,order_ref,revision,serial_lot,datasheet,pinout_supply,cables,received_qty,self_test,disposition
+AWR2944 EVM,1,,,,,,,,,,OPEN
+ICM-42688-P,2,,,,,,,,,,OPEN
+MAX-M10S,1,,,,,,,,,,OPEN
+TMP112,2,,,,,,,,,,OPEN
+VEML7700,1,,,,,,,,,,OPEN
+OX08B40 or IMX585,1,,,,,,,,,,OPEN
+JBD4UM480P,1,,,,,,,,,,OPEN
+Dispelix devkit,1,,,,,,,,,,OPEN

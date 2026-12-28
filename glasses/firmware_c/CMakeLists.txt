@@ -22,7 +22,7 @@ foreach(target roadvision_glasses test_glasses_safety hil_bridge native_cycle_ho
     endif()
 endforeach()
 if(UNIX)
-    target_link_libraries(roadvision_glasses PRIVATE m)
+    target_link_libraries(roadvision_glasses PUBLIC m)
 endif()
 enable_testing()
 add_test(NAME glasses_safety COMMAND test_glasses_safety)

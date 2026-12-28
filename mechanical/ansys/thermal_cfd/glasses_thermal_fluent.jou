@@ -1,12 +1,23 @@
-; 3D steady CHT template. Run prepost.py to expand tokens in outputs.
-; case must have coupled air/solid interfaces and the supplied profile hooks.
-/file/read-case "../glasses_cht.cas.h5"
+; Run 10 assembly skin-contact maxima in K
+/file/read-mesh glasses_cht.msh
+/mesh/check
 (rp-var-define 'rv/ambient @KELVIN@ 'real #f)
 (rp-var-define 'rv/source @SOURCE@ 'real #f)
 (rpsetvar 'rv/ambient @KELVIN@)
 (rpsetvar 'rv/source @SOURCE@)
+/define/models/energy yes no no no yes
+/define/models/viscous/laminar yes
+/define/materials/change-create aluminum az91d yes constant 1810 yes constant 1000 yes constant 72 no
+/define/materials/change-create aluminum tr90 yes constant 1010 yes constant 1600 yes constant 0.2 no
+/define/user-defined/compiled-functions compile libudf yes thermal_profiles.c "" ""
+/define/user-defined/compiled-functions load libudf
+/define/boundary-conditions/set/solid az91d_brow heat_source_pcb_0p65w () material yes az91d quit
+/define/boundary-conditions/set/solid tr90_temple_left tr90_temple_right () material yes tr90 quit
+/define/boundary-conditions/set/solid heat_source_pcb_0p65w () sources yes energy 1 yes "brow_generation::libudf" quit
+/define/boundary-conditions/set/velocity-inlet ambient_air_38c () vmag no 0.5 temperature yes "cabin_k::libudf" quit
+/define/boundary-conditions/set/pressure-outlet outlet () backflow-total-temperature no @KELVIN@ quit
 /solve/initialize/initialize-flow
 /solve/iterate 500
-/report/surface-integrals/facet-max skin-contact () temperature yes "skin-@TAG@.txt"
+/report/surface-integrals/facet-max skin_contact_nose skin_contact_temple () temperature yes "skin-@TAG@.txt"
 /file/write-case-data "result-@TAG@.cas.h5"
 /exit yes
