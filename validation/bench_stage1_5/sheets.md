@@ -38,3 +38,31 @@ worst cases. Stop and isolate power on interlock or protection failure.
 2. Estimate stationary bias independently. With X forward, Y left and Z up, rotate into body axes, correct lever arms and unwrap positive-left yaw. Capture stationary, common ±90° turns, brow-only ±30° and return-to-zero traces across temperature.
 3. Subtract encoder relative yaw from brow-minus-pod yaw. Log peak absolute error, endpoint offset and least-squares stationary slope in °/s. Common motion must cancel within calibrated uncertainty. Compare to a preapproved drift budget. Leave open if none is approved.
 4. Inject age >10 ms, skew ≥1 ms, excessive drift and remount. Verify suppression of dependent guidance until clock, bias and alignment are valid again. Check removal revokes alignment and automatic verification is required after remount.
+
+## Run 10C structured screens
+
+Copy wet.csv or wet.json for the shedding trial and glare.csv or glare.json
+for the dark-room sweep. Use one file per device, exposure and replicate.
+Provide run ID, trace URI and a signed criteria reference for each row.
+Run `python -m validation.bench_stage1_5.inspect_log wet path/to/log.csv`
+or substitute `glare` and a filled JSON array. Empty forms are invalid.
+A failed screen or incomplete sweep returns nonzero. PHYSICAL_GATE_OPEN.
+
+- For a 15° downward normal and 1 mm drip bevel, measure static contact
+  ≥150°. Begin at 200 µm equivalent film and measure retained mass divided
+  by density and aperture area. Flag outside the 10–25 µm study band for
+  review, including drier samples. Hold target, range, polarization and gain
+  fixed. Log dry minus wet corner-reflector SNR against the preapproved
+  delta_limit_db. Do not infer SNR from film thickness.
+- Black out the chamber. Baseline dark noise and a clear control at each
+  eyebox position. Shield operators. Sweep a calibrated 40,000 cd LED
+  through 2°, 4°, 6°, 8°, 10° relative to sight line. Archive raw images,
+  subtract dark signal, record worst stray luminance in cd/m² and mark
+  rainbow_visible 1 for a detected halo, 0 for absent. Apply a preapproved
+  straylight limit. Record VLT and haze with calibrated photometry against
+  the project limits of ≥85% and ≤3%. Confirm ISO 12312-1 applicability
+  and test method with the optical lab before any conformity claim.
+
+Use uncertainty-guarded inputs and the approved limits for that run.
+The parser checks arithmetic and completeness. Review trace identity,
+uncertainty, calibration and the signed limits independently.

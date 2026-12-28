@@ -153,7 +153,7 @@ def check() -> dict[str, object]:
             raise ValueError("inconsistent or incomplete mesh bundle")
         for tag in (5000, 5625, 6500):
             journal = (dest / f"38C_{tag}.jou").read_text("ascii")
-            if "@" in journal or "/file/read-mesh glasses_cht.msh" not in journal:
+            if "@" in journal or "/file/read-case glasses_cht.msh" not in journal:
                 raise ValueError("incorrect assembly journal")
         return dict(
             check="DETERMINISTIC_INPUTS",

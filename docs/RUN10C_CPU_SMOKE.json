@@ -1,0 +1,98 @@
+{
+  "scope": "CPU_SMOKE_ONLY",
+  "torch": "2.7.1+cpu",
+  "onnxruntime": "1.32.0",
+  "intra_op_threads": 2,
+  "iterations": 20,
+  "graphs": [
+    {
+      "name": "ufld",
+      "synthetic_ce": 3.61641001701355,
+      "ms": 150.1766857499888,
+      "fps": 6.658823205519267,
+      "shape": [
+        1,
+        37,
+        10,
+        4
+      ],
+      "max_abs": 4.246830940246582e-07,
+      "sha256": "37c48bd385bc1687d8a01e93b0cedd774c4c71b397012b7f93887e915c6973fc"
+    },
+    {
+      "name": "laneatt",
+      "synthetic_ce": 0.6933587193489075,
+      "ms": 146.2691216499934,
+      "fps": 6.836712962513679,
+      "shape": [
+        1,
+        64,
+        77
+      ],
+      "max_abs": 7.712515071034431e-10,
+      "sha256": "5715814662305cbc51c71b5a8562ea6232689df55e43385b73f0cfafc3e67e0f"
+    },
+    {
+      "name": "lanedet",
+      "synthetic_ce": 3.6264216899871826,
+      "ms": 140.9401358499963,
+      "fps": 7.0952109842174975,
+      "shape": [
+        1,
+        37,
+        10,
+        4
+      ],
+      "max_abs": 4.76837158203125e-07,
+      "sha256": "4d5a9179a698c0425b3e13dca6a1c01e4c10ddef278c209b7dc3f36be2a58376"
+    },
+    {
+      "name": "depth",
+      "ms": 312.5142373000017,
+      "fps": 3.199854216689777,
+      "shape": [
+        1,
+        224,
+        392
+      ],
+      "max_abs": 7.273256778717041e-05,
+      "sha256": "678a85cb3752c0360672f98a37eb1a31ee5a8afdf311b739e9e92106edf55632"
+    }
+  ],
+  "tracking": [
+    {
+      "name": "ByteTrackTracker",
+      "frames": 100,
+      "first_ids": [
+        -1,
+        0,
+        0,
+        0
+      ],
+      "updates_per_second": 6489.56218801811
+    },
+    {
+      "name": "BoTSORTTracker",
+      "frames": 100,
+      "first_ids": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "updates_per_second": 4388.5418332694435
+    },
+    {
+      "name": "McByteTracker",
+      "frames": 100,
+      "first_ids": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "updates_per_second": 3311.0543522779117
+    }
+  ],
+  "physical": "PHYSICAL_GATE_OPEN"
+}
