@@ -1,175 +1,71 @@
 {
   "schema_version": 1,
-  "status": "NATIVE_SOLVER_FAIL",
-  "requirements_status": "OPEN_CONVERGENCE",
+  "design_revision": 2,
+  "status": "NATIVE_SOLVER_PASS",
+  "requirements_status": "OPEN_MODEL_SCOPE",
+  "thermal_target_status": "PASS_TESTED_CASES",
   "software_version": "ANSYS Fluent 2026 R1 / 26.1.0 / Build Id 10262",
   "automation_version": "ansys-fluent-core 0.45.1",
   "native_run_attempted": true,
-  "converged": false,
   "ambient_c": 38.0,
   "requested_power_range_w": [
     0.5,
     0.65
   ],
-  "T_skin_max_c": null,
-  "T_brow_max_c": null,
-  "temperature_includes_uncertainty": true,
+  "converged": true,
+  "T_skin_max_c": 40.57221000000003,
+  "T_skin_raw_max_c": 40.27221000000003,
+  "T_brow_max_c": 61.499360000000024,
   "uncertainty_c": 0.3,
-  "margin_below_43_c": null,
+  "temperature_includes_uncertainty": true,
+  "margin_below_43_c": 2.4277899999999732,
+  "thermal_limit_pass": true,
   "run8_analytical_bound_c": 41.0,
-  "native_minus_run8_bound_c": null,
-  "cases": [
-    {
-      "case": "38C_5000",
-      "power_w": 0.5,
-      "ambient_c": 38.0,
-      "status": "NATIVE_SOLVER_FAIL",
-      "converged": false,
-      "last_residuals": {
-        "continuity": 0.009713617282669885,
-        "x-velocity": 0.0001299255901473937,
-        "y-velocity": 0.0002485661292966921,
-        "z-velocity": 8.226812314033418e-05,
-        "energy": 2.180067261691239e-07
-      },
-      "residual_criteria": {
-        "continuity": 0.001,
-        "x-velocity": 0.001,
-        "y-velocity": 0.001,
-        "z-velocity": 0.001,
-        "energy": 1e-06
-      },
-      "iteration": 11000,
-      "T_skin_raw_max_c": 53.004970000000014,
-      "uncertainty_c": 0.3,
-      "T_skin_max_c": 53.30497000000001,
-      "T_brow_max_c": 53.01168000000001,
-      "margin_below_43_c": -10.304970000000015,
-      "temperature_includes_uncertainty": true,
-      "thermal_limit_pass": false,
-      "energy_imbalance_fraction": 0.026884936,
-      "source_power_verified": true,
-      "coupled_wall_pairs": 7,
-      "interface_conditions": {
-        "coupled-air-az91d_brow": "Coupled",
-        "coupled-air-az91d_brow-shadow": "Coupled",
-        "coupled-air-heat_source_pcb_0p65w": "Coupled",
-        "coupled-air-heat_source_pcb_0p65w-shadow": "Coupled",
-        "coupled-air-tr90_temple_left": "Coupled",
-        "coupled-air-tr90_temple_left-shadow": "Coupled",
-        "coupled-air-tr90_temple_right": "Coupled",
-        "coupled-air-tr90_temple_right-shadow": "Coupled",
-        "coupled-az91d_brow-heat_source_pcb_0p65w": "Coupled",
-        "coupled-az91d_brow-heat_source_pcb_0p65w-shadow": "Coupled",
-        "coupled-az91d_brow-tr90_temple_left": "Coupled",
-        "coupled-az91d_brow-tr90_temple_left-shadow": "Coupled",
-        "coupled-az91d_brow-tr90_temple_right": "Coupled",
-        "coupled-az91d_brow-tr90_temple_right-shadow": "Coupled"
-      },
-      "flow_held_fixed_after_convergence": false,
-      "native_report_selection": "Last appended native report block; earlier blocks retained"
+  "native_minus_run8_bound_c": -0.42778999999997325,
+  "run8_correlation": {
+    "power_w": 0.5625,
+    "native_upper_c": 40.266360000000006,
+    "analytical_bound_c": 41.0,
+    "difference_c": -0.7336399999999941
+  },
+  "skin_definition": "Maximum over four contact patches AND their insulated air-side shadows",
+  "model": "Explicit-pad floating U-frame CHT surrogate; AZ91D brow and TR90 temples/pads",
+  "geometry": {
+    "nose_pad_each_mm": [
+      5,
+      11,
+      1
+    ],
+    "support_each_mm": [
+      0.5,
+      0.5,
+      9
+    ],
+    "nose_pad_center_x_mm": [
+      -5,
+      5
+    ],
+    "support_y_mm": [
+      0,
+      0.5
+    ],
+    "skin_temperature_prescribed": false,
+    "body_heat_sink": false
+  },
+  "source_volume_verified_m3": 4.2e-06,
+  "source_volume_verification": "Generated volume and native integrated source at each requested power",
+  "materials": {
+    "az91d": {
+      "density_kg_m3": 1810,
+      "cp_j_kgk": 1000,
+      "k_w_mk": 72
     },
-    {
-      "case": "38C_5625",
-      "power_w": 0.5625,
-      "ambient_c": 38.0,
-      "status": "NATIVE_SOLVER_FAIL",
-      "converged": false,
-      "last_residuals": {
-        "continuity": 0.004632296042192603,
-        "x-velocity": 9.193985363250358e-05,
-        "y-velocity": 0.0001547453107523691,
-        "z-velocity": 4.84917955132772e-05,
-        "energy": 7.310510381104116e-08
-      },
-      "residual_criteria": {
-        "continuity": 0.001,
-        "x-velocity": 0.001,
-        "y-velocity": 0.001,
-        "z-velocity": 0.001,
-        "energy": 1e-06
-      },
-      "iteration": 10000,
-      "T_skin_raw_max_c": 54.47463000000005,
-      "uncertainty_c": 0.3,
-      "T_skin_max_c": 54.774630000000045,
-      "T_brow_max_c": 54.48224000000005,
-      "margin_below_43_c": -11.774630000000048,
-      "temperature_includes_uncertainty": true,
-      "thermal_limit_pass": false,
-      "energy_imbalance_fraction": 0.00036161013333333336,
-      "source_power_verified": true,
-      "coupled_wall_pairs": 7,
-      "interface_conditions": {
-        "coupled-air-az91d_brow": "Coupled",
-        "coupled-air-az91d_brow-shadow": "Coupled",
-        "coupled-air-heat_source_pcb_0p65w": "Coupled",
-        "coupled-air-heat_source_pcb_0p65w-shadow": "Coupled",
-        "coupled-air-tr90_temple_left": "Coupled",
-        "coupled-air-tr90_temple_left-shadow": "Coupled",
-        "coupled-air-tr90_temple_right": "Coupled",
-        "coupled-air-tr90_temple_right-shadow": "Coupled",
-        "coupled-az91d_brow-heat_source_pcb_0p65w": "Coupled",
-        "coupled-az91d_brow-heat_source_pcb_0p65w-shadow": "Coupled",
-        "coupled-az91d_brow-tr90_temple_left": "Coupled",
-        "coupled-az91d_brow-tr90_temple_left-shadow": "Coupled",
-        "coupled-az91d_brow-tr90_temple_right": "Coupled",
-        "coupled-az91d_brow-tr90_temple_right-shadow": "Coupled"
-      },
-      "flow_held_fixed_after_convergence": false,
-      "native_report_selection": "Last appended native report block; earlier blocks retained"
-    },
-    {
-      "case": "38C_6500",
-      "power_w": 0.65,
-      "ambient_c": 38.0,
-      "status": "NATIVE_SOLVER_FAIL",
-      "converged": false,
-      "last_residuals": {
-        "continuity": 0.008852490919266036,
-        "x-velocity": 6.630819403415027e-05,
-        "y-velocity": 0.0001561333185434338,
-        "z-velocity": 4.756652715361941e-05,
-        "energy": 3.329998415949531e-07
-      },
-      "residual_criteria": {
-        "continuity": 0.001,
-        "x-velocity": 0.001,
-        "y-velocity": 0.001,
-        "z-velocity": 0.001,
-        "energy": 1e-06
-      },
-      "iteration": 12000,
-      "T_skin_raw_max_c": 56.240080000000034,
-      "uncertainty_c": 0.3,
-      "T_skin_max_c": 56.54008000000003,
-      "T_brow_max_c": 56.24905000000001,
-      "margin_below_43_c": -13.540080000000035,
-      "temperature_includes_uncertainty": true,
-      "thermal_limit_pass": false,
-      "energy_imbalance_fraction": 0.04188794923076923,
-      "source_power_verified": true,
-      "coupled_wall_pairs": 7,
-      "interface_conditions": {
-        "coupled-air-az91d_brow": "Coupled",
-        "coupled-air-az91d_brow-shadow": "Coupled",
-        "coupled-air-heat_source_pcb_0p65w": "Coupled",
-        "coupled-air-heat_source_pcb_0p65w-shadow": "Coupled",
-        "coupled-air-tr90_temple_left": "Coupled",
-        "coupled-air-tr90_temple_left-shadow": "Coupled",
-        "coupled-air-tr90_temple_right": "Coupled",
-        "coupled-air-tr90_temple_right-shadow": "Coupled",
-        "coupled-az91d_brow-heat_source_pcb_0p65w": "Coupled",
-        "coupled-az91d_brow-heat_source_pcb_0p65w-shadow": "Coupled",
-        "coupled-az91d_brow-tr90_temple_left": "Coupled",
-        "coupled-az91d_brow-tr90_temple_left-shadow": "Coupled",
-        "coupled-az91d_brow-tr90_temple_right": "Coupled",
-        "coupled-az91d_brow-tr90_temple_right-shadow": "Coupled"
-      },
-      "flow_held_fixed_after_convergence": false,
-      "native_report_selection": "Last appended native report block; earlier blocks retained"
+    "tr90": {
+      "density_kg_m3": 1010,
+      "cp_j_kgk": 1600,
+      "k_w_mk": 0.2
     }
-  ],
+  },
   "analytical_screen_only": [
     {
       "power_w": 0.5,
@@ -190,61 +86,2577 @@
       "threshold_pass": false
     }
   ],
-  "max_unconverged_skin_upper_c": 56.54008000000003,
-  "diagnostic_temperatures_are_acceptance_evidence": false,
-  "mesh_statistics": {
-    "cells": 6528,
-    "input_nodes": 8085,
-    "minimum_cell_volume_m3": 5.25e-08,
-    "mesh_check": "PASS"
-  },
-  "source_volume_verified_m3": 4.2e-06,
-  "udf": {
-    "source": "thermal_profiles.c",
-    "compiler": "Fluent built-in compiler",
-    "loaded_hooks": [
-      "cabin_k::libudf",
-      "brow_generation::libudf"
-    ]
-  },
-  "attempts": [
+  "cases": [
     {
-      "workflow": "repository PowerShell launcher",
-      "status": "ABORTED_STARTUP_NO_TRANSCRIPT",
-      "logs": "outputs/desktop_run9b/results_from_college_desktop/fluent",
-      "reason": "No usable transcript/progress; stopped only the launched process tree"
+      "case": "38C_6500",
+      "power_w": 0.65,
+      "ambient_c": 38.0,
+      "status": "NATIVE_SOLVER_PASS",
+      "converged": true,
+      "last_residuals": {
+        "continuity": 1.03731060497738e-07,
+        "x-velocity": 1.874082100175011e-09,
+        "y-velocity": 8.322022456158836e-09,
+        "z-velocity": 1.104468600582916e-09,
+        "energy": 3.360416590787181e-13
+      },
+      "residual_criteria": {
+        "continuity": 0.001,
+        "x-velocity": 0.001,
+        "y-velocity": 0.001,
+        "z-velocity": 0.001,
+        "energy": 1e-06
+      },
+      "iteration": 600,
+      "T_skin_raw_max_c": 40.033960000000036,
+      "uncertainty_c": 0.3,
+      "T_skin_max_c": 40.33396000000003,
+      "T_brow_max_c": 61.09916000000004,
+      "margin_below_43_c": 2.666039999999964,
+      "temperature_includes_uncertainty": true,
+      "thermal_limit_pass": true,
+      "energy_imbalance_fraction": 1.0747147999999999e-07,
+      "source_power_verified": true,
+      "coupled_wall_pairs": 11,
+      "interface_conditions": {
+        "coupled-air-az91d_brow": "Coupled",
+        "coupled-air-az91d_brow-shadow": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-air-tr90_nose_left": "Coupled",
+        "coupled-air-tr90_nose_left-shadow": "Coupled",
+        "coupled-air-tr90_nose_right": "Coupled",
+        "coupled-air-tr90_nose_right-shadow": "Coupled",
+        "coupled-air-tr90_temple_left": "Coupled",
+        "coupled-air-tr90_temple_left-shadow": "Coupled",
+        "coupled-air-tr90_temple_right": "Coupled",
+        "coupled-air-tr90_temple_right-shadow": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_nose_left": "Coupled",
+        "coupled-az91d_brow-tr90_nose_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_nose_right": "Coupled",
+        "coupled-az91d_brow-tr90_nose_right-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right-shadow": "Coupled"
+      },
+      "skin_contact_conditions": {
+        "skin_contact_tr90_nose_left": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_left-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_right": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_right-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_left": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_left-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_right": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_right-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        }
+      },
+      "flow_held_fixed_after_convergence": false,
+      "native_report_selection": "Last appended native report block; earlier blocks retained",
+      "inlet_velocity_ms": 0.05,
+      "skin_drift_since_previous_block_c": 0.0,
+      "run_id": "revision2_flow005_02",
+      "mesh_cells": 4420,
+      "mesh_refined": false,
+      "expanded_domain": false,
+      "native_source_power_w": 0.65,
+      "native_energy_net_w": 6.9856462e-08,
+      "native_report_sha256": {
+        "skin": "3167a1a37443ac39dfd5b7b2855719415c555f30199f180fbe43fc8cd3dc0a0a",
+        "brow": "25c6b232a6f3dbb0621ec52d5c2eef912b141f72b1934b332b79065161945e16",
+        "flux": "53b5f4291c2fdc422be1a38b227f20cd4ad2df95f0b3aff785e71bbcaa14a67a"
+      }
     },
     {
-      "workflow": "native Fluent through PyFluent",
-      "status": "COMPLETED_UNCONVERGED",
-      "initial_coupled_iterations": 1000,
-      "SIMPLE_retry_iterations": 9000,
-      "power_endpoint_iterations_each": 1000
+      "case": "38C_5625",
+      "power_w": 0.5625,
+      "ambient_c": 38.0,
+      "status": "NATIVE_SOLVER_PASS",
+      "converged": true,
+      "last_residuals": {
+        "continuity": 4.820007753910916e-09,
+        "x-velocity": 8.710778463266941e-11,
+        "y-velocity": 3.792057877740359e-10,
+        "z-velocity": 5.043985389882024e-11,
+        "energy": 1.015279088475659e-13
+      },
+      "residual_criteria": {
+        "continuity": 0.001,
+        "x-velocity": 0.001,
+        "y-velocity": 0.001,
+        "z-velocity": 0.001,
+        "energy": 1e-06
+      },
+      "iteration": 750,
+      "T_skin_raw_max_c": 39.76016000000004,
+      "uncertainty_c": 0.3,
+      "T_skin_max_c": 40.06016000000004,
+      "T_brow_max_c": 57.989660000000015,
+      "margin_below_43_c": 2.9398399999999585,
+      "temperature_includes_uncertainty": true,
+      "thermal_limit_pass": true,
+      "energy_imbalance_fraction": 5.169274844444444e-09,
+      "source_power_verified": true,
+      "coupled_wall_pairs": 11,
+      "interface_conditions": {
+        "coupled-air-az91d_brow": "Coupled",
+        "coupled-air-az91d_brow-shadow": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-air-tr90_nose_left": "Coupled",
+        "coupled-air-tr90_nose_left-shadow": "Coupled",
+        "coupled-air-tr90_nose_right": "Coupled",
+        "coupled-air-tr90_nose_right-shadow": "Coupled",
+        "coupled-air-tr90_temple_left": "Coupled",
+        "coupled-air-tr90_temple_left-shadow": "Coupled",
+        "coupled-air-tr90_temple_right": "Coupled",
+        "coupled-air-tr90_temple_right-shadow": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_nose_left": "Coupled",
+        "coupled-az91d_brow-tr90_nose_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_nose_right": "Coupled",
+        "coupled-az91d_brow-tr90_nose_right-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right-shadow": "Coupled"
+      },
+      "skin_contact_conditions": {
+        "skin_contact_tr90_nose_left": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_left-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_right": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_right-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_left": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_left-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_right": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_right-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        }
+      },
+      "flow_held_fixed_after_convergence": false,
+      "native_report_selection": "Last appended native report block; earlier blocks retained",
+      "inlet_velocity_ms": 0.05,
+      "skin_drift_since_previous_block_c": 0.0,
+      "run_id": "revision2_flow005_02",
+      "mesh_cells": 4420,
+      "mesh_refined": false,
+      "expanded_domain": false,
+      "native_source_power_w": 0.5625,
+      "native_energy_net_w": 2.9077171e-09,
+      "native_report_sha256": {
+        "skin": "44e9a74092f9c9fe886367598b4c399195a348d2d95c90bbef3b171500613cc4",
+        "brow": "7e7aeb329c65b942cccdabc0084fa7b7ef7bc9f51302d7d2bef27e2eef8c669c",
+        "flux": "5e179391ab96819ecf98eb2b5b58740bd83c23aee9aedc37579cd0ef2f7424c7"
+      }
+    },
+    {
+      "case": "38C_5000",
+      "power_w": 0.5,
+      "ambient_c": 38.0,
+      "status": "NATIVE_SOLVER_PASS",
+      "converged": true,
+      "last_residuals": {
+        "continuity": 2.146592545764829e-10,
+        "x-velocity": 3.880692757769409e-12,
+        "y-velocity": 1.678134426332017e-11,
+        "z-velocity": 2.240199249522573e-12,
+        "energy": 7.049615915770874e-14
+      },
+      "residual_criteria": {
+        "continuity": 0.001,
+        "x-velocity": 0.001,
+        "y-velocity": 0.001,
+        "z-velocity": 0.001,
+        "energy": 1e-06
+      },
+      "iteration": 900,
+      "T_skin_raw_max_c": 39.56460000000004,
+      "uncertainty_c": 0.3,
+      "T_skin_max_c": 39.86460000000004,
+      "T_brow_max_c": 55.76859000000002,
+      "margin_below_43_c": 3.135399999999959,
+      "temperature_includes_uncertainty": true,
+      "thermal_limit_pass": true,
+      "energy_imbalance_fraction": 2.4275948e-10,
+      "source_power_verified": true,
+      "coupled_wall_pairs": 11,
+      "interface_conditions": {
+        "coupled-air-az91d_brow": "Coupled",
+        "coupled-air-az91d_brow-shadow": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-air-tr90_nose_left": "Coupled",
+        "coupled-air-tr90_nose_left-shadow": "Coupled",
+        "coupled-air-tr90_nose_right": "Coupled",
+        "coupled-air-tr90_nose_right-shadow": "Coupled",
+        "coupled-air-tr90_temple_left": "Coupled",
+        "coupled-air-tr90_temple_left-shadow": "Coupled",
+        "coupled-air-tr90_temple_right": "Coupled",
+        "coupled-air-tr90_temple_right-shadow": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_nose_left": "Coupled",
+        "coupled-az91d_brow-tr90_nose_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_nose_right": "Coupled",
+        "coupled-az91d_brow-tr90_nose_right-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right-shadow": "Coupled"
+      },
+      "skin_contact_conditions": {
+        "skin_contact_tr90_nose_left": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_left-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_right": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_right-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_left": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_left-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_right": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_right-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        }
+      },
+      "flow_held_fixed_after_convergence": false,
+      "native_report_selection": "Last appended native report block; earlier blocks retained",
+      "inlet_velocity_ms": 0.05,
+      "skin_drift_since_previous_block_c": 0.0,
+      "run_id": "revision2_flow005_02",
+      "mesh_cells": 4420,
+      "mesh_refined": false,
+      "expanded_domain": false,
+      "native_source_power_w": 0.5,
+      "native_energy_net_w": 1.2137974e-10,
+      "native_report_sha256": {
+        "skin": "7bbf928649709700fbd2e4fa8e1da549dd2d86e3c7c715e77d4d87d79b247a5a",
+        "brow": "c9bd7f73f3310bf2e37656d673292f5164fd1e2a5c8cf4af0bb8f59c587a573f",
+        "flux": "bc3d7d7757af6a5e3880a1978a901817dffe08b46d23d81842061c580f158e08"
+      }
+    },
+    {
+      "case": "38C_6500",
+      "power_w": 0.65,
+      "ambient_c": 38.0,
+      "status": "NATIVE_SOLVER_PASS",
+      "converged": true,
+      "last_residuals": {
+        "continuity": 1.021479063419735e-06,
+        "x-velocity": 2.558515361773816e-08,
+        "y-velocity": 1.31813920175582e-07,
+        "z-velocity": 1.499263837871802e-08,
+        "energy": 8.023060119728134e-13
+      },
+      "residual_criteria": {
+        "continuity": 0.001,
+        "x-velocity": 0.001,
+        "y-velocity": 0.001,
+        "z-velocity": 0.001,
+        "energy": 1e-06
+      },
+      "iteration": 1650,
+      "T_skin_raw_max_c": 40.27221000000003,
+      "uncertainty_c": 0.3,
+      "T_skin_max_c": 40.57221000000003,
+      "T_brow_max_c": 57.7629,
+      "margin_below_43_c": 2.4277899999999706,
+      "temperature_includes_uncertainty": true,
+      "thermal_limit_pass": true,
+      "energy_imbalance_fraction": 1.3510378615384615e-06,
+      "source_power_verified": true,
+      "coupled_wall_pairs": 11,
+      "interface_conditions": {
+        "coupled-air-az91d_brow": "Coupled",
+        "coupled-air-az91d_brow-shadow": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-air-tr90_nose_left": "Coupled",
+        "coupled-air-tr90_nose_left-shadow": "Coupled",
+        "coupled-air-tr90_nose_right": "Coupled",
+        "coupled-air-tr90_nose_right-shadow": "Coupled",
+        "coupled-air-tr90_temple_left": "Coupled",
+        "coupled-air-tr90_temple_left-shadow": "Coupled",
+        "coupled-air-tr90_temple_right": "Coupled",
+        "coupled-air-tr90_temple_right-shadow": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_nose_left": "Coupled",
+        "coupled-az91d_brow-tr90_nose_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_nose_right": "Coupled",
+        "coupled-az91d_brow-tr90_nose_right-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right-shadow": "Coupled"
+      },
+      "skin_contact_conditions": {
+        "skin_contact_tr90_nose_left": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_left-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_right": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_right-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_left": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_left-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_right": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_right-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        }
+      },
+      "flow_held_fixed_after_convergence": false,
+      "native_report_selection": "Last appended native report block; earlier blocks retained",
+      "inlet_velocity_ms": 0.05,
+      "skin_drift_since_previous_block_c": 0.0024099999999975807,
+      "run_id": "revision2_flow005_fine01",
+      "mesh_cells": 35360,
+      "mesh_refined": true,
+      "expanded_domain": false,
+      "native_source_power_w": 0.65,
+      "native_energy_net_w": 8.7817461e-07,
+      "native_report_sha256": {
+        "skin": "afe7b738877a8c668481ebbef1319e152bb8650255b0fdb6cd2cd246f7a8b980",
+        "brow": "9fec0de542bb03e99c94aaf7f02a57230ece6088e5c73ed653d0965fbb0262f3",
+        "flux": "52f7cf99d56e1f5c3892c5a3d9f2f0fdf8343248b7e16e1c00ee5630bd8cee4f"
+      }
+    },
+    {
+      "case": "38C_5625",
+      "power_w": 0.5625,
+      "ambient_c": 38.0,
+      "status": "NATIVE_SOLVER_PASS",
+      "converged": true,
+      "last_residuals": {
+        "continuity": 4.959380204446023e-07,
+        "x-velocity": 1.242785947060377e-08,
+        "y-velocity": 6.19817598713916e-08,
+        "z-velocity": 7.464008537028088e-09,
+        "energy": 3.363050065215402e-13
+      },
+      "residual_criteria": {
+        "continuity": 0.001,
+        "x-velocity": 0.001,
+        "y-velocity": 0.001,
+        "z-velocity": 0.001,
+        "energy": 1e-06
+      },
+      "iteration": 1800,
+      "T_skin_raw_max_c": 39.96636000000001,
+      "uncertainty_c": 0.3,
+      "T_skin_max_c": 40.266360000000006,
+      "T_brow_max_c": 55.10252000000003,
+      "margin_below_43_c": 2.7336399999999914,
+      "temperature_includes_uncertainty": true,
+      "thermal_limit_pass": true,
+      "energy_imbalance_fraction": 6.374287644444444e-07,
+      "source_power_verified": true,
+      "coupled_wall_pairs": 11,
+      "interface_conditions": {
+        "coupled-air-az91d_brow": "Coupled",
+        "coupled-air-az91d_brow-shadow": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-air-tr90_nose_left": "Coupled",
+        "coupled-air-tr90_nose_left-shadow": "Coupled",
+        "coupled-air-tr90_nose_right": "Coupled",
+        "coupled-air-tr90_nose_right-shadow": "Coupled",
+        "coupled-air-tr90_temple_left": "Coupled",
+        "coupled-air-tr90_temple_left-shadow": "Coupled",
+        "coupled-air-tr90_temple_right": "Coupled",
+        "coupled-air-tr90_temple_right-shadow": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_nose_left": "Coupled",
+        "coupled-az91d_brow-tr90_nose_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_nose_right": "Coupled",
+        "coupled-az91d_brow-tr90_nose_right-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right-shadow": "Coupled"
+      },
+      "skin_contact_conditions": {
+        "skin_contact_tr90_nose_left": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_left-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_right": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_right-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_left": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_left-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_right": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_right-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        }
+      },
+      "flow_held_fixed_after_convergence": false,
+      "native_report_selection": "Last appended native report block; earlier blocks retained",
+      "inlet_velocity_ms": 0.05,
+      "skin_drift_since_previous_block_c": 0.0,
+      "run_id": "revision2_flow005_fine01",
+      "mesh_cells": 35360,
+      "mesh_refined": true,
+      "expanded_domain": false,
+      "native_source_power_w": 0.5625,
+      "native_energy_net_w": 3.5855368e-07,
+      "native_report_sha256": {
+        "skin": "4f04841d56772b3d74f21ac04e5f22cf503687520f846d6cbfb3c39ffe692090",
+        "brow": "17f38bd94335a0343fd9ff62cecb7eb7c8debfaf6b079ba3785885bffa6c487d",
+        "flux": "125d84472211a5b4232959d2967be0445a256abc2e8eb879b784d3badefd7aae"
+      }
+    },
+    {
+      "case": "38C_5000",
+      "power_w": 0.5,
+      "ambient_c": 38.0,
+      "status": "NATIVE_SOLVER_PASS",
+      "converged": true,
+      "last_residuals": {
+        "continuity": 2.378096714257005e-07,
+        "x-velocity": 5.875425248975213e-09,
+        "y-velocity": 2.853402871245438e-08,
+        "z-velocity": 3.62123709477416e-09,
+        "energy": 1.399129721449136e-13
+      },
+      "residual_criteria": {
+        "continuity": 0.001,
+        "x-velocity": 0.001,
+        "y-velocity": 0.001,
+        "z-velocity": 0.001,
+        "energy": 1e-06
+      },
+      "iteration": 1950,
+      "T_skin_raw_max_c": 39.74789000000004,
+      "uncertainty_c": 0.3,
+      "T_skin_max_c": 40.04789000000004,
+      "T_brow_max_c": 53.20224000000002,
+      "margin_below_43_c": 2.9521099999999594,
+      "temperature_includes_uncertainty": true,
+      "thermal_limit_pass": true,
+      "energy_imbalance_fraction": 3.9557696e-07,
+      "source_power_verified": true,
+      "coupled_wall_pairs": 11,
+      "interface_conditions": {
+        "coupled-air-az91d_brow": "Coupled",
+        "coupled-air-az91d_brow-shadow": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-air-tr90_nose_left": "Coupled",
+        "coupled-air-tr90_nose_left-shadow": "Coupled",
+        "coupled-air-tr90_nose_right": "Coupled",
+        "coupled-air-tr90_nose_right-shadow": "Coupled",
+        "coupled-air-tr90_temple_left": "Coupled",
+        "coupled-air-tr90_temple_left-shadow": "Coupled",
+        "coupled-air-tr90_temple_right": "Coupled",
+        "coupled-air-tr90_temple_right-shadow": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_nose_left": "Coupled",
+        "coupled-az91d_brow-tr90_nose_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_nose_right": "Coupled",
+        "coupled-az91d_brow-tr90_nose_right-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right-shadow": "Coupled"
+      },
+      "skin_contact_conditions": {
+        "skin_contact_tr90_nose_left": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_left-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_right": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_right-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_left": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_left-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_right": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_right-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        }
+      },
+      "flow_held_fixed_after_convergence": false,
+      "native_report_selection": "Last appended native report block; earlier blocks retained",
+      "inlet_velocity_ms": 0.05,
+      "skin_drift_since_previous_block_c": 0.0,
+      "run_id": "revision2_flow005_fine01",
+      "mesh_cells": 35360,
+      "mesh_refined": true,
+      "expanded_domain": false,
+      "native_source_power_w": 0.5,
+      "native_energy_net_w": 1.9778848e-07,
+      "native_report_sha256": {
+        "skin": "9be661b9470dfe9945de03d7d5aeb9ca1cddba00ffeb42307498386ee257d355",
+        "brow": "4ede295753e3acb6f61e4380785d7a7c78eadb6f2dcdd0dec8059c76f06ca4bd",
+        "flux": "a49ba49008ec70994563347044ac0a0f054bc1bc02000e7bbafec6da8d0fe432"
+      }
+    },
+    {
+      "case": "38C_6500",
+      "power_w": 0.65,
+      "ambient_c": 38.0,
+      "status": "NATIVE_SOLVER_PASS",
+      "converged": true,
+      "last_residuals": {
+        "continuity": 5.202611134722156e-09,
+        "x-velocity": 1.528729506602639e-11,
+        "y-velocity": 4.756243631139972e-11,
+        "z-velocity": 1.538181509510358e-11,
+        "energy": 4.615129421867438e-13
+      },
+      "residual_criteria": {
+        "continuity": 0.001,
+        "x-velocity": 0.001,
+        "y-velocity": 0.001,
+        "z-velocity": 0.001,
+        "energy": 1e-06
+      },
+      "iteration": 450,
+      "T_skin_raw_max_c": 38.809079999999994,
+      "uncertainty_c": 0.3,
+      "T_skin_max_c": 39.10907999999999,
+      "T_brow_max_c": 55.100570000000005,
+      "margin_below_43_c": 3.8909200000000057,
+      "temperature_includes_uncertainty": true,
+      "thermal_limit_pass": true,
+      "energy_imbalance_fraction": 3.324153230769231e-09,
+      "source_power_verified": true,
+      "coupled_wall_pairs": 11,
+      "interface_conditions": {
+        "coupled-air-az91d_brow": "Coupled",
+        "coupled-air-az91d_brow-shadow": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-air-tr90_nose_left": "Coupled",
+        "coupled-air-tr90_nose_left-shadow": "Coupled",
+        "coupled-air-tr90_nose_right": "Coupled",
+        "coupled-air-tr90_nose_right-shadow": "Coupled",
+        "coupled-air-tr90_temple_left": "Coupled",
+        "coupled-air-tr90_temple_left-shadow": "Coupled",
+        "coupled-air-tr90_temple_right": "Coupled",
+        "coupled-air-tr90_temple_right-shadow": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_nose_left": "Coupled",
+        "coupled-az91d_brow-tr90_nose_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_nose_right": "Coupled",
+        "coupled-az91d_brow-tr90_nose_right-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right-shadow": "Coupled"
+      },
+      "skin_contact_conditions": {
+        "skin_contact_tr90_nose_left": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_left-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_right": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_right-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_left": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_left-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_right": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_right-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        }
+      },
+      "flow_held_fixed_after_convergence": false,
+      "native_report_selection": "Last appended native report block; earlier blocks retained",
+      "inlet_velocity_ms": 0.5,
+      "skin_drift_since_previous_block_c": 0.0,
+      "run_id": "revision2_flow05_01",
+      "mesh_cells": 4420,
+      "mesh_refined": false,
+      "expanded_domain": false,
+      "native_source_power_w": 0.65,
+      "native_energy_net_w": 2.1606996e-09,
+      "native_report_sha256": {
+        "skin": "f9825eaddb91df95af399f4646e83e85de8bc72efd22e13fcc891aae1b81ae05",
+        "brow": "ede78a581f4eedd0c97f49d1ff6f87ffa80c168f30ebccca62bec2bcad8d7187",
+        "flux": "a14826ba198f23374b27a619bb48773af15cff758cf7c9346fc869cdb58ecbd2"
+      }
+    },
+    {
+      "case": "38C_5625",
+      "power_w": 0.5625,
+      "ambient_c": 38.0,
+      "status": "NATIVE_SOLVER_PASS",
+      "converged": true,
+      "last_residuals": {
+        "continuity": 1.942173549213344e-14,
+        "x-velocity": 3.283118989026525e-17,
+        "y-velocity": 1.333782538071527e-16,
+        "z-velocity": 4.002650654362137e-17,
+        "energy": 3.061709984235566e-11
+      },
+      "residual_criteria": {
+        "continuity": 0.001,
+        "x-velocity": 0.001,
+        "y-velocity": 0.001,
+        "z-velocity": 0.001,
+        "energy": 1e-06
+      },
+      "iteration": 2450,
+      "T_skin_raw_max_c": 38.70016000000004,
+      "uncertainty_c": 0.3,
+      "T_skin_max_c": 39.00016000000004,
+      "T_brow_max_c": 52.79857000000004,
+      "margin_below_43_c": 3.9998399999999608,
+      "temperature_includes_uncertainty": true,
+      "thermal_limit_pass": true,
+      "energy_imbalance_fraction": 2.591130488888889e-08,
+      "source_power_verified": true,
+      "coupled_wall_pairs": 11,
+      "interface_conditions": {
+        "coupled-air-az91d_brow": "Coupled",
+        "coupled-air-az91d_brow-shadow": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-air-tr90_nose_left": "Coupled",
+        "coupled-air-tr90_nose_left-shadow": "Coupled",
+        "coupled-air-tr90_nose_right": "Coupled",
+        "coupled-air-tr90_nose_right-shadow": "Coupled",
+        "coupled-air-tr90_temple_left": "Coupled",
+        "coupled-air-tr90_temple_left-shadow": "Coupled",
+        "coupled-air-tr90_temple_right": "Coupled",
+        "coupled-air-tr90_temple_right-shadow": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_nose_left": "Coupled",
+        "coupled-az91d_brow-tr90_nose_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_nose_right": "Coupled",
+        "coupled-az91d_brow-tr90_nose_right-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right-shadow": "Coupled"
+      },
+      "skin_contact_conditions": {
+        "skin_contact_tr90_nose_left": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_left-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_right": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_right-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_left": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_left-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_right": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_right-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        }
+      },
+      "flow_held_fixed_after_convergence": false,
+      "native_report_selection": "Last appended native report block; earlier blocks retained",
+      "inlet_velocity_ms": 0.5,
+      "skin_drift_since_previous_block_c": 0.0,
+      "run_id": "revision2_flow05_01",
+      "mesh_cells": 4420,
+      "mesh_refined": false,
+      "expanded_domain": false,
+      "native_source_power_w": 0.5625,
+      "native_energy_net_w": -1.4575109e-08,
+      "native_report_sha256": {
+        "skin": "3db323a0370b6756cf94fe2907087b0cfe2cf27e136170de0f8b078b0a67a319",
+        "brow": "ab71704226a19b0807527a3657759c63b2e138c3a8fae29c47278856ad45e4a6",
+        "flux": "f79eedadebab15f0e22ed9e31349a8ff980be393963809b1725e5f4f4fbee6fe"
+      }
+    },
+    {
+      "case": "38C_5000",
+      "power_w": 0.5,
+      "ambient_c": 38.0,
+      "status": "NATIVE_SOLVER_PASS",
+      "converged": true,
+      "last_residuals": {
+        "continuity": 3.861892888337855e-15,
+        "x-velocity": 1.882367512003529e-18,
+        "y-velocity": 2.1412071644173e-17,
+        "z-velocity": 2.55855865935063e-18,
+        "energy": 1.924101302818038e-11
+      },
+      "residual_criteria": {
+        "continuity": 0.001,
+        "x-velocity": 0.001,
+        "y-velocity": 0.001,
+        "z-velocity": 0.001,
+        "energy": 1e-06
+      },
+      "iteration": 4450,
+      "T_skin_raw_max_c": 38.622370000000046,
+      "uncertainty_c": 0.3,
+      "T_skin_max_c": 38.92237000000004,
+      "T_brow_max_c": 51.15429,
+      "margin_below_43_c": 4.077629999999954,
+      "temperature_includes_uncertainty": true,
+      "thermal_limit_pass": true,
+      "energy_imbalance_fraction": 1.82687938e-08,
+      "source_power_verified": true,
+      "coupled_wall_pairs": 11,
+      "interface_conditions": {
+        "coupled-air-az91d_brow": "Coupled",
+        "coupled-air-az91d_brow-shadow": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-air-tr90_nose_left": "Coupled",
+        "coupled-air-tr90_nose_left-shadow": "Coupled",
+        "coupled-air-tr90_nose_right": "Coupled",
+        "coupled-air-tr90_nose_right-shadow": "Coupled",
+        "coupled-air-tr90_temple_left": "Coupled",
+        "coupled-air-tr90_temple_left-shadow": "Coupled",
+        "coupled-air-tr90_temple_right": "Coupled",
+        "coupled-air-tr90_temple_right-shadow": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_nose_left": "Coupled",
+        "coupled-az91d_brow-tr90_nose_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_nose_right": "Coupled",
+        "coupled-az91d_brow-tr90_nose_right-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right-shadow": "Coupled"
+      },
+      "skin_contact_conditions": {
+        "skin_contact_tr90_nose_left": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_left-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_right": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_right-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_left": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_left-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_right": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_right-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        }
+      },
+      "flow_held_fixed_after_convergence": false,
+      "native_report_selection": "Last appended native report block; earlier blocks retained",
+      "inlet_velocity_ms": 0.5,
+      "skin_drift_since_previous_block_c": 0.0,
+      "run_id": "revision2_flow05_01",
+      "mesh_cells": 4420,
+      "mesh_refined": false,
+      "expanded_domain": false,
+      "native_source_power_w": 0.5,
+      "native_energy_net_w": -9.1343969e-09,
+      "native_report_sha256": {
+        "skin": "66e7564f2d30be4c9a7c3e933b08318f6ff40948f44003fd20a3733e3a532deb",
+        "brow": "c1da1825fef566faaf5f4db1bb91db8d2d3f74a0a4c494a1d14bea019238663e",
+        "flux": "fd7ea2883f2cfec9afa68157904ece0ade29a80ce85588000a8a249f0cf38d0e"
+      }
+    },
+    {
+      "case": "38C_6500",
+      "power_w": 0.65,
+      "ambient_c": 38.0,
+      "status": "NATIVE_SOLVER_PASS",
+      "converged": true,
+      "last_residuals": {
+        "continuity": 5.362695161899698e-07,
+        "x-velocity": 1.086659239180765e-09,
+        "y-velocity": 5.452417401805943e-09,
+        "z-velocity": 1.214873023705162e-09,
+        "energy": 4.881521657333361e-13
+      },
+      "residual_criteria": {
+        "continuity": 0.001,
+        "x-velocity": 0.001,
+        "y-velocity": 0.001,
+        "z-velocity": 0.001,
+        "energy": 1e-06
+      },
+      "iteration": 800,
+      "T_skin_raw_max_c": 40.14446000000004,
+      "uncertainty_c": 0.3,
+      "T_skin_max_c": 40.444460000000035,
+      "T_brow_max_c": 61.499360000000024,
+      "margin_below_43_c": 2.5555399999999624,
+      "temperature_includes_uncertainty": true,
+      "thermal_limit_pass": true,
+      "energy_imbalance_fraction": 2.4119213846153844e-07,
+      "source_power_verified": true,
+      "coupled_wall_pairs": 11,
+      "interface_conditions": {
+        "coupled-air-az91d_brow": "Coupled",
+        "coupled-air-az91d_brow-shadow": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-air-tr90_nose_left": "Coupled",
+        "coupled-air-tr90_nose_left-shadow": "Coupled",
+        "coupled-air-tr90_nose_right": "Coupled",
+        "coupled-air-tr90_nose_right-shadow": "Coupled",
+        "coupled-air-tr90_temple_left": "Coupled",
+        "coupled-air-tr90_temple_left-shadow": "Coupled",
+        "coupled-air-tr90_temple_right": "Coupled",
+        "coupled-air-tr90_temple_right-shadow": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_nose_left": "Coupled",
+        "coupled-az91d_brow-tr90_nose_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_nose_right": "Coupled",
+        "coupled-az91d_brow-tr90_nose_right-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right-shadow": "Coupled"
+      },
+      "skin_contact_conditions": {
+        "skin_contact_tr90_nose_left": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_left-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_right": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_nose_right-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_left": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_left-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_right": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_tr90_temple_right-shadow": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        }
+      },
+      "flow_held_fixed_after_convergence": false,
+      "native_report_selection": "Last appended native report block; earlier blocks retained",
+      "inlet_velocity_ms": 0.05,
+      "skin_drift_since_previous_block_c": 0.0,
+      "run_id": "revision2_flow005_domain01",
+      "mesh_cells": 6270,
+      "mesh_refined": false,
+      "expanded_domain": true,
+      "native_source_power_w": 0.65,
+      "native_energy_net_w": 1.5677489e-07,
+      "native_report_sha256": {
+        "skin": "577f7720825fe0286801b34983bc516ab4145b05a4ba8babc3e094deb9127685",
+        "brow": "63397c1f839fa798f4945df23d30a7a13b1e84e82a64b6522e2e27047022f065",
+        "flux": "d70368adfca375c77d6eadc37af6207612ae3180ae3b91b7325071dd211f00b4"
+      }
     }
   ],
-  "thermal_limit_pass": false,
-  "model": "Coarse conformal U-frame CHT surrogate; adiabatic skin surfaces",
-  "inlet_velocity_m_s": 0.5,
-  "source_volume_m3": 4.2e-06,
-  "materials": {
-    "az91d": {
-      "density_kg_m3": 1810,
-      "cp_j_kgk": 1000,
-      "k_w_mk": 72
+  "runs": [
+    {
+      "id": "revision2_flow005_02",
+      "mesh": {
+        "cells": 4420,
+        "volumes_m3": {
+          "air": 0.0046842655000000006,
+          "az91d_brow": 4.620000000000001e-06,
+          "heat_source_pcb_0p65w": 4.2000000000000004e-06,
+          "tr90_nose_left": 5.7250000000000006e-08,
+          "tr90_nose_right": 5.7250000000000006e-08,
+          "tr90_temple_left": 5.4e-06,
+          "tr90_temple_right": 5.4e-06
+        },
+        "faces": 14081,
+        "refined": false,
+        "skin_zones_in_mesh": [
+          "skin_contact_tr90_temple_left",
+          "skin_contact_tr90_nose_left",
+          "skin_contact_tr90_nose_right",
+          "skin_contact_tr90_temple_right"
+        ],
+        "domain_mm": [
+          [
+            -100,
+            100
+          ],
+          [
+            -60,
+            220
+          ],
+          [
+            -24,
+            60
+          ]
+        ],
+        "sha256": "c34cab5cac17e3d599d1941e2024e817f56826cacc30031fdf155b1a00f7840e"
+      },
+      "velocity_ms": 0.05,
+      "logs_local_only": "mechanical/ansys/thermal_cfd/outputs/revision2_flow005_02",
+      "transcript_sha256": "2a961456f843312acce728b78e84ac87ada32e4c9c8144f9eae2c3c3cae43dd8",
+      "input_sha256": {
+        "revision2.msh": "c34cab5cac17e3d599d1941e2024e817f56826cacc30031fdf155b1a00f7840e",
+        "thermal_profiles.c": "e80d2154c1e9041c1f9ec113cc880698d24844bc940521be7d37c20fa920c2c4"
+      }
     },
-    "tr90": {
-      "density_kg_m3": 1010,
-      "cp_j_kgk": 1600,
-      "k_w_mk": 0.2
+    {
+      "id": "revision2_flow005_fine01",
+      "mesh": {
+        "cells": 35360,
+        "volumes_m3": {
+          "air": 0.0046842655000000006,
+          "az91d_brow": 4.620000000000001e-06,
+          "heat_source_pcb_0p65w": 4.2000000000000004e-06,
+          "tr90_nose_left": 5.7250000000000006e-08,
+          "tr90_nose_right": 5.7250000000000006e-08,
+          "tr90_temple_left": 5.4e-06,
+          "tr90_temple_right": 5.4e-06
+        },
+        "faces": 109364,
+        "refined": true,
+        "expanded_domain": false,
+        "skin_zones_in_mesh": [
+          "skin_contact_tr90_temple_left",
+          "skin_contact_tr90_nose_left",
+          "skin_contact_tr90_nose_right",
+          "skin_contact_tr90_temple_right"
+        ],
+        "domain_mm": [
+          [
+            -100,
+            100
+          ],
+          [
+            -60,
+            220
+          ],
+          [
+            -24,
+            60
+          ]
+        ],
+        "sha256": "fdcfd8dd790e394ea84573dba1ff8f81107f58bd9fa7e45bc1eccb74bf9e4646"
+      },
+      "velocity_ms": 0.05,
+      "logs_local_only": "mechanical/ansys/thermal_cfd/outputs/revision2_flow005_fine01",
+      "transcript_sha256": "a640cadc09084d72d3e6ea7d45316150b11e76b96b802f46f306f13dfc7a0810",
+      "input_sha256": {
+        "revision2.msh": "fdcfd8dd790e394ea84573dba1ff8f81107f58bd9fa7e45bc1eccb74bf9e4646",
+        "run9b_fluent_native.py": "08e0927c2cbb6ccb13a61225380080b02f28fe443d7855b3183252faa583c68b",
+        "run9b_thermal_revision.py": "c79c8d6aab2377b5c658d3dcde10585d9e669fdf5b14561065e98230eb655e60",
+        "thermal_boundary_conditions.yaml": "f8b12b7ce458a2d8bcb36e893af71328608e54010fee50ba24ca282c02fae1e0",
+        "thermal_profiles.c": "e80d2154c1e9041c1f9ec113cc880698d24844bc940521be7d37c20fa920c2c4"
+      }
+    },
+    {
+      "id": "revision2_flow05_01",
+      "mesh": {
+        "cells": 4420,
+        "volumes_m3": {
+          "air": 0.0046842655000000006,
+          "az91d_brow": 4.620000000000001e-06,
+          "heat_source_pcb_0p65w": 4.2000000000000004e-06,
+          "tr90_nose_left": 5.7250000000000006e-08,
+          "tr90_nose_right": 5.7250000000000006e-08,
+          "tr90_temple_left": 5.4e-06,
+          "tr90_temple_right": 5.4e-06
+        },
+        "faces": 14081,
+        "refined": false,
+        "expanded_domain": false,
+        "skin_zones_in_mesh": [
+          "skin_contact_tr90_temple_left",
+          "skin_contact_tr90_nose_left",
+          "skin_contact_tr90_nose_right",
+          "skin_contact_tr90_temple_right"
+        ],
+        "domain_mm": [
+          [
+            -100,
+            100
+          ],
+          [
+            -60,
+            220
+          ],
+          [
+            -24,
+            60
+          ]
+        ],
+        "sha256": "c34cab5cac17e3d599d1941e2024e817f56826cacc30031fdf155b1a00f7840e"
+      },
+      "velocity_ms": 0.5,
+      "logs_local_only": "mechanical/ansys/thermal_cfd/outputs/revision2_flow05_01",
+      "transcript_sha256": "c7982936f37e4e651af620f37cae0b7c9e5417806366459855f7f26be7ce04d6",
+      "input_sha256": {
+        "revision2.msh": "c34cab5cac17e3d599d1941e2024e817f56826cacc30031fdf155b1a00f7840e",
+        "run9b_fluent_native.py": "08e0927c2cbb6ccb13a61225380080b02f28fe443d7855b3183252faa583c68b",
+        "run9b_thermal_revision.py": "c79c8d6aab2377b5c658d3dcde10585d9e669fdf5b14561065e98230eb655e60",
+        "thermal_boundary_conditions.yaml": "f8b12b7ce458a2d8bcb36e893af71328608e54010fee50ba24ca282c02fae1e0",
+        "thermal_profiles.c": "e80d2154c1e9041c1f9ec113cc880698d24844bc940521be7d37c20fa920c2c4"
+      }
+    },
+    {
+      "id": "revision2_flow005_domain01",
+      "mesh": {
+        "cells": 6270,
+        "volumes_m3": {
+          "air": 0.023740265500000003,
+          "az91d_brow": 4.620000000000001e-06,
+          "heat_source_pcb_0p65w": 4.2000000000000004e-06,
+          "tr90_nose_left": 5.7250000000000006e-08,
+          "tr90_nose_right": 5.7250000000000006e-08,
+          "tr90_temple_left": 5.4e-06,
+          "tr90_temple_right": 5.4e-06
+        },
+        "faces": 19843,
+        "refined": false,
+        "expanded_domain": true,
+        "skin_zones_in_mesh": [
+          "skin_contact_tr90_temple_left",
+          "skin_contact_tr90_nose_left",
+          "skin_contact_tr90_nose_right",
+          "skin_contact_tr90_temple_right"
+        ],
+        "domain_mm": [
+          [
+            -150,
+            150
+          ],
+          [
+            -120,
+            320
+          ],
+          [
+            -60,
+            120
+          ]
+        ],
+        "sha256": "96acec8ca29bb2f1ee66f5403f7338424f49d67c02c174247a65cfa2d6d0d6e2"
+      },
+      "velocity_ms": 0.05,
+      "logs_local_only": "mechanical/ansys/thermal_cfd/outputs/revision2_flow005_domain01",
+      "transcript_sha256": "6e50cfa708e7b0dd3e0cb9ba8826491825caa44467c3b76295ad12bc1a7d6db6",
+      "input_sha256": {
+        "revision2.msh": "96acec8ca29bb2f1ee66f5403f7338424f49d67c02c174247a65cfa2d6d0d6e2",
+        "run9b_fluent_native.py": "08e0927c2cbb6ccb13a61225380080b02f28fe443d7855b3183252faa583c68b",
+        "run9b_thermal_revision.py": "618c3f34669a13733073593474f10334f43645eef814bd50470535c6eae055ea",
+        "thermal_boundary_conditions.yaml": "f8b12b7ce458a2d8bcb36e893af71328608e54010fee50ba24ca282c02fae1e0",
+        "thermal_profiles.c": "e80d2154c1e9041c1f9ec113cc880698d24844bc940521be7d37c20fa920c2c4"
+      }
     }
+  ],
+  "worst_case": {
+    "run_id": "revision2_flow005_fine01",
+    "power_w": 0.65
   },
-  "native_logs_local_only": "mechanical/ansys/thermal_cfd/outputs/f01",
+  "sampled_airflow_ms": [
+    0.05,
+    0.5
+  ],
+  "mesh_sensitivity": {
+    "coarse_cells": 4420,
+    "fine_cells": 35360,
+    "skin_difference_c": 0.23824999999999363,
+    "domain_difference_c": 0.11050000000000182,
+    "within_retained_0p30c_allowance": true,
+    "formal_grid_independence_established": false
+  },
+  "numerics": {
+    "pressure_velocity": "SIMPLE",
+    "momentum": "first-order-upwind",
+    "temperature_under_relaxation": 1.0,
+    "energy_stopping_criterion": 1e-12,
+    "residual_acceptance": {
+      "continuity": 0.001,
+      "x-velocity": 0.001,
+      "y-velocity": 0.001,
+      "z-velocity": 0.001,
+      "energy": 1e-06
+    },
+    "energy_imbalance_limit_fraction": 0.001,
+    "skin_stability_limit_c": 0.01,
+    "flow_frozen": false
+  },
+  "recovery": [
+    "Preserved revision 1 unconverged bare-brow/floor-boundary diagnostics and native logs.",
+    "Added explicit insulating pads; moved all air boundaries away from the floating frame.",
+    "Retested original 0.5 m/s and lower-cooling 0.05 m/s with unchanged ambient, power and materials.",
+    "Used temperature relaxation 1.0 and tighter energy stopping to close actual energy balance.",
+    "First revision 2 residual-only stopping attempt is retained locally as revision2_flow005_01."
+  ],
   "limitations": [
-    "Coarse surrogate, not a detailed manufactured glasses or tissue model.",
-    "No mesh/domain convergence, radiation, solar load or transient validation.",
-    "First-order upwind momentum stabilizes this steady laminar calculation.",
-    "Initial coupled-flow attempt was unconverged and is preserved separately.",
-    "Scalar heat-source sweeps reuse converged constant-property flow when indicated."
+    "Surrogate brow/source/temple sections are not the complete manufactured CAD assembly.",
+    "Only the sampled airflow/domain/mesh conditions are verified; no minimum cabin airflow is certified.",
+    "Two-level mesh/domain sensitivity is not a formal asymptotic discretization-error bound.",
+    "Radiation, buoyancy, solar load, transient behavior, anatomical contact and component ratings remain unqualified.",
+    "Nose thermal-break handling strength and skin contact under fit variation need physical qualification."
   ],
   "physical_gates": {
     "hardware": "PHYSICAL_GATE_OPEN",
@@ -252,17 +2664,18 @@
     "optical_lab": "PHYSICAL_GATE_OPEN",
     "BIS_WPC": "PHYSICAL_GATE_OPEN"
   },
-  "input_sha256": {
-    "thermal_profiles.c": "e80d2154c1e9041c1f9ec113cc880698d24844bc940521be7d37c20fa920c2c4",
-    "thermal_boundary_conditions.yaml": "f8b12b7ce458a2d8bcb36e893af71328608e54010fee50ba24ca282c02fae1e0",
-    "generate_fluent_mesh.py": "13f3b73629b8d95b56a1f3061993e8661fbc543a3c27dbe6a15987d001c9f27a",
-    "run9b_fluent_native.py": "7cadd055dcce9bba45a809e831b0e1d0476508f27b193adbdb00f0002e769a0f",
-    "glasses_cht.msh": "f2251ee849c64751b69292b51616d8b85cc0f5e42dc7691a4242c2f0ce9dca61"
+  "previous_failed_summary": {
+    "file": "fluent_revision1_failed.json",
+    "sha256": "a286e4a1805cce55f91c944ade135b84ed871c8333c6bcd366f3cf8473d7562c"
+  },
+  "current_source_sha256": {
+    "run9b_thermal_revision.py": "618c3f34669a13733073593474f10334f43645eef814bd50470535c6eae055ea",
+    "run9b_fluent_native.py": "08e0927c2cbb6ccb13a61225380080b02f28fe443d7855b3183252faa583c68b",
+    "thermal_profiles.c": "e80d2154c1e9041c1f9ec113cc880698d24844bc940521be7d37c20fa920c2c4"
   },
   "artifacts_sha256": {
-    "fluent_residuals.csv": "8406276e3f84e0d318bf4f0b447fc497fb9831066085fcc502578fd42ad647db",
-    "fluent_skin_temp_contour.png": "61c2ddb88858a4b3a54280cb0f879410652337c980c363d75a475b6d46c2db6a",
-    "fluent_skin_faces.json": "e2b5502b5a062d02a95dcb0fa11164aed9c39a5aff0fd9d89820637853625665"
-  },
-  "transcript_sha256": "700278b2599d3be8f98690fe4c099c15358e5dc435a80982df89153f61ae5b97"
+    "fluent_residuals.csv": "f0f90f070522e7cfde0ecb833048eee9fcdfc52070f0b8e63c3e2c4bd81a5b65",
+    "fluent_skin_faces.json": "3b644b208359388dc0ba3a572847a73e975d94bb0d9a7495413830a6a0f5103d",
+    "fluent_skin_temp_contour.png": "1beededf41e3b5f0fe73a439bdd683737e2f1a2afa6ab71d1840c176f3732f60"
+  }
 }

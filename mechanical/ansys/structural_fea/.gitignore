@@ -1,6 +1,7 @@
 !outputs/
 outputs/*
 !outputs/mapdl_fea_summary.json
+!outputs/mapdl_revision1_failed.json
 !outputs/mapdl_fit_metrics.csv
 !outputs/mapdl_mount_metrics.csv
 !outputs/mapdl_assembly_fos.csv

@@ -40,7 +40,7 @@ def net_value(path: Path) -> float:
     return float(matches[-1])
 
 
-def configure(session: Any, work: Path, mesh: Path) -> None:
+def configure(session: Any, work: Path, mesh: Path, *, velocity_ms: float = 0.5) -> None:
     """Read the real mesh, compile the supplied C UDF and bind exact material properties."""
     session.settings.file.read_mesh(file_name=str(mesh.resolve()))
     session.settings.mesh.check()
@@ -65,14 +65,16 @@ def configure(session: Any, work: Path, mesh: Path) -> None:
     solids = session.settings.setup.cell_zone_conditions.solid
     for name in ("az91d_brow", "heat_source_pcb_0p65w"):
         solids[name].general.material.set_state("az91d")
-    for name in ("tr90_temple_left", "tr90_temple_right"):
+    for name in solids.get_object_names():
+        if not name.startswith("tr90_"):
+            continue
         solids[name].general.material.set_state("tr90")
     sources = solids["heat_source_pcb_0p65w"].sources
     sources.enable.set_state(True)
     sources.terms["energy"].resize(1)
     sources.terms["energy"][0].set_state({"option": "udf", "udf": "brow_generation::libudf"})
     inlet = session.settings.setup.boundary_conditions.velocity_inlet["ambient_air_38c"]
-    inlet.momentum.velocity_magnitude.value.set_state(0.5)
+    inlet.momentum.velocity_magnitude.value.set_state(velocity_ms)
     inlet.thermal.temperature.set_state({"option": "udf", "udf": "cabin_k::libudf"})
     session.settings.setup.boundary_conditions.pressure_outlet[
         "outlet"
@@ -97,19 +99,23 @@ def stable_numerics(session: Any) -> None:
 def export_case(
     session: Any, work: Path, power: float, *, flow_converged: bool = False,
     start_iteration: int = 0, write_native_case: bool = True,
+    expected_skin_count: int | None = 3, expected_coupled_pairs: int | None = 7,
 ) -> dict[str, Any]:
     """Export actual fields; failed convergence never becomes accepted temperature evidence."""
     tag = f"38C_{round(power * 10000)}"
     walls = session.settings.setup.boundary_conditions.wall.get_state()
     skin_names = [name for name in walls if name.startswith("skin_contact_")]
-    if len(skin_names) != 3:
+    if not skin_names or (expected_skin_count is not None and len(skin_names) != expected_skin_count):
         raise ValueError(f"Expected nose and both split temple contact patches: {skin_names}")
     interface_states = {
         name: value["thermal"]["thermal_condition"]
         for name, value in walls.items() if name.startswith("coupled-")
     }
-    if len(interface_states) != 14 or set(interface_states.values()) != {"Coupled"}:
-        raise ValueError("Seven native two-sided coupled interfaces are required")
+    if (not interface_states or len(interface_states) % 2
+            or (expected_coupled_pairs is not None
+                and len(interface_states) != 2 * expected_coupled_pairs)
+            or set(interface_states.values()) != {"Coupled"}):
+        raise ValueError("Native two-sided coupled material interfaces are required")
     session.settings.results.report.surface_integrals.facet_max(
         surface_names=skin_names, report_of="temperature", write_to_file=True,
         file_name=str(work / f"skin-{tag}.txt"),
@@ -148,7 +154,8 @@ def export_case(
         "temperature_includes_uncertainty": True,
         "thermal_limit_pass": converged and skin + 0.30 <= 41.0,
         "energy_imbalance_fraction": imbalance, "source_power_verified": source_ok,
-        "coupled_wall_pairs": 7, "interface_conditions": interface_states,
+        "coupled_wall_pairs": len(interface_states) // 2, "interface_conditions": interface_states,
+        "skin_contact_conditions": {name: walls[name]["thermal"] for name in skin_names},
         "flow_held_fixed_after_convergence": flow_converged,
         "native_report_selection": "Last appended native report block; earlier blocks retained",
     }

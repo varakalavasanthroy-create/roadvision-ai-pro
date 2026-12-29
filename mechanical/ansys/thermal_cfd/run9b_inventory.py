@@ -60,6 +60,7 @@ def main() -> None:
     fluent = ANSYS_ROOT / "fluent/ntbin/win64/fluent.exe"
     mapdl = ANSYS_ROOT / "ansys/bin/winx64/ANSYS261.exe"
     fusion = sorted(FUSION_ROOT.glob("*/Fusion360.exe"))
+    spaceclaim = ANSYS_ROOT / "scdm/SpaceClaim.exe"
     search_roots = [
         Path("C:/Program Files/ANSYS Inc"), Path("C:/Program Files (x86)/AnsysEM"),
         Path("C:/Program Files/AnsysEM"), Path("D:/Ansys"),
@@ -71,6 +72,8 @@ def main() -> None:
     thermal = json.loads(thermal_path.read_text("utf8")) if thermal_path.exists() else {}
     fusion_path = ROOT / "mechanical/cad/fusion360/outputs/fusion360_mass_cog_report.json"
     fusion_evidence = json.loads(fusion_path.read_text("utf8")) if fusion_path.exists() else {}
+    cad_path = ROOT / "mechanical/cad/fusion360/outputs/spaceclaim_mass_cog_report.json"
+    cad_evidence = json.loads(cad_path.read_text("utf8")) if cad_path.exists() else {}
     inventory: dict[str, Any] = {
         "schema_version": 1,
         "probed_utc": datetime.now(UTC).isoformat(),
@@ -110,6 +113,15 @@ def main() -> None:
                 "version": file_version(fusion[0]) if fusion else None,
                 "run_status": fusion_evidence.get("status", "NOT_RUN"),
                 "reason": "User confirmed Autodesk sign-in unavailable; no design workspace available",
+                "active_workflow": False,
+                "replacement": "SpaceClaim, explicitly requested by user",
+            },
+            "spaceclaim": {
+                "installed": spaceclaim.is_file(), "executable": str(spaceclaim),
+                "version": file_version(spaceclaim), "active_workflow": True,
+                "run_status": cad_evidence.get("status", "NOT_RUN"),
+                "requirements_status": cad_evidence.get("requirements_status", "OPEN"),
+                "native_identification": cad_evidence.get("software_version"),
             },
         },
         "ansys_environment_roots": {

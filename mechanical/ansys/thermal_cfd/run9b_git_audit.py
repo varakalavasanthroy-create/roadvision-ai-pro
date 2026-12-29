@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 from pathlib import Path, PurePosixPath
@@ -17,6 +18,11 @@ EXACT_FILES = {
 }
 HFSS_DIRECTORY = "mechanical/ansys/rf_hfss_openems/"
 LIGHTWEIGHT = {".py", ".c", ".mac", ".jou", ".yaml", ".json", ".csv", ".png", ".step", ".md"}
+EVIDENCE = (
+    "mechanical/ansys/thermal_cfd/outputs/fluent_thermal_summary.json",
+    "mechanical/ansys/structural_fea/outputs/mapdl_fea_summary.json",
+    "mechanical/cad/fusion360/outputs/spaceclaim_mass_cog_report.json",
+)
 
 
 def path_is_owned(name: str) -> bool:
@@ -37,7 +43,7 @@ def audit_entry(name: str, size: int) -> list[str]:
         errors.append(f"Exceeds 50 MB: {name}")
     if path.suffix.lower() == ".step" and size >= 10_000_000:
         errors.append(f"STEP must be strictly below 10 MB: {name}")
-    if path.suffix.lower() not in LIGHTWEIGHT and path.name != ".gitignore":
+    if path.suffix.lower() not in LIGHTWEIGHT and path.name not in {".gitignore", ".gitattributes"}:
         errors.append(f"Not a permitted compact deliverable: {name}")
     if any(p.lower().endswith(".aedtresults") for p in path.parts) or (
         path.suffix.lower().startswith((".cas", ".dat"))
@@ -64,8 +70,26 @@ def main() -> int:
         ["git", "diff", "--name-only", "origin/main"], cwd=ROOT, text=True,
     ).splitlines()
     errors.extend(f"Protected/unowned content changed: {name}" for name in changed if not path_is_owned(name))
+    # Hash the actual Git index, catching Windows CRLF conversion before a push.
+    indexed = set(subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode("utf8").split("\0"))
+    verified = 0
+    for name in EVIDENCE:
+        if name not in indexed:
+            continue
+        data = json.loads(subprocess.check_output(["git", "show", f":{name}"], cwd=ROOT))
+        for artifact, expected in data.get("artifacts_sha256", {}).items():
+            relative = (PurePosixPath(name).parent / artifact).as_posix()
+            if relative not in indexed:
+                errors.append(f"Evidence artifact missing from Git index: {relative}")
+                continue
+            blob = subprocess.check_output(["git", "show", f":{relative}"], cwd=ROOT)
+            if hashlib.sha256(blob).hexdigest() != expected:
+                errors.append(f"Indexed evidence SHA-256 mismatch: {relative}")
+            else:
+                verified += 1
     print(json.dumps({"status": "FAIL" if errors else "PASS", "staged_count": len(entries),
                       "max_staged_bytes": maximum,
+                      "indexed_evidence_hashes_verified": verified,
                       "errors": errors, "entries": entries}, indent=2))
     return int(bool(errors))
 

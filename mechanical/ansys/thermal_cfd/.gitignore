@@ -4,6 +4,7 @@ outputs/*
 !outputs/fluent_residuals.csv
 !outputs/fluent_skin_temp_contour.png
 !outputs/fluent_skin_faces.json
+!outputs/fluent_revision1_failed.json
 !outputs/run9b_manifest_verification.json
 !outputs/run9b_verification.json
 *.msh

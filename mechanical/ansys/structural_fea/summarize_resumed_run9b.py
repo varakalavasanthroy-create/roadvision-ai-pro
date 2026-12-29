@@ -102,10 +102,14 @@ def main(coupon: Path, assembly: Path) -> None:
         "cases": mount, "factor_of_safety_min": worst["fos"],
         "factor_of_safety_basis": "Ideal bonded assembly with provisional source-deck allowables",
         "no_permanent_deformation_verified": None,
+        "retention_strength_screen_pass": worst["fos"] >= 2,
     })
     report["assembly"] = {
         **assembly_run,
         "geometry": "4 mm structured shared-node surrogate; ideal bonded joints and taut steel strap",
+        "design_revision": 2,
+        "strap_section_mm": [4, 16], "load_spreader_mm": [24, 32, 4],
+        "loads_or_material_allowables_relaxed": False,
         "geometric_nonlinearity": True,
         "plastic_material_model": False,
         "steps": {"1": "primary key/base only with bolt contraction preload",
@@ -124,7 +128,7 @@ def main(coupon: Path, assembly: Path) -> None:
         "Assembly uses geometric nonlinearity with elastic materials and ideal shared-node bonding.",
         "Joint slip, opening, fastener proof, tether slack and material plasticity are not modeled.",
         "Yield/ultimate screening values in the source deck are provisional, not certified lot minima.",
-        "Secondary-only assembly FoS is below 2.0; neither retention acceptance nor release passes.",
+        "Revision 2 passes FoS >= 2 in this surrogate; complete retention qualification remains open.",
         "Road PSD, transmissibility and impact stop assumptions remain unqualified.",
         "No solver result establishes zero plastic strain or permanent set in hardware.",
     ]

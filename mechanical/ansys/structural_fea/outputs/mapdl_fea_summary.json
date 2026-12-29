@@ -76,7 +76,7 @@
       "aero_plus_equivalent_road_vibration",
       "aero_plus_drop"
     ],
-    "factor_of_safety_min": 1.01635952,
+    "factor_of_safety_min": 3.311886274,
     "no_permanent_deformation_verified": null,
     "cases": [
       {
@@ -128,7 +128,8 @@
         "axial_n": 3344.1226886667
       }
     ],
-    "factor_of_safety_basis": "Ideal bonded assembly with provisional source-deck allowables"
+    "factor_of_safety_basis": "Ideal bonded assembly with provisional source-deck allowables",
+    "retention_strength_screen_pass": true
   },
   "limitations": [
     "Full glasses assembly, AZ91D brow stress and complete-assembly modal response remain absent.",
@@ -136,7 +137,7 @@
     "Assembly uses geometric nonlinearity with elastic materials and ideal shared-node bonding.",
     "Joint slip, opening, fastener proof, tether slack and material plasticity are not modeled.",
     "Yield/ultimate screening values in the source deck are provisional, not certified lot minima.",
-    "Secondary-only assembly FoS is below 2.0; neither retention acceptance nor release passes.",
+    "Revision 2 passes FoS >= 2 in this surrogate; complete retention qualification remains open.",
     "Road PSD, transmissibility and impact stop assumptions remain unqualified.",
     "No solver result establishes zero plastic strain or permanent set in hardware."
   ],
@@ -158,11 +159,22 @@
     "warning_count": 0,
     "exit_code": 0,
     "version": "2026 R1            Build: 26.1       Update: UP20260202",
-    "input_sha256": "e20a2370de89fb5abe120cddf7c787f1bf8ccd2ea6a0d27e375b7d8bfcab489a",
-    "transcript_sha256": "f9dd1f5ebaa545441fc13c29c5bcb8541aaa76c0a81be3dbbd52dd26bd5ca481",
-    "transcript_local_only": "mechanical/ansys/structural_fea/outputs/native_assembly_run9b_retry1/assembly.out",
+    "input_sha256": "1ac74b3c25b6a9d0e91071e2aaa9c1e40f60dad2c733258ce77f06030eeb3292",
+    "transcript_sha256": "2a325d998dd152cc8f5c0cf7f5be26eab80d728f55e89070ad752f53fc5b37cc",
+    "transcript_local_only": "mechanical/ansys/structural_fea/outputs/revision2_mount_01/assembly.out",
     "license_product": "Ansys Mechanical Enterprise Academic Research",
     "geometry": "4 mm structured shared-node surrogate; ideal bonded joints and taut steel strap",
+    "design_revision": 2,
+    "strap_section_mm": [
+      4,
+      16
+    ],
+    "load_spreader_mm": [
+      24,
+      32,
+      4
+    ],
+    "loads_or_material_allowables_relaxed": false,
     "geometric_nonlinearity": true,
     "plastic_material_model": false,
     "steps": {
@@ -170,116 +182,99 @@
       "2": "released primary base, secondary strap only, no bolt preload"
     },
     "loads": "120 km/h aero plus equivalent-static 3-sigma road vibration",
-    "screening_acceptance": "FAIL_FOS_BELOW_2",
-    "factor_of_safety_min": 1.01635952,
+    "screening_acceptance": "SCREENING_PASS",
+    "factor_of_safety_min": 3.311886274,
     "governing": {
       "step": 2.0,
-      "mat": 3.0,
-      "peak_vm_pa": 24597595.151,
-      "yield_pa": 25000000.0,
-      "ultimate_pa": 35000000.0,
-      "fos": 1.01635952
+      "mat": 4.0,
+      "peak_vm_pa": 61898260.701,
+      "yield_pa": 205000000.0,
+      "ultimate_pa": 515000000.0,
+      "fos": 3.311886274
     },
     "cases": [
       {
         "step": 1.0,
         "mat": 1.0,
-        "peak_vm_pa": 3531416.4623,
+        "peak_vm_pa": 3527548.1544,
         "yield_pa": 160000000.0,
         "ultimate_pa": 230000000.0,
-        "fos": 45.307598723
+        "fos": 45.357283019
       },
       {
         "step": 1.0,
         "mat": 2.0,
-        "peak_vm_pa": 1214845.6714,
+        "peak_vm_pa": 920984.26165,
         "yield_pa": 40000000.0,
         "ultimate_pa": 40000000.0,
-        "fos": 32.92599294
+        "fos": 43.43179538
       },
       {
         "step": 1.0,
         "mat": 3.0,
-        "peak_vm_pa": 2099209.4705,
+        "peak_vm_pa": 1795394.7864,
         "yield_pa": 25000000.0,
         "ultimate_pa": 35000000.0,
-        "fos": 11.909245052
+        "fos": 13.92451409
       },
       {
         "step": 1.0,
         "mat": 4.0,
-        "peak_vm_pa": 976319.60537,
+        "peak_vm_pa": 4559819.0022,
         "yield_pa": 205000000.0,
         "ultimate_pa": 515000000.0,
-        "fos": 209.97222515
+        "fos": 44.957924844
       },
       {
         "step": 1.0,
         "mat": 5.0,
-        "peak_vm_pa": 9390008.5014,
+        "peak_vm_pa": 9433273.5165,
         "yield_pa": 205000000.0,
         "ultimate_pa": 515000000.0,
-        "fos": 21.831716123
+        "fos": 21.731586563
       },
       {
         "step": 2.0,
         "mat": 1.0,
-        "peak_vm_pa": 8205633.8774,
+        "peak_vm_pa": 1744775.0457,
         "yield_pa": 160000000.0,
         "ultimate_pa": 230000000.0,
-        "fos": 19.498798312
+        "fos": 91.702366097
       },
       {
         "step": 2.0,
         "mat": 2.0,
-        "peak_vm_pa": 1474145.1347,
+        "peak_vm_pa": 770762.74096,
         "yield_pa": 40000000.0,
         "ultimate_pa": 40000000.0,
-        "fos": 27.134370326
+        "fos": 51.89664455
       },
       {
         "step": 2.0,
         "mat": 3.0,
-        "peak_vm_pa": 24597595.151,
+        "peak_vm_pa": 5601538.0691,
         "yield_pa": 25000000.0,
         "ultimate_pa": 35000000.0,
-        "fos": 1.01635952
+        "fos": 4.4630599117
       },
       {
         "step": 2.0,
         "mat": 4.0,
-        "peak_vm_pa": 123091923.48,
+        "peak_vm_pa": 61898260.701,
         "yield_pa": 205000000.0,
         "ultimate_pa": 515000000.0,
-        "fos": 1.6654220213
+        "fos": 3.311886274
       },
       {
         "step": 2.0,
         "mat": 5.0,
-        "peak_vm_pa": 2594710.6986,
+        "peak_vm_pa": 1290531.9182,
         "yield_pa": 205000000.0,
         "ultimate_pa": 515000000.0,
-        "fos": 79.006881234
+        "fos": 158.84922884
       }
     ],
-    "failed_materials": [
-      {
-        "step": 2.0,
-        "mat": 3.0,
-        "peak_vm_pa": 24597595.151,
-        "yield_pa": 25000000.0,
-        "ultimate_pa": 35000000.0,
-        "fos": 1.01635952
-      },
-      {
-        "step": 2.0,
-        "mat": 4.0,
-        "peak_vm_pa": 123091923.48,
-        "yield_pa": 205000000.0,
-        "ultimate_pa": 515000000.0,
-        "fos": 1.6654220213
-      }
-    ],
+    "failed_materials": [],
     "material_names": {
       "1": "AZ91D key",
       "2": "TR90 pad",
@@ -292,10 +287,10 @@
   "artifacts_sha256": {
     "mapdl_fit_metrics.csv": "9dc6e8c52b1591b5c836d7b8112194f1da4efe64eb3cb5fb0933661158edbeab",
     "mapdl_mount_metrics.csv": "699a33f59f6c3a1e2744646997ad0a182c0d0206470e5e7d7ed65a90e7b6db63",
-    "mapdl_assembly_fos.csv": "4d3a1e5bfa73fab0cc5bc44be4bbefc35d532ea2cd48544e2375e6f1f74ffc6b",
+    "mapdl_assembly_fos.csv": "154aa86e72ec73b8c6321463bdb08cfff0a6f77b252e2ef1d5f6eae722415a14",
     "glasses_von_mises.png": "2b533fd04870660a50a5156c63b7dd098ebc0af6b1af7af29362d3e3616ad0df",
     "pod_mount_120kmh_stress.png": "14408e17ba7c6331827e08090ffce86a7a641658dee54ba572385c99eec38a78",
-    "pod_mount_120kmh_assembly_stress.png": "a2035ba708f4a0475f3cc520bf06f491ba37374ae1b4a8b85877cc159252f2f7",
-    "pod_mount_120kmh_fos.png": "c7433848a9cda345cf192ea2b1a36e909d2b5b501b4ef4becf74b9424e17a291"
+    "pod_mount_120kmh_assembly_stress.png": "107f5672f424b02412e9ffb6e9b72552a73d37a0ad9a867c87668092a551e5b0",
+    "pod_mount_120kmh_fos.png": "95a9d3535b88c087112f344fddf1783597da46d8d6d63d19330d98c6539cdf64"
   }
 }

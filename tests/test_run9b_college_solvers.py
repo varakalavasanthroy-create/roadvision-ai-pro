@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import copy
 import csv
 import hashlib
+import json
 import math
 from pathlib import Path
 from typing import Any
@@ -12,6 +14,9 @@ import pytest
 
 from mechanical.ansys.thermal_cfd.run9b_fluent_native import net_value
 from mechanical.ansys.thermal_cfd.run9b_git_audit import audit_entry
+from mechanical.ansys.thermal_cfd.run9b_thermal_revision import mesh
+from mechanical.ansys.thermal_cfd.summarize_run9b_revision import accepted, skin_limit_pass
+from mechanical.cad.fusion360.run9b_spaceclaim import reference_volume_centroid, revised_design
 from validation.virtual_lab.test_release_acceptance import (
     BASE,
     REPORTS,
@@ -87,8 +92,8 @@ def test_incomplete_geometry_does_not_prove_yield_or_fos() -> None:
     assert data["glasses"]["az91d_peak_von_mises_pa"] is None
     assert data["glasses"]["zero_plastic_yielding_verified"] is None
     if "assembly" in data:
-        assert data["assembly"]["screening_acceptance"] == "FAIL_FOS_BELOW_2"
-        assert data["mount"]["factor_of_safety_min"] < 2
+        assert data["assembly"]["screening_acceptance"] == "SCREENING_PASS"
+        assert data["mount"]["factor_of_safety_min"] >= 2
     else:
         assert data["mount"]["factor_of_safety_min"] is None
     assert data["mount"]["no_permanent_deformation_verified"] is None
@@ -159,7 +164,7 @@ def test_staging_guard_allows_compact_native_summaries() -> None:
     assert audit_entry("mechanical/cad/fusion360/outputs/exterior_pod.step", 9_999_999) == []
 
 
-def test_nonlinear_assembly_records_failed_secondary_path() -> None:
+def test_nonlinear_assembly_passes_both_load_paths_without_relaxing_loads() -> None:
     data = report("mapdl")["assembly"]
     assert data["status"] == "NATIVE_SOLVER_PASS"
     assert data["error_count"] == data["warning_count"] == 0
@@ -169,9 +174,18 @@ def test_nonlinear_assembly_records_failed_secondary_path() -> None:
     for row in data["cases"]:
         assert math.isclose(row["fos"], row["yield_pa"] / row["peak_vm_pa"], rel_tol=1e-9)
     assert data["factor_of_safety_min"] == min(row["fos"] for row in data["cases"])
-    assert data["governing"]["step"] == 2 and data["governing"]["mat"] == 3
-    assert data["factor_of_safety_min"] == pytest.approx(1.01635952)
-    assert {r["mat"] for r in data["failed_materials"]} == {3, 4}
+    assert data["governing"]["step"] == 2 and data["governing"]["mat"] == 4
+    assert data["factor_of_safety_min"] >= 2
+    assert data["failed_materials"] == []
+    assert data["strap_section_mm"] == [4, 16]
+    assert data["load_spreader_mm"] == [24, 32, 4]
+    assert data["loads_or_material_allowables_relaxed"] is False
+    prior = json.loads((BASE / "mechanical/ansys/structural_fea/outputs/mapdl_revision1_failed.json").read_text())
+    old = {(r["step"], r["mat"]): r for r in prior["assembly"]["cases"]}
+    assert min(r["fos"] for r in old.values()) < 2
+    for row in data["cases"]:
+        assert row["yield_pa"] == old[(row["step"], row["mat"])]["yield_pa"]
+        assert row["ultimate_pa"] == old[(row["step"], row["mat"])]["ultimate_pa"]
     deck = BASE / "mechanical/ansys/structural_fea/pod_mount_120kmh_full_assembly.mac"
     assert data["input_sha256"] == hashlib.sha256(deck.read_bytes()).hexdigest()
 
@@ -192,10 +206,14 @@ def test_resumed_artifact_hashes() -> None:
         for filename, expected in data.get("artifacts_sha256", {}).items():
             target = (BASE / REPORTS[name]).with_name(filename)
             assert hashlib.sha256(target.read_bytes()).hexdigest() == expected
+    cad_path = BASE / "mechanical/cad/fusion360/outputs/spaceclaim_mass_cog_report.json"
+    cad = json.loads(cad_path.read_text())
+    for filename, expected in cad["artifacts_sha256"].items():
+        assert hashlib.sha256(cad_path.with_name(filename).read_bytes()).hexdigest() == expected
 
 
 def test_native_fluent_failures_do_not_become_accepted_steady_temperatures() -> None:
-    data = report("fluent")
+    data = json.loads((BASE / "mechanical/ansys/thermal_cfd/outputs/fluent_revision1_failed.json").read_text())
     assert data["status"] == "NATIVE_SOLVER_FAIL"
     assert data["requirements_status"] == "OPEN_CONVERGENCE"
     assert data["native_run_attempted"] is True and data["converged"] is False
@@ -214,12 +232,127 @@ def test_native_fluent_failures_do_not_become_accepted_steady_temperatures() -> 
     assert max(row["energy_imbalance_fraction"] for row in data["cases"]) > 0.01
 
 
-def test_regenerated_bundle_manifest_matches_all_current_inputs() -> None:
-    import json
-
+def test_preserved_baseline_bundle_manifest_matches_all_26_files() -> None:
     path = BASE / "mechanical/ansys/thermal_cfd/outputs/run9b_manifest_verification.json"
     data = json.loads(path.read_text("utf8"))
     assert data["status"] == "INPUT_HASH_VERIFIED" and data["file_count"] == 26
     assert len(data["checks"]) == 26
     assert all(row["match"] and row["expected_sha256"] == row["actual_sha256"]
                for row in data["checks"].values())
+
+
+def test_native_thermal_target_includes_all_powers_airflows_and_sensitivities() -> None:
+    data = report("fluent")
+    assert data["status"] == "NATIVE_SOLVER_PASS" and data["converged"] is True
+    assert data["requirements_status"] == "OPEN_MODEL_SCOPE"
+    assert data["thermal_limit_pass"] is True
+    assert 38 <= data["T_skin_max_c"] <= 41.0
+    assert data["margin_below_43_c"] >= 2.0
+    assert data["T_skin_max_c"] == max(row["T_skin_max_c"] for row in data["cases"])
+    assert data["margin_below_43_c"] == pytest.approx(43 - data["T_skin_max_c"])
+    assert data["native_minus_run8_bound_c"] == pytest.approx(data["T_skin_max_c"] - 41)
+    assert data["sampled_airflow_ms"] == [.05, .5]
+    assert len(data["cases"]) == 10
+    for run in data["runs"]:
+        rows = [row for row in data["cases"] if row["run_id"] == run["id"]]
+        powers = {.65} if run["mesh"].get("expanded_domain") else {.5, .5625, .65}
+        assert {r["power_w"] for r in rows} == powers
+        assert run["mesh"]["volumes_m3"]["heat_source_pcb_0p65w"] == pytest.approx(4.2e-6)
+    for row in data["cases"]:
+        assert accepted(row)
+        assert row["thermal_limit_pass"] is True
+        assert row["T_skin_max_c"] <= 41
+        assert row["native_source_power_w"] == pytest.approx(row["power_w"], abs=1e-6)
+        assert row["energy_imbalance_fraction"] == pytest.approx(abs(row["native_energy_net_w"]) / row["power_w"])
+        assert row["T_skin_max_c"] == pytest.approx(row["T_skin_raw_max_c"] + .30)
+    assert data["mesh_sensitivity"]["fine_cells"] == 8 * data["mesh_sensitivity"]["coarse_cells"]
+    assert data["mesh_sensitivity"]["skin_difference_c"] <= .30
+    assert data["mesh_sensitivity"]["domain_difference_c"] <= .30
+    assert data["mesh_sensitivity"]["formal_grid_independence_established"] is False
+    assert data["geometry"]["skin_temperature_prescribed"] is False
+    assert data["geometry"]["body_heat_sink"] is False
+
+
+@pytest.mark.parametrize("mutation", ["hot", "unbalanced", "residual", "missing", "nan", "heat_sink"])
+def test_thermal_acceptance_rejects_incomplete_or_unconverged_native_metrics(mutation: str) -> None:
+    row = copy.deepcopy(report("fluent")["cases"][0])
+    if mutation == "hot":
+        row["T_skin_max_c"] = 41.2
+        row["T_skin_raw_max_c"] = 40.9
+        assert accepted(row)  # Numerical convergence cannot grant the temperature target.
+    elif mutation == "unbalanced":
+        row["energy_imbalance_fraction"] = .02
+    elif mutation == "residual":
+        row["last_residuals"]["continuity"] = .002
+    elif mutation == "missing":
+        row["skin_drift_since_previous_block_c"] = None
+    elif mutation == "nan":
+        row["T_skin_raw_max_c"] = float("nan")
+    else:
+        first = next(iter(row["skin_contact_conditions"]))
+        row["skin_contact_conditions"][first]["heat_flux"]["value"] = -20
+    assert not skin_limit_pass(row)
+
+
+def test_explicit_pad_mesh_preserves_heat_source_and_two_insulating_supports(tmp_path: Path) -> None:
+    result = mesh(tmp_path / "test.msh")
+    assert result["cells"] == 4420
+    assert result["volumes_m3"]["heat_source_pcb_0p65w"] == pytest.approx(4.2e-6)
+    assert len(result["skin_zones_in_mesh"]) == 4
+    for name in ("tr90_nose_left", "tr90_nose_right"):
+        assert result["volumes_m3"][name] == pytest.approx((5 * 11 * 1 + .5 * .5 * 9) * 1e-9)
+
+
+def test_spaceclaim_native_mass_balance_and_pod_envelope() -> None:
+    path = BASE / "mechanical/cad/fusion360/outputs/spaceclaim_mass_cog_report.json"
+    data = json.loads(path.read_text())
+    assert data["status"] == "NATIVE_SOLVER_PASS" and data["exit_code"] == 0
+    assert "2026.1.0.0" in data["software_version"] and "2026.1.53248.53377" in data["software_version"]
+    assert data["requirements_status"] == "PASS_MASS_BALANCE_ENVELOPE"
+    glasses, pod = data["products"]["glasses"], data["products"]["pod"]
+    assert 0 < glasses["total_mass_g"] <= 44
+    assert .50 <= glasses["rear_fraction"] <= .55
+    assert 0 < pod["total_mass_g"] <= 340
+    assert all(0 < a <= b + 1e-6 for a, b in zip(pod["bounding_box_mm"], [115, 68, 42], strict=True))
+    design = revised_design()
+    for name, product in data["products"].items():
+        assert product["mass_and_balance_or_envelope_pass"] is True
+        mass, moment = 0.0, 0.0
+        for native, part in zip(product["parts"], design["parts"][name], strict=True):
+            volume, centroid = reference_volume_centroid(part)
+            assert native["volume_mm3"] == pytest.approx(volume)
+            assert native["centroid_mm"] == pytest.approx(centroid)
+            mass += volume * part["density"] / 1000
+            moment += volume * part["density"] / 1000 * centroid[1]
+        mass += sum(p[1] for p in design["payloads"][name])
+        moment += sum(p[1] * p[2] for p in design["payloads"][name])
+        assert product["total_mass_g"] == pytest.approx(mass)
+        assert product["cog_y_mm"] == pytest.approx(moment / mass)
+        step = path.with_name(product["step"])
+        assert 0 < step.stat().st_size < 10_000_000
+        assert step.read_text("ascii", errors="replace").startswith("ISO-10303-21;")
+        assert set(product["views"]) == {"front", "right", "top"}
+        assert all(isinstance(view, str) for view in product["views"].values())
+    assert data["radome"]["hfss_optimized"] is False and data["radome"]["wall_mm"] == 2
+    assert set(data["physical_gates"].values()) == {"PHYSICAL_GATE_OPEN"}
+
+
+def test_nose_pads_and_supports_clear_existing_rx_clip_and_waveguide() -> None:
+    parts = revised_design()["parts"]["glasses"]
+    keepouts = [p for p in parts if p["name"] in {"Magnetic Rx clip", "Waveguide 0.7 mm"}]
+    for part in parts:
+        if not (part["name"].startswith("TR90 nose")):
+            continue
+        a = part["box"]
+        for keepout in keepouts:
+            b = keepout["box"]
+            overlap = math.prod(max(0, min(a[i] + a[i + 3], b[i] + b[i + 3]) - max(a[i], b[i])) for i in range(3))
+            assert overlap == 0, (part["name"], keepout["name"])
+
+
+def test_box_csg_subtracts_intersecting_cutouts_once() -> None:
+    # The new steel pocket overlaps the existing enclosure cavity.
+    volume, cog = reference_volume_centroid({"box": [0, 0, 0, 10, 10, 10],
+                                            "cuts": [[0, 0, 0, 6, 10, 10], [4, 0, 0, 4, 10, 10]]})
+    assert volume == 200
+    assert cog == [9, 5, 5]

@@ -3,6 +3,7 @@
 ! PHYSICAL_GATE_OPEN. Ideal bonded (shared node) bearing/contact, no slip or gap.
 ! Regular 4 mm pitch. ASA shell 112x64x40 mm, AZ91D key, TR90 pad,
 ! two 304 SS square shank equivalents and independent taut steel strap.
+! Revision 2: strap section 4x16 mm and 24x32x4 mm embedded steel load spreader.
 ! Screening values only. Replace with lot, temperature and process minima.
 ! Source 1 AZ91D: NADCA die casting typical as-cast tensile properties.
 ! Source 2 TR90: EMS Grilamid TR 90 dry yield reference. Ultimate proxy
@@ -68,8 +69,16 @@ matid=2
 *IF,ii,EQ,9,AND,jj,EQ,6,THEN
 matid=1
 *ENDIF
-*IF,ii,EQ,1,AND,jj,GE,7,THEN
-*IF,jj,LT,9,THEN
+*IF,ii,EQ,1,AND,jj,GE,6,THEN
+*IF,jj,LT,10,THEN
+matid=4
+*ENDIF
+*ENDIF
+*ENDIF
+! Distribute secondary-only uplift through a steel insert in the shell floor.
+*IF,kk,EQ,4,THEN
+*IF,ii,GE,1,AND,ii,LT,7,THEN
+*IF,jj,GE,4,AND,jj,LT,12,THEN
 matid=4
 *ENDIF
 *ENDIF

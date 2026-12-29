@@ -4,3 +4,10 @@ outputs/*
 !outputs/pod_*.png
 !outputs/glasses_arch_c.step
 !outputs/exterior_pod.step
+!outputs/spaceclaim_mass_cog_report.json
+!outputs/spaceclaim_glasses*.png
+!outputs/spaceclaim_pod*.png
+!outputs/spaceclaim_glasses.step
+!outputs/spaceclaim_pod.step
+*.scdoc*
+*.scbak

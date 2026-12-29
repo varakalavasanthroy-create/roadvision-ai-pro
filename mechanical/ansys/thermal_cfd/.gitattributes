@@ -1,0 +1,8 @@
+# Preserve exact evidence bytes across Windows/Linux checkouts.
+*.json -text whitespace=cr-at-eol
+*.csv -text whitespace=cr-at-eol
+*.png binary
+*.py text eol=lf
+*.c text eol=lf
+*.jou text eol=lf
+*.yaml text eol=lf

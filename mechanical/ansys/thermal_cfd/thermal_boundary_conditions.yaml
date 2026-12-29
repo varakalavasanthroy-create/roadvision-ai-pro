@@ -19,3 +19,20 @@ literature:
   dual_temple_split_reduction_pct: 51.4
   distal_source_placement_reduction_pct: 11.1
   high_k_spreader_plus_low_k_temple_reduction_pct: 65.3
+# Native revision 2 is a separate explicit-pad surrogate. Analytical paths above remain unchanged.
+run9b_revision2:
+  ambient_c: 38.0
+  power_w: [0.50, 0.5625, 0.65]
+  sampled_airflow_ms: [0.05, 0.5]
+  nose_pad_each_mm: [5, 11, 1]
+  tr90_thermal_break_each_mm: [0.5, 0.5, 9]
+  thermal_break_center_x_mm: [-5, 5]
+  thermal_break_y_mm: [0, 0.5]
+  skin_boundary: adiabatic_both_wall_and_shadow
+  skin_temperature_prescribed: false
+  body_heat_sink: false
+  temperature_under_relaxation: 1.0
+  energy_stopping_criterion: 1.0e-12
+  energy_balance_acceptance_fraction: 0.001
+  skin_stability_limit_c: 0.01
+  status: SURROGATE_ONLY_PHYSICAL_GATE_OPEN

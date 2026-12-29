@@ -1,0 +1,268 @@
+{
+  "schema_version": 1,
+  "status": "NATIVE_SOLVER_FAIL",
+  "requirements_status": "OPEN_CONVERGENCE",
+  "software_version": "ANSYS Fluent 2026 R1 / 26.1.0 / Build Id 10262",
+  "automation_version": "ansys-fluent-core 0.45.1",
+  "native_run_attempted": true,
+  "converged": false,
+  "ambient_c": 38.0,
+  "requested_power_range_w": [
+    0.5,
+    0.65
+  ],
+  "T_skin_max_c": null,
+  "T_brow_max_c": null,
+  "temperature_includes_uncertainty": true,
+  "uncertainty_c": 0.3,
+  "margin_below_43_c": null,
+  "run8_analytical_bound_c": 41.0,
+  "native_minus_run8_bound_c": null,
+  "cases": [
+    {
+      "case": "38C_5000",
+      "power_w": 0.5,
+      "ambient_c": 38.0,
+      "status": "NATIVE_SOLVER_FAIL",
+      "converged": false,
+      "last_residuals": {
+        "continuity": 0.009713617282669885,
+        "x-velocity": 0.0001299255901473937,
+        "y-velocity": 0.0002485661292966921,
+        "z-velocity": 8.226812314033418e-05,
+        "energy": 2.180067261691239e-07
+      },
+      "residual_criteria": {
+        "continuity": 0.001,
+        "x-velocity": 0.001,
+        "y-velocity": 0.001,
+        "z-velocity": 0.001,
+        "energy": 1e-06
+      },
+      "iteration": 11000,
+      "T_skin_raw_max_c": 53.004970000000014,
+      "uncertainty_c": 0.3,
+      "T_skin_max_c": 53.30497000000001,
+      "T_brow_max_c": 53.01168000000001,
+      "margin_below_43_c": -10.304970000000015,
+      "temperature_includes_uncertainty": true,
+      "thermal_limit_pass": false,
+      "energy_imbalance_fraction": 0.026884936,
+      "source_power_verified": true,
+      "coupled_wall_pairs": 7,
+      "interface_conditions": {
+        "coupled-air-az91d_brow": "Coupled",
+        "coupled-air-az91d_brow-shadow": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-air-tr90_temple_left": "Coupled",
+        "coupled-air-tr90_temple_left-shadow": "Coupled",
+        "coupled-air-tr90_temple_right": "Coupled",
+        "coupled-air-tr90_temple_right-shadow": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right-shadow": "Coupled"
+      },
+      "flow_held_fixed_after_convergence": false,
+      "native_report_selection": "Last appended native report block; earlier blocks retained"
+    },
+    {
+      "case": "38C_5625",
+      "power_w": 0.5625,
+      "ambient_c": 38.0,
+      "status": "NATIVE_SOLVER_FAIL",
+      "converged": false,
+      "last_residuals": {
+        "continuity": 0.004632296042192603,
+        "x-velocity": 9.193985363250358e-05,
+        "y-velocity": 0.0001547453107523691,
+        "z-velocity": 4.84917955132772e-05,
+        "energy": 7.310510381104116e-08
+      },
+      "residual_criteria": {
+        "continuity": 0.001,
+        "x-velocity": 0.001,
+        "y-velocity": 0.001,
+        "z-velocity": 0.001,
+        "energy": 1e-06
+      },
+      "iteration": 10000,
+      "T_skin_raw_max_c": 54.47463000000005,
+      "uncertainty_c": 0.3,
+      "T_skin_max_c": 54.774630000000045,
+      "T_brow_max_c": 54.48224000000005,
+      "margin_below_43_c": -11.774630000000048,
+      "temperature_includes_uncertainty": true,
+      "thermal_limit_pass": false,
+      "energy_imbalance_fraction": 0.00036161013333333336,
+      "source_power_verified": true,
+      "coupled_wall_pairs": 7,
+      "interface_conditions": {
+        "coupled-air-az91d_brow": "Coupled",
+        "coupled-air-az91d_brow-shadow": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-air-tr90_temple_left": "Coupled",
+        "coupled-air-tr90_temple_left-shadow": "Coupled",
+        "coupled-air-tr90_temple_right": "Coupled",
+        "coupled-air-tr90_temple_right-shadow": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right-shadow": "Coupled"
+      },
+      "flow_held_fixed_after_convergence": false,
+      "native_report_selection": "Last appended native report block; earlier blocks retained"
+    },
+    {
+      "case": "38C_6500",
+      "power_w": 0.65,
+      "ambient_c": 38.0,
+      "status": "NATIVE_SOLVER_FAIL",
+      "converged": false,
+      "last_residuals": {
+        "continuity": 0.008852490919266036,
+        "x-velocity": 6.630819403415027e-05,
+        "y-velocity": 0.0001561333185434338,
+        "z-velocity": 4.756652715361941e-05,
+        "energy": 3.329998415949531e-07
+      },
+      "residual_criteria": {
+        "continuity": 0.001,
+        "x-velocity": 0.001,
+        "y-velocity": 0.001,
+        "z-velocity": 0.001,
+        "energy": 1e-06
+      },
+      "iteration": 12000,
+      "T_skin_raw_max_c": 56.240080000000034,
+      "uncertainty_c": 0.3,
+      "T_skin_max_c": 56.54008000000003,
+      "T_brow_max_c": 56.24905000000001,
+      "margin_below_43_c": -13.540080000000035,
+      "temperature_includes_uncertainty": true,
+      "thermal_limit_pass": false,
+      "energy_imbalance_fraction": 0.04188794923076923,
+      "source_power_verified": true,
+      "coupled_wall_pairs": 7,
+      "interface_conditions": {
+        "coupled-air-az91d_brow": "Coupled",
+        "coupled-air-az91d_brow-shadow": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-air-tr90_temple_left": "Coupled",
+        "coupled-air-tr90_temple_left-shadow": "Coupled",
+        "coupled-air-tr90_temple_right": "Coupled",
+        "coupled-air-tr90_temple_right-shadow": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right-shadow": "Coupled"
+      },
+      "flow_held_fixed_after_convergence": false,
+      "native_report_selection": "Last appended native report block; earlier blocks retained"
+    }
+  ],
+  "analytical_screen_only": [
+    {
+      "power_w": 0.5,
+      "upper_c_including_uncertainty": 40.7,
+      "status": "SCREENING_ONLY",
+      "threshold_pass": true
+    },
+    {
+      "power_w": 0.5625,
+      "upper_c_including_uncertainty": 41.0,
+      "status": "SCREENING_ONLY",
+      "threshold_pass": true
+    },
+    {
+      "power_w": 0.65,
+      "upper_c_including_uncertainty": 41.42,
+      "status": "SCREENING_ONLY",
+      "threshold_pass": false
+    }
+  ],
+  "max_unconverged_skin_upper_c": 56.54008000000003,
+  "diagnostic_temperatures_are_acceptance_evidence": false,
+  "mesh_statistics": {
+    "cells": 6528,
+    "input_nodes": 8085,
+    "minimum_cell_volume_m3": 5.25e-08,
+    "mesh_check": "PASS"
+  },
+  "source_volume_verified_m3": 4.2e-06,
+  "udf": {
+    "source": "thermal_profiles.c",
+    "compiler": "Fluent built-in compiler",
+    "loaded_hooks": [
+      "cabin_k::libudf",
+      "brow_generation::libudf"
+    ]
+  },
+  "attempts": [
+    {
+      "workflow": "repository PowerShell launcher",
+      "status": "ABORTED_STARTUP_NO_TRANSCRIPT",
+      "logs": "outputs/desktop_run9b/results_from_college_desktop/fluent",
+      "reason": "No usable transcript/progress; stopped only the launched process tree"
+    },
+    {
+      "workflow": "native Fluent through PyFluent",
+      "status": "COMPLETED_UNCONVERGED",
+      "initial_coupled_iterations": 1000,
+      "SIMPLE_retry_iterations": 9000,
+      "power_endpoint_iterations_each": 1000
+    }
+  ],
+  "thermal_limit_pass": false,
+  "model": "Coarse conformal U-frame CHT surrogate; adiabatic skin surfaces",
+  "inlet_velocity_m_s": 0.5,
+  "source_volume_m3": 4.2e-06,
+  "materials": {
+    "az91d": {
+      "density_kg_m3": 1810,
+      "cp_j_kgk": 1000,
+      "k_w_mk": 72
+    },
+    "tr90": {
+      "density_kg_m3": 1010,
+      "cp_j_kgk": 1600,
+      "k_w_mk": 0.2
+    }
+  },
+  "native_logs_local_only": "mechanical/ansys/thermal_cfd/outputs/f01",
+  "limitations": [
+    "Coarse surrogate, not a detailed manufactured glasses or tissue model.",
+    "No mesh/domain convergence, radiation, solar load or transient validation.",
+    "First-order upwind momentum stabilizes this steady laminar calculation.",
+    "Initial coupled-flow attempt was unconverged and is preserved separately.",
+    "Scalar heat-source sweeps reuse converged constant-property flow when indicated."
+  ],
+  "physical_gates": {
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  },
+  "input_sha256": {
+    "thermal_profiles.c": "e80d2154c1e9041c1f9ec113cc880698d24844bc940521be7d37c20fa920c2c4",
+    "thermal_boundary_conditions.yaml": "f8b12b7ce458a2d8bcb36e893af71328608e54010fee50ba24ca282c02fae1e0",
+    "generate_fluent_mesh.py": "13f3b73629b8d95b56a1f3061993e8661fbc543a3c27dbe6a15987d001c9f27a",
+    "run9b_fluent_native.py": "7cadd055dcce9bba45a809e831b0e1d0476508f27b193adbdb00f0002e769a0f",
+    "glasses_cht.msh": "f2251ee849c64751b69292b51616d8b85cc0f5e42dc7691a4242c2f0ce9dca61"
+  },
+  "artifacts_sha256": {
+    "fluent_residuals.csv": "8406276e3f84e0d318bf4f0b447fc497fb9831066085fcc502578fd42ad647db",
+    "fluent_skin_temp_contour.png": "61c2ddb88858a4b3a54280cb0f879410652337c980c363d75a475b6d46c2db6a",
+    "fluent_skin_faces.json": "e2b5502b5a062d02a95dcb0fa11164aed9c39a5aff0fd9d89820637853625665"
+  },
+  "transcript_sha256": "700278b2599d3be8f98690fe4c099c15358e5dc435a80982df89153f61ae5b97"
+}

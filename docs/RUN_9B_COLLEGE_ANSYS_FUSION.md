@@ -1,217 +1,248 @@
-# Run 9B college desktop exit report
+# Run 9B college desktop exit report — revision 2
 
-2026-12-29 · `feat/run9b-college-ansys-fusion` · **DESIGN_ACCEPTANCE_NOT_MET**
+2026-12-29 · `feat/run9b-college-ansys-fusion` · **TARGETED_MODELS_PASS_RELEASE_AND_INTEGRATION_OPEN**
 
-The native runs produced useful failure evidence. They do not establish an
-Architecture C sign-off. Hardware, EMC, optical laboratory and BIS/WPC gates
-remain **PHYSICAL_GATE_OPEN**.
+The revised native thermal and retention models meet their requested numerical
+targets. **ANSYS SpaceClaim replaces Fusion 360 by user instruction.** The
+existing branch and `mechanical/cad/fusion360/` folder names remain for ownership.
+This is surrogate evidence, with product qualification still open.
 
-| Workflow | Native execution / availability | Design disposition |
+| Workflow | Native execution | Result and acceptance scope |
 | --- | --- | --- |
-| Fluent | **NATIVE_SOLVER_FAIL**: three power cases executed; steady convergence failed | Accepted steady temperatures and Run 8 correlation remain unset |
-| MAPDL | **NATIVE_SOLVER_PASS**: both original coupons and the repaired assembly completed with zero solver warnings/errors | Secondary-only assembly FoS **1.01636 < 2.0**; complete glasses yield/modal and permanent-set evidence remain open |
-| HFSS | **BLOCKED_SOLVER_UNAVAILABLE** | No HFSS sweep, project, S-parameters, wet attenuation or installed EIRP verification |
-| Fusion | **BLOCKED_AUTHENTICATION** | No native CAD mass, CoG, clearance, STEP or render acceptance |
+| Fluent | **NATIVE_SOLVER_PASS**, ten converged cases | Worst skin **40.57221°C**, including 0.30°C uncertainty; **2.42779°C** below 43°C; explicit-pad U-frame surrogate |
+| MAPDL | **NATIVE_SOLVER_PASS**, zero warnings/errors | Revised assembly governing FoS **3.311886 ≥ 2.0**; both independent load paths pass the elastic screening |
+| SpaceClaim | **NATIVE_SOLVER_PASS**, native B-rep and STEP exports | Glasses **38.6201814 g**, **51.0484% rear**; pod **333.5462 g**, **115 × 68 × 42 mm** |
+| HFSS | **BLOCKED_SOLVER_UNAVAILABLE** | No AEDT executable found; no native RF optimum, wet-film or installed EIRP acceptance |
+| Fusion 360, historical | **BLOCKED_AUTHENTICATION**, superseded | Original blocked report preserved; SpaceClaim evidence is recorded under its own name |
 
-The checkout is `D:\roadvision-ai-pro`, based on `origin/main`
-`74f82cc89dd44daae6b9200baa5c4a62ac4ea0ac`. The laptop branch was fetched for
-reference. Architecture C, D1–D6, the commercial policy and IP-011 are unchanged.
-RDD2022 and N-RDD2024 remain blocked from commercial paths. No openEMS source
-or result file was edited.
+Hardware, EMC, optical lab and BIS/WPC remain **PHYSICAL_GATE_OPEN**.
+Architecture C, D1–D6 and IP-011 are unchanged. RDD2022 and N-RDD2024 remain
+blocked from commercial paths. No `openems_*` source or result was changed.
 
-The older results and raw native records remain in `D:\roadvison`. This run
-also preserves the previous tracked thermal/structural summaries in each
-subsystem's ignored `outputs/prior_tracked_run9b` folder.
+## Checkout, inputs and software
 
-## Inputs and installed software
+Checkout: `D:\roadvision-ai-pro`. Base `origin/main`:
+`74f82cc89dd44daae6b9200baa5c4a62ac4ea0ac`. The earlier failure record is commit
+`2e416839d9441448e2111ad690b9bd280a097a96` on this feature branch.
 
-The current repository's desktop packager generated a fresh local bundle in
-`mechanical/ansys/thermal_cfd/outputs/desktop_run9b`. **All 26 current input
-files match its SHA-256 manifest**. This is the current GitHub revision's
-bundle, rather than a claim that the older 24-file transfer was received.
-The immutable manifest and generated mesh remain local; the complete
-[verification table](../mechanical/ansys/thermal_cfd/outputs/run9b_manifest_verification.json)
-is committed.
+The baseline repository-generated desktop bundle remains in
+`mechanical/ansys/thermal_cfd/outputs/desktop_run9b`. All **26 preserved files**
+still match that bundle's manifest. This is the baseline input verification,
+not a claim that the new revision used an unavailable 24-file USB transfer.
+New thermal/CAD inputs, meshes and native transcripts have separate SHA-256
+records in their summaries. Old results in `D:\roadvison` remain untouched.
 
-| Software | Exact installed identification |
+| Application | Exact installed identification |
 | --- | --- |
-| Fluent | ANSYS Fluent 2026 R1, **26.1.0**, Build Id **10262**, build 2026-02-02 |
-| MAPDL | ANSYS Mechanical Enterprise Academic Research, **2026 R1 / Build 26.1 / UP20260202** |
-| HFSS/AEDT | No `ansysedt.exe` found in the inventoried installation roots |
-| Autodesk Fusion | Executable product/file version **2703.1.20** |
+| Fluent | **ANSYS Fluent 2026 R1 / 26.1.0 / Build Id 10262** |
+| MAPDL | **2026 R1 / Build 26.1 / UP20260202**, Mechanical Enterprise Academic Research |
+| SpaceClaim | **2026.1.0.0**, file **2026.1.53248.53377**, scripting **API V261** |
+| HFSS/AEDT | No `ansysedt.exe` in inventoried installation roots |
+| Fusion, superseded | Installed **2703.1.20**; sign-in unavailable |
 
-The [inventory](../mechanical/ansys/college_desktop_solver_inventory.json)
-records executable paths, stale v251 environment entries, search roots and
-workflow dispositions. The inventory probe now reads evidence without
-overwriting native reports with the earlier missing-input snapshot.
+[Inventory](../mechanical/ansys/college_desktop_solver_inventory.json) ·
+[baseline manifest verification](../mechanical/ansys/thermal_cfd/outputs/run9b_manifest_verification.json).
 
-## Fluent thermal CFD
+## Fluent: convergence and skin isolation
 
-The supplied PowerShell launcher was invoked with the installed executable's
-full path. Its process did not produce a usable transcript or progress and was
-stopped; its work directory was retained. Recovery used **native Fluent** through
-`ansys-fluent-core 0.45.1`, without an analytical substitute.
+The old mesh's nose contact was bare AZ91D at the domain floor. Revision 2
+adds two **5 × 11 × 1 mm TR90 pads**, each on a **0.5 × 0.5 × 9 mm TR90
+thermal break**. Supports are centred at x = ±5 mm, y = 0–0.5 mm; they clear
+the existing prescription clip and waveguide in the product CAD. AZ91D brow,
+TR90 temples, source power, material properties and the 38°C ambient remain.
 
-The repository U-frame mesh imported successfully: **6,528 cells**, **8,085
-input nodes**, positive minimum cell volume **5.25e-8 m³**. Fluent created the
-wall/shadow pairs. All **seven** interfaces were checked as coupled, including
-both sides of each interface. Both split temple contact patches and the nose
-patch were included in the maximum-temperature report.
+The floating frame now has air below and above it, a longer wake domain,
+and symmetry far boundaries. Original **0.5 m/s** airflow was retested, plus
+**0.05 m/s** as a lower-cooling screening condition. These are sampled
+conditions; a minimum cabin airflow has not been certified.
 
-The supplied `thermal_profiles.c` compiled with Fluent's built-in compiler and
-loaded `cabin_k::libudf` and `brow_generation::libudf`. The compiler issued
-Visual Studio discovery warnings, but both native UDF libraries built and loaded.
-Material values match the YAML: AZ91D 72 W/(m K), TR90 0.20 W/(m K), with their
-specified density and heat capacity. The inlet was 311.15 K and 0.5 m/s. Native
-reports verified the **4.2e-6 m³** source volume and integrated power.
+All four skin patches and their air-side shadows are adiabatic. There is no
+imposed skin temperature or tissue heat sink. All **11 material interfaces**
+were checked on both sides as coupled. The maximum includes both contact-wall
+and shadow temperatures conservatively. Duplicate contour facets use the
+hotter of the two native values, without interpolation.
 
-The initial coupled-flow attempt ran 1,000 iterations. The preserved recovery
-used SIMPLE, reduced relaxation and first-order upwind momentum, with another
-9,000 iterations at 0.5625 W. Each power endpoint then ran 1,000 iterations.
-The boundary physics and source distribution were retained.
+Native Fluent compiled `thermal_profiles.c` with its built-in compiler and
+loaded both UDF hooks. Visual Studio discovery warnings remain in the logs;
+both host/node libraries built and loaded. Positive-volume mesh checks passed.
+The generated **4.2e-6 m³** source and native integrated power agree in every
+case. Native case/data, reports and logs remain local and ignored.
 
-**The following are unconverged diagnostics, not accepted steady temperatures.**
-The upper value includes 0.30 °C uncertainty.
+Recovery uses SIMPLE and temperature under-relaxation **1.0**, with an energy
+stopping setting of **1e-12**. A residual-only stop is insufficient: promotion
+also requires every residual acceptance criterion, energy imbalance **<0.1%**
+of active power, and skin drift **<0.01°C** between blocks. Flow equations
+remain active throughout. Final maximum continuity residual is **1.022e-6**;
+maximum energy residual **3.062e-11**; maximum energy imbalance fraction
+**1.352e-6**; maximum temperature drift **0.00241°C**.
 
-| Power W | Raw skin max °C | Diagnostic upper °C | Raw brow/PCB max °C | Final continuity residual | Energy imbalance |
-| --- | --- | --- | --- | --- | --- |
-| 0.5000 | 53.00497 | 53.30497 | 53.01168 | 0.009714 | 2.68849% |
-| 0.5625 | 54.47463 | 54.77463 | 54.48224 | 0.004632 | 0.03616% |
-| 0.6500 | 56.24008 | 56.54008 | 56.24905 | 0.008852 | 4.18879% |
+| Mesh / airflow | Power W | Skin upper °C, including 0.30°C | Raw brow/PCB max °C |
+| --- | --- | --- | --- |
+| 4,420 cells / 0.05 m/s | 0.5000 | 39.86460 | 55.76859 |
+| 4,420 cells / 0.05 m/s | 0.5625 | 40.06016 | 57.98966 |
+| 4,420 cells / 0.05 m/s | 0.6500 | 40.33396 | 61.09916 |
+| 35,360 cells / 0.05 m/s | 0.5000 | 40.04789 | 53.20224 |
+| 35,360 cells / 0.05 m/s | 0.5625 | 40.26636 | 55.10252 |
+| 35,360 cells / 0.05 m/s | 0.6500 | **40.57221** | 57.76290 |
+| 4,420 cells / 0.5 m/s | 0.5000 | 38.92237 | 51.15429 |
+| 4,420 cells / 0.5 m/s | 0.5625 | 39.00016 | 52.79857 |
+| 4,420 cells / 0.5 m/s | 0.6500 | 39.10908 | 55.10057 |
+| Larger domain / 0.05 m/s | 0.6500 | 40.44446 | **61.49936** |
 
-Every case exceeds the continuity criterion of 0.001. All energy residuals
-were below 1e-6, but the endpoints also fail the net energy imbalance check of
-less than 1% of active power. The canonical accepted `T_skin_max_c`,
-`T_brow_max_c`, burn margin and Run 8 correlation therefore remain **null**.
-The diagnostic field gives no support for the 41.0 °C target. The analytical
-41.00 °C bound is retained separately; its 0.65 W screen remains 41.42 °C.
+Skin sensitivity is **0.23825°C** between the two meshes and **0.11050°C**
+for the larger domain, within the retained 0.30°C screening allowance. Two
+levels do **not** establish formal grid independence. At 0.5625 W the worst
+native upper value is **40.26636°C**, **0.73364°C below** the Run 8 41.00°C
+analytical bound. This is a comparison between different model assumptions,
+not experimental correlation. The old 0.65 W analytical screen remains 41.42°C.
 
-Committed outputs:
+The surrogate's brow/source/temple sections differ from the complete product
+CAD. Buoyancy, radiation, solar load, transients, fit variation, component
+temperature ratings and anatomical contact remain unqualified. Thus the
+thermal target is `PASS_TESTED_CASES`, while overall requirements remain
+`OPEN_MODEL_SCOPE`.
 
-- [Thermal summary](../mechanical/ansys/thermal_cfd/outputs/fluent_thermal_summary.json)
-- [Residual samples](../mechanical/ansys/thermal_cfd/outputs/fluent_residuals.csv)
-- [Actual native skin facets, marked UNCONVERGED](../mechanical/ansys/thermal_cfd/outputs/fluent_skin_temp_contour.png)
-- [Exported facet geometry and temperatures](../mechanical/ansys/thermal_cfd/outputs/fluent_skin_faces.json)
+- [Summary and provenance](../mechanical/ansys/thermal_cfd/outputs/fluent_thermal_summary.json)
+- [Residual histories](../mechanical/ansys/thermal_cfd/outputs/fluent_residuals.csv)
+- [Native contact contour](../mechanical/ansys/thermal_cfd/outputs/fluent_skin_temp_contour.png)
+- [Native contact facets](../mechanical/ansys/thermal_cfd/outputs/fluent_skin_faces.json)
+- [Preserved revision 1 failure](../mechanical/ansys/thermal_cfd/outputs/fluent_revision1_failed.json)
 
-Local raw records are in
-`mechanical/ansys/thermal_cfd/outputs/f01`: `console.log`,
-`skin-38C_5625.txt`, the corresponding 5000/6500 skin, brow and flux reports,
-and `result-38C_*.cas.h5` / `result-38C_*.dat.h5`.
-The initial unconverged case/data and iteration-3000 report checkpoint were
-preserved. The PNG uses the exported facet values without interpolating over
-the noncontact space. The native runner is
-[run9b_fluent_native.py](../mechanical/ansys/thermal_cfd/run9b_fluent_native.py);
-use a fresh `--work-dir` and pass the installed Fluent path with `--exe`.
+Ignored native directories: `outputs/revision2_flow005_02`,
+`outputs/revision2_flow005_fine01`, `outputs/revision2_flow05_01`, and
+`outputs/revision2_flow005_domain01`, all under `mechanical/ansys/thermal_cfd/`.
+They retain `console.log`, `skin-38C_5625.txt` where run, other skin/brow/flux
+reports, case/data and UDF build products. The first revision 2 residual-only
+attempt is preserved at `outputs/revision2_flow005_01`.
 
-This is a coarse surrogate with adiabatic skin patches, assumed airflow and no
-mesh/domain convergence, radiation, solar load, tissue coupling or transient
-validation. A reviewed flow/domain treatment is required before accepting
-steady thermal metrics.
+## MAPDL: secondary retention revision
 
-## MAPDL structural FEA
+The steel strap section increases from **4 × 8 mm to 4 × 16 mm**. A
+**24 × 32 × 4 mm steel load spreader** distributes secondary-only uplift into
+the shell floor. The 120 km/h drag, lift, equivalent-static 3-sigma road
+vibration, conservative 340 g payload, bolt preload and provisional material
+allowables are unchanged. No load or allowable was relaxed.
 
-The repository launcher completed both inherited coupon macros with zero solver
-warnings and errors. It wrote `fit.csv`, `fit_metrics.csv`, `fit_modal.csv` and
-`mount_metrics.csv`. The current macros use the latter three detailed tables;
-`mount_metrics.csv` is the current mount-result filename.
+The nonlinear assembly completed with **zero warnings and zero errors**.
+Step 1 constrains the primary key/base with bolt contraction preload.
+Step 2 releases the primary base and uses the secondary strap alone, without
+bolt preload. Maximum element-node equivalent stress is used for screening.
 
-The glasses coupon produced **1.21802 N per temple**, **8.19282 MPa peak nodal
-averaged TR90 stress**, **13.0041 mm maximum displacement**, and **57.9994 Hz**
-first unloaded cantilever mode. These values do not describe a complete glasses
-assembly or AZ91D brow stress. The fit coupon is linear despite its large imposed
-displacement. No zero-plastic-yielding claim is made.
+| Material | Primary-path FoS | Secondary-only FoS |
+| --- | ---: | ---: |
+| AZ91D key | 45.3573 | 91.7024 |
+| TR90 pad | 43.4318 | 51.8966 |
+| ASA shell | 13.9245 | 4.4631 |
+| Steel strap / insert | 44.9579 | **3.3119** |
+| Steel bolt equivalents | 21.7316 | 158.8492 |
 
-The additional `pod_mount_120kmh_full_assembly.mac` initially failed: a linear
-solve returned CNVG=0, its return did not terminate the top-level input, and the
-second load set was unavailable. The reserved-like `MID` parameter also generated
-warnings. That run is retained in `outputs/native_assembly_run9b` and rejected.
+Governing stress is **61.8983 MPa** against the unchanged **205 MPa** steel
+screening yield value. All ten material/load-path combinations pass FoS ≥2.
+The prior governing FoS **1.01636** is retained in the revision 1 summary.
 
-The owned macro now uses `matid`, geometric nonlinearity, automatic substeps and
-a process exit before the fallback return on nonconvergence. The retry completed
-both independent load paths with **zero warnings and zero errors**. Its original
-geometry, load definitions and provisional strength inputs were retained.
+Existing native TR90 fit coupons report **1.218 N per temple**, **8.19282 MPa**
+peak nodal-averaged stress, **13.004 mm** peak deflection, and **57.9994 Hz**
+first unloaded coupon mode. These are not full-glasses assembly results.
+Full AZ91D brow stress, complete-assembly modes, joint slip/opening, tether
+slack, fatigue, fastener proof, pull-out and plasticity remain unqualified.
+Elastic screening does not verify permanent set or zero plastic strain.
 
-| Assembly load path | Governing material | Native peak stress | Screening yield input | Minimum FoS | Target |
-| --- | --- | --- | --- | --- | --- |
-| Primary base/key, bolt contraction preload | ASA shell | 2.09921 MPa | 25 MPa | **11.90925** | Passes numerical screen |
-| Released primary, secondary strap only | ASA shell | 24.59760 MPa | 25 MPa | **1.01636** | **FAIL: below 2.0** |
-| Secondary strap material | 304 steel strap | 123.09192 MPa | 205 MPa | **1.66542** | **FAIL: below 2.0** |
+- [Summary and native provenance](../mechanical/ansys/structural_fea/outputs/mapdl_fea_summary.json)
+- [All ten FoS results](../mechanical/ansys/structural_fea/outputs/mapdl_assembly_fos.csv)
+- [FoS comparison](../mechanical/ansys/structural_fea/outputs/pod_mount_120kmh_fos.png)
+- [Native assembly stress](../mechanical/ansys/structural_fea/outputs/pod_mount_120kmh_assembly_stress.png)
+- [Preserved revision 1 failure](../mechanical/ansys/structural_fea/outputs/mapdl_revision1_failed.json)
 
-The assembly applies 120 km/h aerodynamics plus the inherited equivalent road
-vibration load. It uses ideal shared-node bonding, a taut strap and provisional
-material allowables. Slip, opening, proof-qualified fasteners, strap slack,
-plastic material response and permanent set remain unverified.
+Native logs and result databases remain ignored under
+`mechanical/ansys/structural_fea/outputs/revision2_mount_01/`.
 
-- [Structural summary and provenance](../mechanical/ansys/structural_fea/outputs/mapdl_fea_summary.json)
-- [All assembly FoS values](../mechanical/ansys/structural_fea/outputs/mapdl_assembly_fos.csv)
-- [FoS plot with failed secondary materials](../mechanical/ansys/structural_fea/outputs/pod_mount_120kmh_fos.png)
-- [Native secondary-path stress contour](../mechanical/ansys/structural_fea/outputs/pod_mount_120kmh_assembly_stress.png)
-- [Glasses coupon stress contour](../mechanical/ansys/structural_fea/outputs/glasses_von_mises.png)
+## SpaceClaim design and native properties
 
-Local coupon transcripts are under
-`mechanical/ansys/thermal_cfd/outputs/desktop_run9b/results_from_college_desktop/mapdl`.
-The accepted assembly execution transcript, result/database files and original
-FoS table are in
-`mechanical/ansys/structural_fea/outputs/native_assembly_run9b_retry1`.
-[summarize_resumed_run9b.py](../mechanical/ansys/structural_fea/summarize_resumed_run9b.py)
-checks the native transcripts before exporting the compact evidence.
+The native SpaceClaim kernel creates each part, subtracts cutouts and exports
+assemblies. Native volumes, centroids and bounds are checked against an
+independent box-CSG integral. Overlapping cuts are removed once. Material
+densities and lumped electronic payloads come from the unchanged shared budget;
+these yield geometry-based mass and longitudinal CoG, not measured hardware mass.
 
-## HFSS and Fusion blockers
+The new TR90 pads/supports match the thermal revision. The pod receives a
+stainless **23 × 17 × 4 mm** independent lug with the existing **7 × 9 mm**
+opening, giving **64 mm² net section**. The embedded stainless load spreader
+replaces overlapping floor polymer. The 2 mm ASA radome is retained because
+no native HFSS optimum exists. Simplified FEA coordinates are not identical
+to product CAD; the insert footprint and effective steel section are shared.
 
-HFSS launcher output: **“Missing licensed college installation of ansysedt.exe.
-Supply -Exe with the full path.”** No AEDT executable was found in the searched
-installation roots. No project, convergence history, `radome.csv` or
-`comparison.csv` was produced. The current repository's 1.10 mm wall / 1.90 mm gap
-is an inherited TEM candidate, not an HFSS-verified optimum. No HFSS optimum was
-propagated to CAD. The dry/wet RF targets and installed EIRP remain unverified.
-The 35.23 dBm average baseline alone cannot establish peak or installed EIRP.
-The [HFSS summary](../mechanical/ansys/rf_hfss_openems/outputs/hfss_radome_summary.json)
-retains null native results; the 289-row sweep CSV is explicitly an unexecuted plan.
+| Check | Native-derived result | Target |
+| --- | --- | --- |
+| Glasses mass | **38.6201814 g**, +0.1151814 g against rounded 38.505 g reference | ≤44.0 g |
+| Glasses longitudinal CoG | **71.4677275 mm** along 140 mm frame | Rear fraction 50–55% |
+| Rear share | **51.0484%**, versus 51.19% analytical reference | PASS |
+| Pod mass | **333.5462 g**, +30.7172 g against rounded 302.829 g reference | ≤340.0 g |
+| Pod bounding box | **115 × 68 × 42 mm** | Within envelope |
+| Glasses STEP | **155,122 bytes** | <10,000,000 bytes |
+| Pod STEP | **127,031 bytes** | <10,000,000 bytes |
 
-Fusion 2703.1.20 requires Autodesk authentication. The user confirmed sign-in
-was unavailable. A later launch did not expose a design workspace, so neither
-builder was represented as executed. The
-[Fusion report](../mechanical/cad/fusion360/outputs/fusion360_mass_cog_report.json)
-retains null measured properties and reference masses only. STEP and CAD render
-exports remain unavailable.
+Gasket compression, payload clearances, sealing around the insert, attachment
+details and thermal-break handling strength remain physical qualification tasks.
+Payload x/z coordinates are unspecified; only longitudinal CoG is claimed.
+Native geometry exports succeeded. A summary encoding error was corrected and
+the report regenerated from the intact native exports, with hashes verified.
 
-Manual continuation: open Fusion, click **Sign In**, complete Autodesk
-authentication, then choose **Utilities → Scripts and Add-Ins → Scripts → Add
-from local device**. Select the matching script subfolders under the verified
-bundle's `fusion360` directory. Run `build_glasses_arch_c_fusion360`, then
-`build_exterior_pod_fusion360`. Inspect the exported JSON/STEP files and keep only
-STEP files strictly below 10 MB. The wrappers calculate CAD-volume-based masses
-with budget densities and allocated payloads; default document materials are not
-the specified mass budget. Native CoG and clearances still require verification.
+- [SpaceClaim report](../mechanical/cad/fusion360/outputs/spaceclaim_mass_cog_report.json)
+- [Glasses STEP](../mechanical/cad/fusion360/outputs/spaceclaim_glasses.step) · [front](../mechanical/cad/fusion360/outputs/spaceclaim_glasses_front.png) · [top](../mechanical/cad/fusion360/outputs/spaceclaim_glasses_top.png) · [right](../mechanical/cad/fusion360/outputs/spaceclaim_glasses_right.png)
+- [Pod STEP](../mechanical/cad/fusion360/outputs/spaceclaim_pod.step) · [front](../mechanical/cad/fusion360/outputs/spaceclaim_pod_front.png) · [top](../mechanical/cad/fusion360/outputs/spaceclaim_pod_top.png) · [right](../mechanical/cad/fusion360/outputs/spaceclaim_pod_right.png)
 
-## Verification and delivery
+Native script, version probe, transcript and unprocessed geometry properties
+remain under `mechanical/cad/fusion360/outputs/spaceclaim_revision2_03/`.
+The recorded executed driver predates the report-only encoding correction.
 
-| Check | Observed result |
-| --- | --- |
-| Full `pytest -q` | **659 passed, 7 failed** |
-| Run 9B evidence/guard tests | **35 passed, 0 failed** within the full run |
-| Native CTest | **2 passed, 0 failed** |
-| `ruff check .` | **0 errors** |
-| `mypy --exclude-gitignore` | **0 errors, 150 source files** |
-| Strict license firewall | **PASS, 0 findings** |
-| Whitespace, ownership and staged artifact checks | Recorded in the verification JSON below |
+## Verification and scope audit
 
-Four failures are the deliberately strict native release gates. Three are the
-older cross-solver snapshot tests, which still require Fluent's obsolete
-`BLOCKED_MISSING_INPUT` disposition. New native failure evidence is not relabeled
-as missing input to satisfy that snapshot. Updating its validator/tests is outside
-Run 9B's permitted ownership. No release gate was skipped or weakened.
+- Run 9B evidence checks: **46 passed, 0 failed**.
+- Full `pytest`: **670 passed, 7 failed, 0 skipped**.
+- `ruff check .`: **PASS, 0 errors**.
+- `mypy --exclude-gitignore`: **PASS, 154 project source files, 0 errors**.
+- `python scripts/check_license_firewall.py --strict`: **PASS, 0 findings**.
+- `git diff --check`: **PASS**.
+- Ownership and staged-artifact audit: **PASS**, **41 files**, largest
+  **1,182,427 bytes**, and **18 indexed evidence hashes verified**. No
+  solver binary, mesh, unowned path, openEMS edit or file above 50 MB is staged.
 
-The source type check excludes Git-ignored generated solver copies. Unfiltered
-`mypy` also scans the generated HFSS IronPython script and reports eight SDK/runtime
-typing errors there; the checked repository sources pass with
-`--exclude-gitignore`.
+The seven failures are four release gates (Fluent/MAPDL model scope, missing
+HFSS and the superseded Fusion gate) plus three legacy cross-solver snapshot
+checks that still require Fluent's old blocked disposition. Their validators
+and integration register are outside Run 9B ownership and remain unchanged.
+SpaceClaim has its own passing evidence contract. No skipped tests, fabricated
+native values or relaxed release thresholds are used to obtain a green result.
 
-[Machine-readable exit checks](../mechanical/ansys/thermal_cfd/outputs/run9b_verification.json)
-record the commands, counts and final staging audit. Only owned scripts/macros and
-compact JSON/CSV/PNG evidence are staged. Native case/data, meshes, result/database
-files, UDF binaries and complete solver logs remain Git-ignored. No staged file
-may exceed 50 MB; STEP exports must be strictly below 10 MB.
+Mypy excludes ignored native IronPython/SDK work copies; those are executed
+inside their applications. The unchanged C host fixture is supplied through
+`ROADVISION_C_TEST_EXE`. Full commands, failure names and local log paths are in
+the [verification report](../mechanical/ansys/thermal_cfd/outputs/run9b_verification.json).
+Nested attributes preserve exact hashed JSON/CSV/STEP bytes across Windows and
+Linux; solver source uses stable LF. Heavy native files remain ignored.
 
-Delivery is an evidence branch, not a successful design release. Sign out of
-GitHub on the shared college PC after reviewing the pushed branch.
+## Reproducing the revised workflows
+
+Use the tools Python containing `ansys-fluent-core==0.45.1`, numpy and matplotlib.
+Each `--work` directory must be new, preserving all earlier attempts.
+
+```powershell
+python mechanical/ansys/thermal_cfd/run9b_thermal_revision.py --work mechanical/ansys/thermal_cfd/outputs/new_low_flow --velocity 0.05
+python mechanical/ansys/thermal_cfd/run9b_thermal_revision.py --work mechanical/ansys/thermal_cfd/outputs/new_fine --velocity 0.05 --refine
+python mechanical/ansys/thermal_cfd/run9b_thermal_revision.py --work mechanical/ansys/thermal_cfd/outputs/new_original_flow --velocity 0.5
+python mechanical/ansys/thermal_cfd/run9b_thermal_revision.py --work mechanical/ansys/thermal_cfd/outputs/new_domain --velocity 0.05 --expanded-domain --powers 0.65
+python mechanical/ansys/thermal_cfd/summarize_run9b_revision.py mechanical/ansys/thermal_cfd/outputs/new_low_flow mechanical/ansys/thermal_cfd/outputs/new_fine mechanical/ansys/thermal_cfd/outputs/new_original_flow mechanical/ansys/thermal_cfd/outputs/new_domain
+python mechanical/cad/fusion360/run9b_spaceclaim.py --work mechanical/cad/fusion360/outputs/new_spaceclaim --exe "C:\Program Files\ANSYS Inc\v261\scdm\SpaceClaim.exe"
+python mechanical/ansys/thermal_cfd/run9b_verify.py --work mechanical/ansys/thermal_cfd/outputs/new_verification
+```
+
+Run the revised MAPDL macro in a fresh ignored working directory with
+`ANSYS261.exe -b -smp -np 2 -j assembly -i <full-path-to-macro> -o assembly.out`.
+The structural summarizer accepts `--coupon-dir` and `--assembly-dir` pointing
+to the preserved native coupon and new assembly directories.
+SpaceClaim uses the documented
+[headless RunScript interface](https://ansyshelp.ansys.com/public/Views/Secured/corp/v251/en/spaceclaim/Discovery/user_manual/spaceclaim_command_line_options.html).
+
+The updated feature branch is intended for Step 3 integration of the native
+results and SpaceClaim replacement into the shared register and validators.
+**Sign out of GitHub on this shared college PC when finished.**
