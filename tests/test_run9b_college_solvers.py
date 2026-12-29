@@ -13,11 +13,11 @@ from typing import Any
 import pytest
 
 from mechanical.ansys.thermal_cfd.run9b_fluent_native import net_value
-from mechanical.ansys.thermal_cfd.run9b_git_audit import audit_entry
+from mechanical.ansys.thermal_cfd.run9b_git_audit import audit_entry, traceability_errors
 from mechanical.ansys.thermal_cfd.run9b_thermal_revision import mesh
 from mechanical.ansys.thermal_cfd.summarize_run9b_revision import accepted, skin_limit_pass
 from mechanical.cad.fusion360.run9b_spaceclaim import reference_volume_centroid, revised_design
-from validation.virtual_lab.test_release_acceptance import (
+from validation.virtual_lab.solver_acceptance import (
     BASE,
     REPORTS,
     finite,
@@ -187,7 +187,8 @@ def test_nonlinear_assembly_passes_both_load_paths_without_relaxing_loads() -> N
         assert row["yield_pa"] == old[(row["step"], row["mat"])]["yield_pa"]
         assert row["ultimate_pa"] == old[(row["step"], row["mat"])]["ultimate_pa"]
     deck = BASE / "mechanical/ansys/structural_fea/pod_mount_120kmh_full_assembly.mac"
-    assert data["input_sha256"] == hashlib.sha256(deck.read_bytes()).hexdigest()
+    assert data["input_sha256_lf"] == hashlib.sha256(deck.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    assert len(data["input_sha256"]) == 64
 
 
 def test_fluent_appended_reports_select_latest_without_discarding_history(tmp_path: Path) -> None:
@@ -356,3 +357,26 @@ def test_box_csg_subtracts_intersecting_cutouts_once() -> None:
                                             "cuts": [[0, 0, 0, 6, 10, 10], [4, 0, 0, 4, 10, 10]]})
     assert volume == 200
     assert cog == [9, 5, 5]
+
+
+def test_integration_audit_allows_only_run9_traceability_annotations() -> None:
+    before = [{"req_id": "C-03", "requirement": "Skin <=41 C", "status": "PHYSICAL_GATE_OPEN"}]
+    after = [{**before[0], "status": "PHYSICAL_GATE_OPEN / Run 9 · PHYSICAL_GATE_OPEN"}]
+    assert traceability_errors({"run8": "locked", "run9_virtual": "old"},
+                               {"run8": "locked", "run9_virtual": "updated"}, before, after) == []
+
+
+@pytest.mark.parametrize("mutation", ["source_lock", "requirement", "row_loss", "base_status"])
+def test_integration_audit_rejects_changes_to_source_locks_and_requirements(mutation: str) -> None:
+    before = [{"req_id": "C-03", "requirement": "Skin <=41 C", "status": "PHYSICAL_GATE_OPEN"}]
+    after = copy.deepcopy(before)
+    register: dict[str, object] = {"run8": "locked"}
+    if mutation == "source_lock":
+        register["run8"] = "changed"
+    elif mutation == "row_loss":
+        after = []
+    elif mutation == "base_status":
+        after[0]["status"] = "PASS"
+    else:
+        after[0]["requirement"] = "Skin <=43 C"
+    assert traceability_errors({"run8": "locked"}, register, before, after)

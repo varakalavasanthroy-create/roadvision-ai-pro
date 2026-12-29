@@ -50,8 +50,15 @@ def test_signed_virtual_snapshot() -> None:
         "R9-CARLA",
         "R9-OPENSCAD",
         "R9-MAPDL",
+        "R9-FLUENT",
+        "R9-SPACECLAIM",
     }
     assert entries["R9-MAPDL"]["requirements_status"] == "OPEN_MODEL_SCOPE"
+    assert entries["R9-FLUENT"]["requirements_status"] == "OPEN_MODEL_SCOPE"
+    assert entries["R9-SPACECLAIM"]["requirements_status"] == "PASS_MASS_BALANCE_ENVELOPE"
+    assert "R9-FUSION360" not in entries
+    assert set(register["release_decisions"]) == {"fluent", "mapdl", "hfss", "spaceclaim"}
+    assert all(d["status"] == "BLOCKED" and d["blockers"] for d in register["release_decisions"].values())
     with (ROOT / "docs/RTM_V2.csv").open(encoding="utf8") as handle:
         matrix = {r["req_id"]: r for r in csv.DictReader(handle)}
     for key, entry in entries.items():
@@ -77,7 +84,7 @@ def test_cannot_promote_college_blocker(key: str) -> None:
         ("zephyr", "exit_code", 1),
         ("hfss", "native_samples_count", 41),
         ("fluent", "T_skin_max_c", 40.7),
-        ("fusion360", "geometry_built", True),
+        ("spaceclaim", "exit_code", 1),
         ("wet", "max_mesh_difference_db", float("nan")),
         ("wet", "reduction_of_max_db", 22.779),
     ],

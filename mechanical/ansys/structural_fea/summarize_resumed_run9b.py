@@ -69,7 +69,21 @@ def main(coupon: Path, assembly: Path) -> None:
     ])
     if len(fit) != 3 or len(mount) != 6:
         raise ValueError("Incomplete native coupon table")
-    assembly_run = transcript_info(assembly / "assembly.out", ROOT / "pod_mount_120kmh_full_assembly.mac")
+    native_input = assembly / "input.mac"
+    source = ROOT / "pod_mount_120kmh_full_assembly.mac"
+    canonical = native_input.read_bytes().replace(b"\r\n", b"\n")
+    if source.read_bytes().replace(b"\r\n", b"\n") != canonical:
+        raise ValueError("Current assembly source differs from the retained executed input")
+    assembly_run = transcript_info(assembly / "assembly.out", native_input)
+    assembly_run["input_sha256_lf"] = hashlib.sha256(canonical).hexdigest()
+    assembly_run["input_hash_convention"] = "input_sha256 hashes executed bytes; input_sha256_lf is portable source comparison"
+    snapshot = ROOT / "inputs/run9b_revision2_executed.mac"
+    snapshot.parent.mkdir(exist_ok=True)
+    if snapshot.exists() and snapshot.read_bytes() != native_input.read_bytes():
+        raise ValueError("Refusing to overwrite the retained revision 2 executed input")
+    if not snapshot.exists():
+        shutil.copyfile(native_input, snapshot)
+    assembly_run["input_snapshot"] = snapshot.relative_to(REPO).as_posix()
     with (assembly / "assembly_fos.csv").open(newline="", encoding="ascii") as handle:
         rows = [{k: float(v) for k, v in row.items()} for row in csv.DictReader(handle)]
     if len(rows) != 10 or {(r["step"], r["mat"]) for r in rows} != {

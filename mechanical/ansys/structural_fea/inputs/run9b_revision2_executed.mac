@@ -1,0 +1,195 @@
+! Run 10 D5, SI, fresh job, PENDING_COLLEGE_DESKTOP_EXECUTION
+! Launch with /INPUT,pod_mount_120kmh_full_assembly,mac in a new directory.
+! PHYSICAL_GATE_OPEN. Ideal bonded (shared node) bearing/contact, no slip or gap.
+! Regular 4 mm pitch. ASA shell 112x64x40 mm, AZ91D key, TR90 pad,
+! two 304 SS square shank equivalents and independent taut steel strap.
+! Revision 2: strap section 4x16 mm and 24x32x4 mm embedded steel load spreader.
+! Screening values only. Replace with lot, temperature and process minima.
+! Source 1 AZ91D: NADCA die casting typical as-cast tensile properties.
+! Source 2 TR90: EMS Grilamid TR 90 dry yield reference. Ultimate proxy
+! set equal to discounted yield (Run 10 assumption, no ultimate credit).
+! Source 3 ASA: Run 10 assumed lower screening pair, no grade certificate.
+! Source 4 304 SS: ASTM A240 Type 304 annealed minima, proxy only,
+! obtain fastener proof and strap certificates before sizing.
+/CLEAR
+/PREP7
+*DIM,syld,ARRAY,4
+*DIM,sult,ARRAY,4
+syld(1)=160E6,40E6,25E6,205E6
+sult(1)=230E6,40E6,35E6,515E6
+ET,1,SOLID185
+MP,EX,1,45E9
+MP,PRXY,1,0.35
+MP,EX,2,1.6E9
+MP,PRXY,2,0.38
+MP,EX,3,2.5E9
+MP,PRXY,3,0.35
+MP,EX,4,193E9
+MP,PRXY,4,0.29
+! Bolt-only thermal contraction via separate MAT 5.
+MP,EX,5,193E9
+MP,PRXY,5,0.29
+MP,ALPX,5,17E-6
+pitch=0.004
+preload=150
+! Fully restrained target N per bolt. Check actual force after compliance.
+cool=-preload/(pitch**2*193E9*17E-6)
+TREF,0
+*DO,kk,0,14
+*DO,jj,0,16
+*DO,ii,0,28
+nid=1+ii+29*jj+493*kk
+N,nid,ii*pitch,jj*pitch,kk*pitch
+*ENDDO
+*ENDDO
+*ENDDO
+*DO,kk,0,13
+*DO,jj,0,15
+*DO,ii,0,27
+matid=0
+*IF,kk,GE,4,THEN
+matid=3
+*IF,kk,GT,4,AND,kk,LT,13,THEN
+*IF,ii,GT,0,AND,ii,LT,27,THEN
+*IF,jj,GT,0,AND,jj,LT,15,THEN
+matid=0
+*ENDIF
+*ENDIF
+*ENDIF
+*ELSE
+! Offset key shoulder under compliant pad
+*IF,ii,GE,10,AND,ii,LT,18,THEN
+*IF,jj,GE,5,AND,jj,LT,11,THEN
+matid=1
+*IF,kk,EQ,3,THEN
+matid=2
+*ENDIF
+*ENDIF
+*ENDIF
+*IF,ii,EQ,9,AND,jj,EQ,6,THEN
+matid=1
+*ENDIF
+*IF,ii,EQ,1,AND,jj,GE,6,THEN
+*IF,jj,LT,10,THEN
+matid=4
+*ENDIF
+*ENDIF
+*ENDIF
+! Distribute secondary-only uplift through a steel insert in the shell floor.
+*IF,kk,EQ,4,THEN
+*IF,ii,GE,1,AND,ii,LT,7,THEN
+*IF,jj,GE,4,AND,jj,LT,12,THEN
+matid=4
+*ENDIF
+*ENDIF
+*ENDIF
+*IF,kk,LE,4,AND,jj,EQ,8,THEN
+*IF,ii,EQ,11,OR,ii,EQ,16,THEN
+matid=5
+*ENDIF
+*ENDIF
+*IF,matid,GT,0,THEN
+MAT,matid
+nid=1+ii+29*jj+493*kk
+E,nid,nid+1,nid+30,nid+29,nid+493,nid+494,nid+523,nid+522
+*ENDIF
+*ENDDO
+*ENDDO
+*ENDDO
+NSLE,S
+NSEL,INVE
+NDELE,ALL
+ALLSEL,ALL
+! Aero and illustrative road PSD from pod_mount_120kmh_apdl.mac.
+vel=120/3.6
+dynp=0.5*1.225*vel**2
+drag=dynp*0.115*0.042*1.2
+lift=dynp*0.115*0.068*0.6
+*DIM,freqs,ARRAY,5
+*DIM,psdval,ARRAY,5
+freqs(1)=5,20,80,200,500
+psdval(1)=0.002,0.015,0.015,0.003,0.0005
+gvar=0
+*DO,jj,2,5
+gvar=gvar+0.5*(freqs(jj)-freqs(jj-1))*(psdval(jj)+psdval(jj-1))
+*ENDDO
+! Equivalent static uplift, 3 sigma x transmissibility 2. No fatigue credit.
+vib=3*SQRT(gvar)*0.340*9.80665*2
+FINISH
+/SOLU
+ANTYPE,STATIC
+! Native 26.1 CNVG is meaningful for nonlinear equilibrium iterations.
+NLGEOM,ON
+AUTOTS,ON
+NSUBST,5,50,1
+OUTRES,ALL,ALL
+NSEL,S,LOC,Z,14*pitch
+*GET,nn,NODE,0,COUNT
+F,ALL,FX,drag/nn
+F,ALL,FZ,(lift+vib)/nn
+ALLSEL,ALL
+! Step 1 primary only, strap free. Step 2 released base, tether only.
+*DO,loadid,1,2
+DDELE,ALL,ALL
+NSEL,S,LOC,Z,0
+*IF,loadid,EQ,1,THEN
+NSEL,R,LOC,X,9*pitch,18*pitch
+*ELSE
+NSEL,R,LOC,X,pitch,2*pitch
+*ENDIF
+D,ALL,ALL,0
+ALLSEL,ALL
+ESEL,S,MAT,,5
+bt=cool*(2-loadid)
+BFE,ALL,TEMP,1,bt,bt,bt,bt
+BFE,ALL,TEMP,5,bt,bt,bt,bt
+ALLSEL,ALL
+TIME,loadid
+SOLVE
+*GET,converged,ACTIVE,0,SOLU,CNVG
+*IF,converged,NE,1,THEN
+/COM,STOP - unconverged assembly load step. Discard all results.
+FINISH
+/EXIT,NOSAVE
+*RETURN
+*ENDIF
+*ENDDO
+FINISH
+/POST1
+/GRAPHICS,FULL
+/SHOW,PNG
+/VIEW,1,1,1,1
+*CFOPEN,assembly_fos,csv
+*VWRITE
+('step,mat,peak_vm_pa,yield_pa,ultimate_pa,fos')
+*DO,loadid,1,2
+SET,loadid,LAST
+ALLSEL,ALL
+/TITLE,D5 assembly load step %loadid% - von Mises (Pa)
+PLESOL,S,EQV
+*DO,matid,1,5
+ESEL,S,MAT,,matid
+ETABLE,ERAS
+ETABLE,vm,S,EQV,MAX
+ESORT,ETAB,vm,0
+*GET,peak,SORT,0,MAX
+EUSORT
+idx=matid
+*IF,matid,EQ,5,THEN
+idx=4
+*ENDIF
+ys=syld(idx)
+uts=sult(idx)
+! Zero-stress sentinel -1 must never count as a pass.
+fos=-1
+*IF,peak,GT,0,THEN
+fos=ys/peak
+*ENDIF
+*VWRITE,loadid,matid,peak,ys,uts,fos
+(F2.0,',',F2.0,4(',',E19.11))
+ALLSEL,ALL
+*ENDDO
+*ENDDO
+*CFCLOS
+/SHOW,CLOSE
+FINISH

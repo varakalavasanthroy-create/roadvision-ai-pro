@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "design_revision": 2,
-  "overall_status": "TARGETED_MODELS_PASS_RELEASE_AND_INTEGRATION_OPEN",
+  "overall_status": "VERIFICATION_PASS_PRODUCT_RELEASE_BLOCKED",
   "branch": "feat/run9b-college-ansys-fusion",
   "checks": {
     "pytest": {
@@ -11,24 +11,16 @@
         "pytest",
         "-q",
         "--tb=short",
-        "--junitxml=D:\\roadvision-ai-pro\\mechanical\\ansys\\thermal_cfd\\outputs\\verification_revision2_02\\pytest.xml"
+        "--junitxml=D:\\roadvision-ai-pro\\mechanical\\ansys\\thermal_cfd\\outputs\\verification_spaceclaim_integration_02\\pytest.xml"
       ],
-      "exit_code": 1,
-      "status": "FAIL",
-      "log_local_only": "mechanical/ansys/thermal_cfd/outputs/verification_revision2_02/pytest.log",
-      "passed": 670,
-      "failed": 7,
+      "exit_code": 0,
+      "status": "PASS",
+      "log_local_only": "mechanical/ansys/thermal_cfd/outputs/verification_spaceclaim_integration_02/pytest.log",
+      "passed": 720,
+      "failed": 0,
       "skipped": 0,
-      "failures": [
-        "tests.test_cross_solver_correlation::test_signed_virtual_snapshot",
-        "tests.test_cross_solver_correlation::test_cannot_promote_college_blocker[hfss]",
-        "tests.test_cross_solver_correlation::test_cannot_promote_college_blocker[fusion360]",
-        "validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[fluent]",
-        "validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[mapdl]",
-        "validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[hfss]",
-        "validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[fusion360]"
-      ],
-      "run9b_contracts_passed": 46
+      "failures": [],
+      "run9b_contracts_passed": 51
     },
     "ruff": {
       "command": [
@@ -40,7 +32,7 @@
       ],
       "exit_code": 0,
       "status": "PASS",
-      "log_local_only": "mechanical/ansys/thermal_cfd/outputs/verification_revision2_02/ruff.log",
+      "log_local_only": "mechanical/ansys/thermal_cfd/outputs/verification_spaceclaim_integration_02/ruff.log",
       "output": "All checks passed!"
     },
     "mypy": {
@@ -52,8 +44,32 @@
       ],
       "exit_code": 0,
       "status": "PASS",
-      "log_local_only": "mechanical/ansys/thermal_cfd/outputs/verification_revision2_02/mypy.log",
-      "output": "Success: no issues found in 154 source files"
+      "log_local_only": "mechanical/ansys/thermal_cfd/outputs/verification_spaceclaim_integration_02/mypy.log",
+      "output": "Success: no issues found in 155 source files"
+    },
+    "evidence_contracts": {
+      "command": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\roadvision-run9b-venv\\Scripts\\python.exe",
+        "-m",
+        "validation.virtual_lab.solver_acceptance",
+        "--check-evidence"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log_local_only": "mechanical/ansys/thermal_cfd/outputs/verification_spaceclaim_integration_02/evidence_contracts.log",
+      "output": "\",\n      \"physical_gates\": {\n        \"hardware\": \"PHYSICAL_GATE_OPEN\",\n        \"EMC\": \"PHYSICAL_GATE_OPEN\",\n        \"optical_lab\": \"PHYSICAL_GATE_OPEN\",\n        \"BIS_WPC\": \"PHYSICAL_GATE_OPEN\"\n      },\n      \"blockers\": [\n        \"Architecture C acceptance: OPEN_MODEL_SCOPE\",\n        \"hardware: PHYSICAL_GATE_OPEN\",\n        \"EMC: PHYSICAL_GATE_OPEN\",\n        \"optical_lab: PHYSICAL_GATE_OPEN\",\n        \"BIS_WPC: PHYSICAL_GATE_OPEN\",\n        \"Surrogate brow/source/temple sections are not the complete manufactured CAD assembly.\",\n        \"Only the sampled airflow/domain/mesh conditions are verified; no minimum cabin airflow is certified.\",\n        \"Two-level mesh/domain sensitivity is not a formal asymptotic discretization-error bound.\",\n        \"Radiation, buoyancy, solar load, transient behavior, anatomical contact and component ratings remain unqualified.\",\n        \"Nose thermal-break handling strength and skin contact under fit variation need physical qualification.\"\n      ]\n    },\n    \"mapdl\": {\n      \"status\": \"BLOCKED\",\n      \"native_status\": \"NATIVE_SOLVER_PASS\",\n      \"software_version\": \"2026 R1            Build: 26.1       Update: UP20260202\",\n      \"requirements_status\": \"OPEN_MODEL_SCOPE\",\n      \"physical_gates\": {\n        \"hardware\": \"PHYSICAL_GATE_OPEN\",\n        \"EMC\": \"PHYSICAL_GATE_OPEN\",\n        \"optical_lab\": \"PHYSICAL_GATE_OPEN\",\n        \"BIS_WPC\": \"PHYSICAL_GATE_OPEN\",\n        \"fit\": \"PHYSICAL_GATE_OPEN\",\n        \"120kmh_retention\": \"PHYSICAL_GATE_OPEN\"\n      },\n      \"blockers\": [\n        \"Architecture C acceptance: OPEN_MODEL_SCOPE\",\n        \"hardware: PHYSICAL_GATE_OPEN\",\n        \"EMC: PHYSICAL_GATE_OPEN\",\n        \"optical_lab: PHYSICAL_GATE_OPEN\",\n        \"BIS_WPC: PHYSICAL_GATE_OPEN\",\n        \"fit: PHYSICAL_GATE_OPEN\",\n        \"120kmh_retention: PHYSICAL_GATE_OPEN\",\n        \"Full glasses assembly, AZ91D brow stress and complete-assembly modal response remain absent.\",\n        \"Fit result is a linear 120 mm TR90 cantilever reaching 13 mm imposed displacement.\",\n        \"Assembly uses geometric nonlinearity with elastic materials and ideal shared-node bonding.\",\n        \"Joint slip, opening, fastener proof, tether slack and material plasticity are not modeled.\",\n        \"Yield/ultimate screening values in the source deck are provisional, not certified lot minima.\",\n        \"Revision 2 passes FoS >= 2 in this surrogate; complete retention qualification remains open.\",\n        \"Road PSD, transmissibility and impact stop assumptions remain unqualified.\",\n        \"No solver result establishes zero plastic strain or permanent set in hardware.\"\n      ]\n    },\n    \"hfss\": {\n      \"status\": \"BLOCKED\",\n      \"native_status\": \"BLOCKED_SOLVER_UNAVAILABLE\",\n      \"software_version\": null,\n      \"requirements_status\": \"OPEN\",\n      \"physical_gates\": {\n        \"hardware\": \"PHYSICAL_GATE_OPEN\",\n        \"EMC\": \"PHYSICAL_GATE_OPEN\",\n        \"optical_lab\": \"PHYSICAL_GATE_OPEN\",\n        \"BIS_WPC\": \"PHYSICAL_GATE_OPEN\"\n      },\n      \"blockers\": [\n        \"Native execution: BLOCKED_SOLVER_UNAVAILABLE\",\n        \"hardware: PHYSICAL_GATE_OPEN\",\n        \"EMC: PHYSICAL_GATE_OPEN\",\n        \"optical_lab: PHYSICAL_GATE_OPEN\",\n        \"BIS_WPC: PHYSICAL_GATE_OPEN\",\n        \"ANSYS AEDT/HFSS executable not found in the inventoried roots.\",\n        \"hfss_radome_params.yaml describes a TEM slab fixture, not an AWR2944 patch/feed.\",\n        \"Patch geometry, excitation and reviewed material dispersion are missing.\",\n        \"Air-gap phase in a plane-wave slab is not patch-to-radome matching optimization.\",\n        \"No native dry/wet solutions exist; no optimum or CAD synchronization is authorized by data.\",\n        \"Average baseline alone cannot establish peak EIRP or installed antenna directivity.\"\n      ]\n    },\n    \"spaceclaim\": {\n      \"status\": \"BLOCKED\",\n      \"native_status\": \"NATIVE_SOLVER_PASS\",\n      \"software_version\": \"ANSYS SpaceClaim 2026.1.0.0 / file 2026.1.53248.53377 / API V261\",\n      \"requirements_status\": \"PASS_MASS_BALANCE_ENVELOPE\",\n      \"physical_gates\": {\n        \"hardware\": \"PHYSICAL_GATE_OPEN\",\n        \"EMC\": \"PHYSICAL_GATE_OPEN\",\n        \"optical_lab\": \"PHYSICAL_GATE_OPEN\",\n        \"BIS_WPC\": \"PHYSICAL_GATE_OPEN\"\n      },\n      \"blockers\": [\n        \"Architecture C acceptance: PASS_MASS_BALANCE_ENVELOPE\",\n        \"hardware: PHYSICAL_GATE_OPEN\",\n        \"EMC: PHYSICAL_GATE_OPEN\",\n        \"optical_lab: PHYSICAL_GATE_OPEN\",\n        \"BIS_WPC: PHYSICAL_GATE_OPEN\",\n        \"Geometry-derived mass uses assigned densities and budget payloads, not measured installed mass.\",\n        \"Longitudinal CoG only: payload x/z coordinates are unspecified in the shared budget.\",\n        \"CFD and FEA use simplified analysis geometries; product CAD is not a certified solver mesh.\",\n        \"Payload clearances, thermal-break handling strength, sealing and gasket compression need qualification.\",\n        \"Ideal bonded MAPDL insert and tether are not a joint, fatigue, slack or pull-out qualification.\"\n      ]\n    }\n  }\n}"
+    },
+    "traceability_snapshot": {
+      "command": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\roadvision-run9b-venv\\Scripts\\python.exe",
+        "-m",
+        "validation.virtual_lab.cross_solver_correlation",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log_local_only": "mechanical/ansys/thermal_cfd/outputs/verification_spaceclaim_integration_02/traceability_snapshot.log",
+      "output": "RUN_9_COMBINED_VIRTUAL_SIGN_OFF.md\nevidence_register_v2.json\nRTM_V2.csv"
     },
     "license_firewall": {
       "command": [
@@ -63,7 +79,7 @@
       ],
       "exit_code": 0,
       "status": "PASS",
-      "log_local_only": "mechanical/ansys/thermal_cfd/outputs/verification_revision2_02/license_firewall.log",
+      "log_local_only": "mechanical/ansys/thermal_cfd/outputs/verification_spaceclaim_integration_02/license_firewall.log",
       "output": "Commercial License Firewall: PASS (0 findings)"
     },
     "diff_check": {
@@ -74,7 +90,7 @@
       ],
       "exit_code": 0,
       "status": "PASS",
-      "log_local_only": "mechanical/ansys/thermal_cfd/outputs/verification_revision2_02/diff_check.log",
+      "log_local_only": "mechanical/ansys/thermal_cfd/outputs/verification_spaceclaim_integration_02/diff_check.log",
       "output": ""
     },
     "ownership_and_staged_artifacts": {
@@ -85,183 +101,32 @@
       ],
       "exit_code": 0,
       "status": "PASS",
-      "log_local_only": "mechanical/ansys/thermal_cfd/outputs/verification_revision2_02/ownership_and_staged_artifacts.log",
+      "log_local_only": "mechanical/ansys/thermal_cfd/outputs/verification_spaceclaim_integration_02/ownership_and_staged_artifacts.log",
       "audit": {
         "status": "PASS",
-        "staged_count": 41,
-        "max_staged_bytes": 1182427,
+        "staged_count": 18,
+        "max_staged_bytes": 32286,
         "indexed_evidence_hashes_verified": 18,
-        "errors": [],
-        "entries": [
-          {
-            "path": "docs/RUN_9B_COLLEGE_ANSYS_FUSION.md",
-            "bytes": 15778
-          },
-          {
-            "path": "mechanical/ansys/college_desktop_solver_inventory.json",
-            "bytes": 3428
-          },
-          {
-            "path": "mechanical/ansys/structural_fea/.gitattributes",
-            "bytes": 193
-          },
-          {
-            "path": "mechanical/ansys/structural_fea/.gitignore",
-            "bytes": 339
-          },
-          {
-            "path": "mechanical/ansys/structural_fea/outputs/mapdl_assembly_fos.csv",
-            "bytes": 624
-          },
-          {
-            "path": "mechanical/ansys/structural_fea/outputs/mapdl_fea_summary.json",
-            "bytes": 10226
-          },
-          {
-            "path": "mechanical/ansys/structural_fea/outputs/mapdl_fit_metrics.csv",
-            "bytes": 285
-          },
-          {
-            "path": "mechanical/ansys/structural_fea/outputs/mapdl_mount_metrics.csv",
-            "bytes": 468
-          },
-          {
-            "path": "mechanical/ansys/structural_fea/outputs/mapdl_revision1_failed.json",
-            "bytes": 10386
-          },
-          {
-            "path": "mechanical/ansys/structural_fea/outputs/pod_mount_120kmh_assembly_stress.png",
-            "bytes": 21880
-          },
-          {
-            "path": "mechanical/ansys/structural_fea/outputs/pod_mount_120kmh_fos.png",
-            "bytes": 71285
-          },
-          {
-            "path": "mechanical/ansys/structural_fea/pod_mount_120kmh_full_assembly.mac",
-            "bytes": 4284
-          },
-          {
-            "path": "mechanical/ansys/structural_fea/summarize_resumed_run9b.py",
-            "bytes": 9255
-          },
-          {
-            "path": "mechanical/ansys/thermal_cfd/.gitattributes",
-            "bytes": 214
-          },
-          {
-            "path": "mechanical/ansys/thermal_cfd/.gitignore",
-            "bytes": 276
-          },
-          {
-            "path": "mechanical/ansys/thermal_cfd/outputs/fluent_residuals.csv",
-            "bytes": 1182427
-          },
-          {
-            "path": "mechanical/ansys/thermal_cfd/outputs/fluent_revision1_failed.json",
-            "bytes": 10374
-          },
-          {
-            "path": "mechanical/ansys/thermal_cfd/outputs/fluent_skin_faces.json",
-            "bytes": 100183
-          },
-          {
-            "path": "mechanical/ansys/thermal_cfd/outputs/fluent_skin_temp_contour.png",
-            "bytes": 84782
-          },
-          {
-            "path": "mechanical/ansys/thermal_cfd/outputs/fluent_thermal_summary.json",
-            "bytes": 86650
-          },
-          {
-            "path": "mechanical/ansys/thermal_cfd/outputs/run9b_verification.json",
-            "bytes": 4346
-          },
-          {
-            "path": "mechanical/ansys/thermal_cfd/run9b_fluent_native.py",
-            "bytes": 18871
-          },
-          {
-            "path": "mechanical/ansys/thermal_cfd/run9b_git_audit.py",
-            "bytes": 4237
-          },
-          {
-            "path": "mechanical/ansys/thermal_cfd/run9b_inventory.py",
-            "bytes": 6807
-          },
-          {
-            "path": "mechanical/ansys/thermal_cfd/run9b_thermal_revision.py",
-            "bytes": 11807
-          },
-          {
-            "path": "mechanical/ansys/thermal_cfd/run9b_verify.py",
-            "bytes": 4007
-          },
-          {
-            "path": "mechanical/ansys/thermal_cfd/summarize_run9b_revision.py",
-            "bytes": 14231
-          },
-          {
-            "path": "mechanical/ansys/thermal_cfd/thermal_boundary_conditions.yaml",
-            "bytes": 1389
-          },
-          {
-            "path": "mechanical/cad/fusion360/.gitattributes",
-            "bytes": 216
-          },
-          {
-            "path": "mechanical/cad/fusion360/.gitignore",
-            "bytes": 330
-          },
-          {
-            "path": "mechanical/cad/fusion360/outputs/spaceclaim_glasses.step",
-            "bytes": 155122
-          },
-          {
-            "path": "mechanical/cad/fusion360/outputs/spaceclaim_glasses_front.png",
-            "bytes": 23214
-          },
-          {
-            "path": "mechanical/cad/fusion360/outputs/spaceclaim_glasses_right.png",
-            "bytes": 7083
-          },
-          {
-            "path": "mechanical/cad/fusion360/outputs/spaceclaim_glasses_top.png",
-            "bytes": 10946
-          },
-          {
-            "path": "mechanical/cad/fusion360/outputs/spaceclaim_mass_cog_report.json",
-            "bytes": 21853
-          },
-          {
-            "path": "mechanical/cad/fusion360/outputs/spaceclaim_pod.step",
-            "bytes": 127031
-          },
-          {
-            "path": "mechanical/cad/fusion360/outputs/spaceclaim_pod_front.png",
-            "bytes": 25787
-          },
-          {
-            "path": "mechanical/cad/fusion360/outputs/spaceclaim_pod_right.png",
-            "bytes": 7995
-          },
-          {
-            "path": "mechanical/cad/fusion360/outputs/spaceclaim_pod_top.png",
-            "bytes": 9260
-          },
-          {
-            "path": "mechanical/cad/fusion360/run9b_spaceclaim.py",
-            "bytes": 13582
-          },
-          {
-            "path": "tests/test_run9b_college_solvers.py",
-            "bytes": 17918
-          }
-        ]
+        "indexed_executed_inputs_verified": 1,
+        "traceability_source_locks_preserved": true,
+        "errors": []
       }
     }
   },
   "native_C_fixture": "D:\\roadvision-ai-pro\\mechanical\\ansys\\structural_fea\\outputs\\host_build\\test_glasses_safety.exe",
+  "product_release": {
+    "status": "BLOCKED",
+    "command": [
+      "C:\\Users\\Admin\\AppData\\Local\\Temp\\roadvision-run9b-venv\\Scripts\\python.exe",
+      "-m",
+      "validation.virtual_lab.solver_acceptance",
+      "--output",
+      "D:\\roadvision-ai-pro\\mechanical\\ansys\\thermal_cfd\\outputs\\run9b_release_status.json"
+    ],
+    "exit_code": 1,
+    "exit_code_matches_verdict": true,
+    "report": "mechanical/ansys/thermal_cfd/outputs/run9b_release_status.json"
+  },
   "mypy_scope": "Project source; ignored generated IronPython/SDK work directories excluded",
   "physical_gates": {
     "hardware": "PHYSICAL_GATE_OPEN",

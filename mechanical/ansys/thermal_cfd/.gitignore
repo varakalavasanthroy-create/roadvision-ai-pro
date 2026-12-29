@@ -7,4 +7,5 @@ outputs/*
 !outputs/fluent_revision1_failed.json
 !outputs/run9b_manifest_verification.json
 !outputs/run9b_verification.json
+!outputs/run9b_release_status.json
 *.msh

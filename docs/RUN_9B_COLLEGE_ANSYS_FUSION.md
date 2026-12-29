@@ -1,6 +1,6 @@
 # Run 9B college desktop exit report — revision 2
 
-2026-12-29 · `feat/run9b-college-ansys-fusion` · **TARGETED_MODELS_PASS_RELEASE_AND_INTEGRATION_OPEN**
+Native design evidence 2026-12-29 · `feat/run9b-college-ansys-fusion` · **VERIFICATION_PASS_PRODUCT_RELEASE_BLOCKED**
 
 The revised native thermal and retention models meet their requested numerical
 targets. **ANSYS SpaceClaim replaces Fusion 360 by user instruction.** The
@@ -195,24 +195,54 @@ Native script, version probe, transcript and unprocessed geometry properties
 remain under `mechanical/cad/fusion360/outputs/spaceclaim_revision2_03/`.
 The recorded executed driver predates the report-only encoding correction.
 
-## Verification and scope audit
+## Validator integration and verification
 
-- Run 9B evidence checks: **46 passed, 0 failed**.
-- Full `pytest`: **670 passed, 7 failed, 0 skipped**.
+The follow-up user instruction authorizes the solver validator integration and
+its regression tests, plus regeneration of the Run 9 comparison/register/matrix
+annotations. Architecture C and D1–D6 source text, requirement contents and Run 8
+source locks remain unchanged. The audit checks that only Run 9 annotations in
+the matrix and the register's `run9_virtual` node can change.
+
+Active validation now uses **SpaceClaim**. Three stale cross-solver failures
+were corrected by validating the current native Fluent and assembly results,
+updating the evidence links and regenerating their snapshots.
+
+The four former release-only pytest assertions now test evidence consistency
+and the correct blocked release decisions. The **separate strict release CLI**
+retains the architecture limits, qualification prerequisites and physical gates.
+It exits **1** for valid but unqualified evidence and **2** for invalid evidence.
+`--check-evidence` can exit 0 while its JSON still says `product_release: BLOCKED`.
+Green pytest verifies the validators; it does not approve the product.
+
+Regression coverage rejects false scope/physical promotions, failed FoS,
+unconverged or inconsistent thermal metrics, altered CAD masses/bounds, missing
+native RF results, changed artifacts and RF samples outside 77–81 GHz. No
+tests are skipped or marked xfail. Synthetic RF fixtures exist only in unit
+tests and are never exported as native evidence.
+
+The exact executed MAPDL macro is retained as a compact source snapshot. Its
+original-byte hash is unchanged. A separate LF-normalized hash permits source
+comparison across Windows/Linux without changing solver provenance. Fluent's
+identical repeated monitor rows at iteration-block boundaries are preserved;
+conflicting rows for the same iteration are rejected.
+
+- Run 9B evidence/ownership checks: **51 passed, 0 failed**.
+- Full `pytest`: **720 passed, 0 failed, 0 skipped**.
 - `ruff check .`: **PASS, 0 errors**.
-- `mypy --exclude-gitignore`: **PASS, 154 project source files, 0 errors**.
+- `mypy --exclude-gitignore`: **PASS, 155 project source files, 0 errors**.
+- Evidence contracts and cross-solver snapshot `--check`: **PASS**.
 - `python scripts/check_license_firewall.py --strict`: **PASS, 0 findings**.
 - `git diff --check`: **PASS**.
-- Ownership and staged-artifact audit: **PASS**, **41 files**, largest
-  **1,182,427 bytes**, and **18 indexed evidence hashes verified**. No
+- Ownership and staged-artifact audit: **PASS**, **18 indexed native export
+  hashes** and **one exact executed input snapshot** verified. No
   solver binary, mesh, unowned path, openEMS edit or file above 50 MB is staged.
+- Strict product release evaluation: **BLOCKED**, exit **1**, with all recorded
+  physical gates still **PHYSICAL_GATE_OPEN**.
 
-The seven failures are four release gates (Fluent/MAPDL model scope, missing
-HFSS and the superseded Fusion gate) plus three legacy cross-solver snapshot
-checks that still require Fluent's old blocked disposition. Their validators
-and integration register are outside Run 9B ownership and remain unchanged.
-SpaceClaim has its own passing evidence contract. No skipped tests, fabricated
-native values or relaxed release thresholds are used to obtain a green result.
+Fluent/MAPDL full-product scope, HFSS availability and SpaceClaim's unqualified
+gasket/clearance checks continue to block release. Their limitations appear in
+the [release decision report](../mechanical/ansys/thermal_cfd/outputs/run9b_release_status.json)
+and the updated [combined comparison](RUN_9_COMBINED_VIRTUAL_SIGN_OFF.md).
 
 Mypy excludes ignored native IronPython/SDK work copies; those are executed
 inside their applications. The unchanged C host fixture is supplied through
@@ -234,6 +264,8 @@ python mechanical/ansys/thermal_cfd/run9b_thermal_revision.py --work mechanical/
 python mechanical/ansys/thermal_cfd/summarize_run9b_revision.py mechanical/ansys/thermal_cfd/outputs/new_low_flow mechanical/ansys/thermal_cfd/outputs/new_fine mechanical/ansys/thermal_cfd/outputs/new_original_flow mechanical/ansys/thermal_cfd/outputs/new_domain
 python mechanical/cad/fusion360/run9b_spaceclaim.py --work mechanical/cad/fusion360/outputs/new_spaceclaim --exe "C:\Program Files\ANSYS Inc\v261\scdm\SpaceClaim.exe"
 python mechanical/ansys/thermal_cfd/run9b_verify.py --work mechanical/ansys/thermal_cfd/outputs/new_verification
+python -m validation.virtual_lab.solver_acceptance --check-evidence
+python -m validation.virtual_lab.solver_acceptance
 ```
 
 Run the revised MAPDL macro in a fresh ignored working directory with
@@ -243,6 +275,7 @@ to the preserved native coupon and new assembly directories.
 SpaceClaim uses the documented
 [headless RunScript interface](https://ansyshelp.ansys.com/public/Views/Secured/corp/v251/en/spaceclaim/Discovery/user_manual/spaceclaim_command_line_options.html).
 
-The updated feature branch is intended for Step 3 integration of the native
-results and SpaceClaim replacement into the shared register and validators.
+The shared register and validators now include the native results and SpaceClaim
+replacement. The final release command intentionally remains nonzero until the
+listed qualification evidence exists.
 **Sign out of GitHub on this shared college PC when finished.**

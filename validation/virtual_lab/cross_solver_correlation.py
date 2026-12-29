@@ -12,6 +12,7 @@ from typing import Any
 import yaml
 
 from mechanical.ansys.rf_hfss_openems.wet_radome import screen, summarize
+from validation.virtual_lab.solver_acceptance import REPORTS, release_decision, validate_evidence
 
 ROOT = Path(__file__).resolve().parents[2]
 DOC = "RUN_9_COMBINED_VIRTUAL_SIGN_OFF.md"
@@ -28,14 +29,12 @@ SOURCES = {
     "mapdl": "mechanical/ansys/structural_fea/outputs/mapdl_fea_summary.json",
     "fluent": "mechanical/ansys/thermal_cfd/outputs/fluent_thermal_summary.json",
     "hfss": "mechanical/ansys/rf_hfss_openems/outputs/hfss_radome_summary.json",
-    "fusion360": "mechanical/cad/fusion360/outputs/fusion360_mass_cog_report.json",
+    "spaceclaim": "mechanical/cad/fusion360/outputs/spaceclaim_mass_cog_report.json",
     "wet": "mechanical/ansys/rf_hfss_openems/outputs/openems_wet.json",
     "rerun": "simulation/virtual_loop/outputs/run9_final/carla_live_summary.json",
 }
 BLOCKED = {
-    "fluent": "BLOCKED_MISSING_INPUT",
     "hfss": "BLOCKED_SOLVER_UNAVAILABLE",
-    "fusion360": "BLOCKED_AUTHENTICATION",
 }
 LINKS = {
     "ngspice": "C-05 C-08 C-10 D2",
@@ -49,7 +48,7 @@ LINKS = {
     "mapdl": "C-01 C-04 D5",
     "fluent": "C-03 C-10",
     "hfss": "C-04 C-14 D1",
-    "fusion360": "C-01 C-04 D5",
+    "spaceclaim": "C-01 C-04 D5",
 }
 PHYSICAL = [
     "Hardware",
@@ -94,6 +93,7 @@ def bounds(c: dict[str, Any]) -> tuple[float, float]:
 
 
 def validate(data: Evidence) -> None:
+    require(set(data) == set(SOURCES), "Evidence source coverage")
     for key, item in data.items():
         if key == "matlab":
             require(
@@ -102,43 +102,11 @@ def validate(data: Evidence) -> None:
             )
         else:
             require(item["status"] == BLOCKED.get(key, PASS), f"{key} disposition")
-        if key in BLOCKED or key == "mapdl":
-            gates = item["physical_gates"]
-            require(
-                {"hardware", "EMC", "optical_lab", "BIS_WPC"} <= set(gates)
-                and set(gates.values()) == {OPEN},
-                "physical gates",
-            )
-        if key in BLOCKED:
-            require(
-                item["requirements_status"] == "OPEN"
-                and item["native_run_attempted"] is False
-                and bool(item["blockers"]),
-                key,
-            )
-    require(
-        data["hfss"]["native_samples_count"] == 0
-        and data["fluent"]["T_skin_max_c"] is None
-        and data["fusion360"]["geometry_built"] is False,
-        "unsubstantiated native results",
-    )
-    m = data["mapdl"]
-    require(
-        m["requirements_status"] == "OPEN_MODEL_SCOPE"
-        and m["mount"]["factor_of_safety_min"] is None
-        and m["glasses"]["zero_plastic_yielding_verified"] is None
-        and len(m["mount"]["cases"]) == 6,
-        "MAPDL scope",
-    )
-    for key, stem in [("glasses", "glasses_frame_fit_apdl"), ("mount", "pod_mount_120kmh_apdl")]:
-        source = ROOT / f"mechanical/ansys/structural_fea/{stem}.mac"
-        encoded = source.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
-        run = m["runs"][key]
-        require(
-            hashlib.sha256(encoded).hexdigest() == run["input_sha256"]
-            and run["exit_code"] == run["error_count"] == run["warning_count"] == 0,
-            "MAPDL input or execution",
-        )
+        if key in REPORTS:
+            try:
+                validate_evidence(key, item)
+            except (AssertionError, KeyError, TypeError, ValueError, OSError) as error:
+                raise ValueError(f"{key}: {error}") from error
     for key in ("carla", "rerun"):
         bounds(data[key])
     z = data["zephyr"]
@@ -212,8 +180,17 @@ def evidence(data: Evidence) -> dict[str, Any]:
                     "pod_mount_120kmh_stress.png",
                     "mapdl_fit_metrics.csv",
                     "mapdl_mount_metrics.csv",
+                    "mapdl_assembly_fos.csv",
+                    "pod_mount_120kmh_fos.png",
                 )
             ]
+        if key == "fluent":
+            artifacts += [str(Path(SOURCES[key]).parent / name).replace("\\", "/") for name in (
+                "fluent_residuals.csv", "fluent_skin_faces.json", "fluent_skin_temp_contour.png")]
+        if key == "spaceclaim":
+            artifacts += [str(Path(SOURCES[key]).parent / f"spaceclaim_{part}{suffix}").replace("\\", "/")
+                          for part in ("glasses", "pod") for suffix in (
+                              ".step", "_front.png", "_top.png", "_right.png")]
         if key == "carla":
             artifacts.append(SOURCES["rerun"])
         if key == "matlab":
@@ -229,10 +206,14 @@ def evidence(data: Evidence) -> dict[str, Any]:
                 physical=OPEN,
             )
         )
+    release = {name: release_decision(name, data[name]) for name in REPORTS}
     return dict(
         report="docs/" + DOC,
-        release="BLOCKED",
+        release="BLOCKED" if any(d["status"] != "PASS" for d in release.values()) else "PASS",
         release_tests="validation/virtual_lab/test_release_acceptance.py",
+        release_command="python -m validation.virtual_lab.solver_acceptance",
+        release_tests_scope="Regression checks validate evidence and blocked decisions; CLI gates release",
+        release_decisions=release,
         physical_gates=dict.fromkeys(PHYSICAL, OPEN),
         entries=items,
     )
@@ -253,6 +234,9 @@ def report(d: Evidence) -> str:
     lo2, hi2 = bounds(d["rerun"])
     m = d["mapdl"]
     g = m["glasses"]
+    cfd = d["fluent"]
+    cad = d["spaceclaim"]
+    cg, cp = cad["products"]["glasses"], cad["products"]["pod"]
     mount = m["mount"]
     peak = max(x["peak_vm_pa"] for x in mount["cases"]) / 1e6
     frame = d["openscad"]["glasses"]
@@ -284,7 +268,7 @@ def report(d: Evidence) -> str:
     )
     return f"""# Run 9 combined virtual digital-twin sign-off
 
-**Virtual comparison complete. Product release is blocked.** Laptop baseline `36d02eb` and college evidence `26eb8b1` support seven native laptop tools and the MAPDL coupon runs. The wet variant is another openEMS result. The four release checks below still fail. This report does not grant road-use clearance, regulatory approval or physical qualification.
+**Virtual comparison complete. Product release is blocked.** The recorded laptop evidence is now correlated with the ten converged college Fluent cases, revised nonlinear MAPDL retention screening and native SpaceClaim CAD. SpaceClaim replaces Fusion 360 in active validation; historical Fusion evidence is retained separately. Regression checks validate the evidence and its limits. The strict release command still exits blocked for the four scopes below. This report does not grant road-use clearance, regulatory approval or physical qualification.
 
 ## Cross-solver results
 
@@ -292,9 +276,9 @@ def report(d: Evidence) -> str:
 | --- | --- | --- | --- |
 | D2 blanking, <15 ms | Analytical {model:.3f} ms, C model {fw:.1f} ms | ngspice 47 current tail {n["t_blank_ms"]:.3f} ms, Zephyr 4.5.1 native_sim gate {z["gate_us"] / 1000:g} ms and modeled extinction {z["modeled_extinction_us"] / 1000:g} ms | Photodiode extinction and independent hardware fault injection remain open |
 | Radar window, 77–81 GHz | MATLAB R2025a pre-window average {matlab["radar"]["avg_dbm"]:.2f} dBm, project cap 50 dBm | openEMS {w["version"]}, original 1.10 mm ASA, {w["gap_mm"]:.2f} mm gap. Worst dry S11 {base["s11_db"]:.3f} dB, round-trip {base["two_way_db"]:.3f} dB, effective average {base["eirp_dbm"]:.3f} dBm | HFSS `{d["hfss"]["status"]}`. No antenna pattern or native S-parameters |
-| Skin contact at 38 °C | 4.8 K/W and {config["uncertainty_c"]:.2f} °C uncertainty give {thermal[0.5625]:.2f} °C at 0.5625 W. Margin to PAPER-008’s {floor:g} °C reference is {floor - thermal[0.5625]:.2f} °C | ngspice thermal transitions {", ".join(f"{t:.2f}" for t in n["trips_c"])} °C | Fluent {d["fluent"]["software_version"]} `{d["fluent"]["status"]}`. Analytical screen only, {thermal[0.5]:.1f} °C at 0.5 W, {thermal[0.5625]:.1f} °C at 0.5625 W, {thermal[0.65]:.2f} °C at 0.65 W exceeds limit |
-| Mass and balance | Glasses {frame["analytical"]["mass_g"]:.2f} g, {frame["analytical"]["rear_fraction"]:.2%} rear. Pod {pod["analytical"]["mass_g"]:.2f} g | OpenSCAD 2026.11-RC1 mesh plus payload {frame["mesh_plus_payload_g"]:.3f} g and {pod["mesh_plus_payload_g"]:.3f} g | Fusion 360 {d["fusion360"]["software_version"]} `{d["fusion360"]["status"]}`. Masses refer to the existing CAD, excluding any window redesign |
-| Frame and retention | 120 km/h equivalent, required assembly FoS ≥2.0 | Preserved both college input hashes after restoring CRLF | MAPDL 2026 R1 `NATIVE_SOLVER_PASS` for elastic coupons only, assembly acceptance `OPEN_MODEL_SCOPE` |
+| Skin contact at 38 °C | Analytical screen {thermal[0.5625]:.2f} °C at 0.5625 W, {thermal[0.65]:.2f} °C at 0.65 W; 0.30 °C uncertainty | ngspice thermal transitions {", ".join(f"{t:.2f}" for t in n["trips_c"])} °C | {cfd["software_version"]} `{cfd["status"]}`. Explicit-pad surrogate: worst upper **{cfd["T_skin_max_c"]:.5f} °C**, margin **{cfd["margin_below_43_c"]:.5f} °C**, ten cases at 0.05/0.5 m/s. Matched-power native upper {cfd["run8_correlation"]["native_upper_c"]:.5f} °C; complete product qualification remains `OPEN_MODEL_SCOPE` |
+| Mass and balance | Glasses {frame["analytical"]["mass_g"]:.2f} g, {frame["analytical"]["rear_fraction"]:.2%} rear. Pod {pod["analytical"]["mass_g"]:.2f} g | OpenSCAD 2026.11-RC1 mesh plus payload {frame["mesh_plus_payload_g"]:.3f} g and {pod["mesh_plus_payload_g"]:.3f} g | {cad["software_version"]} `{cad["status"]}`. Revised glasses **{cg["total_mass_g"]:.5f} g**, **{cg["rear_fraction"]:.4%} rear**; pod **{cp["total_mass_g"]:.4f} g**, 115 × 68 × 42 mm. `PASS_MASS_BALANCE_ENVELOPE`; gasket, clearances and handling qualification remain open |
+| Frame and retention | 120 km/h equivalent, required assembly FoS ≥2.0 | Exact executed macro retained with raw and LF-normalized source hashes | MAPDL {m["software_version"]} `NATIVE_SOLVER_PASS`: both independent paths, five materials each, governing FoS **{mount["factor_of_safety_min"]:.6f}**. Elastic ideal-bonded surrogate; full-glasses yield/modal and permanent-set acceptance remain `OPEN_MODEL_SCOPE` |
 | D6, perception and HUD | MATLAB synthetic yaw error {matlab["fusion"]["yaw_error_deg"]:.6f}°. The planning reference was 0.0241° | CARLA {d["carla"]["server"]} host first warnings {lo:.2f}–{hi:.2f} ms across three scenarios and 108 driving frames. Rerun {lo2:.2f}–{hi2:.2f} ms. Both show 4 Hz and zero foveal pixels | Zephyr received {z["bytes"]} bytes and reported {z["foveal_pixels"]} central pixels. Host timing and a rigid brow proxy cannot qualify human response or light output |
 | PCB and rails | Protected input ceiling 40 V | ngspice peak {n["V_clamp_peak_V"]:.3f} V. KiCad {d["kicad"]["version"]} found zero ERC/DRC violations or unconnected items on both templates | Component tolerances, physical boards and EMC remain open |
 
@@ -318,12 +302,12 @@ Both designs use the same uniform water, material conductivity fixed at 79 GHz a
 
 | Check | Result | Evidence needed |
 | --- | --- | --- |
-| Fluent | FAIL · BLOCKED_MISSING_INPUT | Prepared coupled glasses case, bound materials and zones, converged residuals and temperature field |
+| Fluent | BLOCKED · OPEN_MODEL_SCOPE | Complete manufactured geometry and unqualified thermal physics, airflow and grid independence |
 | HFSS | FAIL · BLOCKED_SOLVER_UNAVAILABLE | Installed solver, antenna and feed geometry, verified materials and native dry and wet sweep |
-| Fusion 360 | FAIL · BLOCKED_AUTHENTICATION | Authenticated desktop execution, assembly mass, balance, gasket and retention clearances |
+| SpaceClaim | BLOCKED · PASS_MASS_BALANCE_ENVELOPE | Gasket compression, sealing, payload and D5 clearances, handling strength and physical mass qualification |
 | MAPDL | FAIL · OPEN_MODEL_SCOPE | Complete frame, mating joint, fasteners, tether, contact and nonlinear material data for yield, permanent set and safety factor |
 
-The [TR90 beam](../mechanical/ansys/structural_fea/outputs/glasses_von_mises.png) reached {g["tr90_peak_von_mises_pa"] / 1e6:.3f} MPa with maximum clamp force {g["max_clamp_force_n_per_temple"]:.3f} N per temple. The [isolated lugs](../mechanical/ansys/structural_fea/outputs/pod_mount_120kmh_stress.png) reached {peak:.3f} MPa in the equivalent drop case. Six load/path combinations were solved. The drop screen warrants review before any retention conclusion.
+The [TR90 beam](../mechanical/ansys/structural_fea/outputs/glasses_von_mises.png) reached {g["tr90_peak_von_mises_pa"] / 1e6:.3f} MPa with maximum clamp force {g["max_clamp_force_n_per_temple"]:.3f} N per temple. The older [isolated lugs](../mechanical/ansys/structural_fea/outputs/pod_mount_120kmh_stress.png) reached {peak:.3f} MPa in the equivalent drop case. Those six coupon cases remain separate from the ten revised assembly results. The revised steel strap/load spreader passes its stated aero/vibration screening; drop, joint failure, slack, plasticity and permanent-set qualification remain open.
 
 **PHYSICAL_GATE_OPEN** applies to hardware, thermal, EMC, RF chamber, optics, human factors, G1–G5, BIS CRS and WPC ETA. IP-011 and Architecture C decisions D1–D6 remain in force.
 
@@ -337,13 +321,13 @@ The [Run 9A report](RUN_9A_LAPTOP_SOLVERS.md) records the MATLAB batch execution
 
 ## Reproduction
 
-Use the interpreter with openEMS bindings for the first command. The second command regenerates this document and both traceability files. The virtual suite verifies the comparison. The last command runs the mandatory release checks separately and currently returns four failures.
+The first command regenerates this comparison and its traceability annotations without rerunning or modifying openEMS. The ordinary suite checks evidence consistency and fail-closed release policy. The final command is the product release gate: it reports `BLOCKED` and exits **1** while qualification is open. Green pytest is not product approval.
 
 ~~~powershell
-python -m mechanical.ansys.rf_hfss_openems.wet_radome
 python -m validation.virtual_lab.cross_solver_correlation
-python -m pytest -m "not release_gate"
-python -m pytest -m release_gate -v
+python -m pytest
+python -m validation.virtual_lab.solver_acceptance --check-evidence
+python -m validation.virtual_lab.solver_acceptance
 ~~~
 """
 
@@ -377,7 +361,8 @@ def build(data: Evidence) -> dict[Path, str]:
             + f" [Comparison]({DOC})"
         )
         row["evidence_type"] += " / Run 9 · " + " | ".join(
-            f"{i['id']} {i['status']}" + (" (OPEN_MODEL_SCOPE)" if i["id"] == "R9-MAPDL" else "")
+            f"{i['id']} {i['status']}" + (
+                f" ({i['requirements_status']})" if i["requirements_status"] != "VIRTUAL_SCOPE_ONLY" else "")
             for i in selected
         )
         row["status"] += " / Run 9 · PHYSICAL_GATE_OPEN including BIS CRS and WPC ETA"

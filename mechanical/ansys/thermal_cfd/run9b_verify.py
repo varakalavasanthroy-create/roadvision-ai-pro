@@ -27,6 +27,8 @@ def main(work: Path) -> int:
         "pytest": [sys.executable, "-m", "pytest", "-q", "--tb=short", f"--junitxml={junit}"],
         "ruff": [sys.executable, "-m", "ruff", "check", "."],
         "mypy": [sys.executable, "-m", "mypy", "--exclude-gitignore"],
+        "evidence_contracts": [sys.executable, "-m", "validation.virtual_lab.solver_acceptance", "--check-evidence"],
+        "traceability_snapshot": [sys.executable, "-m", "validation.virtual_lab.cross_solver_correlation", "--check"],
         "license_firewall": [sys.executable, "scripts/check_license_firewall.py", "--strict"],
         "diff_check": ["git", "diff", "--check"],
         "ownership_and_staged_artifacts": [sys.executable, "-m", "mechanical.ansys.thermal_cfd.run9b_git_audit"],
@@ -54,22 +56,36 @@ def main(work: Path) -> int:
                                               and t not in failed for t in tests),
             })
         elif name == "ownership_and_staged_artifacts":
-            checks[name]["audit"] = json.loads(result.stdout)
+            checks[name]["audit"] = {k: v for k, v in json.loads(result.stdout).items() if k != "entries"}
         else:
             checks[name]["output"] = text.strip()[-5000:]
         print(f"{name}: {checks[name]['status']}", flush=True)
+    release_command = [sys.executable, "-m", "validation.virtual_lab.solver_acceptance",
+                       "--output", str(OUT / "run9b_release_status.json")]
+    release = subprocess.run(release_command, cwd=ROOT, env=env, capture_output=True, text=True,
+                             encoding="utf8", errors="replace", check=False)
+    (work / "release_gate.log").write_text(release.stdout + release.stderr, encoding="utf8")
+    release_data = json.loads(release.stdout)
+    release_status = release_data["product_release"]
+    valid_release_exit = (release_status in {"PASS", "BLOCKED"}
+                          and release.returncode == (1 if release_status == "BLOCKED" else 0)
+                          and release_data["evidence_validation"] == "PASS")
+    verification_pass = valid_release_exit and not any(check["exit_code"] for check in checks.values())
     report = {
         "schema_version": 1, "design_revision": 2,
-        "overall_status": "TARGETED_MODELS_PASS_RELEASE_AND_INTEGRATION_OPEN",
+        "overall_status": f"VERIFICATION_{'PASS' if verification_pass else 'FAIL'}_PRODUCT_RELEASE_{release_status}",
         "branch": subprocess.check_output(["git", "branch", "--show-current"], cwd=ROOT, text=True).strip(),
         "checks": checks, "native_C_fixture": str(host),
+        "product_release": {"status": release_status, "command": release_command,
+                            "exit_code": release.returncode, "exit_code_matches_verdict": valid_release_exit,
+                            "report": "mechanical/ansys/thermal_cfd/outputs/run9b_release_status.json"},
         "mypy_scope": "Project source; ignored generated IronPython/SDK work directories excluded",
         "physical_gates": {k: "PHYSICAL_GATE_OPEN" for k in ("hardware", "EMC", "optical_lab", "BIS_WPC")},
     }
     (OUT / "run9b_verification.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
     print(json.dumps({k: {f: v[f] for f in ("status", "exit_code", "passed", "failed") if f in v}
                       for k, v in checks.items()}, indent=2))
-    return int(any(check["exit_code"] for check in checks.values()))
+    return int(not verification_pass)
 
 
 if __name__ == "__main__":

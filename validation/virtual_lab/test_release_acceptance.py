@@ -1,129 +1,185 @@
-"""Release-only suite. Run with python -m pytest validation/virtual_lab/test_release_acceptance.py."""
+"""Regression tests for evidence and strict release policy, including expected blockers.
+
+Product release is evaluated by python -m validation.virtual_lab.solver_acceptance.
+That command must still exit 1 for the current unqualified product.
+"""
 
 from __future__ import annotations
 
-import csv
+import copy
 import json
-import math
-from pathlib import Path
+import subprocess
+import sys
 from typing import Any
 
 import pytest
 
-BASE = Path(__file__).resolve().parents[2]
-REPORTS = {
-    "fluent": "mechanical/ansys/thermal_cfd/outputs/fluent_thermal_summary.json",
-    "mapdl": "mechanical/ansys/structural_fea/outputs/mapdl_fea_summary.json",
-    "hfss": "mechanical/ansys/rf_hfss_openems/outputs/hfss_radome_summary.json",
-    "fusion360": "mechanical/cad/fusion360/outputs/fusion360_mass_cog_report.json",
-}
-
-
-def report(name: str) -> dict[str, Any]:
-    result: dict[str, Any] = json.loads((BASE / REPORTS[name]).read_text("utf8"))
-    return result
-
-
-def finite(value: Any) -> bool:
-    return isinstance(value, (float, int)) and not isinstance(value, bool) and math.isfinite(value)
-
-
-def require_number(data: dict[str, Any], key: str) -> float:
-    assert finite(data.get(key)), f"Missing or nonfinite native metric: {key}"
-    return float(data[key])
-
-
-def require_native(data: dict[str, Any]) -> None:
-    assert data["status"] == "NATIVE_SOLVER_PASS", f"Native execution: {data['status']}"
-    assert data["software_version"], "Exact native software version is required"
-    assert data["requirements_status"] == "PASS", (
-        f"Architecture C acceptance: {data['requirements_status']}"
-    )
-
-
-def validate_fluent(data: dict[str, Any]) -> None:
-    require_native(data)
-    assert data["converged"] is True
-    assert data["temperature_includes_uncertainty"] is True
-    assert data["ambient_c"] == 38.0
-    assert 38.0 <= require_number(data, "T_skin_max_c") <= 41.0
-    assert require_number(data, "T_brow_max_c") >= 38.0
-    assert require_number(data, "margin_below_43_c") >= 2.0
-    assert math.isclose(data["margin_below_43_c"], 43 - data["T_skin_max_c"], abs_tol=1e-6)
-    assert {0.5, 0.65} <= {r["power_w"] for r in data["cases"]}
-    for row in data["cases"]:
-        assert row["converged"] is True
-        assert require_number(row, "T_skin_max_c") <= 41.0
-    assert finite(data["native_minus_run8_bound_c"])
-
-
-def validate_mapdl(data: dict[str, Any]) -> None:
-    require_native(data)
-    glasses = data["glasses"]
-    assert glasses["zero_plastic_yielding_verified"] is True
-    for key in (
-        "max_clamp_force_n_per_temple",
-        "tr90_peak_von_mises_pa",
-        "az91d_peak_von_mises_pa",
-        "peak_deflection_m",
-        "first_unloaded_coupon_mode_hz",
-    ):
-        assert require_number(glasses, key) > 0
-    assert require_number(data["mount"], "factor_of_safety_min") >= 2.0
-    assert data["mount"]["no_permanent_deformation_verified"] is True
-    assert data["mount"]["speed_kmh"] == 120.0
-
-
-def validate_hfss(data: dict[str, Any], rows: list[dict[str, str]]) -> None:
-    require_native(data)
-    assert 0.8 <= require_number(data, "t_wall_opt_mm") <= 2.4
-    assert 1.2 <= require_number(data, "d_gap_opt_mm") <= 2.8
-    assert require_number(data, "native_effective_average_eirp_dbm") < 50.0
-    assert require_number(data, "native_effective_peak_eirp_dbm") < 55.0
-    assert require_number(data, "dry_worst_s11_db") <= -10.0
-    assert 0 <= require_number(data, "dry_worst_two_way_insertion_loss_db") <= 1.5
-    assert require_number(data, "wet_worst_two_way_insertion_loss_db") >= 0
-    assert len(rows) == data["native_samples_count"] > 0
-    for film in (0.0, 0.1, 0.2):
-        samples = [r for r in rows if math.isclose(float(r["water_film_mm"]), film)]
-        assert {round(float(r["frequency_ghz"]) * 10) for r in samples} == set(range(770, 811))
-        assert len(samples) == 41, "Duplicate or missing frequency samples"
-        for row in samples:
-            assert row["status"] == "NATIVE_SOLVER_PASS"
-            assert float(row["t_wall_mm"]) == data["t_wall_opt_mm"]
-            assert float(row["d_gap_mm"]) == data["d_gap_opt_mm"]
-            s11, s21, loss = map(
-                float, (row["s11_db"], row["s21_db"], row["two_way_insertion_loss_db"])
-            )
-            assert all(map(math.isfinite, (s11, s21, loss)))
-            assert s21 <= 0 and math.isclose(loss, -2 * s21, abs_tol=1e-6)
-            if film == 0:
-                assert s11 <= -10.0 and 0 <= loss <= 1.5
-
-
-def validate_fusion(data: dict[str, Any]) -> None:
-    require_native(data)
-    assert data["geometry_built"] is True
-    assert 0 < require_number(data["glasses"], "mass_g") <= 44.0
-    assert 0.50 <= require_number(data["glasses"], "rear_fraction") <= 0.55
-    assert 0 < require_number(data["pod"], "mass_g") <= 340.0
-    envelope = data["pod"]["bounding_box_mm"]
-    assert len(envelope) == 3
-    assert all(finite(x) and 0 < x <= y for x, y in zip(envelope, [115, 68, 42], strict=True))
-    assert data["pod"]["ip67_gasket_and_d5_clearance_verified"] is True
+from validation.virtual_lab import solver_acceptance
+from validation.virtual_lab.solver_acceptance import (
+    BASE,
+    OPEN,
+    REPORTS,
+    mapdl_metrics,
+    release_decision,
+    report,
+    strict_release,
+    validate_evidence,
+    validate_hfss,
+)
 
 
 @pytest.mark.release_gate
 @pytest.mark.parametrize("name", list(REPORTS))
-def test_native_architecture_c_acceptance(name: str) -> None:
-    """These are release gates: blocked evidence must fail, never skip or pass."""
+def test_release_gate_reports_current_evidence_disposition(name: str) -> None:
     data = report(name)
+    validate_evidence(name, data)
+    decision = release_decision(name, data)
+    assert decision["status"] == "BLOCKED" and decision["blockers"]
+    assert decision["native_status"] == data["status"]
+    assert decision["requirements_status"] == data["requirements_status"]
+    assert set(decision["physical_gates"].values()) == {OPEN}
+    with pytest.raises(AssertionError):
+        strict_release(name, data)
+
+
+@pytest.mark.parametrize("name", list(REPORTS))
+def test_scope_and_physical_flags_cannot_be_promoted(name: str) -> None:
+    original = report(name)
+    for field, value in (("requirements_status", "PASS"),
+                         ("physical_gates", {k: "PASS" for k in original["physical_gates"]})):
+        data = copy.deepcopy(original)
+        data[field] = value
+        with pytest.raises(AssertionError):
+            validate_evidence(name, data)
+
+
+@pytest.mark.parametrize("name,path,value", [
+    ("fluent", ("T_skin_max_c",), 41.01),
+    ("fluent", ("cases", 0, "last_residuals", "continuity"), .002),
+    ("fluent", ("cases", 0, "energy_imbalance_fraction"), .01),
+    ("fluent", ("cases", 0, "native_source_power_w"), .4),
+    ("fluent", ("cases", 0, "skin_drift_since_previous_block_c"), None),
+    ("fluent", ("cases", 0, "T_skin_raw_max_c"), float("nan")),
+    ("fluent", ("temperature_includes_uncertainty",), False),
+    ("fluent", ("converged",), False),
+    ("mapdl", ("mount", "factor_of_safety_min"), 10),
+    ("mapdl", ("glasses", "zero_plastic_yielding_verified"), True),
+    ("mapdl", ("mount", "no_permanent_deformation_verified"), True),
+    ("mapdl", ("assembly", "input_sha256"), "0" * 64),
+    ("spaceclaim", ("products", "glasses", "total_mass_g"), 44.01),
+    ("spaceclaim", ("products", "glasses", "rear_fraction"), .49),
+    ("spaceclaim", ("products", "pod", "total_mass_g"), 340.01),
+    ("spaceclaim", ("products", "pod", "bounding_box_mm"), [116, 68, 42]),
+    ("spaceclaim", ("software_version",), "Autodesk Fusion 360 fixture"),
+    ("spaceclaim", ("radome", "hfss_optimized"), True),
+    ("hfss", ("native_samples_count",), 1),
+    ("hfss", ("t_wall_opt_mm",), 1.1),
+    ("hfss", ("native_effective_peak_eirp_dbm",), 40),
+])
+def test_malformed_or_false_evidence_cannot_become_a_valid_blocked_report(
+    name: str, path: tuple[str | int, ...], value: Any,
+) -> None:
+    data = copy.deepcopy(report(name))
+    parent: Any = data
+    for key in path[:-1]:
+        parent = parent[key]
+    parent[path[-1]] = value
+    # A release BLOCKED result must not swallow corrupt data or a failed target.
+    with pytest.raises(AssertionError):
+        release_decision(name, data)
+
+
+def test_retention_limit_still_rejects_a_self_consistent_fos_below_two() -> None:
+    data = copy.deepcopy(report("mapdl"))
+    row = data["assembly"]["cases"][0]
+    row["fos"] = 1.99
+    row["peak_vm_pa"] = row["yield_pa"] / 1.99
+    with pytest.raises(AssertionError, match="Retention FoS"):
+        mapdl_metrics(data)
+
+
+@pytest.mark.parametrize("name", ["fluent", "mapdl", "spaceclaim"])
+def test_qualification_flags_alone_cannot_close_physical_gates(name: str) -> None:
+    data = copy.deepcopy(report(name))
+    data["requirements_status"] = "PASS"
     if name == "fluent":
-        validate_fluent(data)
+        data["full_product_geometry_verified"] = True
+        data["mesh_sensitivity"]["formal_grid_independence_established"] = True
     elif name == "mapdl":
-        validate_mapdl(data)
-    elif name == "fusion360":
-        validate_fusion(data)
+        data["glasses"].update({"zero_plastic_yielding_verified": True,
+                                "az91d_peak_von_mises_pa": 1e6, "full_assembly_first_mode_hz": 50})
+        data["mount"]["no_permanent_deformation_verified"] = True
     else:
-        with (BASE / REPORTS[name]).with_name("hfss_s_params.csv").open(newline="") as handle:
-            validate_hfss(data, list(csv.DictReader(handle)))
+        data["products"]["pod"]["ip67_gasket_and_d5_clearance_verified"] = True
+    with pytest.raises(AssertionError, match=OPEN):
+        strict_release(name, data)
+
+
+def rf_fixture() -> tuple[dict[str, Any], list[dict[str, str]]]:
+    """Synthetic unit fixture only; never exported as native project evidence."""
+    rows = [{"frequency_ghz": str(77 + index / 10), "water_film_mm": str(film),
+             "status": "NATIVE_SOLVER_PASS", "t_wall_mm": "1.1", "d_gap_mm": "1.9",
+             "s11_db": "-12", "s21_db": "-0.5", "two_way_insertion_loss_db": "1.0"}
+            for film in (0.0, .1, .2) for index in range(41)]
+    data = {"status": "NATIVE_SOLVER_PASS", "requirements_status": "PASS",
+            "software_version": "synthetic unit fixture", "t_wall_opt_mm": 1.1, "d_gap_opt_mm": 1.9,
+            "native_effective_average_eirp_dbm": 35.23, "native_effective_peak_eirp_dbm": 40,
+            "dry_worst_s11_db": -12, "dry_worst_two_way_insertion_loss_db": 1,
+            "wet_worst_two_way_insertion_loss_db": 1, "native_samples_count": len(rows)}
+    return data, rows
+
+
+def test_strict_rf_gate_accepts_complete_numeric_fixture() -> None:
+    validate_hfss(*rf_fixture())
+
+
+@pytest.mark.parametrize("field,bad", [
+    ("native_effective_average_eirp_dbm", 50), ("native_effective_peak_eirp_dbm", 55),
+    ("dry_worst_s11_db", -9.99), ("dry_worst_two_way_insertion_loss_db", 1.501),
+    ("wet_worst_two_way_insertion_loss_db", float("nan")),
+])
+def test_strict_rf_limits_are_unchanged(field: str, bad: float) -> None:
+    data, rows = rf_fixture()
+    data[field] = bad
+    with pytest.raises(AssertionError):
+        validate_hfss(data, rows)
+
+
+def test_strict_rf_gate_rejects_duplicate_frequency_even_with_expected_row_count() -> None:
+    data, rows = rf_fixture()
+    rows[1] = rows[0].copy()
+    with pytest.raises(AssertionError):
+        validate_hfss(data, rows)
+
+
+def test_strict_rf_gate_rejects_a_frequency_outside_the_requested_band() -> None:
+    data, rows = rf_fixture()
+    rows[0]["frequency_ghz"] = "76.99"
+    with pytest.raises(AssertionError, match="RF frequency"):
+        validate_hfss(data, rows)
+
+
+@pytest.mark.parametrize("args", [[], ["--check-evidence"]])
+def test_cli_corrupt_evidence_is_an_error_not_an_expected_release_blocker(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], args: list[str],
+) -> None:
+    def invalid_report() -> dict[str, Any]:
+        raise AssertionError("Artifact mismatch")
+
+    monkeypatch.setattr(solver_acceptance, "release_report", invalid_report)
+    monkeypatch.setattr(sys, "argv", ["solver_acceptance", *args])
+    assert solver_acceptance.main() == 2
+    data = json.loads(capsys.readouterr().out)
+    assert data["evidence_validation"] == "FAIL" and data["product_release"] == "BLOCKED"
+    assert data["errors"] == ["Artifact mismatch"]
+
+
+def test_release_cli_stays_blocked_while_evidence_check_passes() -> None:
+    for args, code in (([], 1), (["--check-evidence"], 0)):
+        result = subprocess.run([sys.executable, "-m", "validation.virtual_lab.solver_acceptance", *args],
+                                cwd=BASE, capture_output=True, text=True, check=False)
+        assert result.returncode == code, result.stderr
+        data = json.loads(result.stdout)
+        assert data["evidence_validation"] == "PASS" and data["product_release"] == "BLOCKED"
+        assert set(data["workflows"]) == set(REPORTS)
+        assert all(d["status"] == "BLOCKED" for d in data["workflows"].values())

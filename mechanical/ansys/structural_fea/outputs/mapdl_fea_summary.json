@@ -163,6 +163,9 @@
     "transcript_sha256": "2a325d998dd152cc8f5c0cf7f5be26eab80d728f55e89070ad752f53fc5b37cc",
     "transcript_local_only": "mechanical/ansys/structural_fea/outputs/revision2_mount_01/assembly.out",
     "license_product": "Ansys Mechanical Enterprise Academic Research",
+    "input_sha256_lf": "1e3276dd49cb8dded0b3bc8ddc2415d2be465a33b692ff4951b0433d2badd9ac",
+    "input_hash_convention": "input_sha256 hashes executed bytes; input_sha256_lf is portable source comparison",
+    "input_snapshot": "mechanical/ansys/structural_fea/inputs/run9b_revision2_executed.mac",
     "geometry": "4 mm structured shared-node surrogate; ideal bonded joints and taut steel strap",
     "design_revision": 2,
     "strap_section_mm": [

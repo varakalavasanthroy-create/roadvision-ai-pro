@@ -4,3 +4,5 @@
 *.png binary
 *.mac text eol=lf
 *.py text eol=lf
+# Immutable executed macro retains the original Windows/mixed line endings.
+inputs/run9b_revision2_executed.mac -text whitespace=cr-at-eol

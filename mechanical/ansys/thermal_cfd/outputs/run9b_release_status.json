@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "evidence_validation": "PASS",
+  "product_release": "BLOCKED",
+  "workflows": {
+    "fluent": {
+      "status": "BLOCKED",
+      "native_status": "NATIVE_SOLVER_PASS",
+      "software_version": "ANSYS Fluent 2026 R1 / 26.1.0 / Build Id 10262",
+      "requirements_status": "OPEN_MODEL_SCOPE",
+      "physical_gates": {
+        "hardware": "PHYSICAL_GATE_OPEN",
+        "EMC": "PHYSICAL_GATE_OPEN",
+        "optical_lab": "PHYSICAL_GATE_OPEN",
+        "BIS_WPC": "PHYSICAL_GATE_OPEN"
+      },
+      "blockers": [
+        "Architecture C acceptance: OPEN_MODEL_SCOPE",
+        "hardware: PHYSICAL_GATE_OPEN",
+        "EMC: PHYSICAL_GATE_OPEN",
+        "optical_lab: PHYSICAL_GATE_OPEN",
+        "BIS_WPC: PHYSICAL_GATE_OPEN",
+        "Surrogate brow/source/temple sections are not the complete manufactured CAD assembly.",
+        "Only the sampled airflow/domain/mesh conditions are verified; no minimum cabin airflow is certified.",
+        "Two-level mesh/domain sensitivity is not a formal asymptotic discretization-error bound.",
+        "Radiation, buoyancy, solar load, transient behavior, anatomical contact and component ratings remain unqualified.",
+        "Nose thermal-break handling strength and skin contact under fit variation need physical qualification."
+      ]
+    },
+    "mapdl": {
+      "status": "BLOCKED",
+      "native_status": "NATIVE_SOLVER_PASS",
+      "software_version": "2026 R1            Build: 26.1       Update: UP20260202",
+      "requirements_status": "OPEN_MODEL_SCOPE",
+      "physical_gates": {
+        "hardware": "PHYSICAL_GATE_OPEN",
+        "EMC": "PHYSICAL_GATE_OPEN",
+        "optical_lab": "PHYSICAL_GATE_OPEN",
+        "BIS_WPC": "PHYSICAL_GATE_OPEN",
+        "fit": "PHYSICAL_GATE_OPEN",
+        "120kmh_retention": "PHYSICAL_GATE_OPEN"
+      },
+      "blockers": [
+        "Architecture C acceptance: OPEN_MODEL_SCOPE",
+        "hardware: PHYSICAL_GATE_OPEN",
+        "EMC: PHYSICAL_GATE_OPEN",
+        "optical_lab: PHYSICAL_GATE_OPEN",
+        "BIS_WPC: PHYSICAL_GATE_OPEN",
+        "fit: PHYSICAL_GATE_OPEN",
+        "120kmh_retention: PHYSICAL_GATE_OPEN",
+        "Full glasses assembly, AZ91D brow stress and complete-assembly modal response remain absent.",
+        "Fit result is a linear 120 mm TR90 cantilever reaching 13 mm imposed displacement.",
+        "Assembly uses geometric nonlinearity with elastic materials and ideal shared-node bonding.",
+        "Joint slip, opening, fastener proof, tether slack and material plasticity are not modeled.",
+        "Yield/ultimate screening values in the source deck are provisional, not certified lot minima.",
+        "Revision 2 passes FoS >= 2 in this surrogate; complete retention qualification remains open.",
+        "Road PSD, transmissibility and impact stop assumptions remain unqualified.",
+        "No solver result establishes zero plastic strain or permanent set in hardware."
+      ]
+    },
+    "hfss": {
+      "status": "BLOCKED",
+      "native_status": "BLOCKED_SOLVER_UNAVAILABLE",
+      "software_version": null,
+      "requirements_status": "OPEN",
+      "physical_gates": {
+        "hardware": "PHYSICAL_GATE_OPEN",
+        "EMC": "PHYSICAL_GATE_OPEN",
+        "optical_lab": "PHYSICAL_GATE_OPEN",
+        "BIS_WPC": "PHYSICAL_GATE_OPEN"
+      },
+      "blockers": [
+        "Native execution: BLOCKED_SOLVER_UNAVAILABLE",
+        "hardware: PHYSICAL_GATE_OPEN",
+        "EMC: PHYSICAL_GATE_OPEN",
+        "optical_lab: PHYSICAL_GATE_OPEN",
+        "BIS_WPC: PHYSICAL_GATE_OPEN",
+        "ANSYS AEDT/HFSS executable not found in the inventoried roots.",
+        "hfss_radome_params.yaml describes a TEM slab fixture, not an AWR2944 patch/feed.",
+        "Patch geometry, excitation and reviewed material dispersion are missing.",
+        "Air-gap phase in a plane-wave slab is not patch-to-radome matching optimization.",
+        "No native dry/wet solutions exist; no optimum or CAD synchronization is authorized by data.",
+        "Average baseline alone cannot establish peak EIRP or installed antenna directivity."
+      ]
+    },
+    "spaceclaim": {
+      "status": "BLOCKED",
+      "native_status": "NATIVE_SOLVER_PASS",
+      "software_version": "ANSYS SpaceClaim 2026.1.0.0 / file 2026.1.53248.53377 / API V261",
+      "requirements_status": "PASS_MASS_BALANCE_ENVELOPE",
+      "physical_gates": {
+        "hardware": "PHYSICAL_GATE_OPEN",
+        "EMC": "PHYSICAL_GATE_OPEN",
+        "optical_lab": "PHYSICAL_GATE_OPEN",
+        "BIS_WPC": "PHYSICAL_GATE_OPEN"
+      },
+      "blockers": [
+        "Architecture C acceptance: PASS_MASS_BALANCE_ENVELOPE",
+        "hardware: PHYSICAL_GATE_OPEN",
+        "EMC: PHYSICAL_GATE_OPEN",
+        "optical_lab: PHYSICAL_GATE_OPEN",
+        "BIS_WPC: PHYSICAL_GATE_OPEN",
+        "Geometry-derived mass uses assigned densities and budget payloads, not measured installed mass.",
+        "Longitudinal CoG only: payload x/z coordinates are unspecified in the shared budget.",
+        "CFD and FEA use simplified analysis geometries; product CAD is not a certified solver mesh.",
+        "Payload clearances, thermal-break handling strength, sealing and gasket compression need qualification.",
+        "Ideal bonded MAPDL insert and tether are not a joint, fatigue, slack or pull-out qualification."
+      ]
+    }
+  }
+}
