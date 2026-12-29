@@ -1,0 +1,139 @@
+{
+  "status": "INPUT_HASH_VERIFIED",
+  "manifest_sha256": "a7a802506c35260fc7d3f78910e0d213b8340aa9e7ddaf4763327d2fe6570b16",
+  "file_count": 26,
+  "checks": {
+    "budget.json": {
+      "expected_sha256": "7835f9b379fe630e5f233afeaa0fe4ffca0eb78070653d088d2466d8d50b4f30",
+      "actual_sha256": "7835f9b379fe630e5f233afeaa0fe4ffca0eb78070653d088d2466d8d50b4f30",
+      "match": true
+    },
+    "common.ps1": {
+      "expected_sha256": "ba6f7035a15d2e684c5efcd13922610dd5b05c73e50d76298fa77a98fd200bb3",
+      "actual_sha256": "ba6f7035a15d2e684c5efcd13922610dd5b05c73e50d76298fa77a98fd200bb3",
+      "match": true
+    },
+    "fusion360/budget.json": {
+      "expected_sha256": "7835f9b379fe630e5f233afeaa0fe4ffca0eb78070653d088d2466d8d50b4f30",
+      "actual_sha256": "7835f9b379fe630e5f233afeaa0fe4ffca0eb78070653d088d2466d8d50b4f30",
+      "match": true
+    },
+    "fusion360/build_exterior_pod_fusion360/build_exterior_pod_fusion360.manifest": {
+      "expected_sha256": "67baffca8dcf761da9ea92af0c6bef7f429c66028f54e3d144131892da328d6e",
+      "actual_sha256": "67baffca8dcf761da9ea92af0c6bef7f429c66028f54e3d144131892da328d6e",
+      "match": true
+    },
+    "fusion360/build_exterior_pod_fusion360/build_exterior_pod_fusion360.py": {
+      "expected_sha256": "960c915311cdc8c1513ef1cc3a6edd2caea04e94f49a712d395fd7430c379dcf",
+      "actual_sha256": "960c915311cdc8c1513ef1cc3a6edd2caea04e94f49a712d395fd7430c379dcf",
+      "match": true
+    },
+    "fusion360/build_exterior_pod_fusion360.py": {
+      "expected_sha256": "4119c54f2887f7f59efd0b1f3e85d18f81c345c90ad6f6bcddca60f40adf7a24",
+      "actual_sha256": "4119c54f2887f7f59efd0b1f3e85d18f81c345c90ad6f6bcddca60f40adf7a24",
+      "match": true
+    },
+    "fusion360/build_glasses_arch_c_fusion360/build_glasses_arch_c_fusion360.manifest": {
+      "expected_sha256": "4f15750275a6a5215d8d94ea239c54077a7a8b29f24591ffd05ffc637ea16c1f",
+      "actual_sha256": "4f15750275a6a5215d8d94ea239c54077a7a8b29f24591ffd05ffc637ea16c1f",
+      "match": true
+    },
+    "fusion360/build_glasses_arch_c_fusion360/build_glasses_arch_c_fusion360.py": {
+      "expected_sha256": "b74e5cbce1778964d7f5992071dc28a0699b1691f367a78886c7d857d3c7502b",
+      "actual_sha256": "b74e5cbce1778964d7f5992071dc28a0699b1691f367a78886c7d857d3c7502b",
+      "match": true
+    },
+    "fusion360/build_glasses_arch_c_fusion360.py": {
+      "expected_sha256": "8bb5aa785118f032f910988ae5b669b0b5aaea3c452edce334c9f8ed8ae7be35",
+      "actual_sha256": "8bb5aa785118f032f910988ae5b669b0b5aaea3c452edce334c9f8ed8ae7be35",
+      "match": true
+    },
+    "README_COLLEGE_DESKTOP_RUN9B.md": {
+      "expected_sha256": "47a99fa3ed94b049b302fe30ded2b482ccc5befc39e21f3fb25878eb0b308167",
+      "actual_sha256": "47a99fa3ed94b049b302fe30ded2b482ccc5befc39e21f3fb25878eb0b308167",
+      "match": true
+    },
+    "rf/hfss_radome_params.yaml": {
+      "expected_sha256": "1139b456e7eefd5383783f8b9f13bb444093239c68cef7aa93b7036070b4bd8e",
+      "actual_sha256": "1139b456e7eefd5383783f8b9f13bb444093239c68cef7aa93b7036070b4bd8e",
+      "match": true
+    },
+    "rf/openems_correlation.json": {
+      "expected_sha256": "4e8ea82dcbba0913bc4f26a3f15ba2124d3e567af8a771a86bb6bfa0ff5e628f",
+      "actual_sha256": "4e8ea82dcbba0913bc4f26a3f15ba2124d3e567af8a771a86bb6bfa0ff5e628f",
+      "match": true
+    },
+    "rf/openems_s_params.csv": {
+      "expected_sha256": "903bf454a63d046590b6b7054b30a2edd5fcdb0363f724bb436bee528faf39ab",
+      "actual_sha256": "903bf454a63d046590b6b7054b30a2edd5fcdb0363f724bb436bee528faf39ab",
+      "match": true
+    },
+    "rf/radome.py": {
+      "expected_sha256": "18770f0325f9904382999a850eca98beba9aadf5920abb7a8bbc5763d15fc3da",
+      "actual_sha256": "18770f0325f9904382999a850eca98beba9aadf5920abb7a8bbc5763d15fc3da",
+      "match": true
+    },
+    "rf/yee_reference_correlation.json": {
+      "expected_sha256": "4e956ab272cac7268876751a6a143f4a1795573906d1efbbbcb4668bedfdbd9c",
+      "actual_sha256": "4e956ab272cac7268876751a6a143f4a1795573906d1efbbbcb4668bedfdbd9c",
+      "match": true
+    },
+    "rf/yee_reference_s_params.csv": {
+      "expected_sha256": "16918ba7e41701f6997b0ce777359dc2f2b84d513c5ec885c8fcda688a0f0a0c",
+      "actual_sha256": "16918ba7e41701f6997b0ce777359dc2f2b84d513c5ec885c8fcda688a0f0a0c",
+      "match": true
+    },
+    "run_ansys_fluent_thermal.ps1": {
+      "expected_sha256": "d28cc5d16006585de26c64393afc6e26dcdf22b6c23880ca91d4b2b13cfc249b",
+      "actual_sha256": "d28cc5d16006585de26c64393afc6e26dcdf22b6c23880ca91d4b2b13cfc249b",
+      "match": true
+    },
+    "run_ansys_hfss_radome.ps1": {
+      "expected_sha256": "fb20d6f5600f17989cbe06da78e4915e8dae378e8f7c8891b27fc66b7b1b4fbd",
+      "actual_sha256": "fb20d6f5600f17989cbe06da78e4915e8dae378e8f7c8891b27fc66b7b1b4fbd",
+      "match": true
+    },
+    "run_ansys_mapdl_fea.ps1": {
+      "expected_sha256": "559c245339bfe1baa67253b83c19d7b57d13e764818583a75c09547ceb7a1670",
+      "actual_sha256": "559c245339bfe1baa67253b83c19d7b57d13e764818583a75c09547ceb7a1670",
+      "match": true
+    },
+    "structural_fea/glasses_frame_fit_apdl.mac": {
+      "expected_sha256": "bbb4b5a531d1af33b2ae45b18192748421c5a1c3ba0e66ed9c3efc7089241ed4",
+      "actual_sha256": "bbb4b5a531d1af33b2ae45b18192748421c5a1c3ba0e66ed9c3efc7089241ed4",
+      "match": true
+    },
+    "structural_fea/pod_mount_120kmh_apdl.mac": {
+      "expected_sha256": "8088aebb368fb7c26df224c1ad8a8c2c7d634f0f7dc70d3c0dc561554779b5fa",
+      "actual_sha256": "8088aebb368fb7c26df224c1ad8a8c2c7d634f0f7dc70d3c0dc561554779b5fa",
+      "match": true
+    },
+    "thermal_cfd/coupon.geo": {
+      "expected_sha256": "c4785958b99a246458156bf7a1a042c3d775b1ae2dc07f7997d5dcafc7bb7fce",
+      "actual_sha256": "c4785958b99a246458156bf7a1a042c3d775b1ae2dc07f7997d5dcafc7bb7fce",
+      "match": true
+    },
+    "thermal_cfd/coupon.msh": {
+      "expected_sha256": "fe0a04722618d319f7a704dd1fb9fba6966c3bef37cb8c50a5fc1837114af8da",
+      "actual_sha256": "fe0a04722618d319f7a704dd1fb9fba6966c3bef37cb8c50a5fc1837114af8da",
+      "match": true
+    },
+    "thermal_cfd/glasses_thermal_fluent.jou": {
+      "expected_sha256": "1d4ee19641eed936f0e488fce14fb5afec016636b1ae2232b22a4df606b2d2b5",
+      "actual_sha256": "1d4ee19641eed936f0e488fce14fb5afec016636b1ae2232b22a4df606b2d2b5",
+      "match": true
+    },
+    "thermal_cfd/thermal_boundary_conditions.yaml": {
+      "expected_sha256": "f8b12b7ce458a2d8bcb36e893af71328608e54010fee50ba24ca282c02fae1e0",
+      "actual_sha256": "f8b12b7ce458a2d8bcb36e893af71328608e54010fee50ba24ca282c02fae1e0",
+      "match": true
+    },
+    "thermal_cfd/thermal_profiles.c": {
+      "expected_sha256": "e80d2154c1e9041c1f9ec113cc880698d24844bc940521be7d37c20fa920c2c4",
+      "actual_sha256": "e80d2154c1e9041c1f9ec113cc880698d24844bc940521be7d37c20fa920c2c4",
+      "match": true
+    }
+  },
+  "bundle_local_path": "D:\\roadvision-ai-pro\\mechanical\\ansys\\thermal_cfd\\outputs\\desktop_run9b",
+  "basis": "Locally regenerated bundle from the current GitHub main checkout"
+}

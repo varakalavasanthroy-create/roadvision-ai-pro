@@ -45,13 +45,13 @@ N,nid,ii*pitch,jj*pitch,kk*pitch
 *DO,kk,0,13
 *DO,jj,0,15
 *DO,ii,0,27
-mid=0
+matid=0
 *IF,kk,GE,4,THEN
-mid=3
+matid=3
 *IF,kk,GT,4,AND,kk,LT,13,THEN
 *IF,ii,GT,0,AND,ii,LT,27,THEN
 *IF,jj,GT,0,AND,jj,LT,15,THEN
-mid=0
+matid=0
 *ENDIF
 *ENDIF
 *ENDIF
@@ -59,28 +59,28 @@ mid=0
 ! Offset key shoulder under compliant pad
 *IF,ii,GE,10,AND,ii,LT,18,THEN
 *IF,jj,GE,5,AND,jj,LT,11,THEN
-mid=1
+matid=1
 *IF,kk,EQ,3,THEN
-mid=2
+matid=2
 *ENDIF
 *ENDIF
 *ENDIF
 *IF,ii,EQ,9,AND,jj,EQ,6,THEN
-mid=1
+matid=1
 *ENDIF
 *IF,ii,EQ,1,AND,jj,GE,7,THEN
 *IF,jj,LT,9,THEN
-mid=4
+matid=4
 *ENDIF
 *ENDIF
 *ENDIF
 *IF,kk,LE,4,AND,jj,EQ,8,THEN
 *IF,ii,EQ,11,OR,ii,EQ,16,THEN
-mid=5
+matid=5
 *ENDIF
 *ENDIF
-*IF,mid,GT,0,THEN
-MAT,mid
+*IF,matid,GT,0,THEN
+MAT,matid
 nid=1+ii+29*jj+493*kk
 E,nid,nid+1,nid+30,nid+29,nid+493,nid+494,nid+523,nid+522
 *ENDIF
@@ -109,6 +109,10 @@ vib=3*SQRT(gvar)*0.340*9.80665*2
 FINISH
 /SOLU
 ANTYPE,STATIC
+! Native 26.1 CNVG is meaningful for nonlinear equilibrium iterations.
+NLGEOM,ON
+AUTOTS,ON
+NSUBST,5,50,1
 OUTRES,ALL,ALL
 NSEL,S,LOC,Z,14*pitch
 *GET,nn,NODE,0,COUNT
@@ -137,6 +141,7 @@ SOLVE
 *IF,converged,NE,1,THEN
 /COM,STOP - unconverged assembly load step. Discard all results.
 FINISH
+/EXIT,NOSAVE
 *RETURN
 *ENDIF
 *ENDDO
@@ -153,15 +158,15 @@ SET,loadid,LAST
 ALLSEL,ALL
 /TITLE,D5 assembly load step %loadid% - von Mises (Pa)
 PLESOL,S,EQV
-*DO,mid,1,5
-ESEL,S,MAT,,mid
+*DO,matid,1,5
+ESEL,S,MAT,,matid
 ETABLE,ERAS
 ETABLE,vm,S,EQV,MAX
 ESORT,ETAB,vm,0
 *GET,peak,SORT,0,MAX
 EUSORT
-idx=mid
-*IF,mid,EQ,5,THEN
+idx=matid
+*IF,matid,EQ,5,THEN
 idx=4
 *ENDIF
 ys=syld(idx)
@@ -171,7 +176,7 @@ fos=-1
 *IF,peak,GT,0,THEN
 fos=ys/peak
 *ENDIF
-*VWRITE,loadid,mid,peak,ys,uts,fos
+*VWRITE,loadid,matid,peak,ys,uts,fos
 (F2.0,',',F2.0,4(',',E19.11))
 ALLSEL,ALL
 *ENDDO

@@ -5,6 +5,14 @@
   "software_version": null,
   "native_run_attempted": false,
   "native_samples_count": 0,
+  "launcher_attempted": true,
+  "launcher_blocker": "Missing licensed college installation of ansysedt.exe. Supply -Exe with the full path.",
+  "current_repository_tem_candidate": {
+    "t_wall_mm": 1.1,
+    "d_gap_mm": 1.9,
+    "source": "hfss_radome_params.yaml; inherited openEMS candidate, not an HFSS optimum",
+    "hfss_verified": false
+  },
   "frequency_ghz": {
     "start": 77.0,
     "stop": 81.0,

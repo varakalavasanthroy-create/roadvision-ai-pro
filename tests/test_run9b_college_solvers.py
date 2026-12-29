@@ -5,10 +5,12 @@ from __future__ import annotations
 import csv
 import hashlib
 import math
+from pathlib import Path
 from typing import Any
 
 import pytest
 
+from mechanical.ansys.thermal_cfd.run9b_fluent_native import net_value
 from mechanical.ansys.thermal_cfd.run9b_git_audit import audit_entry
 from validation.virtual_lab.test_release_acceptance import (
     BASE,
@@ -20,23 +22,16 @@ from validation.virtual_lab.test_release_acceptance import (
 )
 
 
-@pytest.mark.parametrize(
-    ("name", "status", "requirements"),
-    [
-        ("fluent", "BLOCKED_MISSING_INPUT", "OPEN"),
-        ("hfss", "BLOCKED_SOLVER_UNAVAILABLE", "OPEN"),
-        ("fusion360", "BLOCKED_AUTHENTICATION", "OPEN"),
-        ("mapdl", "NATIVE_SOLVER_PASS", "OPEN_MODEL_SCOPE"),
-    ],
-)
-def test_virtual_merge_preserves_release_blockers(
-    name: str, status: str, requirements: str
-) -> None:
-    """The virtual snapshot must remain ineligible for the separate release suite."""
+@pytest.mark.parametrize("name", list(REPORTS))
+def test_release_claim_tracks_native_evidence(name: str) -> None:
+    """Executed solvers and failed/open design requirements remain separate."""
     data = report(name)
-    assert (data["status"], data["requirements_status"]) == (status, requirements)
-    with pytest.raises(AssertionError, match=requirements if name == "mapdl" else status):
+    if data["requirements_status"] == "PASS":
         require_native(data)
+    else:
+        reason = data["requirements_status"] if data["status"] == "NATIVE_SOLVER_PASS" else data["status"]
+        with pytest.raises(AssertionError, match=reason):
+            require_native(data)
 
 
 @pytest.mark.parametrize("name", list(REPORTS))
@@ -91,13 +86,18 @@ def test_incomplete_geometry_does_not_prove_yield_or_fos() -> None:
     assert data["requirements_status"] == "OPEN_MODEL_SCOPE"
     assert data["glasses"]["az91d_peak_von_mises_pa"] is None
     assert data["glasses"]["zero_plastic_yielding_verified"] is None
-    assert data["mount"]["factor_of_safety_min"] is None
+    if "assembly" in data:
+        assert data["assembly"]["screening_acceptance"] == "FAIL_FOS_BELOW_2"
+        assert data["mount"]["factor_of_safety_min"] < 2
+    else:
+        assert data["mount"]["factor_of_safety_min"] is None
     assert data["mount"]["no_permanent_deformation_verified"] is None
 
 
 def test_thermal_screen_remains_separate_and_high_power_needs_derating() -> None:
     data = report("fluent")
-    assert data["T_skin_max_c"] is None and data["T_brow_max_c"] is None
+    if not data["converged"]:
+        assert data["T_skin_max_c"] is None and data["T_brow_max_c"] is None
     rows = {row["power_w"]: row for row in data["analytical_screen_only"]}
     assert rows[0.5625]["upper_c_including_uncertainty"] == 41.0
     assert rows[0.65]["upper_c_including_uncertainty"] == 41.42
@@ -157,3 +157,69 @@ def test_staging_guard_rejects_unowned_and_heavy_artifacts(name: str, size: int)
 def test_staging_guard_allows_compact_native_summaries() -> None:
     assert audit_entry(REPORTS["mapdl"], 5000) == []
     assert audit_entry("mechanical/cad/fusion360/outputs/exterior_pod.step", 9_999_999) == []
+
+
+def test_nonlinear_assembly_records_failed_secondary_path() -> None:
+    data = report("mapdl")["assembly"]
+    assert data["status"] == "NATIVE_SOLVER_PASS"
+    assert data["error_count"] == data["warning_count"] == 0
+    assert data["geometric_nonlinearity"] is True
+    assert data["plastic_material_model"] is False
+    assert len(data["cases"]) == 10
+    for row in data["cases"]:
+        assert math.isclose(row["fos"], row["yield_pa"] / row["peak_vm_pa"], rel_tol=1e-9)
+    assert data["factor_of_safety_min"] == min(row["fos"] for row in data["cases"])
+    assert data["governing"]["step"] == 2 and data["governing"]["mat"] == 3
+    assert data["factor_of_safety_min"] == pytest.approx(1.01635952)
+    assert {r["mat"] for r in data["failed_materials"]} == {3, 4}
+    deck = BASE / "mechanical/ansys/structural_fea/pod_mount_120kmh_full_assembly.mac"
+    assert data["input_sha256"] == hashlib.sha256(deck.read_bytes()).hexdigest()
+
+
+def test_fluent_appended_reports_select_latest_without_discarding_history(tmp_path: Path) -> None:
+    path = tmp_path / "flux.txt"
+    path.write_text("Net -0.003\nNet -0.0002\n")
+    assert net_value(path) == -0.0002
+    assert path.read_text() == "Net -0.003\nNet -0.0002\n"
+    path.write_text("No native report\n")
+    with pytest.raises(ValueError, match="Invalid native report"):
+        net_value(path)
+
+
+def test_resumed_artifact_hashes() -> None:
+    for name in ("mapdl", "fluent"):
+        data = report(name)
+        for filename, expected in data.get("artifacts_sha256", {}).items():
+            target = (BASE / REPORTS[name]).with_name(filename)
+            assert hashlib.sha256(target.read_bytes()).hexdigest() == expected
+
+
+def test_native_fluent_failures_do_not_become_accepted_steady_temperatures() -> None:
+    data = report("fluent")
+    assert data["status"] == "NATIVE_SOLVER_FAIL"
+    assert data["requirements_status"] == "OPEN_CONVERGENCE"
+    assert data["native_run_attempted"] is True and data["converged"] is False
+    assert data["T_skin_max_c"] is None and data["T_brow_max_c"] is None
+    assert data["native_minus_run8_bound_c"] is None
+    assert {r["power_w"] for r in data["cases"]} == {0.5, 0.5625, 0.65}
+    for row in data["cases"]:
+        assert row["status"] == "NATIVE_SOLVER_FAIL"
+        assert row["source_power_verified"] is True
+        assert row["converged"] is False
+        assert row["coupled_wall_pairs"] == 7
+        assert len(row["interface_conditions"]) == 14
+        assert row["last_residuals"]["continuity"] > row["residual_criteria"]["continuity"]
+        assert row["T_skin_max_c"] > 41
+        assert row["thermal_limit_pass"] is False
+    assert max(row["energy_imbalance_fraction"] for row in data["cases"]) > 0.01
+
+
+def test_regenerated_bundle_manifest_matches_all_current_inputs() -> None:
+    import json
+
+    path = BASE / "mechanical/ansys/thermal_cfd/outputs/run9b_manifest_verification.json"
+    data = json.loads(path.read_text("utf8"))
+    assert data["status"] == "INPUT_HASH_VERIFIED" and data["file_count"] == 26
+    assert len(data["checks"]) == 26
+    assert all(row["match"] and row["expected_sha256"] == row["actual_sha256"]
+               for row in data["checks"].values())

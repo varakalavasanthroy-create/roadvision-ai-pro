@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 ROOT = Path(__file__).resolve().parent
 
 
@@ -15,11 +17,19 @@ def prepare() -> dict[str, Any]:
     out.mkdir(parents=True, exist_ok=True)
     inventory = json.loads((ROOT.parent / "college_desktop_solver_inventory.json").read_text("utf8"))
     solver = inventory["software"]["hfss"]
+    params = yaml.safe_load((ROOT / "hfss_radome_params.yaml").read_text("utf8"))
     report: dict[str, Any] = {
         "schema_version": 1,
         "status": solver["run_status"], "requirements_status": "OPEN",
         "software_version": solver["version"], "native_run_attempted": False,
         "native_samples_count": 0,
+        "launcher_attempted": True,
+        "launcher_blocker": "Missing licensed college installation of ansysedt.exe. Supply -Exe with the full path.",
+        "current_repository_tem_candidate": {
+            "t_wall_mm": params["t_wall_opt_mm"], "d_gap_mm": params["d_gap_opt_mm"],
+            "source": "hfss_radome_params.yaml; inherited openEMS candidate, not an HFSS optimum",
+            "hfss_verified": False,
+        },
         "frequency_ghz": {"start": 77.0, "stop": 81.0, "proposed_step": 0.1},
         "dry_grid": {"wall_mm": [round(x / 10, 1) for x in range(8, 25)],
                      "gap_mm": [round(x / 10, 1) for x in range(12, 29)],

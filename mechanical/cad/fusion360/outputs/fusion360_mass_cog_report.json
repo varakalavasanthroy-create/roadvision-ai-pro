@@ -30,5 +30,9 @@
     "EMC": "PHYSICAL_GATE_OPEN",
     "optical_lab": "PHYSICAL_GATE_OPEN",
     "BIS_WPC": "PHYSICAL_GATE_OPEN"
-  }
+  },
+  "application_launch_attempted": true,
+  "latest_launch_observation": "No targetable design workspace; automation reported accessibility window-opened handler did not become ready",
+  "user_confirmed_sign_in_unavailable": true,
+  "prepared_scripts_bundle": "mechanical/ansys/thermal_cfd/outputs/desktop_run9b/fusion360"
 }

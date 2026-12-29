@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import csv
 import hashlib
 import json
 import os
@@ -36,6 +35,27 @@ def file_version(path: Path) -> str | None:
     return result.stdout.strip() or None
 
 
+def verify_bundle() -> dict[str, Any]:
+    bundle = ROOT / "mechanical/ansys/thermal_cfd/outputs/desktop_run9b"
+    manifest = bundle / "manifest.json"
+    if not manifest.exists():
+        return {"status": "NOT_PREPARED"}
+    records = json.loads(manifest.read_text("utf8"))["files"]
+    checks = {
+        name: {"expected_sha256": expected, "actual_sha256": digest(bundle / name),
+               "match": digest(bundle / name) == expected}
+        for name, expected in records.items()
+    }
+    result: dict[str, Any] = {
+        "status": "INPUT_HASH_VERIFIED" if all(r["match"] for r in checks.values()) else "FAIL",
+        "manifest_sha256": digest(manifest), "file_count": len(checks), "checks": checks,
+        "bundle_local_path": str(bundle),
+        "basis": "Locally regenerated bundle from the current GitHub main checkout",
+    }
+    dump(ROOT / "mechanical/ansys/thermal_cfd/outputs/run9b_manifest_verification.json", result)
+    return {key: value for key, value in result.items() if key != "checks"}
+
+
 def main() -> None:
     fluent = ANSYS_ROOT / "fluent/ntbin/win64/fluent.exe"
     mapdl = ANSYS_ROOT / "ansys/bin/winx64/ANSYS261.exe"
@@ -47,6 +67,10 @@ def main() -> None:
     hfss = [p for root in search_roots if root.exists() for p in root.rglob("ansysedt.exe")]
     summary_path = ROOT / "mechanical/ansys/structural_fea/outputs/mapdl_fea_summary.json"
     native = json.loads(summary_path.read_text("utf8")) if summary_path.exists() else {}
+    thermal_path = ROOT / "mechanical/ansys/thermal_cfd/outputs/fluent_thermal_summary.json"
+    thermal = json.loads(thermal_path.read_text("utf8")) if thermal_path.exists() else {}
+    fusion_path = ROOT / "mechanical/cad/fusion360/outputs/fusion360_mass_cog_report.json"
+    fusion_evidence = json.loads(fusion_path.read_text("utf8")) if fusion_path.exists() else {}
     inventory: dict[str, Any] = {
         "schema_version": 1,
         "probed_utc": datetime.now(UTC).isoformat(),
@@ -62,8 +86,10 @@ def main() -> None:
                 "installed": fluent.is_file(), "executable": str(fluent),
                 "version": file_version(fluent),
                 "build": (ANSYS_ROOT / "fluent/FLUENT.Build.win64").read_text().splitlines()[0],
-                "run_status": "BLOCKED_MISSING_INPUT",
-                "reason": "glasses_cht.cas.h5 is absent; template has no mesh or zone bindings",
+                "run_status": thermal.get("status", "NOT_RUN"),
+                "requirements_status": thermal.get("requirements_status", "OPEN"),
+                "input_status": "Repository mesh generator and material/UDF configuration available",
+                "legacy_cas_h5_required": False,
             },
             "mapdl": {
                 "installed": mapdl.is_file(), "executable": str(mapdl),
@@ -82,8 +108,8 @@ def main() -> None:
             "fusion360": {
                 "installed": bool(fusion), "executables": [str(p) for p in fusion],
                 "version": file_version(fusion[0]) if fusion else None,
-                "run_status": "BLOCKED_AUTHENTICATION",
-                "reason": "Fusion sign-in UI observed; user cannot sign in in this session",
+                "run_status": fusion_evidence.get("status", "NOT_RUN"),
+                "reason": "User confirmed Autodesk sign-in unavailable; no design workspace available",
             },
         },
         "ansys_environment_roots": {
@@ -94,62 +120,9 @@ def main() -> None:
         "physical_gates": {
             key: "PHYSICAL_GATE_OPEN" for key in ("hardware", "EMC", "optical_lab", "BIS_WPC")
         },
+        "input_bundle_verification": verify_bundle(),
     }
     dump(ROOT / "mechanical/ansys/college_desktop_solver_inventory.json", inventory)
-    out = ROOT / "mechanical/ansys/thermal_cfd/outputs"
-    thermal = {
-        "schema_version": 1,
-        "status": "BLOCKED_MISSING_INPUT",
-        "requirements_status": "OPEN",
-        "software_version": file_version(fluent),
-        "native_run_attempted": False,
-        "ambient_c": 38.0, "requested_power_range_w": [0.50, 0.65],
-        "materials": ["AZ91D brow spreader", "TR90 rear temple sleeves"],
-        "T_skin_max_c": None, "T_brow_max_c": None,
-        "margin_below_43_c": None, "converged": None,
-        "run8_analytical_bound_c": 41.0, "native_minus_run8_bound_c": None,
-        "analytical_screen_only": [
-            {"power_w": p, "upper_c_including_uncertainty": round(38 + p * 4.8 + 0.3, 6),
-             "status": "SCREENING_ONLY", "threshold_pass": 38 + p * 4.8 + 0.3 <= 41.0 + 1e-9}
-            for p in (0.5, 0.5625, 0.65)
-        ],
-        "blockers": [
-            "The referenced glasses_cht.cas.h5 is not in this clone.",
-            "coupon.geo is a Gmsh coupon, not a prepared Fluent CHT case or glasses assembly.",
-            "Journal requires case zone/material/UDF bindings and convergence monitoring.",
-            "No converged residual history or native surface temperature field is available.",
-        ],
-        "input_sha256": {
-            name: digest(ROOT / "mechanical/ansys/thermal_cfd" / name)
-            for name in ("glasses_thermal_fluent.jou", "thermal_profiles.c",
-                         "thermal_boundary_conditions.yaml", "coupon.geo")
-        },
-        "physical_gates": inventory["physical_gates"],
-    }
-    dump(out / "fluent_thermal_summary.json", thermal)
-    with (out / "fluent_residuals.csv").open("w", newline="", encoding="ascii") as handle:
-        csv.writer(handle).writerow([
-            "case_id", "iteration", "continuity", "x_velocity", "y_velocity", "z_velocity", "energy",
-        ])
-    fusion_report = {
-        "schema_version": 1, "status": "BLOCKED_AUTHENTICATION", "requirements_status": "OPEN",
-        "software_version": inventory["software"]["fusion360"]["version"],
-        "native_run_attempted": False,
-        "geometry_built": False,
-        "glasses": {"mass_g": None, "rear_fraction": None, "center_of_mass_mm": None,
-                    "openscad_reference_mass_g": 38.505, "analytical_reference_rear_pct": 51.19},
-        "pod": {"mass_g": None, "bounding_box_mm": None, "radome_wall_mm": None,
-                "openscad_reference_mass_g": 302.829,
-                "ip67_gasket_and_d5_clearance_verified": None},
-        "radome_optimization_applied": False,
-        "blockers": [
-            "Fusion opened at Autodesk sign-in; user confirmed sign-in unavailable.",
-            "Existing builder scripts have not executed and no native CAD properties exist.",
-            "No HFSS optimum exists to propagate into the pod geometry.",
-        ],
-        "physical_gates": inventory["physical_gates"],
-    }
-    dump(ROOT / "mechanical/cad/fusion360/outputs/fusion360_mass_cog_report.json", fusion_report)
     print(json.dumps(inventory, indent=2))
 
 

@@ -1,17 +1,19 @@
 {
   "schema_version": 1,
-  "probed_utc": "2026-12-28T06:10:36.585006+00:00",
+  "probed_utc": "2026-12-29T08:13:46.278951+00:00",
   "repository": "https://github.com/varakalavasanthroy-create/roadvision-ai-pro.git",
   "branch": "feat/run9b-college-ansys-fusion",
-  "base_origin_main_commit": "98b32f958e4dbb90e8f9a09c07086bb2bce479e3",
+  "base_origin_main_commit": "74f82cc89dd44daae6b9200baa5c4a62ac4ea0ac",
   "software": {
     "fluent": {
       "installed": true,
       "executable": "C:\\Program Files\\ANSYS Inc\\v261\\fluent\\ntbin\\win64\\fluent.exe",
       "version": "26.1.0",
       "build": "3d Build Time: Feb  2 2026 16:37:12 EST  Build Id: 10262",
-      "run_status": "BLOCKED_MISSING_INPUT",
-      "reason": "glasses_cht.cas.h5 is absent; template has no mesh or zone bindings"
+      "run_status": "NATIVE_SOLVER_FAIL",
+      "requirements_status": "OPEN_CONVERGENCE",
+      "input_status": "Repository mesh generator and material/UDF configuration available",
+      "legacy_cas_h5_required": false
     },
     "mapdl": {
       "installed": true,
@@ -41,7 +43,7 @@
       ],
       "version": "2703.1.20",
       "run_status": "BLOCKED_AUTHENTICATION",
-      "reason": "Fusion sign-in UI observed; user cannot sign in in this session"
+      "reason": "User confirmed Autodesk sign-in unavailable; no design workspace available"
     }
   },
   "ansys_environment_roots": {
@@ -67,5 +69,12 @@
     "EMC": "PHYSICAL_GATE_OPEN",
     "optical_lab": "PHYSICAL_GATE_OPEN",
     "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  },
+  "input_bundle_verification": {
+    "status": "INPUT_HASH_VERIFIED",
+    "manifest_sha256": "a7a802506c35260fc7d3f78910e0d213b8340aa9e7ddaf4763327d2fe6570b16",
+    "file_count": 26,
+    "bundle_local_path": "D:\\roadvision-ai-pro\\mechanical\\ansys\\thermal_cfd\\outputs\\desktop_run9b",
+    "basis": "Locally regenerated bundle from the current GitHub main checkout"
   }
 }

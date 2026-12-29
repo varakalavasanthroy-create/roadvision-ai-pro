@@ -2,62 +2,30 @@
   "schema_version": 1,
   "status": "NATIVE_SOLVER_PASS",
   "requirements_status": "OPEN_MODEL_SCOPE",
-  "native_execution_scope": "Inherited linear elastic beam and isolated lug coupons only",
+  "native_execution_scope": "TR90 beam, isolated lugs, and ideal bonded nonlinear pod/mount/strap assembly surrogate",
   "software_version": "2026 R1            Build: 26.1       Update: UP20260202",
   "runs": {
     "glasses": {
       "status": "NATIVE_SOLVER_PASS",
-      "started_utc": "2026-12-28T06:07:15.750167+00:00",
-      "version": "2026 R1            Build: 26.1       Update: UP20260202",
-      "license_product": "Ansys Mechanical Enterprise Academic Research",
-      "command": [
-        "C:\\Program Files\\ANSYS Inc\\v261\\ansys\\bin\\winx64\\ANSYS261.exe",
-        "-b",
-        "-smp",
-        "-np",
-        "2",
-        "-dir",
-        "D:\\LABVYRA\\roadvison\\mechanical\\ansys\\structural_fea\\outputs\\native_fit",
-        "-j",
-        "fit",
-        "-i",
-        "D:\\LABVYRA\\roadvison\\mechanical\\ansys\\structural_fea\\glasses_frame_fit_apdl.mac",
-        "-o",
-        "D:\\LABVYRA\\roadvison\\mechanical\\ansys\\structural_fea\\outputs\\native_fit\\fit.out"
-      ],
-      "exit_code": 0,
       "error_count": 0,
       "warning_count": 0,
+      "exit_code": 0,
+      "version": "2026 R1            Build: 26.1       Update: UP20260202",
       "input_sha256": "bbb4b5a531d1af33b2ae45b18192748421c5a1c3ba0e66ed9c3efc7089241ed4",
-      "transcript_sha256": "3fabea30819ac8bbf4f2ed9cdb1c7d2a19ee2f00aef76d9aa1414f2e21f1196d",
-      "transcript_local_only": "mechanical\\ansys\\structural_fea\\outputs\\native_fit\\fit.out"
+      "transcript_sha256": "2e8f650a648e899a59d1d83e3a3a77fdea5749dc205ed0f497e1cbf27723cd3a",
+      "transcript_local_only": "mechanical/ansys/thermal_cfd/outputs/desktop_run9b/results_from_college_desktop/mapdl/glasses_frame_fit_apdl.out",
+      "license_product": "Ansys Mechanical Enterprise Academic Research"
     },
     "mount": {
       "status": "NATIVE_SOLVER_PASS",
-      "started_utc": "2026-12-28T06:07:32.587880+00:00",
-      "version": "2026 R1            Build: 26.1       Update: UP20260202",
-      "license_product": "Ansys Mechanical Enterprise Academic Research",
-      "command": [
-        "C:\\Program Files\\ANSYS Inc\\v261\\ansys\\bin\\winx64\\ANSYS261.exe",
-        "-b",
-        "-smp",
-        "-np",
-        "2",
-        "-dir",
-        "D:\\LABVYRA\\roadvison\\mechanical\\ansys\\structural_fea\\outputs\\native_mount",
-        "-j",
-        "mount",
-        "-i",
-        "D:\\LABVYRA\\roadvison\\mechanical\\ansys\\structural_fea\\pod_mount_120kmh_apdl.mac",
-        "-o",
-        "D:\\LABVYRA\\roadvison\\mechanical\\ansys\\structural_fea\\outputs\\native_mount\\mount.out"
-      ],
-      "exit_code": 0,
       "error_count": 0,
       "warning_count": 0,
+      "exit_code": 0,
+      "version": "2026 R1            Build: 26.1       Update: UP20260202",
       "input_sha256": "8088aebb368fb7c26df224c1ad8a8c2c7d634f0f7dc70d3c0dc561554779b5fa",
-      "transcript_sha256": "36478cf716bc354b427d9867cdaf53b3ca13951ea53c406add888a39137a54f9",
-      "transcript_local_only": "mechanical\\ansys\\structural_fea\\outputs\\native_mount\\mount.out"
+      "transcript_sha256": "657e7a6bc08fe61b4b071b7f7b383a3ab454efae6481ea66dfdd8c16e1281a0d",
+      "transcript_local_only": "mechanical/ansys/thermal_cfd/outputs/desktop_run9b/results_from_college_desktop/mapdl/pod_mount_120kmh_apdl.out",
+      "license_product": "Ansys Mechanical Enterprise Academic Research"
     }
   },
   "glasses": {
@@ -70,7 +38,7 @@
     "tr90_peak_von_mises_pa": 8192823.9715517,
     "az91d_peak_von_mises_pa": null,
     "peak_deflection_m": 0.013004067497049,
-    "first_unloaded_coupon_mode_hz": 57.999447107079,
+    "first_unloaded_coupon_mode_hz": 57.999447107304,
     "zero_plastic_yielding_verified": null,
     "cases": [
       {
@@ -94,7 +62,8 @@
         "peak_vm_pa": 8192823.9715517,
         "peak_deflection_m": 0.013004067497049
       }
-    ]
+    ],
+    "full_assembly_first_mode_hz": null
   },
   "mount": {
     "speed_kmh": 120.0,
@@ -107,7 +76,7 @@
       "aero_plus_equivalent_road_vibration",
       "aero_plus_drop"
     ],
-    "factor_of_safety_min": null,
+    "factor_of_safety_min": 1.01635952,
     "no_permanent_deformation_verified": null,
     "cases": [
       {
@@ -158,17 +127,18 @@
         "drag_n": 3.9445,
         "axial_n": 3344.1226886667
       }
-    ]
+    ],
+    "factor_of_safety_basis": "Ideal bonded assembly with provisional source-deck allowables"
   },
   "limitations": [
-    "AZ91D brow, hinges, joints and actual frame assembly are absent from the fit mesh.",
-    "First mode belongs to the unloaded TR90 cantilever, not the complete glasses.",
-    "Fit displacements reach 13 mm on a 120 mm beam; geometric nonlinearity is absent.",
-    "No reviewed yield allowables or plastic material curves are supplied for either deck.",
-    "Mount is isolated ideal fixed lugs; no mating mount, contacts, tether or fasteners.",
-    "Road PSD and impact stop assumptions are inherited and unqualified.",
-    "Linear elastic solution does not establish zero plasticity or permanent set.",
-    "No FoS plot is emitted without reviewed material strength allowables."
+    "Full glasses assembly, AZ91D brow stress and complete-assembly modal response remain absent.",
+    "Fit result is a linear 120 mm TR90 cantilever reaching 13 mm imposed displacement.",
+    "Assembly uses geometric nonlinearity with elastic materials and ideal shared-node bonding.",
+    "Joint slip, opening, fastener proof, tether slack and material plasticity are not modeled.",
+    "Yield/ultimate screening values in the source deck are provisional, not certified lot minima.",
+    "Secondary-only assembly FoS is below 2.0; neither retention acceptance nor release passes.",
+    "Road PSD, transmissibility and impact stop assumptions remain unqualified.",
+    "No solver result establishes zero plastic strain or permanent set in hardware."
   ],
   "physical_gates": {
     "hardware": "PHYSICAL_GATE_OPEN",
@@ -177,5 +147,155 @@
     "BIS_WPC": "PHYSICAL_GATE_OPEN",
     "fit": "PHYSICAL_GATE_OPEN",
     "120kmh_retention": "PHYSICAL_GATE_OPEN"
+  },
+  "stress_recovery": {
+    "coupon": "Maximum nodal averaged equivalent stress; not mesh-converged",
+    "assembly": "Maximum element-node equivalent stress, ETABLE S EQV MAX"
+  },
+  "assembly": {
+    "status": "NATIVE_SOLVER_PASS",
+    "error_count": 0,
+    "warning_count": 0,
+    "exit_code": 0,
+    "version": "2026 R1            Build: 26.1       Update: UP20260202",
+    "input_sha256": "e20a2370de89fb5abe120cddf7c787f1bf8ccd2ea6a0d27e375b7d8bfcab489a",
+    "transcript_sha256": "f9dd1f5ebaa545441fc13c29c5bcb8541aaa76c0a81be3dbbd52dd26bd5ca481",
+    "transcript_local_only": "mechanical/ansys/structural_fea/outputs/native_assembly_run9b_retry1/assembly.out",
+    "license_product": "Ansys Mechanical Enterprise Academic Research",
+    "geometry": "4 mm structured shared-node surrogate; ideal bonded joints and taut steel strap",
+    "geometric_nonlinearity": true,
+    "plastic_material_model": false,
+    "steps": {
+      "1": "primary key/base only with bolt contraction preload",
+      "2": "released primary base, secondary strap only, no bolt preload"
+    },
+    "loads": "120 km/h aero plus equivalent-static 3-sigma road vibration",
+    "screening_acceptance": "FAIL_FOS_BELOW_2",
+    "factor_of_safety_min": 1.01635952,
+    "governing": {
+      "step": 2.0,
+      "mat": 3.0,
+      "peak_vm_pa": 24597595.151,
+      "yield_pa": 25000000.0,
+      "ultimate_pa": 35000000.0,
+      "fos": 1.01635952
+    },
+    "cases": [
+      {
+        "step": 1.0,
+        "mat": 1.0,
+        "peak_vm_pa": 3531416.4623,
+        "yield_pa": 160000000.0,
+        "ultimate_pa": 230000000.0,
+        "fos": 45.307598723
+      },
+      {
+        "step": 1.0,
+        "mat": 2.0,
+        "peak_vm_pa": 1214845.6714,
+        "yield_pa": 40000000.0,
+        "ultimate_pa": 40000000.0,
+        "fos": 32.92599294
+      },
+      {
+        "step": 1.0,
+        "mat": 3.0,
+        "peak_vm_pa": 2099209.4705,
+        "yield_pa": 25000000.0,
+        "ultimate_pa": 35000000.0,
+        "fos": 11.909245052
+      },
+      {
+        "step": 1.0,
+        "mat": 4.0,
+        "peak_vm_pa": 976319.60537,
+        "yield_pa": 205000000.0,
+        "ultimate_pa": 515000000.0,
+        "fos": 209.97222515
+      },
+      {
+        "step": 1.0,
+        "mat": 5.0,
+        "peak_vm_pa": 9390008.5014,
+        "yield_pa": 205000000.0,
+        "ultimate_pa": 515000000.0,
+        "fos": 21.831716123
+      },
+      {
+        "step": 2.0,
+        "mat": 1.0,
+        "peak_vm_pa": 8205633.8774,
+        "yield_pa": 160000000.0,
+        "ultimate_pa": 230000000.0,
+        "fos": 19.498798312
+      },
+      {
+        "step": 2.0,
+        "mat": 2.0,
+        "peak_vm_pa": 1474145.1347,
+        "yield_pa": 40000000.0,
+        "ultimate_pa": 40000000.0,
+        "fos": 27.134370326
+      },
+      {
+        "step": 2.0,
+        "mat": 3.0,
+        "peak_vm_pa": 24597595.151,
+        "yield_pa": 25000000.0,
+        "ultimate_pa": 35000000.0,
+        "fos": 1.01635952
+      },
+      {
+        "step": 2.0,
+        "mat": 4.0,
+        "peak_vm_pa": 123091923.48,
+        "yield_pa": 205000000.0,
+        "ultimate_pa": 515000000.0,
+        "fos": 1.6654220213
+      },
+      {
+        "step": 2.0,
+        "mat": 5.0,
+        "peak_vm_pa": 2594710.6986,
+        "yield_pa": 205000000.0,
+        "ultimate_pa": 515000000.0,
+        "fos": 79.006881234
+      }
+    ],
+    "failed_materials": [
+      {
+        "step": 2.0,
+        "mat": 3.0,
+        "peak_vm_pa": 24597595.151,
+        "yield_pa": 25000000.0,
+        "ultimate_pa": 35000000.0,
+        "fos": 1.01635952
+      },
+      {
+        "step": 2.0,
+        "mat": 4.0,
+        "peak_vm_pa": 123091923.48,
+        "yield_pa": 205000000.0,
+        "ultimate_pa": 515000000.0,
+        "fos": 1.6654220213
+      }
+    ],
+    "material_names": {
+      "1": "AZ91D key",
+      "2": "TR90 pad",
+      "3": "ASA shell",
+      "4": "304 steel strap",
+      "5": "304 steel bolt equivalents"
+    },
+    "material_allowables_qualification": "PHYSICAL_GATE_OPEN"
+  },
+  "artifacts_sha256": {
+    "mapdl_fit_metrics.csv": "9dc6e8c52b1591b5c836d7b8112194f1da4efe64eb3cb5fb0933661158edbeab",
+    "mapdl_mount_metrics.csv": "699a33f59f6c3a1e2744646997ad0a182c0d0206470e5e7d7ed65a90e7b6db63",
+    "mapdl_assembly_fos.csv": "4d3a1e5bfa73fab0cc5bc44be4bbefc35d532ea2cd48544e2375e6f1f74ffc6b",
+    "glasses_von_mises.png": "2b533fd04870660a50a5156c63b7dd098ebc0af6b1af7af29362d3e3616ad0df",
+    "pod_mount_120kmh_stress.png": "14408e17ba7c6331827e08090ffce86a7a641658dee54ba572385c99eec38a78",
+    "pod_mount_120kmh_assembly_stress.png": "a2035ba708f4a0475f3cc520bf06f491ba37374ae1b4a8b85877cc159252f2f7",
+    "pod_mount_120kmh_fos.png": "c7433848a9cda345cf192ea2b1a36e909d2b5b501b4ef4becf74b9424e17a291"
   }
 }

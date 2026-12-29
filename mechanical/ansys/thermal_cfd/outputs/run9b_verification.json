@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "overall_status": "DESIGN_ACCEPTANCE_NOT_MET",
+  "repository_root": "D:/roadvision-ai-pro",
+  "branch": "feat/run9b-college-ansys-fusion",
+  "base_origin_main_commit": "74f82cc89dd44daae6b9200baa5c4a62ac4ea0ac",
+  "checks": {
+    "ruff": {
+      "command": "rtk proxy C:/Users/Admin/AppData/Local/Temp/roadvision-run9b-venv/Scripts/python.exe -m ruff check . --output-format concise",
+      "exit_code": 0,
+      "status": "PASS",
+      "output": "All checks passed!"
+    },
+    "mypy": {
+      "command": "rtk proxy C:/Users/Admin/AppData/Local/Temp/roadvision-run9b-venv/Scripts/python.exe -m mypy --exclude-gitignore",
+      "exit_code": 0,
+      "status": "PASS",
+      "output": "Success: no issues found in 150 source files"
+    },
+    "license_firewall": {
+      "command": "rtk proxy C:/Users/Admin/AppData/Local/Temp/roadvision-run9b-venv/Scripts/python.exe scripts/check_license_firewall.py --strict",
+      "exit_code": 0,
+      "status": "PASS",
+      "output": "Commercial License Firewall: PASS (0 findings)"
+    },
+    "diff_check": {
+      "command": "rtk git diff --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "output": ""
+    },
+    "protected_content": {
+      "command": "rtk git diff --exit-code origin/main -- docs/SRS_ARCHITECTURE_C.md docs/ROADVISION_AI_PRO_MASTER_PLAN_V2.0.md docs/RTM_V2.csv config/approved_commercial_stack.yaml scripts/check_license_firewall.py mechanical/ansys/rf_hfss_openems/awr2944_asa_radome_openems.py mechanical/ansys/rf_hfss_openems/outputs/openems_s_params.csv",
+      "exit_code": 0,
+      "status": "PASS",
+      "output": ""
+    }
+  },
+  "pytest": {
+    "command": "python -m pytest -q --tb=short --junitxml=mechanical/ansys/thermal_cfd/outputs/pytest_run9b_resumed.xml",
+    "exit_code": 1,
+    "passed": 659,
+    "failed": 7,
+    "skipped": 0,
+    "run9b_contracts": {
+      "passed": 35,
+      "failed": 0
+    },
+    "failure_groups": {
+      "native_release_gates": 4,
+      "older_cross_solver_snapshot_assumptions": 3
+    },
+    "native_release_gates_skipped": false
+  },
+  "ctest": {
+    "command": "ctest --test-dir mechanical/ansys/structural_fea/outputs/host_build --output-on-failure",
+    "exit_code": 0,
+    "passed": 2,
+    "failed": 0
+  },
+  "unfiltered_mypy": {
+    "status": "FAIL_GENERATED_SDK_COPIES",
+    "errors": 8,
+    "reason": "Generated ignored HFSS IronPython script requires AEDT ScriptEnv and embedded globals; tracked source checks use --exclude-gitignore."
+  },
+  "ownership_and_staged_artifacts": {
+    "status": "PASS",
+    "staged_count": 24,
+    "max_staged_bytes": 1464235,
+    "files_over_50_mb": 0,
+    "prohibited_native_binaries_staged": 0,
+    "unowned_paths_changed": 0,
+    "openems_files_changed": 0,
+    "command": "python -m mechanical.ansys.thermal_cfd.run9b_git_audit"
+  },
+  "physical_gates": {
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  }
+}
