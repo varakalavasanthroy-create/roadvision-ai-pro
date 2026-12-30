@@ -1,0 +1,57 @@
+#include "display_hal.h"
+#include <assert.h>
+#include <math.h>
+
+static bool powered, level, fail_spi, fail_enable, fail_progress;
+static uint64_t clock_us, delay_us;
+static unsigned pattern;
+static int enable(bool on) { powered = on; return fail_enable && on ? -1 : 0; }
+static int progress(bool on) { level = on; return fail_progress ? -1 : 0; }
+static uint64_t now(void) { return clock_us; }
+static int send_tile(const uint8_t *data) {
+    clock_us += delay_us;
+    pattern = data[0];
+    for (unsigned i = 0; i < RV_TILE_BYTES; ++i) assert(data[i] == pattern);
+    return fail_spi ? -1 : 0;
+}
+static const rv_fixture_io_t io = {enable, progress, send_tile, now};
+static void tick(rv_fixture_t *d, double c, bool button) {
+    clock_us += 1000;
+    rv_fixture_tick(d, &io, (rv_tmp_t){c,clock_us,RV_TMP_OK}, button);
+    assert(powered == d->active);
+}
+
+int main(void) {
+    rv_fixture_t d = {0};
+    tick(&d, 38, false); assert(!powered && !level);
+    tick(&d, 41, true); assert(powered && level && pattern == 0xff);
+    tick(&d, 41.5, true); assert(powered && !level && pattern == 0xaa);
+    tick(&d, 42.2, true); assert(powered && level && pattern == 0xaa);
+    tick(&d, 42.3, true); assert(!powered && !level && d.hotspot.mode == RV_THERMAL_AUDIO);
+    tick(&d, 41.9, true); assert(!powered);
+    tick(&d, 40, true); assert(powered);
+    tick(&d, 43, true); assert(!powered && !level);
+    tick(&d, 38, true); assert(!powered && d.hotspot.mode == RV_THERMAL_OFF);
+    for (unsigned f=0; f<9; ++f) {
+        d = (rv_fixture_t){0};
+        tick(&d, 38, true);
+        assert(powered);
+        fail_spi = f == 0;
+        fail_enable = f == 1;
+        fail_progress = f == 2;
+        delay_us = f == 3 ? 4000 : 0;
+        clock_us += f == 4 ? RV_PROGRESS_LIMIT_US : 1000;
+        rv_tmp_t s = {f == 5 ? NAN : 38, clock_us, f == 6 ? RV_TMP_OPEN : RV_TMP_OK};
+        if (f == 7) s.at_us++;
+        if (f == 8) s.at_us = 0;
+        rv_fixture_tick(&d, &io, s, true);
+        assert(!powered && !level && d.hotspot.mode == RV_THERMAL_OFF);
+        fail_spi = fail_enable = fail_progress = false;
+        delay_us = 0;
+    }
+    d = (rv_fixture_t){0};
+    clock_us = RV_TMP_MAX_AGE_US + 1;
+    rv_fixture_tick(&d, &io, (rv_tmp_t){38,0,RV_TMP_OK}, true);
+    assert(!powered && !level && d.hotspot.mode == RV_THERMAL_OFF);
+    return 0;
+}

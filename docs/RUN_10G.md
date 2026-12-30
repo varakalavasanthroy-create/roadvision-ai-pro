@@ -70,3 +70,16 @@ python -m scripts.build_glare_notebook /private/Glare-rebuilt.ipynb
 ```
 
 The notebook embeds [the renderer and diagnostics](../ml/training/glare.py) and reuses the pinned Run 10F training and ONNX checks. The synthetic rehearsal tests the pipeline only. Commercial, hardware and road-safety validation remain separate.
+
+## Private CLI submission and monitoring
+
+Use a terminal with Kaggle CLI 2.2.6 installed and authenticated for your own account. Run from the repository root. Confirm the existing notebook list first. Keep tokens and one-time codes in the official sign-in flow. Never place them in Git, a notebook, a chat or an output. The CLI runs on the operator machine. The T4 workers need no secrets.
+
+```sh
+kaggle kernels list --mine --search roadvision
+python -m scripts.run10g_kaggle submit /private/new-job ACCOUNT
+python -m scripts.run10g_kaggle watch /private/new-reports ACCOUNT/roadvision-run10g-glare-t4x2-b7c5cea/VERSION
+python -m scripts.run10g_kaggle compare /private/new-reports
+```
+
+Replace ACCOUNT and VERSION with the exact version reference printed after submission. Each output directory must be new. Use `stage` in place of `submit` to generate only the metadata and pinned notebook offline. The submit command requests `NvidiaTeslaT4` (T4 ×2), private visibility and no attached sources. If a related job exists or submission is interrupted, inspect its exact version before proceeding. Avoid duplicate training. The watcher reports the last control and glare epochs visible in the session log. A missing progress entry can reflect delayed log delivery. On completion it verifies the two report digests, GPU identities and matched split counts, then reports pedestrian hits out of 120, recall percentage, glare hits out of 24, and any and pedestrian alerts on 120 glare negatives. The delta is glare minus control. Comparing recall percentages gives percentage points. The earlier 109/120 is a different evaluation set.

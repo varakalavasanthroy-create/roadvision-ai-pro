@@ -1,0 +1,5 @@
+mainmenu "RoadVision Phase 2 electrical fixture"
+config RV_DUMMY_LOAD
+    bool "Permit button-held electrical test on dummy load only"
+    default n
+source "Kconfig.zephyr"

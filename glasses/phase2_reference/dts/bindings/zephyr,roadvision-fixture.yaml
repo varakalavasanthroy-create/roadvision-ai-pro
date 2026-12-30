@@ -1,0 +1,10 @@
+description: Raw one-bit SPI bench sink with external load switch and watchdog
+compatible: "zephyr,roadvision-fixture"
+include: spi-device.yaml
+properties:
+  enable-gpios:
+    type: phandle-array
+    required: true
+  progress-gpios:
+    type: phandle-array
+    required: true

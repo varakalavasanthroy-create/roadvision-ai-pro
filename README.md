@@ -190,6 +190,7 @@ For separate cost scenarios, run `python -m economics.bom_unit_economics`. The [
 [Run 10F](docs/RUN_10F.md) prepares reviewed RADROAD and DATS_2022 annotations for the private dual-T4 notebook. Public training remains pending independent D4 clearance.
 
 [Run 10G](docs/RUN_10G.md) compares synthetic empty-road glare with a matched YOLOX-S control. The local IPID annotation converter produces review proposals only.
+[Phase 1 hardware bench](docs/PHASE1_BENCH.md) covers the Raspberry Pi 5 probes, Z100 companion contract and separate nRF5340 electrical fixture.
 
 Project source is private and proprietary. Start with the [candidate stack](config/approved_commercial_stack.yaml). Obtain separate approval for code, exact weights, data, embedded SDKs and redistribution. The [model adapters](pod/perception_interfaces.py) accept reviewed export tensors through ONNX Runtime or an activated HailoRT pipeline. This repository includes no trained weights or fleet data.
 

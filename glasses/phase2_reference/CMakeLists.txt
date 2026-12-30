@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+project(roadvision_dark_fixture C)
+set(core ${CMAKE_CURRENT_SOURCE_DIR}/../firmware_c)
+target_include_directories(app PRIVATE ${core}/include ../../protocol)
+target_sources(app PRIVATE src/main.c src/display_hal.c ${core}/src/thermal_guard.c)
+target_compile_options(app PRIVATE -Wall -Wextra -Werror)

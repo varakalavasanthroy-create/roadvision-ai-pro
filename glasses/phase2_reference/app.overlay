@@ -1,0 +1,16 @@
+&arduino_i2c {
+    contact: tmp112@48 {
+        compatible = "ti,tmp112";
+        reg = <0x48>;
+        conversion-rate = <0>;
+    };
+};
+&arduino_spi {
+    fixture: display@0 {
+        compatible = "zephyr,roadvision-fixture";
+        reg = <0>;
+        spi-max-frequency = <8000000>;
+        enable-gpios = <&gpio1 6 GPIO_ACTIVE_HIGH>;
+        progress-gpios = <&gpio1 7 GPIO_ACTIVE_HIGH>;
+    };
+};
