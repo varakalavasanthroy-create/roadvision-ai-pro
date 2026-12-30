@@ -102,7 +102,24 @@ class RadarStream:
                 self.rejected += 1
                 continue
             if len(self.buffer) < size:
-                break
+                # A damaged but plausible length must not starve later frames.
+                # Require a fully validated replacement, not just magic bytes.
+                cursor = self.buffer.find(MAGIC, 1)
+                while cursor >= 0 and cursor + HEADER.size <= len(self.buffer):
+                    length = HEADER.unpack_from(self.buffer, cursor)[2]
+                    if HEADER.size <= length <= MAX_PACKET and cursor + length <= len(self.buffer):
+                        try:
+                            radar_frame(bytes(self.buffer[cursor : cursor + length]))
+                        except ValueError:
+                            pass
+                        else:
+                            del self.buffer[:cursor]
+                            self.rejected += 1
+                            break
+                    cursor = self.buffer.find(MAGIC, cursor + 1)
+                else:
+                    break
+                continue
             try:
                 frame = radar_frame(bytes(self.buffer[:size]))
             except ValueError:

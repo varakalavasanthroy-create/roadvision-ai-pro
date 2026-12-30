@@ -384,7 +384,7 @@ def test_pinmux_mutations(fault: str) -> None:
 def test_erc_and_reproducible_netlist(tmp_path: Path) -> None:
     board = parts(load())
     nets = erc(board)
-    assert len(nets["SDA"]) == 4 and set(nets["IRQ0"]) == {("J1", 15), ("J4", 7)}
+    assert len(nets["SDA"]) == 5 and set(nets["IRQ0"]) == {("J1", 15), ("J4", 7), ("TV5", 2)}
     for folder in ("a", "b"):
         generate(tmp_path / folder)
     for path in (tmp_path / "a").iterdir():
@@ -528,6 +528,7 @@ def test_runtime_pps_and_fault_path(monkeypatch: pytest.MonkeyPatch) -> None:
             3,
             s.reference,
             s.profile,
+            temperatures=(37.0, 38.0),
         )
         hazards = asyncio.run(
             runtime.cycle(source, partial(int, stamp), sil.Loopback(peer, stamp + 5000))
@@ -610,6 +611,8 @@ def test_ethernet_does_not_require_usb(transport: str, monkeypatch: pytest.Monke
         imu_hz=[200, 200],
         timing_pairs=1,
         imu_disagreements=0,
+        single_imu_samples=0,
+        thermal_state="normal",
         missed=0,
         pps_intervals_us=[1000000],
         tmp112_alert=False,

@@ -8,7 +8,8 @@ import numpy as np
 
 from pod.bench.edge import Detection
 from pod.bench.radar import MODES
-from pod.bench.sensors import Motion, attitude, pair_ok
+from pod.bench.recovery import WetLatch
+from pod.bench.sensors import Motion, attitude, level_pose, pair_ok
 from pod.bench.streams import Fix, RadarFrame
 from pod.fusion_kalman import Calibration, KalmanTracker, RadarDetection, alert_allowed
 from pod.mount import Mount
@@ -22,7 +23,7 @@ class Snapshot:
     radar: RadarFrame
     image_us: int
     objects: tuple[Detection, ...]
-    imu: tuple[Motion, Motion]
+    imu: tuple[Motion, ...]
     fix_us: int
     fix: Fix
     light: str
@@ -30,6 +31,9 @@ class Snapshot:
     # Dry and current measurements of the SAME tracked reference, never scene maxima.
     reference: tuple[float, float] | None
     obscured: bool = False
+    failed_imu: int | None = None
+    holdover: bool = False
+    thermal: str = "normal"
 
 
 @dataclass(frozen=True)
@@ -52,6 +56,7 @@ class Fusion:
         self.session_id = session_id
         self.seq = 0
         self.last_frame: int | None = None
+        self.wet = WetLatch()
         self.last_image = -1
         self.last_fix: tuple[int, Fix] | None = None
         self.shock = False
@@ -69,16 +74,17 @@ class Fusion:
 
         if (
             s.reference is None
-            or min(s.at_us, s.fix_us, s.image_us, s.imu[0].edge_us, s.imu[1].edge_us) < 0
+            or min(s.at_us, s.fix_us, s.image_us, *(m.edge_us for m in s.imu)) < 0
+            or len(s.imu) != (2 if s.failed_imu is None else 1)
         ):
             return withdraw(State.RADAR_BLOCKED)
         dry, current = s.reference
         if not all(math.isfinite(v) for v in s.reference):
             return withdraw(State.RADAR_BLOCKED)
         health = radar_health(dry, current, True)
-        if health.wet_radome:
+        if self.wet.update(s.at_us, dry - current):
             weather |= Weather.WET_RADOME
-        if health.wet_radome or health.blocked:
+        if self.wet.wet or health.blocked:
             return withdraw(State.RADAR_BLOCKED)
         if self.last_frame is not None and (s.radar.frame_id - self.last_frame) & 0xFFFFFFFF != 1:
             self.tracker.tracks.clear()
@@ -90,7 +96,8 @@ class Fusion:
         if previous is not None and s.at_us - previous > self.tracker.period_us:
             self.tracker.tracks.clear()
         if (
-            not self.tracker.mount.enabled
+            s.thermal not in ("normal", "dim")
+            or not self.tracker.mount.enabled
             or previous is not None
             and s.at_us - previous < self.tracker.period_us
             or not 0 <= tx_us - s.at_us <= 25000
@@ -108,17 +115,24 @@ class Fusion:
             or not s.fix.valid
             or s.fix.speed_mps is None
             or not 0 <= s.fix.speed_mps <= 150
-            or not pair_ok(*s.imu, s.at_us)
+            or (len(s.imu) == 2 and not pair_ok(s.imu[0], s.imu[1], s.at_us))
+            or not 0 <= s.at_us - s.imu[0].edge_us <= 10_000
         ):
             return withdraw(State.CRITICAL_FAULT)
         self.last_fix = s.fix_us, s.fix
         self.last_image = s.image_us
         try:
-            pose = attitude(*s.imu)
+            pose = (
+                attitude(s.imu[0], s.imu[1])
+                if len(s.imu) == 2
+                else level_pose(*s.imu[0].accel_mps2)
+            )
         except ValueError:
             return withdraw(State.CRITICAL_FAULT)
         self.shock = pose.shock
-        adverse = s.light in ("night", "glare") or s.obscured
+        adverse = (
+            s.light in ("night", "glare") or s.obscured or s.failed_imu is not None or s.holdover
+        )
         if adverse:
             weather |= Weather.OPTICAL_OBSCURATION
         mode = MODES[s.profile]
@@ -169,7 +183,13 @@ class Fusion:
                 continue
             box = match[0]
             flags: tuple[str, ...] = ("radar", "vision", "imu", "gnss")
-            if box.label in s.fix.near:
+            if s.failed_imu is not None:
+                flags += (f"imu_{s.failed_imu}_fault",)
+            if s.holdover:
+                if t.ttc_ms > 2000 or box.label in ("pothole", "speed_breaker"):
+                    continue
+                flags += ("gnss_holdover",)
+            if not s.holdover and box.label in s.fix.near:
                 flags += ("map",)
             if box.label == "pothole" and self.shock:
                 flags += ("shock",)
@@ -187,7 +207,7 @@ class Fusion:
                     flags,
                 )
             )
-            if adverse and kind != Kind.FCW:
+            if s.thermal == "dim" or (adverse and kind != Kind.FCW):
                 continue
             threats.append(
                 Threat(

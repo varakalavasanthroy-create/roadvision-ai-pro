@@ -15,8 +15,9 @@ from pod.bench.sensors import (
     PHASE1_BENCH_PINMAP,
     TMP,
     Icm42688,
+    ImuMonitor,
     Motion,
-    attitude,
+    ThermalGuard,
     contact_c,
     light_lux,
     pair_ok,
@@ -83,7 +84,7 @@ def pi_sensors(chip: str, seconds: float) -> dict[str, Any]:
     pps = PHASE1_BENCH_PINMAP["pps"][0]
     with ExitStack() as stack:
         bus = stack.enter_context(smbus.SMBus(1))
-        start_light(bus)
+        start_light(bus, high_range=True)
         devices = []
         for ce in range(2):
             dev = spi.SpiDev()
@@ -91,19 +92,35 @@ def pi_sensors(chip: str, seconds: float) -> dict[str, Any]:
             stack.callback(dev.close)
             dev.mode = 0
             dev.max_speed_hz = 4000000
-            imu = Icm42688(dev)
+            imu = Icm42688(dev, shock_range=True)
             imu.configure()
             devices.append(imu)
         sleep(0.22)
         request = stack.enter_context(Lines(chip, (*drdy, pps), alerts))
-        disagreements = shocks = 0
+        disagreements = shocks = degraded = 0
+        health = ImuMonitor()
+        thermal = ThermalGuard()
+
+        def observe(now: int) -> None:
+            nonlocal disagreements, shocks, degraded
+            try:
+                health.update((motion.get(0), motion.get(1)), now)
+                shocks += int(health.impulse)
+                degraded += int(health.failed is not None)
+            except ValueError:
+                disagreements += 1
+
         motion: dict[int, Motion] = {}
         counts = [0, 0]
         edges: list[int] = []
         pairs = lost = last = 0
         alarm = any(request.get_value(p) == 0 for p in alerts)
         start = monotonic_ns()
-        while monotonic_ns() - start < int(seconds * 1e9):
+        while (stamp := monotonic_ns()) - start < int(seconds * 1e9):
+            if thermal.at < 0 or stamp // 1000 - thermal.at >= 62500:
+                if thermal.read(bus, stamp // 1000) == "off":
+                    alarm = True
+                    break
             if not request.wait_edge_events(timeout=0.02):
                 continue
             for event in request.read_edge_events():
@@ -120,6 +137,7 @@ def pi_sensors(chip: str, seconds: float) -> dict[str, Any]:
                 else:
                     side = drdy.index(pin)
                     if side in motion:
+                        observe(when)
                         motion.clear()
                         lost += 1
                     # Never attach a queued interrupt to a later register sample.
@@ -129,8 +147,10 @@ def pi_sensors(chip: str, seconds: float) -> dict[str, Any]:
                         continue
                     try:
                         reading = devices[side].sample(when)
-                    except ValueError:
-                        motion.clear()
+                    except (ValueError, OSError):
+                        if motion:
+                            observe(when)
+                            motion.clear()
                         lost += 1
                         continue
                     if monotonic_ns() // 1000 - when >= 5000:
@@ -140,12 +160,10 @@ def pi_sensors(chip: str, seconds: float) -> dict[str, Any]:
                     counts[side] += 1
                     motion[side] = reading
                     if len(motion) == 2:
-                        if pair_ok(motion[0], motion[1], monotonic_ns() // 1000):
+                        now = monotonic_ns() // 1000
+                        if pair_ok(motion[0], motion[1], now):
                             pairs += 1
-                            try:
-                                shocks += int(attitude(motion[0], motion[1]).shock)
-                            except ValueError:
-                                disagreements += 1
+                            observe(now)
                         else:
                             lost += 1
                         motion.clear()
@@ -155,6 +173,8 @@ def pi_sensors(chip: str, seconds: float) -> dict[str, Any]:
             imu_hz=[n / elapsed for n in counts],
             timing_pairs=pairs,
             imu_disagreements=disagreements,
+            single_imu_samples=degraded,
+            thermal_state=thermal.state,
             shock_samples=shocks,
             missed=lost,
             pps_edges=len(edges),

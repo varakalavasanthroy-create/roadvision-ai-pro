@@ -36,9 +36,10 @@ class Motion:
 
 
 class Icm42688:
-    """DS-002, bank 0, ±4 g, ±500 dps, nominal internal-clock 200 Hz. No extrapolation."""
+    """DS-002, bank 0, ±4 g or ±16 g, ±500 dps, nominal internal-clock 200 Hz. No extrapolation."""
 
-    def __init__(self, bus: Spi):
+    def __init__(self, bus: Spi, *, shock_range: bool = False):
+        self.shock_range = shock_range
         self.bus = bus
         self.last = -1
 
@@ -60,7 +61,7 @@ class Icm42688:
             raise OSError("ICM-42688-P identity mismatch")
         self._set(0x4E, 0)  # Only run on a cold, dedicated bench sensor
         self._set(0x4F, 0x47)
-        self._set(0x50, 0x47)
+        self._set(0x50, 0x07 if self.shock_range else 0x47)
         self._set(0x14, 0x03)  # INT1 active high, push-pull, pulsed
         self._set(0x64, self._read(0x64)[0] & ~0x10)
         self._set(0x65, 0x08)
@@ -75,7 +76,7 @@ class Icm42688:
         self.last = edge_us
         return Motion(
             edge_us,
-            tuple(v * 9.80665 / 8192 for v in raw[:3]),
+            tuple(v * 9.80665 / (2048 if self.shock_range else 8192) for v in raw[:3]),
             tuple(math.radians(v * 500 / 32768) for v in raw[3:]),
         )
 
@@ -107,11 +108,13 @@ def contact_c(bus: I2c, addr: int) -> float:
     return raw / 256.0
 
 
-def start_light(bus: I2c) -> None:
+def start_light(bus: I2c, *, high_range: bool = False) -> None:
     # Gain 1, 100 ms, continuous. Reject saturation instead of reporting it as measured lux.
     bus.write_i2c_block_data(ALS, 3, [0, 0])
-    bus.write_i2c_block_data(ALS, 0, [0, 0])
-    if word(bus, ALS, 0) != bytes(2):
+    # Live high range is gain 1/8, 25 ms. Use measured transfer data before deployment.
+    cfg = bytes([0, 0x13 if high_range else 0])
+    bus.write_i2c_block_data(ALS, 0, list(cfg))
+    if word(bus, ALS, 0) != cfg:
         raise OSError("VEML7700 configuration mismatch")
 
 
@@ -119,6 +122,11 @@ def light_lux(bus: I2c) -> float:
     count = int.from_bytes(word(bus, ALS, 4), "little")
     if count == 65535:
         raise ValueError("VEML7700 saturated")
+    config = word(bus, ALS, 0)
+    if config == bytes([0, 0x13]):
+        return count * 2.1504
+    if config != bytes(2):
+        raise ValueError("unexpected ALS mode")
     return count * 0.0576
 
 
@@ -147,7 +155,16 @@ def attitude(a: Motion, b: Motion) -> Attitude:
     if math.dist(a.accel_mps2, b.accel_mps2) > 2 or math.dist(a.gyro_rads, b.gyro_rads) > 0.15:
         raise ValueError("dual IMU discrepancy")
     x, y, z = ((left + right) / 2 for left, right in zip(a.accel_mps2, b.accel_mps2, strict=True))
-    if z < 4 or max(abs(x), abs(y)) > 4:
+    return level_pose(x, y, z)
+
+
+def level_pose(x: float, y: float, z: float) -> Attitude:
+    if (
+        not all(math.isfinite(v) for v in (x, y, z))
+        or z < 4
+        or z > 15 * 9.80665
+        or max(abs(x), abs(y)) > 4
+    ):
         raise ValueError("invalid bench attitude")
     return Attitude(math.atan2(y, math.hypot(x, z)), math.atan2(x, z), abs(z - 9.80665) > 5)
 
@@ -158,3 +175,147 @@ def lighting(lux: float, previous: float | None = None) -> str:
     if previous is not None and 0 <= previous < 50 and lux >= max(100, 5 * previous):
         return "glare"
     return "night" if lux < 10 else "dusk" if lux < 150 else "day"
+
+
+@dataclass
+class ImuMonitor:
+    """Only isolate faults supported by freshness or independent device evidence."""
+
+    last_edges: tuple[int, int] = (-1, -1)
+    previous: tuple[Motion | None, Motion | None] = (None, None)
+    repeats: tuple[int, int] = (0, 0)
+    failed: int | None = None
+    recovery: int = 0
+    peak_g: float = 0
+    impulse: bool = False
+
+    def update(
+        self, raw: tuple[Motion | None, Motion | None], now: int, fault: int | None = None
+    ) -> tuple[Motion, ...]:
+        if fault not in (1, 2, None):
+            raise ValueError("unknown sensor")
+        valid = []
+        repeats = [0, 0]
+        edges = list(self.last_edges)
+        for i, m in enumerate(raw):
+            prev = self.previous[i]
+            if (
+                m is None
+                or not 0 <= now - m.edge_us <= 10000
+                or m.edge_us <= edges[i]
+                or fault == i + 1
+            ):
+                continue
+            edges[i] = m.edge_us
+            if prev and (m.accel_mps2, m.gyro_rads) == (prev.accel_mps2, prev.gyro_rads):
+                repeats[i] = self.repeats[i] + 1
+            if len(m.accel_mps2) == len(m.gyro_rads) == 3 and all(
+                math.isfinite(v) for v in (*m.accel_mps2, *m.gyro_rads)
+            ):
+                valid.append(i)
+        self.previous = raw
+        self.last_edges = (edges[0], edges[1])
+        self.repeats = (repeats[0], repeats[1])
+        # Repeated values at rest are not alone evidence of a freeze.
+        if len(valid) == 2:
+            valid = [i for i in valid if not (repeats[i] >= 8 and repeats[1 - i] == 0)]
+        if not valid:
+            self.recovery = 0
+            raise ValueError("both IMUs unavailable")
+        if len(valid) == 1:
+            bad = 2 - valid[0]
+            if self.failed is not None and self.failed != bad:
+                raise ValueError("healthy IMU lost")
+            self.failed = bad
+            self.recovery = 0
+        else:
+            a, b = raw
+            assert a is not None and b is not None
+            if not pair_ok(a, b, now):
+                self.recovery = 0
+                raise ValueError("IMU clock skew")
+            try:
+                attitude(a, b)
+            except ValueError:
+                self.recovery = 0
+                raise
+            self.recovery += 1
+            if self.recovery >= 8:
+                self.failed = None
+        active = tuple(
+            m for i, m in enumerate(raw) if m is not None and i in valid and self.failed != i + 1
+        )
+        if not active:
+            raise ValueError("no healthy sensor")
+        peak = max(abs(m.accel_mps2[2]) for m in active)
+        self.peak_g = peak / 9.80665
+        self.impulse = 5 * 9.80665 <= peak <= 15 * 9.80665
+        if peak > 15 * 9.80665:
+            raise ValueError("impact over measurement budget")
+        return active
+
+
+@dataclass
+class LightControl:
+    glare: bool = False
+    bright: int = 0
+    dark: int = 0
+    previous: float | None = None
+
+    def update(self, lux: float) -> str:
+        mode = lighting(lux, self.previous)
+        self.previous = lux
+        self.bright = self.bright + 1 if lux > 50000 else 0
+        self.dark = self.dark + 1 if lux < 40000 else 0
+        if self.bright >= 2:
+            self.glare = True
+        if self.dark >= 4:
+            self.glare = False
+        if self.glare:
+            return "glare"
+        return "day" if mode == "glare" and lux > 50000 else mode
+
+
+@dataclass
+class ThermalGuard:
+    state: str = "normal"
+    last: tuple[float, float] | None = None
+    since: tuple[int, int] = (0, 0)
+    at: int = -1
+
+    def update(self, now: int, values: tuple[float, float] | None) -> str:
+        if self.state == "off":
+            return self.state
+        if (
+            values is None
+            or now <= self.at
+            or len(values) != 2
+            or not all(-40 <= x <= 125 for x in values)
+        ):
+            self.state = "off"
+            return self.state
+        self.at = now
+        marks = [
+            now if self.last is None or v != self.last[i] else self.since[i]
+            for i, v in enumerate(values)
+        ]
+        self.since = (marks[0], marks[1])
+        self.last = values
+        hot = max(values)
+        unchanged = now - min(marks)
+        if hot >= 43 or unchanged >= 10_000_000:
+            self.state = "off"
+        elif hot >= 42.3 or self.state == "audio" and hot >= 41.8:
+            self.state = "audio"
+        elif hot >= 41.5 or unchanged >= 5_000_000 or self.state != "normal" and hot >= 41:
+            self.state = "dim"
+        else:
+            self.state = "normal"
+        return self.state
+
+    def read(self, bus: I2c, now: int) -> str:
+        try:
+            readings = (contact_c(bus, TMP[0]), contact_c(bus, TMP[1]))
+        except (OSError, ValueError):
+            return self.update(now, None)
+        return self.update(now, readings)

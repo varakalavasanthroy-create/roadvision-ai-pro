@@ -1,0 +1,10 @@
+model: PekingU/rtdetr_v2_r18vd
+size: 640
+real_per_gpu: 3
+replay_per_gpu: 1
+world_size: 2
+seed: 41
+epochs: 12
+frozen_epochs: 2
+learning_rate: 0.00005
+replay_per_class: 60

@@ -88,10 +88,29 @@ def validate(cfg: Config) -> None:
         "iso7637_filter",
     ]:
         raise ValueError("incomplete input protection")
+    if cfg["surge"] != dict(
+        standards=["ISO7637-2", "ISO16750-2"],
+        topology="opposed_common_anode",
+        tvs="LDP01-35AY",
+        reverse_controller="LM74700QDBVRQ1",
+        series_fet="CSD19536KTT",
+        standoff_v=30,
+        screening_ceiling_v=60,
+        reverse_controller_max_v=65,
+    ):
+        raise ValueError("unreviewed transient protection")
+    if cfg["esd"] != dict(
+        usb3="TPD4E05U06QDQARQ1",
+        can="ESD2CAN24DBZRQ1",
+        uart="TPD2E2U06QDBZRQ1",
+        spi="TPD2E2U06QDBZRQ1",
+        i2c="TPD2E2U06QDBZRQ1",
+    ):
+        raise ValueError("missing ESD coverage")
     rails = cfg["rails"]
     if set(rails) != {"SYS5", "SENS3V3"}:
         raise ValueError("unexpected rail")
-    if (rails["SYS5"]["capacity_ma"], rails["SENS3V3"]["capacity_ma"]) != (6000, 500):
+    if (rails["SYS5"]["capacity_ma"], rails["SENS3V3"]["capacity_ma"]) != (8000, 1000):
         raise ValueError("rating differs from carrier modules")
     for name, driver, mv, loads in (
         ("SYS5", "U1", 5000, {"pi5_kit_usb", "U2"}),
@@ -103,12 +122,16 @@ def validate(cfg: Config) -> None:
         currents = list(rail["loads_ma"].values())
         if (
             any(type(i) is not int or i <= 0 for i in [*currents, rail["capacity_ma"]])
-            or sum(currents) > rail["capacity_ma"]
+            or type(rail["hot_ma"]) is not int
+            or not 0 < rail["hot_ma"] <= rail["capacity_ma"]
+            or rail["mpn"] != ("LM70880QRRXRQ1" if name == "SYS5" else "TPS62160QDSGRQ1")
+            or 4 * sum(currents) > 3 * rail["hot_ma"]
         ):
             raise ValueError("rail current budget")
     if (
         rails["SYS5"]["loads_ma"]["pi5_kit_usb"] < 5000
-        or rails["SYS5"]["loads_ma"]["U2"] < rails["SENS3V3"]["capacity_ma"]
+        or rails["SYS5"]["loads_ma"]["U2"] < 500
+        or 5 * rails["SYS5"]["loads_ma"]["U2"] * 8 < 33 * sum(rails["SENS3V3"]["loads_ma"].values())
     ):
         raise ValueError("unbudgeted downstream load")
 

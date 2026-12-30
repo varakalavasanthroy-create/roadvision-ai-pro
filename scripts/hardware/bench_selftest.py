@@ -44,6 +44,7 @@ async def live(a: argparse.Namespace) -> dict[str, Any]:
             and all(190 <= hz <= 210 for hz in sensors["imu_hz"])
             and sensors["timing_pairs"] >= 190 * a.seconds
             and not sensors["imu_disagreements"]
+            and not sensors["single_imu_samples"]
             and not sensors["missed"],
         )
         record(
@@ -52,7 +53,10 @@ async def live(a: argparse.Namespace) -> dict[str, Any]:
             and all(abs(x - 1000000) <= 500 for x in sensors["pps_intervals_us"]),
         )
         temps = max(sensors["core_c"], sensors["housing_c"])
-        record("thermal", not sensors["tmp112_alert"] and temps < 41.5)
+        record(
+            "thermal",
+            not sensors["tmp112_alert"] and sensors["thermal_state"] == "normal" and temps < 41.5,
+        )
     except Exception as exc:
         failures.append("auxiliary:" + type(exc).__name__)
     tcp = getattr(a, "tcp_source", None)

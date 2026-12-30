@@ -65,6 +65,7 @@ class Companion:
     receiver: Receiver = field(init=False)
     visible: bool = False
     accepted: bool = False
+    disconnected: bool = False
 
     def __post_init__(self) -> None:
         self.receiver = Receiver(self.session)
@@ -76,6 +77,8 @@ class Companion:
         self.sink(BLANK)
 
     def write(self, payload: bytes, now: int) -> bool:
+        if self.disconnected:
+            return False
         delivery = Delivery(Bearer.BLE, now, payload[:PACKET_SIZE], payload[PACKET_SIZE:])
         if len(payload) != 96 or not self.receiver.accept(delivery, now):
             self.blank()
@@ -114,10 +117,24 @@ class Companion:
                 self.tick(clock())
                 await asyncio.sleep(0.001)
         finally:
-            self.blank()
+            self.tick(clock(), False)
+
+    def reconnect(self, session: Session) -> None:
+        self.blank()
+        if (
+            not self.disconnected
+            or session.session_id == self.session.session_id
+            or session.key == self.session.key
+        ):
+            raise ValueError("new provisioned session required")
+        self.session = session
+        self.receiver = Receiver(session)
+        self.disconnected = False
 
     def tick(self, now: int, connected: bool = True) -> None:
-        if not connected or self.receiver.stale(now):
+        if not connected:
+            self.disconnected = True
+        if self.disconnected or self.receiver.stale(now):
             self.blank()
 
 
