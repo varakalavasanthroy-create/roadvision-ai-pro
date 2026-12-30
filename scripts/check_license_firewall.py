@@ -269,6 +269,22 @@ def _release_errors(path: str, data: object) -> list[str]:
     return errors
 
 
+def public_registry_pins(policy: dict[str, Any]) -> frozenset[str]:
+    """Pin reviewed registries separately from the general commercial allowlist."""
+    block = policy.get("public_detection")
+    if not isinstance(block, dict):
+        raise ValueError("IP-010 missing D4 detection policy")
+    pins = block.get("registry_sha256")
+    if (block != {"decision": "D4", "origin": "verified_public", "scope": "roadvision-t4x2",
+                  "licenses": ["Apache-2.0", "MIT", "CC0-1.0", "CC-BY-4.0"],
+                  "registry_sha256": pins}
+            or not isinstance(pins, list)
+            or not all(isinstance(v, str) and re.fullmatch("[a-f0-9]{64}", v) for v in pins)
+            or len(set(pins)) != len(pins) or "verified_public" in policy["approved"]):
+        raise ValueError("IP-010 invalid scoped D4 registry")
+    return frozenset(pins)
+
+
 def _policy(root: Path, strict: bool) -> dict[str, Any]:
     path = root / POLICY
     if path.is_symlink() or path.parent.is_symlink():
@@ -278,6 +294,7 @@ def _policy(root: Path, strict: bool) -> dict[str, Any]:
         raise ValueError("invalid commercial stack configuration")
     approved: dict[str, Any] = data["approved"]
     if strict:
+        public_registry_pins(data)
         isolated = data.get("isolated_pending_written_clearance")
         quarantined = data.get("quarantined_datasets")
         active = {

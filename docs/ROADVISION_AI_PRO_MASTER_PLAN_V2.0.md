@@ -11,7 +11,7 @@ The owner approved this plan and all six decisions in [Section 6](#6-confirmed-e
 | D1 — Radar timing | Qualify faster profiles, beginning with 40 Hz, while retaining three independent confirmation frames. |
 | D2 — HUD fault containment | Use an independent hardware watchdog and software supervision with direct display disable. |
 | D3 — Perception | Establish YOLOX as the deployment baseline. Compare RT-DETR and RF-DETR on the same hardware and data. |
-| D4 — Commercial data | Train on verified N-RDD2024 and qualified proprietary data. Isolate RDD2022 pending written clearance. |
+| D4 — Commercial data | Use reviewed CARLA, authorized edge-redacted fleet data and [release-pinned public detector data](RUN_10E.md). IP-011 isolates RDD2022 and N-RDD2024. |
 | D5 — Removable mount | Combine keyed registration, independent secondary retention and automatic calibration after every remount. |
 | D6 — Motion sensing | Install one 200 Hz TDK ICM-42688-P on the glasses brow and one on the chassis-fixed pod. |
 
@@ -89,7 +89,7 @@ This example exposes a gap between an alert threshold and the distance needed to
 
 ### 1.5 Commercial evidence conflict
 
-The feasibility report identifies RDD2022 as CC BY-SA 4.0 on page 36 and uses conflicting attribution-only language later. The [current firewall test](../tests/test_license_firewall.py) accepts an RDD2022 manifest labelled CC-BY-4.0. D4 keeps that dataset and its derivatives out of commercial training until written clearance. Check dataset version, source terms and downstream rights independently.
+The feasibility report identifies RDD2022 as CC BY-SA 4.0 on page 36 and uses conflicting attribution-only language later. The [current firewall test](../tests/test_license_firewall.py) rejects an RDD2022 manifest even when labelled CC-BY-4.0. D4 keeps that dataset and its derivatives out of commercial training until written clearance. Check dataset version, source terms and downstream rights independently.
 
 ## 2. Stage-by-stage audit and exit criteria
 
@@ -542,7 +542,7 @@ Preserve IP-001 through IP-006 as project policy. The license labels in the appr
 | Lane and relative depth | UFLD and LaneATT (MIT candidates), LaneDet and Depth-Anything-V2-Small (Apache-2.0 candidates). Keep relative depth out of metric FCW ranging. |
 | Quality classification | MobileNetV2/V3. Reconcile BSD-3 in the original brief with Apache-2.0 in the [candidate configuration](../config/approved_commercial_stack.yaml) for the precise implementation and weights. |
 | Runtime and SDKs | OpenCV, ONNX Runtime, HailoRT, Google LiteRT, MediaPipe, OpenXR and TI mmWave SDK. Record exact versions, linked dependencies and redistribution terms. |
-| N-RDD2024 | Primary public candidate under the stated CC BY 4.0 terms, conditional on exact release and attribution verification. Resolve the report's different version references. |
+| N-RDD2024 | IP-011 quarantine. Relabeling does not clear the underlying RDD2022 photographs. |
 | Proprietary Indian fleet data | Preferred long-term source after approved collection, privacy controls and rights verification. |
 | RDD2022 | Treat as a CC BY-SA 4.0 review candidate. D4 excludes it from initial commercial training and weight promotion pending written review of the intended use and distribution. |
 | Derived labels and exported models | Verify ancestry for annotations, synthetic inputs, calibration data, checkpoints, ONNX exports and Hailo executable files (HEF). |
@@ -559,7 +559,7 @@ Apply the following proposed controls to the checker and release pipeline. Scan 
 | IP-008 | Copyleft review | GPL, AGPL, LGPL or other distribution and linking obligations remain unresolved for the actual build. |
 | IP-009 | Artifact identity | An expected model digest is absent or differs from the reviewed artifact. |
 | IP-010 | Training lineage | Dataset, preprocessing, calibration or checkpoint ancestry is missing. |
-| IP-011 | RDD2022 isolation | A commercial input or promoted weight includes RDD2022 ancestry without written clearance. |
+| IP-011 | RDD2022 and N-RDD2024 isolation | A commercial input or promoted weight includes either ancestry without written clearance. |
 | IP-012 | Research isolation | A commercial runner can read restricted research storage or credentials. |
 | IP-013 | Model variant enforcement | A model variant is prohibited, ambiguous or absent from the reviewed list. |
 | IP-014 | Vendor SDK approval | Deployment or redistribution rights are missing. |
@@ -789,7 +789,7 @@ Starting with RT-DETR alone would make the first reference dependent on its comp
 
 ### D4 — Commercially clean training pipeline
 
-**Approved.** Use verified N-RDD2024 and properly authorized, edge-redacted proprietary fleet data. Keep RDD2022 and its unapproved derivatives isolated until written clearance. Maintain separate approval of public weights, training inputs, calibration data, ONNX exports and HEF packages.
+**Run 10E amendment.** Retain reviewed CARLA and authorized, edge-redacted proprietary fleet data. Permit verified public Indian road releases for six-class detector training and evaluation only under the [independent review and exact registry pin](RUN_10E.md). IP-011 continues to isolate RDD2022, N-RDD2024, their mirrors and derivatives. Maintain separate approval of public weights, training inputs, calibration data, ONNX exports and HEF packages.
 
 Waiting for RDD2022 clearance before the first commercial run would make training dependent on an unresolved rights issue. The chosen approach allows work with verified inputs. Stage 3.5 requires auditable lineage and isolation before a commercial training release.
 
@@ -840,7 +840,7 @@ flowchart LR
 - [x] D1 — Qualify faster radar profiles starting at 40 Hz.
 - [x] D2 — Require independent hardware HUD blanking with software supervision.
 - [x] D3 — Establish YOLOX first and evaluate RT-DETR and RF-DETR challengers.
-- [x] D4 — Adopt the commercially clean training pipeline and isolate RDD2022 pending clearance.
+- [x] D4 — Adopt the commercially clean training pipeline and isolate RDD2022 and N-RDD2024 pending clearance.
 - [x] D5 — Require keyed tool-free mounting, secondary retention and automatic recalibration.
 - [x] D6 — Place one 200 Hz IMU in the glasses and one in the pod.
 
