@@ -160,8 +160,7 @@ class SimulatedLink:
             if packet.tx_us <= previous.tx_us or packet.seq <= previous.seq:
                 raise ValueError("start a fresh session before counter reset")
             # Changes in safety state, hazard membership or direction bypass coalescing.
-            if (packet.tx_us - previous.tx_us < HEARTBEAT_US
-                    and not self.inhibited and _events(packet) == _events(previous)):
+            if not self.inhibited and not heartbeat_due(previous, packet):
                 return None
         self.inhibited = False
         self.last = packet
@@ -174,6 +173,11 @@ class SimulatedLink:
         self.meter.delivered += 1
         self.meter.overhead_bytes += len(tag) + framing_bytes + retries * size
         return Delivery(bearer, packet.tx_us + delay, wire, tag)
+
+
+def heartbeat_due(previous: HazardPacket, packet: HazardPacket) -> bool:
+    """ICD-07 coalescing policy shared by SIL and the BLE transport."""
+    return packet.tx_us - previous.tx_us >= HEARTBEAT_US or _events(packet) != _events(previous)
 
 
 def _events(p: HazardPacket) -> tuple[object, ...]:

@@ -8,7 +8,12 @@ rv_thermal_mode_t rv_thermal_update(rv_thermal_t *guard, double left_c, double r
         guard->mode = RV_THERMAL_OFF;
         return guard->mode;
     }
-    const double hot = fmax(left_c, right_c);
+    return rv_thermal_hotspot(guard, fmax(left_c, right_c));
+}
+
+rv_thermal_mode_t rv_thermal_hotspot(rv_thermal_t *guard, double hot) {
+    if (guard->mode == RV_THERMAL_OFF) return guard->mode;
+    if (!isfinite(hot) || hot < -40 || hot > 125) return guard->mode = RV_THERMAL_OFF;
     if (hot >= 43.0) guard->mode = RV_THERMAL_OFF;
     else if (hot >= 42.3 || (guard->mode == RV_THERMAL_AUDIO && hot >= 41.8))
         guard->mode = RV_THERMAL_AUDIO;

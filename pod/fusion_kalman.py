@@ -21,6 +21,7 @@ class RadarDetection:
     range_variance: float = 0.25
     speed_variance: float = 0.16
     in_ego_path: bool = False
+    label: str | None = None
 
     def __post_init__(self) -> None:
         nonnegative(self.range_m, abs(self.closing_m_s), abs(self.azimuth_deg),
@@ -97,7 +98,7 @@ def fuse_camera(detection: RadarDetection, calibration: Calibration,
     return RadarDetection(
         variance * (radar_weight * detection.range_m + vision_weight * camera.range_m),
         detection.closing_m_s, detection.azimuth_deg, variance, detection.speed_variance,
-        detection.in_ego_path,
+        detection.in_ego_path, detection.label,
     )
 
 
@@ -110,6 +111,7 @@ class Track:
     in_ego_path: bool
     closing_frames: int = 0
     missed: int = 0
+    label: str | None = None
 
     def probability(self, horizon_s: float) -> float:
         # For positive closing speed: TTC < T iff range - T*closing < 0.
@@ -216,6 +218,8 @@ class KalmanTracker:
         pairs: list[tuple[float, int, int]] = []
         for track in self.tracks.values():
             for index, (measurement, noise) in enumerate(measurements):
+                if track.label != detections[index].label:
+                    continue
                 azimuth_error = (detections[index].azimuth_deg - track.azimuth_deg + 180) % 360 - 180
                 if abs(azimuth_error) > 4:
                     continue
@@ -251,12 +255,12 @@ class KalmanTracker:
                 state, covariance = measurements[index]
                 self.tracks[self.next_id] = Track(
                     self.next_id, state, covariance, detection.azimuth_deg,
-                    detection.in_ego_path, int(detection.closing_m_s > 0)
+                    detection.in_ego_path, int(detection.closing_m_s > 0), label=detection.label
                 )
                 self.next_id += 1
 
     def alerts(self, speed_kmh: float, *, friction: float = 0.70, grade: float = 0,
-               qualified_m: float = 150) -> tuple[Threat, ...]:
+               qualified_m: float = 150, radar_horizon_only: bool = False) -> tuple[Threat, ...]:
         policy = warning_policy(speed_kmh, friction, grade, qualified_m=qualified_m,
                                 floor_s=self.critical_ttc_s)
         self.advisory = policy.advisory
@@ -264,7 +268,7 @@ class KalmanTracker:
             return ()
         alerts: list[Threat] = []
         for track in self.tracks.values():
-            probability = track.probability(policy.horizon_s)
+            probability = track.probability(self.critical_ttc_s if radar_horizon_only else policy.horizon_s)
             if not (track.in_ego_path and track.closing_frames >= 3 and probability > 0.90):
                 continue
             distance, closing = (float(v) for v in track.state)

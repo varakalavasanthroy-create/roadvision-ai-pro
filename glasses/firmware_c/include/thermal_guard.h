@@ -19,5 +19,7 @@ void rv_thermal_sample(rv_thermal_t *guard, uint64_t now, rv_tmp_t left, rv_tmp_
 bool rv_thermal_reset(rv_thermal_t *guard, uint64_t now, rv_tmp_t left, rv_tmp_t right,
                       double ambient_c, bool pack_and_unit_ok, bool deliberate);
 
+/* Scalar ladder for a bench hotspot. Wearable use still requires rv_thermal_sample. */
+rv_thermal_mode_t rv_thermal_hotspot(rv_thermal_t *guard, double hot);
 rv_thermal_mode_t rv_thermal_update(rv_thermal_t *guard, double left_c, double right_c);
 #endif

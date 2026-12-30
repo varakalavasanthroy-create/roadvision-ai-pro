@@ -191,6 +191,8 @@ For separate cost scenarios, run `python -m economics.bom_unit_economics`. The [
 
 [Run 10G](docs/RUN_10G.md) compares synthetic empty-road glare with a matched YOLOX-S control. The local IPID annotation converter produces review proposals only.
 
+Use the [hardware bring-up runbook](docs/HARDWARE_BRINGUP_RUNBOOK.md) for pin checks, carrier export, closed-loop SIL, the Pi 5 probes and synthetic 640×640 model handoff. The [reference fixture](docs/PHASE1_BENCH.md) covers the Z100 companion boundary and nRF5340 builds.
+
 Project source is private and proprietary. Start with the [candidate stack](config/approved_commercial_stack.yaml). Obtain separate approval for code, exact weights, data, embedded SDKs and redistribution. The [model adapters](pod/perception_interfaces.py) accept reviewed export tensors through ONNX Runtime or an activated HailoRT pipeline. This repository includes no trained weights or fleet data.
 
 Supply a YAML or JSON dataset or model manifest with the artifact name, source, exact license and evidence of commercial rights. Keep binary weights in the reviewed registry. The [license firewall](scripts/check_license_firewall.py) checks restricted references and manifest completeness. IP-011 isolates both RDD2022 and N-RDD2024 from commercial use pending written clearance. Review transitive dependencies and vendor obligations separately.

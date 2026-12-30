@@ -442,7 +442,9 @@ def guard_training_source(value: str) -> None:
             raise ValueError(f"{rule} prohibited training input")
     compact = re.sub("[^a-z0-9]", "", normalized)
     if any(re.sub("[^a-z0-9]", "", token.casefold()) in compact
-           for token in TRAINING_DENY if token != "idd") or "ccbysa" in compact:
+           for token in TRAINING_DENY if token != "idd") or any(alias in compact for alias in (
+               "ccbysa", "driveindia", "clayroboticspotholeai", "thirdeyelabsindianroaddataset"
+           )):
         raise ValueError("restricted input or share-alike grant")
 
 
