@@ -84,7 +84,11 @@ class PodRuntime:
         try:
             snapshot = self.sample(raw, now_local())
             now = now_local()
-            tx = self.clock.clocks[Sensor.RADAR].aligned_us(now, now_us=now)
+            # Inference may cross a PPS fault or an expired holdover on any input.
+            times = self.clock.align({s: now for s in Sensor}, now={s: now for s in Sensor})
+            if self.epochs != tuple(self.clock.clocks[s].epoch for s in Sensor):
+                raise ValueError("capture epoch changed during inference")
+            tx = times[Sensor.RADAR]
             packet, hazards = self.fusion.step(snapshot, tx)
         except (ValueError, OSError, RuntimeError, KeyError):
             self.fusion.tracker.tracks.clear()

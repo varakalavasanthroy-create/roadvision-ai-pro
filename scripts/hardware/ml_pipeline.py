@@ -16,7 +16,7 @@ from datasets.pipelines.split_validator import validate_splits
 from ml.training import glare
 from ml.training.roadvision_train_pipeline import approved, pins, preflight
 from ml.training.synthetic import CLASSES, ROOT
-from pod.bench.edge import NAMES, SIDE, Engine, detect, onnx, ontology
+from pod.bench.edge import NAMES, SIDE, Engine, detect, onnx, ontology, synthetic_export
 from pod.dpdp_anonymizer import (
     Image,
     LoggingConsent,
@@ -161,7 +161,9 @@ def main() -> None:
     if args.operation == "validate":
         if not all((args.onnx, args.model, args.sha256, args.zoo)):
             parser.error("supply --model --onnx --sha256 --zoo")
-        engine = onnx(args.onnx, args.sha256, args.model)
+        metadata_pin = synthetic_export(args.onnx, args.sha256, args.model)
+        if subprocess.check_output(["git", "-C", args.zoo, "status", "--porcelain"]):
+            parser.error("require clean pinned Model Zoo checkout")
         subprocess.run(
             [
                 sys.executable,
@@ -173,8 +175,9 @@ def main() -> None:
             ],
             check=True,
         )
+        engine = onnx(args.onnx, args.sha256, args.model)
         result = stress(args.model, engine, args.count)
-        result.update(sha256=args.sha256, hef="UNCOMPILED")
+        result.update(sha256=args.sha256, metrics_sha256=metadata_pin, hef="UNCOMPILED")
     else:
         result = notebook(args.operation)
     with args.output.open("x", encoding="utf-8") as file:

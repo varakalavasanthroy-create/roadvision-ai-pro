@@ -1,5 +1,7 @@
 """Check the fixed bench contract before probing hardware or generating a netlist."""
 
+import re
+from collections.abc import Hashable
 from pathlib import Path
 from typing import Any
 
@@ -11,8 +13,16 @@ CONFIG = Path(__file__).resolve().parents[2] / "config/hardware_pinmux_arch_c.ya
 Config = dict[str, Any]
 
 
+class PinLoader(yaml.SafeLoader):
+    def construct_mapping(self, node: yaml.MappingNode, deep: bool = False) -> dict[Hashable, Any]:
+        result = super().construct_mapping(node, deep=deep)
+        if len(result) != len(node.value):
+            raise ValueError("duplicate pin configuration key")
+        return result
+
+
 def load() -> Config:
-    cfg: Config = yaml.safe_load(CONFIG.read_bytes())
+    cfg: Config = yaml.load(CONFIG.read_bytes(), Loader=PinLoader)
     validate(cfg)
     return cfg
 
@@ -20,6 +30,21 @@ def load() -> Config:
 def unique(values: list[Any], name: str) -> None:
     if len(values) != len(set(values)):
         raise ValueError(f"conflicting {name}")
+
+
+def serial_paths(gnss: str, cli: str, data: str) -> None:
+    unique([Path(p).resolve() for p in (gnss, cli, data)], "UART")
+    if gnss != "/dev/ttyAMA0":
+        raise ValueError("use the mapped GNSS UART")
+    for name in (cli, data):
+        if not re.fullmatch(
+            r"/dev/(?:tty(?:ACM|USB)[0-9]+|serial/by-(?:id|path)/[A-Za-z0-9_:.+-]+)", name
+        ):
+            raise ValueError("expected USB serial device")
+        if ".." in name or not re.fullmatch(
+            r"/dev/tty(?:ACM|USB)[0-9]+", str(Path(name).resolve())
+        ):
+            raise ValueError("unresolved USB serial alias")
 
 
 def validate(cfg: Config) -> None:
@@ -40,13 +65,17 @@ def validate(cfg: Config) -> None:
     ] != {"imu_a": 0, "imu_b": 1}:
         raise ValueError("bus mismatch")
     uart = cfg["uart"]
-    unique([Path(item[0]).resolve() for item in uart.values()], "UART")
-    if (
-        uart.get("gnss") != ["/dev/ttyAMA0", 9600]
-        or {k: v[1] for k, v in uart.items()}
-        != {"gnss": 9600, "radar_cli": 115200, "radar_data": 921600}
-        or any(not v[0].startswith("/dev/") for v in uart.values())
+    if set(uart) != {"gnss", "radar_cli", "radar_data"} or any(
+        not isinstance(v, list) or len(v) != 2 or not isinstance(v[0], str) or type(v[1]) is not int
+        for v in uart.values()
     ):
+        raise ValueError("malformed UART mapping")
+    serial_paths(uart["gnss"][0], uart["radar_cli"][0], uart["radar_data"][0])
+    if uart.get("gnss") != ["/dev/ttyAMA0", 9600] or {k: v[1] for k, v in uart.items()} != {
+        "gnss": 9600,
+        "radar_cli": 115200,
+        "radar_data": 921600,
+    }:
         raise ValueError("invalid serial assignment")
     if cfg["external"] != dict(
         camera="usb3-uvc", radar="usb-uart-or-rj45", ai="pcie-hailo8l", companion="ble"

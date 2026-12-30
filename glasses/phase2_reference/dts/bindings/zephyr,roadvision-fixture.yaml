@@ -5,6 +5,10 @@ properties:
   enable-gpios:
     type: phandle-array
     required: true
+  interlock-gpios:
+    type: phandle-array
+    required: true
+    description: Independent latched thermal and power interlock, high only when safe
   progress-gpios:
     type: phandle-array
     required: true

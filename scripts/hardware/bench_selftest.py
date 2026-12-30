@@ -11,12 +11,11 @@ from typing import Any
 
 from pod.bench import linux, sil
 from pod.bench.companion import blank_latency
-from pod.bench.edge import RT, YOLO, detect, hef, onnx, uvc
+from pod.bench.edge import RT, YOLO, detect, hef, onnx, synthetic_export, uvc
 from pod.bench.loop import closed_loop
-from pod.bench.radar import receive_udp, tcp_frames
-from pod.bench.streams import RadarStream
+from pod.bench.radar import ethernet_frames
 from protocol.link_transport import Session
-from scripts.hardware.validate_pinmux import load
+from scripts.hardware.validate_pinmux import load, serial_paths
 
 
 def provision(path: Path) -> Session:
@@ -41,7 +40,9 @@ async def live(a: argparse.Namespace) -> dict[str, Any]:
         checks["i2c_response"] = list(cfg["i2c1"])
         record(
             "imu",
-            sensors["timing_pairs"] > 0
+            len(sensors["imu_hz"]) == 2
+            and all(190 <= hz <= 210 for hz in sensors["imu_hz"])
+            and sensors["timing_pairs"] >= 190 * a.seconds
             and not sensors["imu_disagreements"]
             and not sensors["missed"],
         )
@@ -54,29 +55,44 @@ async def live(a: argparse.Namespace) -> dict[str, Any]:
         record("thermal", not sensors["tmp112_alert"] and temps < 41.5)
     except Exception as exc:
         failures.append("auxiliary:" + type(exc).__name__)
+    tcp = getattr(a, "tcp_source", None)
+    udp = getattr(a, "udp_source", None)
     try:
-        serial = linux.serial_probe(a.data, a.cli, a.gnss, 9600, a.seconds)
+        serial = linux.serial_probe(
+            None if tcp or udp else a.data,
+            None if tcp or udp else a.cli,
+            a.gnss,
+            9600,
+            a.seconds,
+        )
         checks["serial"] = serial
-        record("gnss", serial["fixes"] > 0 and serial["nav_errors"] == 0)
-        if a.tcp_source:
-            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
-                listener.bind((a.bind, a.port))
-                listener.listen(1)
-                checks["tcp_frames"] = len(tcp_frames(listener, a.tcp_source, a.seconds))
-        elif a.udp_source:
-            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
-                sock.bind((a.bind, a.port))
-                sock.settimeout(a.seconds)
-                checks["udp_packets"] = len(receive_udp(sock, a.udp_source, RadarStream()))
-        else:
+        record("gnss", serial["last_fix_valid"] and serial["nav_errors"] == 0)
+        if not (tcp or udp):
             record(
                 "radar",
-                serial["radar_frames"] > 0 and not serial["gaps"] and not serial["rejected"],
+                38 <= serial["radar_frames"] / a.seconds <= 42
+                and not serial["gaps"]
+                and not serial["rejected"],
             )
     except Exception as exc:
-        failures.append("serial_or_udp:" + type(exc).__name__)
+        failures.append("serial:" + type(exc).__name__)
+    source = tcp or udp
+    if source:
+        try:
+            with socket.socket(
+                socket.AF_INET, socket.SOCK_STREAM if tcp else socket.SOCK_DGRAM
+            ) as listener:
+                listener.bind((a.bind, a.port))
+                if tcp:
+                    listener.listen(1)
+                count = sum(1 for _ in ethernet_frames(listener, source, a.seconds, udp=bool(udp)))
+                checks["tcp_frames" if tcp else "udp_packets"] = count
+                record("radar", 38 <= count / a.seconds <= 42)
+        except Exception as exc:
+            failures.append("ethernet:" + type(exc).__name__)
     try:
-        checks["camera"] = linux.camera_probe(a.video)
+        checks["camera"] = linux.camera_probe(a.video, mode=a.exposure, hdr=not a.sdr)
+        record("optical_health", not checks["camera"]["health"]["degraded"])
         if a.artifact:
             with uvc(a.video, a.exposure, not a.sdr) as get:
                 timestamp, pixels = get()
@@ -86,6 +102,7 @@ async def live(a: argparse.Namespace) -> dict[str, Any]:
                         with hef(a.artifact, a.sha256, a.model, a.heads) as infer:
                             boxes = detect(pixels, a.model, infer)
                     elif a.artifact.suffix == ".onnx":
+                        checks["metrics_sha256"] = synthetic_export(a.artifact, a.sha256, a.model)
                         boxes = detect(pixels, a.model, onnx(a.artifact, a.sha256, a.model))
                     else:
                         raise ValueError("unknown test artifact")
@@ -119,9 +136,10 @@ def main() -> None:
     p.add_argument("--seconds", type=float, default=3)
     p.add_argument("--chip", default="/dev/gpiochip0")
     p.add_argument("--video", default="/dev/video0")
-    p.add_argument("--data", default="/dev/ttyACM1")
-    p.add_argument("--cli", default="/dev/ttyACM0")
-    p.add_argument("--gnss", default="/dev/ttyAMA0")
+    ports = load()["uart"]
+    p.add_argument("--data", default=ports["radar_data"][0])
+    p.add_argument("--cli", default=ports["radar_cli"][0])
+    p.add_argument("--gnss", default=ports["gnss"][0])
     p.add_argument("--peer")
     p.add_argument("--session", type=Path)
     p.add_argument("--sequence", type=int, default=1)
@@ -139,9 +157,14 @@ def main() -> None:
     a = p.parse_args()
     if a.live and (not a.test_chart or not math.isfinite(a.seconds) or not 2 <= a.seconds <= 60):
         p.error("live requires isolated --test-chart and 2 to 60 seconds")
+    if a.live:
+        if a.tcp_source or a.udp_source:
+            if a.gnss != ports["gnss"][0]:
+                p.error("use the mapped GNSS UART")
+        else:
+            serial_paths(a.gnss, a.cli, a.data)
     if a.artifact and not (a.model and a.sha256):
         p.error("supply model and independent SHA-256")
-    load()
     result = dict(
         mode="mock" if a.mock else "live",
         status="PHYSICAL_GATE_OPEN",

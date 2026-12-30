@@ -3,6 +3,7 @@
 import hashlib
 import math
 import socket
+from collections.abc import Iterator
 from dataclasses import dataclass
 from importlib import import_module
 from pathlib import Path
@@ -195,23 +196,38 @@ def receive_udp(sock: socket.socket, source: str, stream: RadarStream) -> list[R
     return stream.feed(data)
 
 
-def tcp_frames(listener: socket.socket, source: str, seconds: float) -> list[RadarFrame]:
-    """TI Ethernet server, bounded single-peer capture with UART-compatible payloads."""
+def ethernet_frames(
+    listener: socket.socket, source: str, seconds: float, *, udp: bool = False
+) -> Iterator[RadarFrame]:
+    """Bounded capture from a single source. Do not retain a whole live run in memory."""
     end = monotonic() + seconds
     listener.settimeout(seconds)
-    conn, peer = listener.accept()
     stream = RadarStream()
-    with conn:
+    if not udp:
+        conn, peer = listener.accept()
         if peer[0] != source:
+            conn.close()
             raise ValueError("unexpected radar host")
+    else:
+        conn = listener
+    try:
         while (remaining := end - monotonic()) > 0:
             conn.settimeout(remaining)
-            data = conn.recv(16384)
-            if not data:
+            try:
+                if udp:
+                    frames = receive_udp(conn, source, stream)
+                else:
+                    data = conn.recv(16384)
+                    if not data:
+                        break
+                    frames = stream.feed(data)
+            except TimeoutError:
                 break
-            frames = stream.feed(data)
             if stream.rejected or stream.gaps:
-                raise ValueError("corrupt TCP radar stream")
-            if frames:
-                return frames
-    raise TimeoutError("missing complete Ethernet TLV frame")
+                raise ValueError("corrupt Ethernet radar stream")
+            yield from frames
+    finally:
+        if not udp:
+            conn.close()
+    if stream.last is None:
+        raise TimeoutError("missing complete Ethernet TLV frame")

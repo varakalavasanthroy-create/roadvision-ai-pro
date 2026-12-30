@@ -74,7 +74,7 @@ def scenario() -> tuple[Fusion, list[Snapshot]]:
                 at - 1000,
                 objects,
                 (imus[0].sample(at - 250), imus[1].sample(at - 100)),
-                at - 5000,
+                95000 + (i // 4) * 100000,  # 10 Hz speed fix, 40 Hz radar
                 nav.feed(nav_bytes())[0],
                 lighting(light_lux(bus), previous),
                 "fog",

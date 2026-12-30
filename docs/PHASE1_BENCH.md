@@ -52,6 +52,7 @@ Use a separate Nordic `nrf5340dk/nrf5340/cpuapp` and [reference application](../
 | INA219 bench monitor | I2C1 address 0x40, 100 mΩ total supply shunt, 100 µA current LSB. Missing, zero or over-budget readings latch off. |
 | SPI logic analyzer | SPI4 mode 0, 8 MHz, SCK P1.15, MOSI P1.13, CS P1.12. 128-byte one-bit tiles. No vendor panel initialization. |
 | Load request | Active-high P1.06, external pull-down. Default build always low. |
+| Interlock | P1.08 (Arduino D6), active high with pull-down. A latched external supervisor must also cut power independently on thermal or rail faults. Low, disconnected or read error latches shutdown. |
 | Progress | P1.07 toggles after successful SPI transactions. Use an independently powered edge watchdog ANDed with load request. |
 | Deadman | DK SW0 must be observed released, then held, in the separate dummy-load build. Use a resistor and scope only. |
 

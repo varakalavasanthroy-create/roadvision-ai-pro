@@ -1,6 +1,7 @@
 """Time-aligned bench snapshots. Only radar contributes metric range and closing speed."""
 
 import math
+from collections import Counter
 from dataclasses import dataclass
 
 import numpy as np
@@ -52,6 +53,7 @@ class Fusion:
         self.seq = 0
         self.last_frame: int | None = None
         self.last_image = -1
+        self.last_fix: tuple[int, Fix] | None = None
         self.shock = False
 
     def step(self, s: Snapshot, tx_us: int) -> tuple[HazardPacket, list[Hazard]]:
@@ -84,21 +86,32 @@ class Fusion:
                 return withdraw(State.CRITICAL_FAULT)
         self.last_frame = s.radar.frame_id
         previous = self.tracker.timestamp_us
+        # A late frame may seed the next track, never complete a >50 ms D1 window.
+        if previous is not None and s.at_us - previous > self.tracker.period_us:
+            self.tracker.tracks.clear()
         if (
             not self.tracker.mount.enabled
             or previous is not None
-            and s.at_us - previous < 25000
+            and s.at_us - previous < self.tracker.period_us
             or not 0 <= tx_us - s.at_us <= 25000
             or not 0 <= tx_us - s.image_us <= 35000
             or abs(s.at_us - s.image_us) > 25000
             or s.image_us <= self.last_image
             or not 0 <= tx_us - s.fix_us <= 100000
+            or (
+                self.last_fix is not None
+                and (
+                    s.fix_us < self.last_fix[0]
+                    or (s.fix_us == self.last_fix[0] and s.fix != self.last_fix[1])
+                )
+            )
             or not s.fix.valid
             or s.fix.speed_mps is None
             or not 0 <= s.fix.speed_mps <= 150
             or not pair_ok(*s.imu, s.at_us)
         ):
             return withdraw(State.CRITICAL_FAULT)
+        self.last_fix = s.fix_us, s.fix
         self.last_image = s.image_us
         try:
             pose = attitude(*s.imu)
@@ -134,13 +147,19 @@ class Fusion:
                     p.closing_mps,
                     math.degrees(math.atan2(x, y)),
                     in_ego_path=abs(x) <= 1.5,
+                    label=hits[0].label,
                 )
             )
             matches.append((math.degrees(math.atan2(x, y)), p.range_m, hits[0]))
-        self.tracker.step(s.at_us, tuple(detections))
+        # Do not manufacture two independent tracks from one unclustered visual box.
+        uses = Counter(box for _, _, box in matches)
+        self.tracker.step(
+            s.at_us,
+            tuple(d for d, (_, _, box) in zip(detections, matches, strict=True) if uses[box] == 1),
+        )
         threats = []
         hazards = []
-        for t in self.tracker.alerts(s.fix.speed_mps * 3.6):
+        for t in self.tracker.alerts(s.fix.speed_mps * 3.6, radar_horizon_only=True):
             match = [
                 box
                 for angle, dist, box in matches
@@ -180,7 +199,10 @@ class Fusion:
                     t.ttc_ms,
                 )
             )
-        oldest = min(s.at_us, s.image_us, s.fix_us, *(m.edge_us for m in s.imu))
+        # GNSS may veto a warning but cannot extend the radar horizon, increase
+        # confidence or supply any transmitted measurement. Date the actual
+        # observations, never the speed-policy cache or the time of transmission.
+        oldest = min(s.at_us, s.image_us, *(m.edge_us for m in s.imu))
         return HazardPacket(
             self.seq,
             tx_us,

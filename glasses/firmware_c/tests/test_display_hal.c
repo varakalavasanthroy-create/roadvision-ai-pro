@@ -4,9 +4,23 @@
 
 static bool powered, level, fail_spi, fail_enable, fail_progress;
 static uint64_t clock_us, delay_us;
-static unsigned pattern;
-static int enable(bool on) { powered = on; return fail_enable && on ? -1 : 0; }
-static int progress(bool on) { level = on; return fail_progress ? -1 : 0; }
+static unsigned pattern, grants;
+static bool stall_progress, stall_enable, tripped, trip_on_progress;
+static bool safe(void) { return !tripped; }
+static int enable(bool on) {
+    if (on) {
+        grants++;
+        if (stall_enable) clock_us += RV_PROGRESS_LIMIT_US;
+    }
+    powered = on;
+    return fail_enable && on ? -1 : 0;
+}
+static int progress(bool on) {
+    if (stall_progress) clock_us += RV_PROGRESS_LIMIT_US;
+    if (trip_on_progress) tripped = true;
+    level = on;
+    return fail_progress ? -1 : 0;
+}
 static uint64_t now(void) { return clock_us; }
 static int send_tile(const uint8_t *data) {
     clock_us += delay_us;
@@ -14,7 +28,7 @@ static int send_tile(const uint8_t *data) {
     for (unsigned i = 0; i < RV_TILE_BYTES; ++i) assert(data[i] == pattern);
     return fail_spi ? -1 : 0;
 }
-static const rv_fixture_io_t io = {enable, progress, send_tile, now};
+static const rv_fixture_io_t io = {enable, progress, send_tile, now, safe};
 static void tick(rv_fixture_t *d, double c, bool button) {
     clock_us += 1000;
     rv_fixture_tick(d, &io, (rv_tmp_t){c,clock_us,RV_TMP_OK}, 650000, button);
@@ -61,6 +75,20 @@ int main(void) {
         rv_fixture_tick(&d, &io, (rv_tmp_t){39,clock_us,RV_TMP_OK}, i * 650001, true);
         assert(!powered && d.hotspot.mode == RV_THERMAL_OFF);
         tick(&d, 39, true);
+        assert(!powered);
+    }
+    for (unsigned i = 0; i < 4; ++i) {
+        d = (rv_fixture_t){0};
+        grants = 0;
+        stall_progress = i == 0;
+        stall_enable = i == 1;
+        tripped = i == 2;
+        trip_on_progress = i == 3;
+        tick(&d, 38, true);
+        assert(!powered && !level && d.hotspot.mode == RV_THERMAL_OFF);
+        assert(grants == (unsigned)stall_enable);
+        stall_progress = stall_enable = tripped = trip_on_progress = false;
+        tick(&d, 38, true);
         assert(!powered);
     }
     return 0;

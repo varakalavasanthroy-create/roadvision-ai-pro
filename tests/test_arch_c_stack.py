@@ -19,11 +19,13 @@ import numpy as np
 import pytest
 
 from hardware.pcb.generate_pod_carrier_netlist import LABEL, erc, generate, parts
+from ml.training import glare
 from ml.training.synthetic import CLASSES
 from pod.bench import companion, edge, gpio, linux, loop, radar, sensors, sil, streams
 from pod.dpdp_anonymizer import Image, LoggingConsent, RedactionResult, Region
 from protocol.hazard_packet import State, Weather
 from protocol.link_transport import Session
+from scripts import build_glare_notebook, build_road_notebook
 from scripts.check_license_firewall import TRAINING_DENY, guard_training_source
 from scripts.hardware import bench_selftest as bench
 from scripts.hardware import ml_pipeline as ml
@@ -90,7 +92,9 @@ def test_ethernet_loopback() -> None:
         listener.listen(1)
         with socket.create_connection(listener.getsockname(), timeout=1) as tx:
             tx.sendall(sil.radar_bytes() + sil.radar_bytes(2))
-            frame = radar.tcp_frames(listener, host, 1)[0]
+            tx.shutdown(socket.SHUT_WR)
+            frame, second = radar.ethernet_frames(listener, host, 1)
+            assert second.frame_id == frame.frame_id + 1
             assert frame.points[0].noise_db == 10
     with socket.socket(type=socket.SOCK_DGRAM) as udp:
         udp.settimeout(1)
@@ -538,3 +542,220 @@ def test_runtime_pps_and_fault_path(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_link_budget_rejects_10ms() -> None:
     with pytest.raises(ValueError, match="closed-loop"):
         asyncio.run(loop.closed_loop(10000))
+
+
+@pytest.mark.parametrize(
+    "fault", ["label_change", "multi_return", "fix_regression", "fix_changed", "slow_radar"]
+)
+def test_confirmation_requires_independent_consistent_evidence(
+    fault: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("pod.bench.sensors.time.sleep", lambda _: None)
+    fusion, frames = loop.scenario()
+    for s in frames[:2]:
+        fusion.step(s, s.at_us)
+    third = frames[2]
+    if fault == "label_change":
+        third = replace(third, objects=tuple(replace(o, label="vehicle") for o in third.objects))
+    elif fault == "multi_return":
+        points = tuple(
+            p
+            for j in (0, 1)
+            for p in (replace(x, forward_m=x.forward_m + 1.2 * j) for x in third.radar.points)
+        )
+        third = replace(third, radar=replace(third.radar, points=points))
+    elif fault == "fix_regression":
+        third = replace(third, fix_us=frames[0].fix_us - 1)
+    elif fault == "fix_changed":
+        third = replace(third, fix=replace(third.fix, speed_mps=9))
+    else:
+        third = replace(third, at_us=third.at_us + 5000)
+    p, hazards = fusion.step(third, third.at_us + 500)
+    assert not p.threats and not hazards
+
+
+def test_mixed_rate_observation_watermark(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("pod.bench.sensors.time.sleep", lambda _: None)
+    fusion, frames = loop.scenario()
+    session = Session(42)
+    peer = companion.Companion(session, lambda _: None)
+    assert len({f.fix_us for f in frames[:4]}) == 1
+    for i, s in enumerate(frames[:4]):
+        packet, hazards = fusion.step(s, s.at_us + 500)
+        wire = packet.encode()
+        assert packet.observed_us == s.image_us
+        assert peer.write(wire + session.tag(wire), packet.tx_us + 6000)
+        assert peer.visible == bool(hazards) == (i >= 2)
+    # The next frame must withdraw even though its measurements are fresh.
+    s = replace(frames[4], fix_us=frames[0].fix_us, reference=(20, 20))
+    p, hazards = fusion.step(s, s.at_us + 500)
+    assert not hazards and p.state == State.CRITICAL_FAULT
+    assert peer.write(p.encode() + session.tag(p.encode()), p.tx_us + 6000)
+    assert not peer.visible
+
+
+@pytest.mark.parametrize("transport", ["tcp", "udp"])
+def test_ethernet_does_not_require_usb(transport: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    def gps(data: str | None, cli: str | None, *args: Any) -> dict[str, Any]:
+        assert data is cli is None
+        return dict(fixes=1, last_fix_valid=False, nav_errors=0)
+
+    host = "127.0.0.1"
+
+    def packets(listener: socket.socket, source: str, seconds: float, *, udp: bool) -> list[Any]:
+        assert listener.getsockname()[0] == source == host and udp == (transport == "udp")
+        return [streams.radar_frame(sil.radar_bytes())]
+
+    sensors = dict(
+        imu_hz=[200, 200],
+        timing_pairs=1,
+        imu_disagreements=0,
+        missed=0,
+        pps_intervals_us=[1000000],
+        tmp112_alert=False,
+        core_c=31,
+        housing_c=29,
+    )
+    monkeypatch.setattr(linux, "pi_sensors", lambda *args: sensors)
+    monkeypatch.setattr(linux, "serial_probe", gps)
+    monkeypatch.setattr(bench, "ethernet_frames", packets)
+    monkeypatch.setattr(linux, "hailo_probe", lambda: {})
+    monkeypatch.setattr(linux, "camera_probe", lambda *a, **kw: {"health": {"degraded": True}})
+    args = argparse.Namespace(
+        chip="",
+        video="",
+        gnss="/dev/ttyAMA0",
+        seconds=2,
+        peer=None,
+        bind=host,
+        port=0,
+        exposure="glare",
+        sdr=False,
+        artifact=None,
+        **{transport + "_source": host},
+    )
+    result = asyncio.run(bench.live(args))
+    assert set(result["holds"]) == {
+        "imu",
+        "gnss",
+        "radar",
+        "optical_health",
+        "companion_unprovisioned",
+    }
+
+
+def test_uart_gnss_only_reports_last_fix(monkeypatch: pytest.MonkeyPatch) -> None:
+    def port(path: str, baud: int, **kw: Any) -> Any:
+        assert (path, baud) == ("gps", 9600)
+        data = sil.nav_bytes() + b"$GNRMC,080000.00,V*00\r\n"
+        body = data.split(b"$")[-1].split(b"*")[0]
+        checksum = 0
+        for c in body:
+            checksum ^= c
+        data = data[:-4] + f"{checksum:02X}\r\n".encode()
+        return nullcontext(SimpleNamespace(in_waiting=len(data), read=lambda n: data[:n]))
+
+    monkeypatch.setattr(linux, "import_module", lambda _: SimpleNamespace(Serial=port))
+    stamps = iter((0, 100, 200000000))
+    monkeypatch.setattr(linux, "monotonic_ns", lambda: next(stamps))
+    report = linux.serial_probe(None, None, "gps", 9600, 0.1)
+    assert report["fixes"] == 1 and report["nav_errors"] == 0
+    assert not report["last_fix_valid"] and report["nav_messages"] == 2
+
+
+def test_pinmux_rejects_duplicate_keys(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from scripts.hardware import validate_pinmux
+
+    invalid = tmp_path / "duplicates.yaml"
+    invalid.write_text(validate_pinmux.CONFIG.read_text().replace("imu_a: 0", "imu_a: 1, imu_a: 0"))
+    monkeypatch.setattr(validate_pinmux, "CONFIG", invalid)
+    with pytest.raises(ValueError, match="duplicate"):
+        load()
+
+
+@pytest.mark.parametrize(
+    "path", ["/dev/i2c-1", "/dev/ttyAMA0", "/dev/spidev0.0", "/dev/video0", "/dev/../dev/ttyUSB0"]
+)
+def test_pinmux_requires_serial(path: str) -> None:
+    cfg = load()
+    cfg["uart"]["radar_cli"][0] = path
+    with pytest.raises(ValueError):
+        validate(cfg)
+
+
+@pytest.mark.parametrize(
+    "ref,pin,net", [("D1", 1, "VIN"), ("J9", 3, "GNSS_TX"), ("J6", 3, "SCL"), ("J5", 7, "IRQ0")]
+)
+def test_erc_independent_of_generator(
+    ref: str, pin: int, net: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    board = parts(load())
+    board[ref][1][pin] = net
+    monkeypatch.setattr("hardware.pcb.generate_pod_carrier_netlist.parts", lambda _: board)
+    with pytest.raises(ValueError):
+        erc(board)
+
+
+@pytest.mark.parametrize(
+    "source", ["pandar128", "clayrobotics%2Fpotholeai", "21431547.zip", "n-rdd2024", "DriveIndia"]
+)
+def test_restricted_model_path_is_rejected_even_with_correct_hash(
+    tmp_path: Path, source: str
+) -> None:
+    path = tmp_path / source / "detector.hef"
+    path.parent.mkdir()
+    path.write_bytes(b"model")
+    with pytest.raises(ValueError):
+        edge.checked(path, hashlib.sha256(b"model").hexdigest())
+
+
+@pytest.mark.parametrize("arm", ["yolox-s", "rtdetr-r18vd", "glare", "control"])
+def test_export_metadata_binding(tmp_path: Path, arm: str) -> None:
+    model = arm if arm in edge.NAMES else edge.YOLO
+    file = tmp_path / "detector.onnx"
+    file.write_bytes(b"fixture")
+    sha = hashlib.sha256(b"fixture").hexdigest()
+    meta = tmp_path / "metrics.json"
+    with pytest.raises(ValueError):
+        edge.synthetic_export(file, sha, model)
+    lineage: dict[str, Any]
+    if arm in edge.NAMES:
+        lineage = dict(
+            scope="SYNTHETIC",
+            registry_sha256="",
+            source_revision=build_road_notebook.SYNTHETIC_REVISION,
+        )
+    else:
+        lineage = dict(
+            scope=glare.MODE, architecture="YOLOX-S", source_revision=build_glare_notebook.REF
+        )
+    report: dict[str, Any] = dict(
+        lineage,
+        model=arm,
+        size=640,
+        classes=list(CLASSES),
+        initialization="scratch",
+        onnx=dict(
+            file=file.name,
+            sha256=sha,
+            bytes=7,
+            input=[1, 3, 640, 640],
+            outputs=edge.NAMES[model],
+            opset=17,
+        ),
+    )
+    meta.write_text(json.dumps(report))
+    assert edge.synthetic_export(file, sha, model) == hashlib.sha256(meta.read_bytes()).hexdigest()
+    for changes in (
+        dict(classes=list(reversed(CLASSES))),
+        dict(source_revision="main"),
+        dict(baseline_loaded=True),
+        dict(data={"training": {"source": "pandar128"}}),
+        dict(scope="PUBLIC_COCO"),
+        dict(initialization="pretrained"),
+        dict(registry_sha256="unreviewed"),
+        dict(onnx=dict(report["onnx"], sha256="0" * 64)),
+    ):
+        meta.write_text(json.dumps(dict(report, **changes)))
+        with pytest.raises(ValueError):
+            edge.synthetic_export(file, sha, model)

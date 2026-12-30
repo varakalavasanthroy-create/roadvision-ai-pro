@@ -26,9 +26,13 @@ from pod.bench.streams import Navigation, RadarStream
 from pod.perception.optical_health import OpticalMonitor
 
 
-def serial_probe(data: str, cli: str, gnss: str, baud: int, seconds: float) -> dict[str, Any]:
-    if len({Path(d).resolve() for d in (data, cli, gnss)}) != 3:
-        raise ValueError("three independent serial ports required")
+def serial_probe(
+    data: str | None, cli: str | None, gnss: str, baud: int, seconds: float
+) -> dict[str, Any]:
+    paths = [Path(d).resolve() for d in (data, cli, gnss) if d is not None]
+    if (data is None) != (cli is None) or len(set(paths)) != len(paths):
+        raise ValueError("independent serial ports required")
+    last_valid = False
     serial = import_module("serial")
     radar = RadarStream()
     nav = Navigation()
@@ -38,19 +42,22 @@ def serial_probe(data: str, cli: str, gnss: str, baud: int, seconds: float) -> d
         def port(path: str, rate: int) -> Any:
             return stack.enter_context(serial.Serial(path, rate, timeout=0.01, exclusive=True))
 
-        control = port(cli, 115200)
-        stream = port(data, 921600)
+        control = port(cli, 115200) if cli is not None else None
+        stream = port(data, 921600) if data is not None else None
         gps = port(gnss, baud)
         # No sensorStart, configuration, firmware or RF commands.
         stop = monotonic_ns() + int(seconds * 1e9)
         cli_seen = False
         while monotonic_ns() < stop:
-            cli_seen |= bool(control.in_waiting)
-            incoming = radar.feed(stream.read(min(16384, stream.in_waiting or 1)))
-            frames += len(incoming)
-            points += sum(len(f.points) for f in incoming)
-            if gps.in_waiting:
-                messages = nav.feed(gps.read(min(4096, gps.in_waiting)))
+            if stream is not None and control is not None:
+                cli_seen |= bool(control.in_waiting)
+                incoming = radar.feed(stream.read(min(16384, stream.in_waiting or 1)))
+                frames += len(incoming)
+                points += sum(len(f.points) for f in incoming)
+            if gps.in_waiting or stream is None:
+                messages = nav.feed(gps.read(min(4096, gps.in_waiting or 1)))
+                if messages:
+                    last_valid = messages[-1].valid
                 fixes += len(messages)
                 valid += sum(m.valid for m in messages)
     return dict(
@@ -61,6 +68,7 @@ def serial_probe(data: str, cli: str, gnss: str, baud: int, seconds: float) -> d
         cli_bytes_seen=cli_seen,
         nav_messages=fixes,
         fixes=valid,
+        last_fix_valid=last_valid,
         nav_errors=nav.rejected,
         clock_locked=False,
         chirp_timing_qualified=False,
@@ -138,6 +146,8 @@ def pi_sensors(chip: str, seconds: float) -> dict[str, Any]:
                                 shocks += int(attitude(motion[0], motion[1]).shock)
                             except ValueError:
                                 disagreements += 1
+                        else:
+                            lost += 1
                         motion.clear()
         elapsed = (monotonic_ns() - start) / 1e9
         return dict(
@@ -158,7 +168,9 @@ def pi_sensors(chip: str, seconds: float) -> dict[str, Any]:
         )
 
 
-def camera_probe(path: str, frames: int = 4) -> dict[str, Any]:
+def camera_probe(
+    path: str, frames: int = 4, *, mode: str | None = None, hdr: bool = True
+) -> dict[str, Any]:
     """UVC test chart only. Discard pixels. USB dequeue time is not exposure time."""
     cv = import_module("cv2")
     capture = cv.VideoCapture(path, cv.CAP_V4L2)
@@ -166,32 +178,43 @@ def camera_probe(path: str, frames: int = 4) -> dict[str, Any]:
     try:
         if not capture.isOpened():
             raise OSError("V4L2 camera unavailable")
+        if mode is not None:
+            from pod.bench.edge import exposure
+
+            exposure(path, mode, hdr)
         result: dict[str, Any] = {}
         for _ in range(frames):
             ok, image = capture.read()
-            if (
-                not ok
-                or image is None
-                or image.dtype != np.uint8
-                or image.ndim != 3
-                or image.shape[2] != 3
-            ):
-                raise OSError("incomplete UVC frame")
-            grey = cv.cvtColor(image, cv.COLOR_BGR2GRAY)
-            health = monitor.update(grey)
-            result = dict(
-                shape=list(image.shape),
-                stride=image.strides[0],
-                health=asdict(health),
-                exposure_midpoint_valid=False,
-                hdr_verified=False,
-                lfm_verified=False,
-            )
-            image.fill(0)
-            grey.fill(0)
+            grey = None
+            try:
+                if (
+                    not ok
+                    or image is None
+                    or image.dtype != np.uint8
+                    or image.ndim != 3
+                    or image.shape[2] != 3
+                ):
+                    raise OSError("incomplete UVC frame")
+                grey = cv.cvtColor(image, cv.COLOR_BGR2GRAY)
+                health = monitor.update(grey)
+                result = dict(
+                    shape=list(image.shape),
+                    stride=image.strides[0],
+                    health=asdict(health),
+                    exposure_midpoint_valid=False,
+                    hdr_verified=False,
+                    lfm_verified=False,
+                )
+            finally:
+                if isinstance(image, np.ndarray):
+                    image.fill(0)
+                if grey is not None:
+                    grey.fill(0)
         return result
     finally:
-        monitor.previous = None
+        if monitor.previous is not None:
+            monitor.previous.fill(0)
+            monitor.previous = None
         capture.release()
 
 

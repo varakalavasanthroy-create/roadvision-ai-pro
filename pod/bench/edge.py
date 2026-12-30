@@ -1,6 +1,7 @@
 """Native RGB -> static RoadVision detector heads. No image reconstruction or range inference."""
 
 import hashlib
+import json
 import struct
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
@@ -14,6 +15,7 @@ import numpy as np
 import yaml
 from numpy.typing import NDArray
 
+from datasets.commercial.public_detection import _fields, _screen, exclusions
 from ml.training.synthetic import CLASSES, ROOT
 
 Rgb = NDArray[np.uint8]
@@ -116,9 +118,65 @@ def detect(rgb: Rgb, model: str, engine: Engine) -> list[Detection]:
         pixels.fill(0)
 
 
+def allowed_path(path: Path) -> None:
+    _screen([str(path), str(path.resolve())], exclusions())
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("regular artifact required")
+
+
+def synthetic_export(path: Path, sha256: str, model: str) -> str:
+    """Match the pinned notebook contract. This does not grant commercial rights."""
+    from ml.training.glare import ARMS, MODE
+    from scripts.build_glare_notebook import REF
+    from scripts.build_road_notebook import SYNTHETIC_REVISION
+
+    allowed_path(path)
+    metrics = path.with_name("metrics.json")
+    allowed_path(metrics)
+    data = metrics.read_bytes()
+    report = json.loads(data, object_pairs_hook=_fields)
+    _screen(report, exclusions())
+    if not isinstance(report, dict):
+        raise ValueError("missing export metadata")
+    export = report.get("onnx")
+    pair = (
+        report.get("scope") == "SYNTHETIC"
+        and report.get("model") == model
+        and report.get("source_revision") == SYNTHETIC_REVISION
+        and report.get("registry_sha256") == ""
+    )
+    glare = (
+        report.get("scope") == MODE
+        and report.get("model") in ARMS
+        and model == YOLO
+        and report.get("architecture") == "YOLOX-S"
+        and report.get("source_revision") == REF
+        and "registry_sha256" not in report
+    )
+    if (
+        not (pair or glare)
+        or report.get("classes") != list(CLASSES)
+        or report.get("initialization") != "scratch"
+        or report.get("size") != SIDE
+        or report.get("baseline_loaded", False) is not False
+        or report.get("public_images", 0) != 0
+        or not isinstance(export, dict)
+        or export.get("sha256") != sha256
+        or export.get("file") != path.name
+        or path.suffix != ".onnx"
+        or export.get("bytes") != path.stat().st_size
+        or export.get("input") != [1, 3, SIDE, SIDE]
+        or export.get("outputs") != NAMES[model]
+        or export.get("opset") != 17
+    ):
+        raise ValueError("require matching synthetic notebook export")
+    return hashlib.sha256(data).hexdigest()
+
+
 def checked(path: Path, sha256: str) -> bytes:
+    allowed_path(path)
     raw = path.read_bytes()
-    if path.is_symlink() or not raw or hashlib.sha256(raw).hexdigest() != sha256:
+    if not raw or hashlib.sha256(raw).hexdigest() != sha256:
         raise ValueError("model hash mismatch")
     ontology()
     return raw
@@ -196,6 +254,8 @@ def capture(camera: Any, cv: Any) -> tuple[int, Rgb]:
     ok, bgr = camera.read()
     stamp = monotonic_ns() // 1000
     if not ok or bgr is None or bgr.dtype != np.uint8 or bgr.ndim != 3 or bgr.shape[2] != 3:
+        if isinstance(bgr, np.ndarray):
+            bgr.fill(0)
         raise OSError("invalid UVC frame")
     # Same centered letterbox as the reviewed road notebook. Calibrate in this space.
     try:

@@ -15,6 +15,7 @@ typedef struct {
     int (*progress)(bool level);
     int (*write_tile)(const uint8_t data[RV_TILE_BYTES]);
     uint64_t (*now)(void);
+    bool (*safe)(void);
 } rv_fixture_io_t;
 
 void rv_fixture_tick(rv_fixture_t *d, const rv_fixture_io_t *io, rv_tmp_t contact,
