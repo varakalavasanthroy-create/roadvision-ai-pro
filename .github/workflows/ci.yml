@@ -20,6 +20,7 @@ jobs:
       - run: ruff check .
       - run: mypy
       - run: python3 scripts/check_license_firewall.py --root . --strict
+      - run: python -m ml.training.roadvision_train_pipeline --check-firewall
       - run: cmake -S glasses/firmware_c -B build/glasses -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build/glasses --parallel
       - run: ctest --test-dir build/glasses --output-on-failure --verbose

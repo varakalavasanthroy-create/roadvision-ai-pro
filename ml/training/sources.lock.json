@@ -1,0 +1,175 @@
+{
+  "sources": [
+    {
+      "name": "lyuwenyu/RT-DETR",
+      "ref": "main",
+      "revision": "0e359ab8821311d31108c3956111bf261a556056",
+      "license": "Apache-2.0",
+      "license_url": "https://raw.githubusercontent.com/lyuwenyu/RT-DETR/0e359ab8821311d31108c3956111bf261a556056/LICENSE",
+      "license_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "kind": "source",
+      "scope": "CODE_ONLY"
+    },
+    {
+      "name": "roboflow/rf-detr",
+      "ref": "develop",
+      "revision": "6baee393814a650668608a75558abb12ba4a6102",
+      "license": "Apache-2.0",
+      "license_url": "https://raw.githubusercontent.com/roboflow/rf-detr/6baee393814a650668608a75558abb12ba4a6102/LICENSE",
+      "license_sha256": "8cabf52c61130fc97a7e5da5e3685ccf44841c0c53d6f881189369b136603cca",
+      "kind": "source",
+      "scope": "CODE_ONLY"
+    },
+    {
+      "name": "Megvii-BaseDetection/YOLOX",
+      "ref": "main",
+      "revision": "6ddff4824372906469a7fae2dc3206c7aa4bbaee",
+      "license": "Apache-2.0",
+      "license_url": "https://raw.githubusercontent.com/Megvii-BaseDetection/YOLOX/6ddff4824372906469a7fae2dc3206c7aa4bbaee/LICENSE",
+      "license_sha256": "0ec3668d3274bcf29e8a29e9576d5a2cd96fc78d3c5bec4387355a796e5d9088",
+      "kind": "source",
+      "scope": "CODE_ONLY"
+    },
+    {
+      "name": "roboflow/trackers",
+      "ref": "develop",
+      "revision": "1cfcb90a88962f22eed2d0f1092738c4fdf129ca",
+      "license": "Apache-2.0",
+      "license_url": "https://raw.githubusercontent.com/roboflow/trackers/1cfcb90a88962f22eed2d0f1092738c4fdf129ca/LICENSE",
+      "license_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "kind": "source",
+      "scope": "CODE_ONLY"
+    },
+    {
+      "name": "roboflow/notebooks",
+      "ref": "main",
+      "revision": "9b1a04f0dfea9d08efffa981af590dd3687f1f57",
+      "license": null,
+      "license_url": "https://github.com/roboflow/notebooks/tree/9b1a04f0dfea9d08efffa981af590dd3687f1f57",
+      "kind": "source",
+      "scope": "HOLD_NO_LICENSE"
+    },
+    {
+      "name": "cfzd/Ultra-Fast-Lane-Detection",
+      "ref": "master",
+      "revision": "353df107756b8c03c22c27201e33fc63d84ecfe6",
+      "license": "MIT",
+      "license_url": "https://raw.githubusercontent.com/cfzd/Ultra-Fast-Lane-Detection/353df107756b8c03c22c27201e33fc63d84ecfe6/LICENSE",
+      "license_sha256": "2963b25597c8866065e80ffce82b3cdb4c0bcfed407884bff8bcfb9f582d2ac2",
+      "kind": "source",
+      "scope": "CODE_ONLY"
+    },
+    {
+      "name": "Turoad/lanedet",
+      "ref": "main",
+      "revision": "35665fc9dd8d80df207fa86d2152f9f48618ffe7",
+      "license": "Apache-2.0",
+      "license_url": "https://raw.githubusercontent.com/Turoad/lanedet/35665fc9dd8d80df207fa86d2152f9f48618ffe7/LICENSE",
+      "license_sha256": "c80906bfedfe0d75b0553d40691f4758cd0494872d3f94df624880c39be88a45",
+      "kind": "source",
+      "scope": "CODE_ONLY"
+    },
+    {
+      "name": "lucastabelini/LaneATT",
+      "ref": "main",
+      "revision": "2f8583ba14eccba05e6779668bc3a38bc751984a",
+      "license": "MIT",
+      "license_url": "https://raw.githubusercontent.com/lucastabelini/LaneATT/2f8583ba14eccba05e6779668bc3a38bc751984a/LICENSE",
+      "license_sha256": "48cc9b8799d6ddbf8c12f1b607ff92463bfc9358d0c8d4c536fba6d46b059b70",
+      "kind": "source",
+      "scope": "CODE_ONLY"
+    },
+    {
+      "name": "hailo-ai/hailo_model_zoo",
+      "ref": "v2.20.0",
+      "revision": "4a189d6ee6c99bdb19a70d998b49a86d25ac61c7",
+      "license": "MIT",
+      "license_url": "https://raw.githubusercontent.com/hailo-ai/hailo_model_zoo/4a189d6ee6c99bdb19a70d998b49a86d25ac61c7/LICENSE",
+      "license_sha256": "40c75f6b37cc1b7fb91947a1e650dba1f18e24d56a902c3d03d6694aadc245bc",
+      "kind": "source",
+      "scope": "CODE_ONLY"
+    },
+    {
+      "name": "carla-simulator/carla",
+      "ref": "0.9.16",
+      "revision": "294096eb1c38eabf246e4f3a9cdab704e33a7f4c",
+      "license": "MIT",
+      "license_url": "https://raw.githubusercontent.com/carla-simulator/carla/294096eb1c38eabf246e4f3a9cdab704e33a7f4c/LICENSE",
+      "license_sha256": "a0c8e9d596b044a27ba1f8ad831f0de9955686c463bf79e52e798df886417386",
+      "kind": "source",
+      "scope": "CODE_ONLY"
+    },
+    {
+      "name": "PekingU/rtdetr_v2_r18vd",
+      "revision": "5650961749fa93567c0d46fc7f43ea4f9e914107",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/PekingU/rtdetr_v2_r18vd/blob/5650961749fa93567c0d46fc7f43ea4f9e914107/README.md",
+      "kind": "weights",
+      "scope": "LOCAL_EVALUATION_ONLY",
+      "files": {
+        "config.json": {
+          "bytes": 5437,
+          "git_blob": "6f984c30c65857419deeeebfdf7dc4e7d7bce6f8"
+        },
+        "model.safetensors": {
+          "bytes": 80904640,
+          "sha256": "d18309d0d7ea57048138885c4c6ecfcb1e24506fc6153b94ad484f8ab62c7115"
+        },
+        "preprocessor_config.json": {
+          "bytes": 444,
+          "git_blob": "fcdff16b42e5ebc51d28f59184490c6eff91a88b"
+        }
+      }
+    },
+    {
+      "name": "PekingU/rtdetr_v2_r50vd",
+      "revision": "282494075698cab9faa1096ae26856890030c817",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/PekingU/rtdetr_v2_r50vd/blob/282494075698cab9faa1096ae26856890030c817/README.md",
+      "kind": "weights",
+      "scope": "LOCAL_EVALUATION_ONLY",
+      "files": {
+        "config.json": {
+          "bytes": 5283,
+          "git_blob": "9891f5364789e54553d1cfeed69693f5bb05fa44"
+        },
+        "model.safetensors": {
+          "bytes": 172176856,
+          "sha256": "3331d977dbc0c7a6cdae9ec0b0b6ad156eb6720d65b7cf0fa710dcc541d88d71"
+        },
+        "preprocessor_config.json": {
+          "bytes": 444,
+          "git_blob": "fcdff16b42e5ebc51d28f59184490c6eff91a88b"
+        }
+      }
+    },
+    {
+      "name": "depth-anything/Depth-Anything-V2-Small-hf",
+      "revision": "5426e4f0f36572d16453bbda7a8389317b1bef99",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf/blob/5426e4f0f36572d16453bbda7a8389317b1bef99/README.md",
+      "kind": "weights",
+      "scope": "LOCAL_EVALUATION_ONLY",
+      "files": {
+        "config.json": {
+          "bytes": 950,
+          "git_blob": "9207d3a304e86517dab21638c559d8b3195d41b6"
+        },
+        "model.safetensors": {
+          "bytes": 99173660,
+          "sha256": "3152477ce0d8d6978d76b995120de97cb5b928701fd0f817769f59e249a16b70"
+        },
+        "preprocessor_config.json": {
+          "bytes": 775,
+          "git_blob": "a7822a90a0e91a14d50d1996953bac8f389a4377"
+        }
+      }
+    }
+  ],
+  "conditions": {
+    "COCO_pretraining": "No pretrained weights enter D4 training. Model card tags alone do not clear upstream image rights.",
+    "rf-detr": "Nano, Small, Medium, Large only. Source reference only.",
+    "depth": "Small only, relative cue only.",
+    "hailo": "v2.20.0 pinned release in the 2.x line. DFC 3.34.0 separately licensed. No compiler or hardware evidence."
+  }
+}

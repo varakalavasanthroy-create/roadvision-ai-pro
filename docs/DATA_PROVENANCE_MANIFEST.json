@@ -1,0 +1,181 @@
+{
+  "scope": "Run 10B, IP-011 and D4. No external dataset ingestion or pretrained initialization.",
+  "training": {
+    "dataset": "CARLA-synthetic",
+    "scope": "SMOKE_ONLY",
+    "trace_sha256": "f1594d6148061c77a756f94da6c5bc9a39ededac2614bcf6c12fd25e7df441fb",
+    "dataset_sha256": "97ea6526e0f81515c0b4b1cc90a959ac06f262b73e420c092ac47dd3e7ed1f25",
+    "original_pixels_reviewed": true,
+    "renderer": "ml/training/synthetic.py",
+    "trace": "simulation/virtual_loop/outputs/run9_final/carla_live_trace.jsonl",
+    "rights_basis": "Original programmatic pixels and labels. Only recorded CARLA telemetry used for range and grouping. No CARLA RGB, meshes, third-party photos or pretrained tensors used.",
+    "split_counts": {
+      "train": 24,
+      "calibration": 6,
+      "evaluation": 6
+    },
+    "fleet_frames": 0,
+    "training_authority": "User D4 synthetic scope. No model release approval."
+  },
+  "sources_lock": "ml/training/sources.lock.json",
+  "hold": "All fleet inputs require independent DPDP and edge redaction evidence. No approved local commercial fleet samples. Lane training on hold.",
+  "searches": [
+    "HF traffic india, indian road pothole, glare driving, road hazard, potholeai",
+    "GitHub Indian road pothole dataset license:mit, Indian road obstacle detection dataset"
+  ],
+  "candidates": [
+    {
+      "name": "clayrobotics/potholeai",
+      "kind": "dataset",
+      "disposition": "QUARANTINE",
+      "declared_license": "Apache-2.0",
+      "license_url": "https://huggingface.co/datasets/clayrobotics/potholeai/blob/586e0b1b2c7e6f1353115e0e1cdd54f4935f7b2f/README.md",
+      "revision": "586e0b1b2c7e6f1353115e0e1cdd54f4935f7b2f",
+      "lineage": "Calibration service. 20 teaser cards. Source images, rights chain and consent absent. No specific forbidden parent established.",
+      "split_counts": null
+    },
+    {
+      "name": "filipberanek/pandar128-lane-line-detection",
+      "kind": "dataset",
+      "disposition": "EVALUATION_ONLY",
+      "declared_license": "MIT",
+      "license_url": "https://huggingface.co/datasets/filipberanek/pandar128-lane-line-detection/blob/3366842fa701e4e5ec313f9124acb84b502f11ee/LICENSE",
+      "revision": "3366842fa701e4e5ec313f9124acb84b502f11ee",
+      "lineage": "Original German sensor capture. Dataset-specific license, publication approval and prior face/plate anonymization. One held-out frame for shape and parity only.",
+      "split_counts": {
+        "unit": "traces",
+        "train": 17,
+        "validation": 6,
+        "test": 6
+      }
+    },
+    {
+      "name": "Aditya2302/speed-breaker-rumbler-dataset",
+      "kind": "dataset",
+      "disposition": "QUARANTINE",
+      "declared_license": "CC-BY-4.0",
+      "license_url": "https://huggingface.co/datasets/Aditya2302/speed-breaker-rumbler-dataset/blob/main/README.md",
+      "revision": null,
+      "lineage": "Composite. Mendeley daytime and author night images mixed with untraced Universe material.",
+      "split_counts": {
+        "total_images": 967
+      }
+    },
+    {
+      "name": "TIMOTHI07/Pothole_classification",
+      "kind": "dataset",
+      "disposition": "QUARANTINE",
+      "declared_license": "MIT",
+      "license_url": "https://huggingface.co/datasets/TIMOTHI07/Pothole_classification/blob/main/README.md",
+      "revision": null,
+      "lineage": "Kerala 50 km capture claimed. No complete grant, privacy record or upstream proof.",
+      "split_counts": null
+    },
+    {
+      "name": "mabughali/miia-pothole-train",
+      "kind": "dataset",
+      "disposition": "QUARANTINE",
+      "declared_license": "Apache-2.0",
+      "license_url": "https://huggingface.co/datasets/mabughali/miia-pothole-train/blob/main/README.md",
+      "revision": null,
+      "lineage": "MIIA challenge repack. Original redistribution terms unresolved.",
+      "split_counts": {
+        "train": 4026
+      }
+    },
+    {
+      "name": "mabughali/miia-pothole-test",
+      "kind": "dataset",
+      "disposition": "QUARANTINE",
+      "declared_license": "Apache-2.0",
+      "license_url": "https://huggingface.co/datasets/mabughali/miia-pothole-test/blob/main/README.md",
+      "revision": null,
+      "lineage": "Test repack stored as train. Original redistribution terms unresolved.",
+      "split_counts": {
+        "train": 1650
+      }
+    },
+    {
+      "name": "rupesh002/pothole-detection-dataset",
+      "kind": "dataset",
+      "disposition": "QUARANTINE",
+      "declared_license": "MIT",
+      "license_url": "https://huggingface.co/datasets/rupesh002/pothole-detection-dataset/blob/main/README.md",
+      "revision": null,
+      "lineage": "Metadata only. Missing capture lineage.",
+      "split_counts": null
+    },
+    {
+      "name": "kannanwisen/Indian-Traffic-Sign-Classification",
+      "revision": "89ba50c970706109f500449354c142cd28da6a6b",
+      "license_url": "https://huggingface.co/datasets/kannanwisen/Indian-Traffic-Sign-Classification/blob/89ba50c970706109f500449354c142cd28da6a6b/README.md",
+      "declared_license": "cc-by-4.0",
+      "disposition": "QUARANTINE",
+      "lineage": "Search metadata only. No established D4 lineage or privacy clearance. No data retrieved."
+    },
+    {
+      "name": "chandrabhuma/Indian_Traffic_VQA_Dataset",
+      "revision": "c735013e550ee34f9880e032ea2c5a1da8229e0a",
+      "license_url": "https://huggingface.co/datasets/chandrabhuma/Indian_Traffic_VQA_Dataset/blob/c735013e550ee34f9880e032ea2c5a1da8229e0a/README.md",
+      "declared_license": "mit",
+      "disposition": "QUARANTINE",
+      "lineage": "Search metadata only. No established D4 lineage or privacy clearance. No data retrieved."
+    },
+    {
+      "name": "tor24/india-daily-traffic-count-mini-001",
+      "revision": "2fb47df14a47bea04da6a827ccaaf3c4d4f08e96",
+      "license_url": "https://huggingface.co/datasets/tor24/india-daily-traffic-count-mini-001/blob/2fb47df14a47bea04da6a827ccaaf3c4d4f08e96/README.md",
+      "declared_license": "cc-by-4.0",
+      "disposition": "QUARANTINE",
+      "lineage": "Search metadata only. No established D4 lineage or privacy clearance. No data retrieved."
+    },
+    {
+      "name": "Hindu143/Indian_Traffic_VQA_Dataset",
+      "revision": "1431b462f5b7a8ef39dd2f4d013143f1a0642514",
+      "license_url": "https://huggingface.co/datasets/Hindu143/Indian_Traffic_VQA_Dataset/blob/1431b462f5b7a8ef39dd2f4d013143f1a0642514/README.md",
+      "declared_license": "mit",
+      "disposition": "QUARANTINE",
+      "lineage": "Search metadata only. No established D4 lineage or privacy clearance. No data retrieved."
+    },
+    {
+      "name": "arpitareva/Indian_Traffic_VQA_Dataset",
+      "revision": "281684b593aa79846ca867e6eef59c4170adccc5",
+      "license_url": "https://huggingface.co/datasets/arpitareva/Indian_Traffic_VQA_Dataset/blob/281684b593aa79846ca867e6eef59c4170adccc5/README.md",
+      "declared_license": "mit",
+      "disposition": "QUARANTINE",
+      "lineage": "Search metadata only. No established D4 lineage or privacy clearance. No data retrieved."
+    },
+    {
+      "name": "prachi2005/Indian-Traffic-Sign-Classification",
+      "revision": "0b0f75153bdb1553a2dd7a1f1f049a0dec357644",
+      "license_url": "https://huggingface.co/datasets/prachi2005/Indian-Traffic-Sign-Classification/blob/0b0f75153bdb1553a2dd7a1f1f049a0dec357644/README.md",
+      "declared_license": "cc-by-4.0",
+      "disposition": "QUARANTINE",
+      "lineage": "Search metadata only. No established D4 lineage or privacy clearance. No data retrieved."
+    },
+    {
+      "name": "vedanthsairam/Indian_Traffic_VQA_Dataset",
+      "revision": "d8aa2bfbf393f89adadd894d5af32c1fcd06e319",
+      "license_url": "https://huggingface.co/datasets/vedanthsairam/Indian_Traffic_VQA_Dataset/blob/d8aa2bfbf393f89adadd894d5af32c1fcd06e319/README.md",
+      "declared_license": "mit",
+      "disposition": "QUARANTINE",
+      "lineage": "Search metadata only. No established D4 lineage or privacy clearance. No data retrieved."
+    },
+    {
+      "name": "vsh9705/indian-road-obstacle-detection-dataset",
+      "revision": "3d98f60711763975389053cc6f1b264d93283ea7",
+      "license_url": "https://github.com/vsh9705/indian-road-obstacle-detection-dataset/blob/3d98f60711763975389053cc6f1b264d93283ea7/LICENSE",
+      "declared_license": "MIT label, custom grant",
+      "disposition": "QUARANTINE",
+      "lineage": "Collection notes cite publicly available road photos. Per-image rights and DPDP evidence unverified. https://github.com/vsh9705/indian-road-obstacle-detection-dataset/blob/3d98f60711763975389053cc6f1b264d93283ea7/docs/dataset_collection.md"
+    },
+    {
+      "name": "sh4shv4t/indian-road-obstacle-detection-dataset",
+      "revision": "3d98f60711763975389053cc6f1b264d93283ea7",
+      "license_url": "https://github.com/sh4shv4t/indian-road-obstacle-detection-dataset/blob/3d98f60711763975389053cc6f1b264d93283ea7/LICENSE",
+      "declared_license": "MIT label, custom grant",
+      "disposition": "QUARANTINE",
+      "lineage": "Collection notes cite publicly available road photos. Per-image rights and DPDP evidence unverified. https://github.com/sh4shv4t/indian-road-obstacle-detection-dataset/blob/3d98f60711763975389053cc6f1b264d93283ea7/docs/dataset_collection.md"
+    }
+  ]
+}
