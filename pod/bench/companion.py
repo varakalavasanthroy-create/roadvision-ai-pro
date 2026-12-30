@@ -1,6 +1,7 @@
 """RoadVision companion GATT contract. The Android peer owns the Vuzix SDK link."""
 
 import asyncio
+import struct
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Protocol
@@ -11,6 +12,7 @@ from protocol.link_transport import Bearer, Delivery, Receiver, Session
 # Private RoadVision bench service, never address these characteristics to the Z100.
 SERVICE = "329cec83-4664-4f97-b130-cf008cedce62"
 SNAPSHOT = "60c1ecc4-c62b-41ef-8d57-77d044e0caf2"
+RECEIPT = "be55946f-bc1c-4098-9618-1665ccd51e84"
 WIDTH, HEIGHT = 640, 480
 BLANK = bytes(WIDTH * HEIGHT // 8)
 # Nominal 30 degree diagonal. Optical mapping must be measured on a headform.
@@ -62,12 +64,14 @@ class Companion:
     sink: Callable[[bytes], None]
     receiver: Receiver = field(init=False)
     visible: bool = False
+    accepted: bool = False
 
     def __post_init__(self) -> None:
         self.receiver = Receiver(self.session)
         self.blank()
 
     def blank(self) -> None:
+        self.accepted = False
         self.visible = False
         self.sink(BLANK)
 
@@ -79,14 +83,38 @@ class Companion:
         packet = self.receiver.packet
         assert packet is not None
         frame = peripheral(packet)
+        self.accepted = False
         self.visible = False
         try:
             self.sink(frame)
         except Exception:
             self.blank()
             raise
+        self.accepted = True
         self.visible = frame != BLANK
         return True
+
+    def receipt(self) -> bytes:
+        """Acknowledge only an accepted withdrawal after the synchronous sink returns."""
+        p = self.receiver.packet
+        if (
+            not self.accepted
+            or self.visible
+            or p is None
+            or p.state != State.CRITICAL_FAULT
+            or p.threats
+        ):
+            raise ValueError("no authenticated blank")
+        self.accepted = False
+        return self.session.tag(b"blank-buffer" + struct.pack("<IQ", p.seq, p.tx_us))
+
+    async def supervise(self, clock: Callable[[], int], connected: Callable[[], bool]) -> None:
+        try:
+            while connected():
+                self.tick(clock())
+                await asyncio.sleep(0.001)
+        finally:
+            self.blank()
 
     def tick(self, now: int, connected: bool = True) -> None:
         if not connected or self.receiver.stale(now):
@@ -105,3 +133,47 @@ async def withdraw(address: str, session: Session, packet: HazardPacket) -> None
         if not char or "write" not in char.properties:
             raise ValueError("RoadVision companion service not present")
         await send(client, session, packet)
+
+
+async def blank_latency(address: str, session: Session, seq: int) -> dict[str, float]:
+    """Only for a provisioned, clock-aligned RoadVision peer with a buffer receipt."""
+    from importlib import import_module
+    from time import monotonic_ns
+
+    receipt = RECEIPT
+    async with import_module("bleak").BleakClient(address, timeout=8) as client:
+        service = client.services.get_service(SERVICE)
+        write = service.get_characteristic(SNAPSHOT) if service else None
+        ack = service.get_characteristic(receipt) if service else None
+        if (
+            not write
+            or not ack
+            or "write" not in write.properties
+            or "notify" not in ack.properties
+        ):
+            raise ValueError("missing companion receipt service")
+        ready = asyncio.Event()
+        expected = b""
+
+        def complete(sender: object, data: bytearray) -> None:
+            import hmac
+
+            if expected and hmac.compare_digest(data, expected):
+                ready.set()
+
+        await client.start_notify(receipt, complete)
+        try:
+            tx = monotonic_ns() // 1000
+            packet = HazardPacket(
+                seq, tx, State.CRITICAL_FAULT, session_id=session.session_id, observed_us=tx
+            )
+            expected = session.tag(b"blank-buffer" + struct.pack("<IQ", seq, tx))
+            await send(client, session, packet)
+            written = monotonic_ns()
+            await asyncio.wait_for(ready.wait(), 0.15)
+            return dict(
+                write_ms=(written / 1000 - tx) / 1000,
+                blank_buffer_roundtrip_ms=(monotonic_ns() / 1000 - tx) / 1000,
+            )
+        finally:
+            await client.stop_notify(receipt)

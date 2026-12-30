@@ -1,0 +1,192 @@
+"""Time-aligned bench snapshots. Only radar contributes metric range and closing speed."""
+
+import math
+from dataclasses import dataclass
+
+import numpy as np
+
+from pod.bench.edge import Detection
+from pod.bench.radar import MODES
+from pod.bench.sensors import Motion, attitude, pair_ok
+from pod.bench.streams import Fix, RadarFrame
+from pod.fusion_kalman import Calibration, KalmanTracker, RadarDetection, alert_allowed
+from pod.mount import Mount
+from pod.radar_fmcw import radar_health, reject_near_field_clutter
+from protocol.hazard_packet import HazardPacket, Kind, State, Threat, Weather
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    at_us: int
+    radar: RadarFrame
+    image_us: int
+    objects: tuple[Detection, ...]
+    imu: tuple[Motion, Motion]
+    fix_us: int
+    fix: Fix
+    light: str
+    profile: str
+    # Dry and current measurements of the SAME tracked reference, never scene maxima.
+    reference: tuple[float, float] | None
+    obscured: bool = False
+
+
+@dataclass(frozen=True)
+class Hazard:
+    label: str
+    distance_m: float
+    ttc_s: float
+    lateral_offset_m: float
+    confidence: float
+    source_flags: tuple[str, ...]
+
+    def record(self) -> dict[str, object]:
+        return {"class": self.label, **{k: v for k, v in vars(self).items() if k != "label"}}
+
+
+class Fusion:
+    def __init__(self, calibration: Calibration, mount: Mount, session_id: int) -> None:
+        self.tracker = KalmanTracker(mount=mount)
+        self.calibration = calibration
+        self.session_id = session_id
+        self.seq = 0
+        self.last_frame: int | None = None
+        self.last_image = -1
+        self.shock = False
+
+    def step(self, s: Snapshot, tx_us: int) -> tuple[HazardPacket, list[Hazard]]:
+        self.seq += 1
+        self.shock = False
+        weather = {"fog": Weather.FOG, "monsoon": Weather.RAIN, "highway": Weather.CLEAR}[s.profile]
+
+        def withdraw(reason: State) -> tuple[HazardPacket, list[Hazard]]:
+            self.tracker.tracks.clear()
+            return HazardPacket(
+                self.seq, tx_us, reason, weather, session_id=self.session_id, observed_us=tx_us
+            ), []
+
+        if (
+            s.reference is None
+            or min(s.at_us, s.fix_us, s.image_us, s.imu[0].edge_us, s.imu[1].edge_us) < 0
+        ):
+            return withdraw(State.RADAR_BLOCKED)
+        dry, current = s.reference
+        if not all(math.isfinite(v) for v in s.reference):
+            return withdraw(State.RADAR_BLOCKED)
+        health = radar_health(dry, current, True)
+        if health.wet_radome:
+            weather |= Weather.WET_RADOME
+        if health.wet_radome or health.blocked:
+            return withdraw(State.RADAR_BLOCKED)
+        if self.last_frame is not None and (s.radar.frame_id - self.last_frame) & 0xFFFFFFFF != 1:
+            self.tracker.tracks.clear()
+            if not 0 < ((s.radar.frame_id - self.last_frame) & 0xFFFFFFFF) < 2**31:
+                return withdraw(State.CRITICAL_FAULT)
+        self.last_frame = s.radar.frame_id
+        previous = self.tracker.timestamp_us
+        if (
+            not self.tracker.mount.enabled
+            or previous is not None
+            and s.at_us - previous < 25000
+            or not 0 <= tx_us - s.at_us <= 25000
+            or not 0 <= tx_us - s.image_us <= 35000
+            or abs(s.at_us - s.image_us) > 25000
+            or s.image_us <= self.last_image
+            or not 0 <= tx_us - s.fix_us <= 100000
+            or not s.fix.valid
+            or s.fix.speed_mps is None
+            or not 0 <= s.fix.speed_mps <= 150
+            or not pair_ok(*s.imu, s.at_us)
+        ):
+            return withdraw(State.CRITICAL_FAULT)
+        self.last_image = s.image_us
+        try:
+            pose = attitude(*s.imu)
+        except ValueError:
+            return withdraw(State.CRITICAL_FAULT)
+        self.shock = pose.shock
+        adverse = s.light in ("night", "glare") or s.obscured
+        if adverse:
+            weather |= Weather.OPTICAL_OBSCURATION
+        mode = MODES[s.profile]
+        detections = []
+        matches: list[tuple[float, float, Detection]] = []
+        # Radar confirmation is mandatory even when vision persists under glare.
+        for p in s.radar.points:
+            x, y, z = pose.level(p.right_m, p.forward_m, p.up_m)
+            if y <= 0 or p.snr_db < mode.minimum_db or not 0 < p.range_m <= 150:
+                continue
+            pixel = self.calibration.project(np.array([x, -z, y]))
+            hits = [
+                b for b in s.objects if b.score >= 0.5 and pixel is not None and b.contains(pixel)
+            ]
+            if len(hits) != 1 or reject_near_field_clutter(
+                p.range_m, 50 if mode.clutter else 0, False
+            ):
+                continue
+            if hits[0].label == "pothole" and not alert_allowed(
+                Kind.POTHOLE, s.fix.speed_mps * 3.6, heavy_rain=mode.clutter
+            ):
+                continue
+            detections.append(
+                RadarDetection(
+                    p.range_m,
+                    p.closing_mps,
+                    math.degrees(math.atan2(x, y)),
+                    in_ego_path=abs(x) <= 1.5,
+                )
+            )
+            matches.append((math.degrees(math.atan2(x, y)), p.range_m, hits[0]))
+        self.tracker.step(s.at_us, tuple(detections))
+        threats = []
+        hazards = []
+        for t in self.tracker.alerts(s.fix.speed_mps * 3.6):
+            match = [
+                box
+                for angle, dist, box in matches
+                if round(angle * 100) == t.azimuth_cdeg and abs(dist - t.distance_dm / 10) < 1
+            ]
+            if len(match) != 1 or match[0].score <= 0.9 or t.confidence_pct <= 90:
+                continue
+            box = match[0]
+            flags: tuple[str, ...] = ("radar", "vision", "imu", "gnss")
+            if box.label in s.fix.near:
+                flags += ("map",)
+            if box.label == "pothole" and self.shock:
+                flags += ("shock",)
+            confidence = min(t.confidence_pct / 100, box.score)
+            kind = Kind.POTHOLE if box.label in ("pothole", "speed_breaker") else Kind.FCW
+            if kind == Kind.POTHOLE and (mode.clutter or s.fix.speed_mps * 3.6 > 45):
+                continue
+            hazards.append(
+                Hazard(
+                    box.label,
+                    t.distance_dm / 10,
+                    t.ttc_ms / 1000,
+                    t.distance_dm / 10 * math.sin(math.radians(t.azimuth_cdeg / 100)),
+                    confidence,
+                    flags,
+                )
+            )
+            if adverse and kind != Kind.FCW:
+                continue
+            threats.append(
+                Threat(
+                    kind,
+                    round(100 * confidence),
+                    t.azimuth_cdeg,
+                    t.distance_dm,
+                    t.closing_cms,
+                    t.ttc_ms,
+                )
+            )
+        oldest = min(s.at_us, s.image_us, s.fix_us, *(m.edge_us for m in s.imu))
+        return HazardPacket(
+            self.seq,
+            tx_us,
+            State.VISION_DEGRADED if adverse else State.NOMINAL_FUSION,
+            weather,
+            tuple(threats),
+            session_id=self.session_id,
+            observed_us=oldest,
+        ), hazards

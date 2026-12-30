@@ -14,9 +14,10 @@ static void off(rv_fixture_t *d, const rv_fixture_io_t *io, bool fault) {
 }
 
 void rv_fixture_tick(rv_fixture_t *d, const rv_fixture_io_t *io, rv_tmp_t contact,
-                     bool load_test_held) {
+                     int64_t rail_uw, bool load_test_held) {
     uint64_t now = io->now();
     if ((d->ticked && (now <= d->last_tick || now - d->last_tick >= RV_PROGRESS_LIMIT_US)) ||
+        rail_uw <= 0 || rail_uw > 650000 ||
         contact.status != RV_TMP_OK || contact.at_us > now || contact.at_us < d->last_contact ||
         now - contact.at_us > RV_TMP_MAX_AGE_US) {
         off(d, io, true);

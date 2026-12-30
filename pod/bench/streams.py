@@ -138,11 +138,72 @@ class Fix:
     tow_ms: int
     valid: bool
     speed_mps: float | None
+    near: tuple[str, ...] = ()
+    source: str = "UBX"
+
+
+@dataclass(frozen=True)
+class Landmark:
+    latitude: float
+    longitude: float
+    hazard: str
+
+    def nearby(self, lat: float, lon: float) -> bool:
+        if (
+            not -90 <= self.latitude <= 90
+            or not -180 <= self.longitude <= 180
+            or self.hazard not in ("pothole", "speed_breaker")
+        ):
+            raise ValueError("invalid offline hazard map")
+        x = math.sin(math.radians(self.latitude - lat) / 2) ** 2
+        y = (
+            math.cos(math.radians(self.latitude))
+            * math.cos(math.radians(lat))
+            * math.sin(math.radians(self.longitude - lon) / 2) ** 2
+        )
+        return x + y <= math.sin(50 / 12742000) ** 2
+
+
+def coordinate(raw: str, hemisphere: str, symbols: str) -> float:
+    degrees, minutes = divmod(float(raw), 100)
+    if hemisphere not in tuple(symbols) or degrees < 0 or not 0 <= minutes < 60:
+        raise ValueError("invalid NMEA coordinate")
+    return (degrees + minutes / 60) * (1 if hemisphere == symbols[0] else -1)
 
 
 @dataclass
 class Navigation:
-    """Extract UBX-NAV-PVT from mixed UBX/NMEA. Discard position and never infer PPS lock."""
+    """RAM-only lookup on NAV-PVT or RMC. Never infer PPS lock or retain a route."""
+
+    landmarks: tuple[Landmark, ...] = ()
+
+    def lookup(self, lat: float, lon: float) -> tuple[str, ...]:
+        if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+            raise ValueError("coordinate outside Earth")
+        return tuple(item.hazard for item in self.landmarks if item.nearby(lat, lon))
+
+    def rmc(self, raw: bytes) -> Fix:
+        body, checksum = raw[1:].strip().split(b"*")
+        check = 0
+        for octet in body:
+            check ^= octet
+        if len(checksum) != 2 or check != int(checksum, 16):
+            raise ValueError("NMEA checksum")
+        fields = body.decode("ascii").split(",")
+        if fields[2] != "A" or (len(fields) > 12 and fields[12] not in ("A", "D")):
+            return Fix(-1, False, None, source="RMC")
+        speed = float(fields[7]) * 1852 / 3600
+        if not 0 <= speed <= 150:
+            raise ValueError("invalid RMC speed")
+        return Fix(
+            -1,
+            True,
+            speed,
+            self.lookup(
+                coordinate(fields[3], fields[4], "NS"), coordinate(fields[5], fields[6], "EW")
+            ),
+            "RMC",
+        )
 
     buffer: bytearray = field(default_factory=bytearray)
     rejected: int = 0
@@ -154,6 +215,26 @@ class Navigation:
         result = []
         while True:
             start = self.buffer.find(b"\xb5\x62")
+            nmea = self.buffer.find(b"$")
+            if nmea >= 0 and (start < 0 or nmea < start):
+                end = self.buffer.find(b"\n", nmea)
+                if start >= 0 and (end < 0 or start < end):
+                    del self.buffer[:start]
+                    continue
+                if end < 0 and len(self.buffer) - nmea <= 128:
+                    del self.buffer[:nmea]
+                    break
+                if end < 0:
+                    del self.buffer[: nmea + 1]
+                    continue
+                line = bytes(self.buffer[nmea:end])
+                del self.buffer[: end + 1]
+                if line.startswith((b"$GPRMC,", b"$GNRMC,")):
+                    try:
+                        result.append(self.rmc(line))
+                    except (ValueError, IndexError):
+                        self.rejected += 1
+                continue
             if start < 0:
                 del self.buffer[: max(0, len(self.buffer) - 1)]
                 break
@@ -188,5 +269,9 @@ class Navigation:
                 and (p[11] & 7) == 7
                 and speed >= 0
             )
-            result.append(Fix(tow, ok, speed if ok else None))
+            lon, lat = struct.unpack_from("<ii", p, 24)
+            ok = ok and abs(lon) <= 1800000000 and abs(lat) <= 900000000 and speed <= 150
+            result.append(
+                Fix(tow, ok, speed if ok else None, self.lookup(lat / 1e7, lon / 1e7) if ok else ())
+            )
         return result

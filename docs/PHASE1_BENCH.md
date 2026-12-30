@@ -4,6 +4,8 @@
 
 The Raspberry Pi 5 (8 GB) and the Vuzix Z100 are temporary integration targets. [Architecture C and D1–D6](SRS_ARCHITECTURE_C.md) still govern the product. No person should wear the display during testing. Keep the vehicle disconnected, RF disabled and the optics unpowered. Use fused supplies, level conversion, a common reference and an independent emergency disconnect. Confirm board revisions, connector orientation, logic levels and pin ownership before wiring. Use [the lab checklist](STAGE_1_5_BENCH_PACKAGE.md) to record actual evidence.
 
+See the [integrated runbook](HARDWARE_BRINGUP_RUNBOOK.md) for the additional Ethernet, UVC exposure, inference, power monitor and combined self-test paths. The individual commands here remain isolated probes.
+
 ## PHASE1_BENCH_PINMAP
 
 Use BCM numbering on the Raspberry Pi 5. The physical header positions are given separately. Check the active device tree and the RP1 GPIO device with `gpioinfo`. Linux device numbering can change. Never drive the Pi GPIO with 5 V.
@@ -21,7 +23,7 @@ Use BCM numbering on the Raspberry Pi 5. The physical header positions are given
 ## Run in order
 
 1. Use a clean Python 3.11+ environment. For CI, install `python -m pip install -e ".[dev]"`. Run `python -m pod.bench` first. It requires no radio, boards, API keys, vendor runtime, third-party images or checkpoints. The sample hazard is injected independently of detection. A simulated wet withdrawal blanks the mock framebuffer. Synthetic PPS and USB arrival times never grant clock lock.
-2. On the isolated Pi, enable SPI0, I2C1 and the header UART using the board OS. Check device permissions and stable USB identities. Install `python -m pip install -e ".[bench]"` in a dedicated environment. Verify the official Pi AI Kit installation separately before probing HailoRT. Run the commands below individually after verifying device names. The sensor command writes IMU and ALS configuration. Power-cycle the fixture before repeating. The camera command requires a stationary test chart with no people, plates or public imagery.
+2. On the isolated Pi, enable SPI0, I2C1 and the header UART using the board OS. Check device permissions and stable USB identities. Install `python -m pip install -e ".[bench]"` in a dedicated environment. Provide a reviewed OpenCV V4L2 build for camera tests. Verify the official Pi AI Kit installation separately before probing HailoRT. Run the commands below individually after verifying device names. The sensor command writes IMU and ALS configuration. Power-cycle the fixture before repeating. The camera command requires a stationary test chart with no people, plates or public imagery.
 3. Inspect every output, including missing data, rejected frames, PPS intervals, dropped events, samples per second and the number of pairs. A successful command means acquisition returned. It cannot demonstrate qualification. A data-ready timestamp is a Linux GPIO edge, not a calibrated exposure or chirp timestamp. Fresh data must meet the [ICD-03 clock](icd/ICD-03_gnss_to_clock_service.md) and [D6 pose](icd/ICD-04_dual_imu_pose.md) contracts. Hold on an alert, nonzero loss, uncalibrated axis, unverified time or unexpected configuration.
 4. Use the independent [bench sheets](../validation/bench_stage1_5/sheets.md) for fault injection. Keep raw sensor data, model files and private logs off Git.
 
@@ -47,6 +49,7 @@ Use a separate Nordic `nrf5340dk/nrf5340/cpuapp` and [reference application](../
 | Fixture | Reference connection |
 |---|---|
 | TMP112 | I2C1 SDA P1.02, SCL P1.03, address 0x48. One-shot conversion starts in an independent thread. |
+| INA219 bench monitor | I2C1 address 0x40, 100 mΩ total supply shunt, 100 µA current LSB. Missing, zero or over-budget readings latch off. |
 | SPI logic analyzer | SPI4 mode 0, 8 MHz, SCK P1.15, MOSI P1.13, CS P1.12. 128-byte one-bit tiles. No vendor panel initialization. |
 | Load request | Active-high P1.06, external pull-down. Default build always low. |
 | Progress | P1.07 toggles after successful SPI transactions. Use an independently powered edge watchdog ANDed with load request. |

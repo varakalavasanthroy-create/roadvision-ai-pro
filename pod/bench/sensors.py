@@ -120,3 +120,41 @@ def light_lux(bus: I2c) -> float:
     if count == 65535:
         raise ValueError("VEML7700 saturated")
     return count * 0.0576
+
+
+@dataclass(frozen=True)
+class Attitude:
+    pitch: float
+    roll: float
+    shock: bool
+
+    def level(self, right: float, forward: float, up: float) -> tuple[float, float, float]:
+        c, s = math.cos(self.roll), math.sin(self.roll)
+        x, z = c * right - s * up, s * right + c * up
+        c, s = math.cos(self.pitch), math.sin(self.pitch)
+        return x, c * forward - s * z, s * forward + c * z
+
+
+def attitude(a: Motion, b: Motion) -> Attitude:
+    """Bench IMUs aligned right, forward, up. Static gravity estimate only."""
+    for m in (a, b):
+        if (
+            len(m.accel_mps2) != 3
+            or len(m.gyro_rads) != 3
+            or not all(math.isfinite(v) for v in (*m.accel_mps2, *m.gyro_rads))
+        ):
+            raise ValueError("invalid sample")
+    if math.dist(a.accel_mps2, b.accel_mps2) > 2 or math.dist(a.gyro_rads, b.gyro_rads) > 0.15:
+        raise ValueError("dual IMU discrepancy")
+    x, y, z = ((left + right) / 2 for left, right in zip(a.accel_mps2, b.accel_mps2, strict=True))
+    if z < 4 or max(abs(x), abs(y)) > 4:
+        raise ValueError("invalid bench attitude")
+    return Attitude(math.atan2(y, math.hypot(x, z)), math.atan2(x, z), abs(z - 9.80665) > 5)
+
+
+def lighting(lux: float, previous: float | None = None) -> str:
+    if not math.isfinite(lux) or lux < 0:
+        raise ValueError("invalid light level")
+    if previous is not None and 0 <= previous < 50 and lux >= max(100, 5 * previous):
+        return "glare"
+    return "night" if lux < 10 else "dusk" if lux < 150 else "day"

@@ -10,11 +10,13 @@ from typing import Any
 
 import numpy as np
 
+from pod.bench.gpio import Lines
 from pod.bench.sensors import (
     PHASE1_BENCH_PINMAP,
     TMP,
     Icm42688,
     Motion,
+    attitude,
     contact_c,
     light_lux,
     pair_ok,
@@ -66,8 +68,6 @@ def serial_probe(data: str, cli: str, gnss: str, baud: int, seconds: float) -> d
 
 
 def pi_sensors(chip: str, seconds: float) -> dict[str, Any]:
-    g = import_module("gpiod")
-    line = import_module("gpiod.line")
     spi = import_module("spidev")
     smbus = import_module("smbus2")
     drdy = PHASE1_BENCH_PINMAP["imu_drdy"]
@@ -87,29 +87,13 @@ def pi_sensors(chip: str, seconds: float) -> dict[str, Any]:
             imu.configure()
             devices.append(imu)
         sleep(0.22)
-        request = stack.enter_context(
-            g.request_lines(
-                chip,
-                consumer="roadvision-bench",
-                config={
-                    (*drdy, pps): g.LineSettings(
-                        direction=line.Direction.INPUT,
-                        edge_detection=line.Edge.RISING,
-                        event_clock=line.Clock.MONOTONIC,
-                    ),
-                    alerts: g.LineSettings(
-                        direction=line.Direction.INPUT,
-                        edge_detection=line.Edge.FALLING,
-                        event_clock=line.Clock.MONOTONIC,
-                    ),
-                },
-            )
-        )
+        request = stack.enter_context(Lines(chip, (*drdy, pps), alerts))
+        disagreements = shocks = 0
         motion: dict[int, Motion] = {}
         counts = [0, 0]
         edges: list[int] = []
         pairs = lost = last = 0
-        alarm = any(request.get_value(p) == line.Value.INACTIVE for p in alerts)
+        alarm = any(request.get_value(p) == 0 for p in alerts)
         start = monotonic_ns()
         while monotonic_ns() - start < int(seconds * 1e9):
             if not request.wait_edge_events(timeout=0.02):
@@ -148,13 +132,20 @@ def pi_sensors(chip: str, seconds: float) -> dict[str, Any]:
                     counts[side] += 1
                     motion[side] = reading
                     if len(motion) == 2:
-                        pairs += int(pair_ok(motion[0], motion[1], monotonic_ns() // 1000))
+                        if pair_ok(motion[0], motion[1], monotonic_ns() // 1000):
+                            pairs += 1
+                            try:
+                                shocks += int(attitude(motion[0], motion[1]).shock)
+                            except ValueError:
+                                disagreements += 1
                         motion.clear()
         elapsed = (monotonic_ns() - start) / 1e9
         return dict(
             imu_samples=counts,
             imu_hz=[n / elapsed for n in counts],
             timing_pairs=pairs,
+            imu_disagreements=disagreements,
+            shock_samples=shocks,
             missed=lost,
             pps_edges=len(edges),
             pps_intervals_us=[b - a for a, b in zip(edges, edges[1:], strict=False)],

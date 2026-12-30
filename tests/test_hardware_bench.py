@@ -278,8 +278,8 @@ def test_real_probe_contracts_with_mock_transports(monkeypatch: pytest.MonkeyPat
         def close(self) -> None:
             closed.append(1)
 
-    def request(chip: str, consumer: str, config: dict[tuple[int, ...], Any]) -> Any:
-        assert chip == "/dev/gpiochip0" and set(config) == {(22, 23, 18), (24, 25)}
+    def request(chip: str, rising: tuple[int, ...], falling: tuple[int, ...]) -> Any:
+        assert chip == "/dev/gpiochip0" and rising == (22, 23, 18) and falling == (24, 25)
         events = [
             SimpleNamespace(line_offset=p, global_seqno=i, timestamp_ns=t * 1000)
             for i, p, t in ((1, 18, 5000), (2, 22, 5110), (3, 23, 5120), (5, 24, 5130))
@@ -292,14 +292,8 @@ def test_real_probe_contracts_with_mock_transports(monkeypatch: pytest.MonkeyPat
             )
         )
 
+    monkeypatch.setattr(linux, "Lines", request)
     modules = {
-        "gpiod": SimpleNamespace(request_lines=request, LineSettings=lambda **kw: kw),
-        "gpiod.line": SimpleNamespace(
-            Edge=SimpleNamespace(RISING=1, FALLING=2),
-            Direction=SimpleNamespace(INPUT=1),
-            Clock=SimpleNamespace(MONOTONIC=1),
-            Value=SimpleNamespace(INACTIVE=0),
-        ),
         "smbus2": SimpleNamespace(SMBus=lambda n: nullcontext(sil.I2cFixture())),
         "spidev": SimpleNamespace(SpiDev=Device),
     }

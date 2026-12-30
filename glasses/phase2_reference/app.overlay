@@ -1,4 +1,11 @@
 &arduino_i2c {
+    /* Bench-only total rail monitor, upstream of the MCU and load switch. */
+    monitor: ina219@40 {
+        compatible = "ti,ina219";
+        reg = <0x40>;
+        lsb-microamp = <100>;
+        shunt-milliohm = <100>;
+    };
     contact: tmp112@48 {
         compatible = "ti,tmp112";
         reg = <0x48>;

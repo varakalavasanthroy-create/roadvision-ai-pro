@@ -18,5 +18,5 @@ typedef struct {
 } rv_fixture_io_t;
 
 void rv_fixture_tick(rv_fixture_t *d, const rv_fixture_io_t *io, rv_tmp_t contact,
-                     bool load_test_held);
+                     int64_t rail_uw, bool load_test_held);
 #endif

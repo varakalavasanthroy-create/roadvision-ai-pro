@@ -17,7 +17,7 @@ static int send_tile(const uint8_t *data) {
 static const rv_fixture_io_t io = {enable, progress, send_tile, now};
 static void tick(rv_fixture_t *d, double c, bool button) {
     clock_us += 1000;
-    rv_fixture_tick(d, &io, (rv_tmp_t){c,clock_us,RV_TMP_OK}, button);
+    rv_fixture_tick(d, &io, (rv_tmp_t){c,clock_us,RV_TMP_OK}, 650000, button);
     assert(powered == d->active);
 }
 
@@ -44,14 +44,24 @@ int main(void) {
         rv_tmp_t s = {f == 5 ? NAN : 38, clock_us, f == 6 ? RV_TMP_OPEN : RV_TMP_OK};
         if (f == 7) s.at_us++;
         if (f == 8) s.at_us = 0;
-        rv_fixture_tick(&d, &io, s, true);
+        rv_fixture_tick(&d, &io, s, 600000, true);
         assert(!powered && !level && d.hotspot.mode == RV_THERMAL_OFF);
         fail_spi = fail_enable = fail_progress = false;
         delay_us = 0;
     }
     d = (rv_fixture_t){0};
     clock_us = RV_TMP_MAX_AGE_US + 1;
-    rv_fixture_tick(&d, &io, (rv_tmp_t){38,0,RV_TMP_OK}, true);
+    rv_fixture_tick(&d, &io, (rv_tmp_t){38,0,RV_TMP_OK}, 600000, true);
     assert(!powered && !level && d.hotspot.mode == RV_THERMAL_OFF);
+    for (int64_t i = 0; i < 2; ++i) {
+        d = (rv_fixture_t){0};
+        tick(&d, 39, true);
+        assert(powered);
+        clock_us += 1000;
+        rv_fixture_tick(&d, &io, (rv_tmp_t){39,clock_us,RV_TMP_OK}, i * 650001, true);
+        assert(!powered && d.hotspot.mode == RV_THERMAL_OFF);
+        tick(&d, 39, true);
+        assert(!powered);
+    }
     return 0;
 }
