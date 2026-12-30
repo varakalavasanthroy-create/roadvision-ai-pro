@@ -4,8 +4,10 @@ import argparse
 import json
 import re
 import tomllib
+import unicodedata
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 import yaml
 
@@ -394,6 +396,44 @@ def scan(root: Path, *, strict: bool = True) -> list[str]:
                 continue
             errors.extend(_file_errors(rel, text, approved))
     return sorted(errors)
+
+
+
+# Same rules for the static checker and the pre-transfer / training boundary.
+TRAINING_DENY = (
+    "ultralytics", "segformer", "depth-anything-v2-base", "depth-anything-v2-large",
+    "rf-detr-xl", "rf-detr-2xl", "rdd2022", "21431547.zip", "ashmeera/rdd2022-yolo",
+    "zhangjs7676/RDD2022", "n-rdd2024", "idd", "indus-ad", "bdd100k", "acdc",
+    "seeingthroughfog", "nuscenes", "oxford-robotcar", "roadscapesqa",
+)
+
+
+def guard_training_source(value: str) -> None:
+    """Reject a known restriction. A clean string still needs a positive source pin."""
+    normalized = unicodedata.normalize("NFKC", value).casefold()
+    for _ in range(4):
+        normalized = unquote(normalized)
+    if not normalized.strip() or "%" in normalized or ".." in normalized:
+        raise ValueError("ambiguous resource identifier")
+    for rule, pattern in PATTERNS.items():
+        if pattern.search(normalized):
+            raise ValueError(f"{rule} prohibited training input")
+    compact = re.sub("[^a-z0-9]", "", normalized)
+    if any(re.sub("[^a-z0-9]", "", token.casefold()) in compact
+           for token in TRAINING_DENY if token != "idd") or "ccbysa" in compact:
+        raise ValueError("restricted input or share-alike grant")
+
+
+def training_self_test() -> int:
+    for token in TRAINING_DENY:
+        try:
+            guard_training_source(token)
+        except ValueError:
+            continue
+        raise RuntimeError(f"unexpected training allowance for {token}")
+    for name in ("CARLA-synthetic", "PekingU/rtdetr_v2_r18vd", "YOLOX", "RF-DETR-Large"):
+        guard_training_source(name)
+    return len(TRAINING_DENY)
 
 
 def main() -> int:
