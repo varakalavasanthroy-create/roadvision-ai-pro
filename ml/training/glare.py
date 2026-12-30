@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 
 import numpy as np
+import PIL
 from PIL import Image as PILImage
 from PIL import ImageDraw
 
@@ -138,6 +139,26 @@ def _example(
     return image, [[label, *coords]] if coords else []
 
 
+def _training(rows: list[Row], arm: str, count: int) -> Row:
+    """Fingerprint the exact ordered training rows, before adding machine-specific paths."""
+    positives = [r for r in rows if r["targets"]]
+    empty = [r for r in rows if not r["targets"]]
+    expected = "clear" if arm == "control" else "glare"
+    if (
+        len(positives) != len(CLASSES) * count
+        or len(empty) != count
+        or any(r["condition"] != expected for r in empty)
+    ):
+        raise ValueError("unmatched training examples")
+    return dict(
+        unique_frames=len(rows),
+        positives_sha256=digest(encode(positives)),
+        empty_condition=expected,
+        empty_frames=len(empty),
+        sha256=digest(encode(rows)),
+    )
+
+
 def prepare(cache: Path, counts: list[int]) -> Row:
     """One paired training set, one common validation set, one common final test set."""
     if len(counts) != 3 or not all(type(n) is int and 5 <= n <= 180 and n % 5 == 0 for n in counts):
@@ -194,6 +215,14 @@ def prepare(cache: Path, counts: list[int]) -> Row:
             sha256=digest(encode(items)),
         )
     validate_splits(partitions)
+    training = {
+        arm: _training(
+            [r for r in partitions["train"] if r["condition"] != excluded or r["targets"]],
+            arm,
+            counts[0],
+        )
+        for arm, excluded in (("control", "glare"), ("glare", "clear"))
+    }
     index_bytes = encode(partitions)
     (cache / "index.json").write_bytes(index_bytes)
     return dict(
@@ -201,10 +230,12 @@ def prepare(cache: Path, counts: list[int]) -> Row:
         classes=CLASSES,
         trace_sha256=recorded["trace_sha256"],
         splits=summary,
+        training=training,
+        renderer=dict(numpy=np.__version__, pillow=PIL.__version__),
         index_sha256=digest(index_bytes),
         public_images=0,
         baseline_loaded=False,
-        training_images_per_arm=counts[0] * 7,
+        training_images_per_arm=training["control"]["unique_frames"],
     )
 
 
@@ -214,8 +245,14 @@ def select(cache: Path, audit: Row, arm: str) -> dict[str, list[Row]]:
     if arm not in ARMS or audit["mode"] != MODE or digest(raw) != audit["index_sha256"]:
         raise ValueError("unknown arm or changed synthetic inventory")
     parts: dict[str, list[Row]] = json.loads(raw)
+    for split in SPLITS:
+        if digest(encode(parts[split])) != audit["splits"][split]["sha256"]:
+            raise ValueError("changed split")
     selected = "clear" if arm == "control" else "glare"
     parts["train"] = [r for r in parts["train"] if r["targets"] or r["condition"] == selected]
+    actual = _training(parts["train"], arm, audit["splits"]["train"]["per_class"])
+    if actual != audit["training"][arm]:
+        raise ValueError("changed training selection")
     for items in parts.values():
         for row in items:
             path = cache / (row["sha"] + ".rgb")

@@ -90,6 +90,14 @@ def test_local_cvat_review(tmp_path: Path) -> None:
         (b"<annotations>", b"<!DOCTYPE annotations><annotations>"),
         (b"redacted-test", b"R&#68;D2022"),
         (b"1920", b"640"),
+        (b"<width>1920</width>", b""),
+        (b"<size>5</size>", b""),
+        (b"<size>", b"<size>5</size><size>"),
+        (b"<version>", b"<version>1.1</version><version>"),
+        (b"<task>", b"<task><flipped>True</flipped>"),
+        (b"<task>", b"<task><mode>annotation</mode>"),
+        (b"<task>", b"<task><start_frame>1</start_frame>"),
+        (b"<task>", b"<task><stop_frame>5</stop_frame>"),
         (b"<size>", b"<frame_filter>step=2</frame_filter><size>"),
         (b'xtl="140" ytl="70" xbr="330" ybr="340"', b'xtl="40.5" ytl="10" xbr="90" ybr="120"'),
         (b"1080", b"999"),
@@ -111,6 +119,32 @@ def test_local_cvat_review(tmp_path: Path) -> None:
 def test_unsupported_cvat(a: bytes, b: bytes) -> None:
     with pytest.raises(ValueError):
         ipid.tracks(XML.replace(a, b), fixture()["clips"][0])
+
+
+def test_cvat_actor_cannot_be_counted_twice() -> None:
+    clip = fixture()["clips"][0]
+    video = XML.replace(b"<task>", b"<task><mode>interpolation</mode><flipped>False</flipped>")
+    assert len(ipid.tracks(video, clip)) == 3
+    clip["track_groups"]["5"] = "ACTOR1"
+    with pytest.raises(ValueError, match="actor repeated"):
+        ipid.tracks(video, clip)
+
+
+@pytest.mark.parametrize("field", ["id", "recording_id", "route_id", "vehicle_id", "actor"])
+def test_no_placeholder_groups(field: str) -> None:
+    data = fixture()
+    clip = data["clips"][0]
+    if field == "actor":
+        clip["track_groups"]["4"] = "unknown"
+    else:
+        clip[field] = "PENDING"
+    with pytest.raises(ValueError, match="unresolved"):
+        ipid._approved_inventory(data)
+
+
+def test_excluded_intake_path(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="excluded|prohibited|restricted"):
+        ipid.convert(tmp_path, tmp_path / "21431547.zip", "0" * 64, tmp_path / "out")
 
 
 @pytest.mark.parametrize(
@@ -215,6 +249,13 @@ def test_matched_control_and_glare(tmp_path: Path) -> None:
     a, b = [glare.select(cache, audit, arm) for arm in glare.ARMS]
     assert a["evaluation"] == b["evaluation"] and a["calibration"] == b["calibration"]
     assert len(a["train"]) == len(b["train"]) == 35
+    control_info, glare_info = (audit["training"][m] for m in glare.ARMS)
+    assert control_info["positives_sha256"] == glare_info["positives_sha256"]
+    assert control_info["sha256"] != glare_info["sha256"]
+    for selected, info in [(a, control_info), (b, glare_info)]:
+        rows = [{k: v for k, v in r.items() if k != "path"} for r in selected["train"]]
+        assert digest(encode(rows)) == info["sha256"]
+        assert info["unique_frames"] == 35 and info["empty_frames"] == 5
     for control, treatment in zip(a["train"], b["train"], strict=True):
         if control["targets"]:
             assert control == treatment
@@ -228,6 +269,11 @@ def test_matched_control_and_glare(tmp_path: Path) -> None:
     assert len([r for r in a["evaluation"] if not r["targets"] and r["condition"] == "glare"]) == 5
     with pytest.raises(ValueError):
         glare.select(cache, audit, "public")
+    with pytest.raises(ValueError, match="changed training selection"):
+        glare.select(cache, audit | {"training": {"control": glare_info}}, "control")
+    audit["splits"]["evaluation"]["sha256"] = digest(b"wrong test")
+    with pytest.raises(ValueError, match="changed split"):
+        glare.select(cache, audit, "glare")
     (cache / "index.json").write_bytes(b"{}")
     with pytest.raises(ValueError):
         glare.select(cache, audit, "control")
@@ -276,6 +322,38 @@ def test_self_contained_notebook(tmp_path: Path) -> None:
         exec(cells["settings"].replace(glare.MODE, "PUBLIC_COCO", 1), {})
 
 
+def test_reviewed_notebook_settings_and_arm_order(tmp_path: Path) -> None:
+    cells = {c["id"]: "".join(c["source"]) for c in notebook.render()["cells"]}
+    ctx: Row = dict(
+        json=json,
+        hashlib=hashlib,
+        Path=Path,
+        CACHE=tmp_path,
+        models=glare.ARMS,
+        SCRIPTS=tmp_path,
+        HELPERS={},
+        AUDIT={},
+    )
+    exec(cells["settings"].split("if OUTPUT.with_suffix")[0], ctx)
+    ctx["OUTPUT"] = tmp_path
+    exec(cells["prepare"].split("cfg = configuration()")[0], ctx)
+    request = encode(dict(ctx["configuration"](), audit={}))
+    ctx["RUN_SHA256"] = digest(request)
+    (tmp_path / "run.json").write_bytes(request)
+    (tmp_path / "data_audit.json").write_bytes(b"{}")
+    exec(notebook.LAUNCH, ctx)
+    ctx["models"] = tuple(reversed(glare.ARMS))
+    with pytest.raises(ValueError, match="control followed by glare"):
+        exec(cells["compare"], ctx)
+    ctx["SEED"] += 1
+    with pytest.raises(ValueError, match="configuration mismatch"):
+        ctx["verify_run"]()
+    ctx["SEED"] -= 1
+    (tmp_path / "data_audit.json").write_bytes(b'{"changed":true}')
+    with pytest.raises(ValueError, match="Changed data audit"):
+        ctx["verify_run"]()
+
+
 def test_holdout_replay_is_complete_and_model_free(tmp_path: Path) -> None:
     from PIL import Image
 
@@ -302,3 +380,9 @@ def test_holdout_replay_is_complete_and_model_free(tmp_path: Path) -> None:
     predictions["frames"].pop(rows[0]["sha"])
     with pytest.raises(ValueError, match="each exact"):
         score(audit, labels, predictions, model)
+    # Re-hashing a subset together with its predictions must not remove hard examples.
+    shortened = encode(rows[1:])
+    audit["splits"]["evaluation"].update(sha256=digest(shortened), unique_frames=len(rows) - 1)
+    predictions["evaluation_sha256"] = digest(shortened)
+    with pytest.raises(ValueError, match="test set mismatch"):
+        score(audit, shortened, predictions, model)

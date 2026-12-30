@@ -20,10 +20,8 @@ def _read(path: Path) -> Row:
     return data
 
 
-def export(audit: Row, dest: Path) -> None:
-    """Regenerate independently. Require the exact test pixels and labels used in Kaggle."""
-    if dest.exists() or dest.is_symlink():
-        raise ValueError("fresh destination required")
+def _rebuild(audit: Row, cache: Path) -> list[Row]:
+    """Check the entire procedural split independently of any supplied labels or predictions."""
     if (
         audit["mode"] != MODE
         or audit["public_images"] != 0
@@ -31,18 +29,23 @@ def export(audit: Row, dest: Path) -> None:
         or tuple(audit["classes"]) != CLASSES
     ):
         raise ValueError("unexpected data audit")
+    count = audit["splits"]["evaluation"]["per_class"]
+    rebuilt = prepare(cache, [5, 5, count])
+    if (
+        rebuilt["trace_sha256"] != audit["trace_sha256"]
+        or rebuilt["splits"]["evaluation"] != audit["splits"]["evaluation"]
+    ):
+        raise ValueError("test set mismatch, verify renderer and dependency versions")
+    return list(_read(cache / "index.json")["evaluation"])
+
+
+def export(audit: Row, dest: Path) -> None:
+    """Regenerate independently. Require the exact test pixels and labels used in Kaggle."""
+    if dest.exists() or dest.is_symlink():
+        raise ValueError("fresh destination required")
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         cache = Path(tmp) / "scenes"
-        count = audit["splits"]["evaluation"]["per_class"]
-        if type(count) is not int:
-            raise ValueError("invalid test count")
-        rebuilt = prepare(cache, [5, 5, count])
-        if (
-            rebuilt["trace_sha256"] != audit["trace_sha256"]
-            or rebuilt["splits"]["evaluation"] != audit["splits"]["evaluation"]
-        ):
-            raise ValueError("test set mismatch, verify renderer and dependency versions")
-        test = _read(cache / "index.json")["evaluation"]
+        test = _rebuild(audit, cache)
         output = Path(tmp) / "test"
         output.mkdir(mode=0o700)
         for row in test:
@@ -55,13 +58,7 @@ def export(audit: Row, dest: Path) -> None:
 
 def score(audit: Row, labels: bytes, predictions: Row, expected_model: str) -> Row:
     """Score every held-out frame, including explicit empty lists for no detections."""
-    if (
-        audit["mode"] != MODE
-        or tuple(audit["classes"]) != CLASSES
-        or audit["public_images"] != 0
-        or audit["baseline_loaded"] is not False
-        or digest(labels) != audit["splits"]["evaluation"]["sha256"]
-    ):
+    if digest(labels) != audit["splits"]["evaluation"]["sha256"]:
         raise ValueError("wrong test labels")
     if (
         not re.fullmatch("[0-9a-f]{64}", expected_model)
@@ -88,6 +85,9 @@ def score(audit: Row, labels: bytes, predictions: Row, expected_model: str) -> R
         for frame in boxes
     ):
         raise ValueError("expected numeric detection lists")
+    with tempfile.TemporaryDirectory() as tmp:
+        if encode(_rebuild(audit, Path(tmp) / "scenes")) != labels:
+            raise ValueError("unexpected test labels")
     return dict(
         scope="PREDICTIONS_ONLY",
         reported_model_sha256=expected_model,

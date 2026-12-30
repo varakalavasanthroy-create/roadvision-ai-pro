@@ -67,6 +67,11 @@ def _sha(row: Row, key: str) -> str:
     return value
 
 
+def _group(row: Row, key: str) -> str:
+    evidence(row, key)
+    return _opaque(row, key).casefold()
+
+
 def _approved_inventory(data: Row) -> list[Row]:
     """Check local preparation evidence only. No training registry is written or consulted."""
     _screen(data, gate.exclusions())
@@ -107,7 +112,7 @@ def _approved_inventory(data: Row) -> list[Row]:
         name = _reference(xml)
         _check(name.suffix.lower() == ".xml", "expected an XML file")
         keys = (
-            ("clip", _opaque(clip, "id").casefold()),
+            ("clip", _group(clip, "id")),
             ("path", str(name).casefold()),
             ("video", _sha(clip, "video_sha256")),
             ("xml", _sha(xml, "sha256")),
@@ -118,13 +123,13 @@ def _approved_inventory(data: Row) -> list[Row]:
         count = clip["frames"]
         _check(type(count) is int and 1 <= count <= 10000, "invalid frame count")
         for field in (*GROUPS, "recording_id"):
-            group = (field, _opaque(clip, field).casefold())
+            group = (field, _group(clip, field))
             _check(groups.setdefault(group, split) == split, f"{field} leakage")
         tracks = clip["track_groups"]
         _check(isinstance(tracks, dict) and tracks, "supply anonymous track groups")
         for track in tracks:
             _check(re.fullmatch("0|[1-9][0-9]*", track), "invalid track ID")
-            actor = ("actor", _opaque(tracks, track).casefold())
+            actor = ("actor", _group(tracks, track))
             _check(groups.setdefault(actor, split) == split, "track leakage")
     return list(clips)
 
@@ -157,7 +162,10 @@ def tracks(raw: bytes, clip: Row) -> list[Row]:
         root.tag == "annotations" and all(c.tag in {"version", "meta", "track"} for c in root),
         "expected CVAT video tracks",
     )
-    _check(root.findtext("version") in {"1.0", "1.1"}, "unsupported CVAT version")
+    _check(
+        len(root.findall("version")) == 1 and root.findtext("version") in {"1.0", "1.1"},
+        "unsupported CVAT version",
+    )
     # Screen decoded scalars too. Do not copy metadata, free text or contributor names to COCO.
     _screen(
         list(
@@ -170,6 +178,15 @@ def tracks(raw: bytes, clip: Row) -> list[Row]:
         ),
         gate.exclusions(),
     )
+    _check(
+        len(root.findall("meta"))
+        == len(root.findall("meta/task"))
+        == len(root.findall("meta/task/original_size"))
+        == 1,
+        "require one video task and original size",
+    )
+    task = root.find("meta/task")
+    assert task is not None
     for field, expected in (
         ("size", clip["frames"]),
         ("original_size/width", WIDTH),
@@ -177,10 +194,23 @@ def tracks(raw: bytes, clip: Row) -> list[Row]:
         ("start_frame", 0),
         ("stop_frame", clip["frames"] - 1),
     ):
-        for value in root.findall("meta/task/" + field):
-            _check(int(value.text or "-1") == expected, "clip metadata mismatch")
-    for step in root.findall("meta/task/frame_filter"):
-        _check((step.text or "").strip() in {"", "step=1"}, "filtered frame sequence")
+        values = task.findall(field)
+        if not values and field in {"start_frame", "stop_frame"}:
+            continue
+        _check(
+            len(values) == 1 and int(values[0].text or "-1") == expected, "clip metadata mismatch"
+        )
+    for field, allowed in (
+        ("mode", {"interpolation"}),
+        ("flipped", {"false", "0"}),
+        ("frame_filter", {"", "step=1"}),
+    ):
+        nodes = task.findall(field)
+        _check(
+            len(nodes) <= 1 and all((n.text or "").strip().casefold() in allowed for n in nodes),
+            f"unsupported CVAT {field}",
+        )
+    actors: set[tuple[int, str]] = set()
     boxes: set[tuple[int, float, float, float, float]] = set()
     seen: set[str] = set()
     rows: list[Row] = []
@@ -202,6 +232,9 @@ def tracks(raw: bytes, clip: Row) -> list[Row]:
             frames.add(frame)
             if _bit(b, "outside"):
                 continue
+            observation = (frame, _group(clip["track_groups"], tid))
+            _check(observation not in actors, "actor repeated in one frame")
+            actors.add(observation)
             _check(float(b.get("rotation", "0")) == 0, "rotated box requires review")
             x, y, r, bottom = (float(b.attrib[k]) for k in ("xtl", "ytl", "xbr", "ybr"))
             rect = box([x, y, r - x, bottom - y], WIDTH, HEIGHT)
@@ -225,7 +258,7 @@ def tracks(raw: bytes, clip: Row) -> list[Row]:
 def convert(root: Path, manifest: Path, pin: str, dest: Path) -> None:
     _check(not dest.exists() and not dest.is_symlink(), "fresh output required")
     _check(root.is_dir() and root.absolute() == root.resolve(), "invalid root")
-    _screen(str(root.absolute()), gate.exclusions())
+    _screen([str(root.absolute()), str(manifest.absolute())], gate.exclusions())
     data: Row = json.loads(read_checked(manifest, pin), object_pairs_hook=_fields)
     clips = _approved_inventory(data)
     docs: dict[str, Row] = {}

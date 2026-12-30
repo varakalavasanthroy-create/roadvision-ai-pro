@@ -72,9 +72,13 @@ def example(row, side, seed=None):
     return cv2.resize(image, (side, side)), labels
 """
 
-PREPARE = '''cfg = dict(mode=MODE, ref=REF, output=str(OUTPUT), epochs=EPOCHS, size=SIZE,
-           batch=BATCH, device="cuda", seed=SEED, trials=TRIALS, counts=COUNTS, amp=AMP,
-           helpers=HELPERS)
+PREPARE = '''def configuration():
+    return dict(mode=MODE, ref=REF, output=str(OUTPUT), epochs=EPOCHS, size=SIZE,
+                batch=BATCH, device="cuda", seed=SEED, trials=TRIALS, counts=COUNTS, amp=AMP,
+                helpers=HELPERS)
+
+
+cfg = configuration()
 (TEMP / "request.json").write_text(json.dumps(cfg))
 run([PYTHON, "-c", """
 import json, sys
@@ -100,8 +104,10 @@ LAUNCH = """def verify_run():
     if hashlib.sha256((CACHE / "run.json").read_bytes()).hexdigest() != RUN_SHA256:
         raise ValueError("Changed run configuration")
     reviewed = json.loads((CACHE / "run.json").read_bytes())
-    if reviewed != dict(cfg, audit=AUDIT) or cfg["output"] != str(OUTPUT):
+    if reviewed != dict(configuration(), audit=AUDIT):
         raise ValueError("Run configuration mismatch")
+    if json.loads((OUTPUT / "data_audit.json").read_bytes()) != AUDIT:
+        raise ValueError("Changed data audit")
     for filename, pin in reviewed["helpers"].items():
         if hashlib.sha256((SCRIPTS / filename).read_bytes()).hexdigest() != pin:
             raise ValueError("Helper changed after review")
@@ -111,13 +117,23 @@ verify_run()
 """
 
 COMPARE = """verify_run()
+if tuple(models) != ("control", "glare"):
+    raise ValueError("Expected control followed by glare")
+control, glare = (AUDIT["training"][m] for m in models)
+if (control["positives_sha256"] != glare["positives_sha256"]
+        or control["sha256"] == glare["sha256"]
+        or (control["empty_condition"], glare["empty_condition"]) != ("clear", "glare")):
+    raise ValueError("Training pair mismatch")
 reports = {}
 for name in models:
     folder = OUTPUT / name
     metrics = json.loads((folder / "metrics.json").read_bytes())
+    expected_data = dict(AUDIT["splits"], train=AUDIT["training"][name])
     if (metrics["model"] != name or metrics["run_sha256"] != RUN_SHA256
             or metrics["scope"] != MODE or metrics["source_revision"] != REF
-            or metrics["data"] != AUDIT["splits"] or metrics["epochs"] != EPOCHS
+            or metrics["data"] != expected_data or metrics["epochs"] != EPOCHS
+            or metrics["device"] != configuration()["device"]
+            or metrics["history_sha256"] != hashlib.sha256((folder / "history.json").read_bytes()).hexdigest()
             or not isinstance(metrics["onnx"], dict) or metrics["initialization"] != "scratch"):
         raise ValueError("Incomplete or stale result")
     reports[name] = metrics
@@ -196,6 +212,17 @@ def worker(base: str) -> str:
         '        initialization="scratch",',
         '        initialization="scratch", initial_sha256=initial.hexdigest(),',
     )
+    s = s.replace(
+        '        data=cfg["audit"]["splits"],',
+        """        data=dict(cfg["audit"]["splits"], train=cfg["audit"]["training"][name]),
+        history_sha256=file_digest(dest / "history.json"),""",
+    )
+    s = s.replace(
+        '        gpu=os.environ.get("CUDA_VISIBLE_DEVICES", ""),',
+        """        device=device,
+        gpu=torch.cuda.get_device_name(0) if device == "cuda" else None,
+        gpu_index=os.environ.get("CUDA_VISIBLE_DEVICES") if device == "cuda" else None,""",
+    )
     return s
 
 
@@ -231,12 +258,20 @@ def render() -> Row:
     ).replace("import urllib.request\n", "")
     launch = LAUNCH + cells["launch"][cells["launch"].index("# GPU isolation") :]
     launch = launch.replace('["yolox-s", "rtdetr-r18vd"]', repr(ARMS))
+    launch = launch.replace(
+        'print("Started", name, "on visible GPU", card)',
+        'print("Started", name, "on", configuration()["device"], "worker", card)',
+    )
     pack = (
         cells["pack"]
         .replace("verify_current_run()", "verify_run()")
         .replace('{"yolox-s", "rtdetr-r18vd"}', f"set({ARMS!r})")
     )
     pack = pack.replace('OUTPUT / "training.png"', 'OUTPUT / "comparison.json"')
+    pack = pack.replace(
+        '        sha(d / "best.safetensors")',
+        '        sha(d / "history.json") != m["history_sha256"]\n        or sha(d / "best.safetensors")',
+    )
     pack = pack.replace(
         "for model, report in reports.items():",
         """if json.loads((OUTPUT / "comparison.json").read_bytes()) != summary:
