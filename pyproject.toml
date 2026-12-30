@@ -9,7 +9,8 @@ requires-python = ">=3.11"
 dependencies = ["numpy>=2", "scipy>=1.14", "PyYAML>=6"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.11", "mypy>=1.15", "types-PyYAML>=6"]
+public-data = ["Pillow>=11.3"]
+dev = ["Pillow>=11.3", "pytest>=8", "ruff>=0.11", "mypy>=1.15", "types-PyYAML>=6"]
 
 [tool.setuptools.packages.find]
 include = ["ml*", "scripts*", "sim*", "pod*", "protocol*", "glasses*", "economics*", "datasets*", "validation*", "simulation*", "hardware*", "mechanical*", "research*"]

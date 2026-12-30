@@ -50,6 +50,7 @@ approved:
   CARLA-synthetic: permission-required
 
 # Separate from general release and hardware calibration permissions.
+fleet_carla_t4x2_registry_sha256: []
 public_detection:
   decision: D4
   origin: verified_public

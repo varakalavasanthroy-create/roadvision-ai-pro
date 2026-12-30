@@ -4,11 +4,14 @@ import argparse
 import os
 import tempfile
 from hashlib import file_digest, sha256
+from io import BytesIO
 from pathlib import Path
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zipfile import ZipFile
 
-from datasets.commercial.public_detection import SPLITS, bind_annotations, reviewed_sources
+from PIL import Image
+
+from datasets.commercial.public_detection import SPLITS, Row, active_review, bind_annotations
 
 
 class DirectOnly(HTTPRedirectHandler):
@@ -17,8 +20,24 @@ class DirectOnly(HTTPRedirectHandler):
         return None
 
 
+def pixel_hash(raw: bytes, row: Row) -> str:
+    """Reject mislabelled or metadata-bearing images before any cloud upload."""
+    fmt = "PNG" if row["file_name"].lower().endswith(".png") else "JPEG"
+    with Image.open(BytesIO(raw), formats=[fmt]) as image:
+        if image.size != (row["width"], row["height"]) or getattr(image, "n_frames", 1) != 1:
+            raise ValueError("image shape mismatch")
+        image.load()
+        if (
+            image.getexif()
+            or any(k in image.info for k in ("exif", "xmp", "comment"))
+            or getattr(image, "text", {})
+        ):
+            raise ValueError("remove embedded image metadata before review")
+        return sha256(image.convert("RGB").tobytes()).hexdigest()
+
+
 def acquire(registry: Path, pin: str, dest: Path, local: Path | None = None) -> None:
-    grants = reviewed_sources(registry.read_bytes(), pin)
+    grants = active_review(registry.read_bytes(), pin)
     packages = {
         (g["package_url"], g["package_sha256"], g["package_bytes"]) for g in grants.values()
     }
@@ -51,25 +70,22 @@ def acquire(registry: Path, pin: str, dest: Path, local: Path | None = None) -> 
                 data = bind_annotations(grants, docs)
                 target = stage / "data"
                 seen: set[str] = set()
+                pixels: set[str] = set()
                 for split, doc in data.items():
                     folder = target / split
                     folder.mkdir(parents=True)
                     (folder / "annotations.json").write_bytes(docs[split])
                     for row in doc["images"]:
                         name = row["file_name"]
-                        if (
-                            not name.isascii()
-                            or Path(name).name != name
-                            or ":" in name
-                            or "\\" in name
-                            or Path(name).suffix.lower() not in {".jpg", ".jpeg", ".png"}
-                        ):
-                            raise ValueError("invalid image name")
                         image = z.read(f"{split}/{name}")
                         digest = sha256(image).hexdigest()
                         if digest != row["sha256"] or digest in seen:
                             raise ValueError("changed or repeated image")
                         seen.add(digest)
+                        rgb = pixel_hash(image, row)
+                        if rgb in pixels:
+                            raise ValueError("repeated decoded image")
+                        pixels.add(rgb)
                         with (folder / name).open("xb") as dest_file:
                             dest_file.write(image)
                 # Never extract arbitrary archive paths or publish non-image sidecars.

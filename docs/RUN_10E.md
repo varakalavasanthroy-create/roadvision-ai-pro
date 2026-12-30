@@ -59,9 +59,11 @@ review. The loader checks exact decoded duplicates and group IDs.
    through a policy PR. Deliver the digest independently. Do not use a digest
    computed from an untrusted Kaggle mount as authorization. Remove revoked pins
    and stop use of old notebooks, artifacts and derived releases. Apply retention
-   and deletion at every sink. A pinned checkout cannot detect later revocation
-   on its own. Check the current policy before each run and update the notebook
-   REF to the reviewed revision that includes the active pin.
+   and deletion at every sink. The importer and notebook require the pin in both the reviewed
+   checkout and a fresh policy read from GitHub main. The notebook repeats the
+   check just before starting the workers. Network errors stop the run. Update
+   REF to the revision that includes the active pin. Withdrawals during a run
+   still require stopping that run and handling prior outputs.
 
 ### Registry contract
 
@@ -93,11 +95,16 @@ outside Git. Use a fresh destination. For a controlled local delivery append
 `--local /path/to/release.zip`. The same byte count and digest checks apply.
 
 ```sh
+python -m pip install -e ".[public-data]"
 python -m scripts.acquire_public_detection /private/approvals.json "$REVIEW_PIN" /private/data
 ```
 
 The importer checks authorization before fetching and only stages listed image
-and annotation bytes. It does not anonymize, translate labels or verify the
+and annotation bytes. It validates boxes, image dimensions, decoded duplicates
+and common embedded metadata such as EXIF, XMP and PNG text. Use a clean
+single-frame JPEG or PNG with a simple ASCII filename composed of letters,
+digits, periods, hyphens and underscores. These checks do not detect every kind
+of personal information. The importer does not anonymize, translate labels or verify the
 truth of license statements. Check decoded content and redaction locally before
 cloud upload. Attach the cleared folder and reviewer registry as two separate
 private read-only Kaggle datasets. Import the [Run 10E notebook](../notebooks/RoadVision_Run10E.ipynb)
@@ -109,7 +116,9 @@ sections 4–6. GPU 0 trains YOLOX-S and GPU 1 trains RT-DETRv2 R18 from scratch
 Keep the model handoff private. Training access grants no production permission.
 
 The default PUBLIC_COCO path stops on missing review. REVIEWED_COCO preserves
-the original independent fleet/CARLA contract. SYNTHETIC is a separate explicit
+the independent fleet/CARLA contract and requires a separate project pin in
+`fleet_carla_t4x2_registry_sha256`. A public grant cannot satisfy that mode.
+SYNTHETIC is a separate explicit
 experiment. Local CPU rehearsal used 12/6/6 generated frames, one epoch at 192²
 and batch two per model. Both ONNX comparisons passed. Maximum absolute errors
 were 1.53e-5 and 2.39e-6 respectively. Both held-out AP50 scores were zero.

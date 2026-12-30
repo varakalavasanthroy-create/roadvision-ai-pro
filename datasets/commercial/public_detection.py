@@ -1,7 +1,10 @@
 """D4 public release boundary for the six-class experiment only."""
 
 import json
+import math
 import re
+import subprocess
+import tempfile
 import unicodedata
 from datetime import UTC, datetime
 from hashlib import sha256
@@ -13,7 +16,7 @@ import yaml
 
 from datasets.pipelines.split_validator import validate_splits
 from ml.training.synthetic import CLASSES
-from scripts.check_license_firewall import guard_training_source, public_registry_pins
+from scripts.check_license_firewall import PATTERNS, guard_training_source, public_registry_pins
 
 ROOT = Path(__file__).resolve().parents[2]
 POLICY = ROOT / "config/approved_commercial_stack.yaml"
@@ -91,6 +94,8 @@ def _screen(value: object, blocked: set[str]) -> None:
     elif isinstance(value, list):
         for item in value:
             _screen(item, blocked)
+    elif isinstance(value, (int, float)) and PATTERNS["IP-011"].search(str(value)):
+        raise ValueError("IP-011 excluded numeric archive identifier")
     elif isinstance(value, str) and value.strip():
         guard_training_source(value)
         token = _compact(value)
@@ -194,6 +199,126 @@ def reviewed_sources(raw: bytes, pin: str) -> Row:
     return grants
 
 
+def _current_policy() -> bytes:
+    """Read only policy data from a freshly resolved main, never execute remote code."""
+    with tempfile.TemporaryDirectory() as tmp:
+        git = ["git", "-C", tmp]
+        subprocess.run([*git, "init", "--quiet", "--bare"], check=True)
+        subprocess.run(
+            [
+                *git,
+                "remote",
+                "add",
+                "origin",
+                "https://github.com/varakalavasanthroy-create/roadvision-ai-pro.git",
+            ],
+            check=True,
+        )
+        subprocess.run(
+            [
+                *git,
+                "fetch",
+                "--quiet",
+                "--no-tags",
+                "--depth=1",
+                "--filter=blob:none",
+                "origin",
+                "refs/heads/main",
+            ],
+            check=True,
+            timeout=90,
+        )
+        return subprocess.check_output(
+            [*git, "show", "FETCH_HEAD:config/approved_commercial_stack.yaml"], timeout=60
+        )
+
+
+def original_review(raw: bytes, pin: str) -> Row:
+    """The legacy notebook mode must not accept self-issued public replacements."""
+    _check(sha256(raw).hexdigest() == pin, "changed fleet/CARLA registry")
+    for read in (POLICY.read_bytes, _current_policy):
+        policy = yaml.safe_load(read())
+        public_registry_pins(policy)
+        _check(pin in policy["fleet_carla_t4x2_registry_sha256"], "unapproved fleet/CARLA registry")
+    grants: Row = json.loads(raw, object_pairs_hook=_fields)
+    _check(
+        len(grants) == 3 and all(re.fullmatch("[a-f0-9]{64}", k) for k in grants),
+        "expected three approved annotation hashes",
+    )
+    _screen(list(grants.values()), exclusions())
+    return grants
+
+
+def active_review(raw: bytes, pin: str) -> Row:
+    """Reject expired or withdrawn approvals before acquisition and training."""
+    grants = reviewed_sources(raw, pin)
+    _check(
+        pin in public_registry_pins(yaml.safe_load(_current_policy())),
+        "registry withdrawn or absent from current main",
+    )
+    return grants
+
+
+def _validate_coco(doc: Row) -> None:
+    """Count only actual, distinct, in-bounds targets towards coverage."""
+    cats = {row["id"]: row["name"] for row in doc["categories"]}
+    _check(
+        len(cats) == len(doc["categories"]) == len(CLASSES)
+        and all(type(i) is int for i in cats)
+        and set(cats.values()) == set(CLASSES),
+        "incorrect detector vocabulary",
+    )
+    images: dict[int, Row] = {}
+    names: set[str] = set()
+    for image in doc["images"]:
+        name = _text(image, "file_name")
+        _check(
+            re.fullmatch(r"[A-Za-z0-9_.-]+\.(?:jpe?g|png)", name, re.I | re.ASCII)
+            and name.casefold() not in names,
+            "unsafe or duplicate image name",
+        )
+        names.add(name.casefold())
+        i = image["id"]
+        _check(type(i) is int and i not in images, "invalid image ID")
+        _check(
+            all(type(image[k]) is int and 0 < image[k] <= 16384 for k in ("width", "height")),
+            "invalid image dimensions",
+        )
+        images[i] = image
+    ids: set[int] = set()
+    targets: set[tuple[int | float, ...]] = set()
+    covered: set[int] = set()
+    for ann in doc["annotations"]:
+        a, i, c = ann["id"], ann["image_id"], ann["category_id"]
+        _check(
+            all(type(n) is int for n in (a, i, c))
+            and a not in ids
+            and i in images
+            and c in cats
+            and ann.get("iscrowd", 0) == 0
+            and ann.get("ignore", 0) == 0,
+            "invalid COCO reference or excluded annotation",
+        )
+        ids.add(a)
+        box = ann["bbox"]
+        _check(
+            isinstance(box, list)
+            and len(box) == 4
+            and all(type(z) in (float, int) and 0 <= z <= 16384 and math.isfinite(z) for z in box),
+            "invalid COCO box",
+        )
+        x, y, w, h = box
+        _check(
+            w > 0 and h > 0 and x + w <= images[i]["width"] and y + h <= images[i]["height"],
+            "out-of-bounds COCO box",
+        )
+        target = (i, c, x, y, w, h)
+        _check(target not in targets, "duplicate target")
+        targets.add(target)
+        covered.add(c)
+    _check(covered == set(cats), "missing class coverage")
+
+
 def bind_annotations(grants: Row, files: dict[str, bytes]) -> dict[str, Row]:
     """Check exact annotation bytes and all contributing sources before image reads."""
     _check(set(files) == set(SPLITS), "missing partition")
@@ -214,14 +339,5 @@ def bind_annotations(grants: Row, files: dict[str, bytes]) -> dict[str, Row]:
         result[split] = doc
     validate_splits({s: d["images"] for s, d in result.items()})
     for doc in result.values():
-        cats = {row["id"]: row["name"] for row in doc["categories"]}
-        _check(
-            len(cats) == len(doc["categories"]) == len(CLASSES)
-            and set(cats.values()) == set(CLASSES),
-            "incorrect detector vocabulary",
-        )
-        _check(
-            {row["category_id"] for row in doc["annotations"]} == set(cats),
-            "missing class coverage",
-        )
+        _validate_coco(doc)
     return result

@@ -282,6 +282,11 @@ def public_registry_pins(policy: dict[str, Any]) -> frozenset[str]:
             or not all(isinstance(v, str) and re.fullmatch("[a-f0-9]{64}", v) for v in pins)
             or len(set(pins)) != len(pins) or "verified_public" in policy["approved"]):
         raise ValueError("IP-010 invalid scoped D4 registry")
+    original = policy.get("fleet_carla_t4x2_registry_sha256")
+    if (not isinstance(original, list)
+            or not all(isinstance(v, str) and re.fullmatch("[a-f0-9]{64}", v) for v in original)
+            or len(set(original)) != len(original) or set(original).intersection(pins)):
+        raise ValueError("IP-010 invalid or overlapping fleet/CARLA notebook registry")
     return frozenset(pins)
 
 

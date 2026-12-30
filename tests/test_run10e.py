@@ -1,18 +1,21 @@
 """All positive controls use temporary local fixtures. No release credentials."""
 
 import ast
+import hashlib
 import json
 from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
 from typing import Any
 from zipfile import ZipFile
 
 import pytest
 import yaml
+from PIL import Image
 
 from datasets.commercial import public_detection as gate
 from ml.training.synthetic import CLASSES, SPLITS
-from scripts.acquire_public_detection import acquire
+from scripts.acquire_public_detection import acquire, pixel_hash
 from scripts.check_license_firewall import TRAINING_DENY, public_registry_pins
 
 Row = dict[str, Any]
@@ -34,7 +37,9 @@ def sample(tmp_path: Path) -> tuple[Row, dict[str, bytes]]:
     files = {}
     with ZipFile(tmp_path / "fixture.zip", "w") as z:
         for s in SPLITS:
-            image = s.encode()
+            buf = BytesIO()
+            Image.new("RGB", (100, 100), (SPLITS.index(s) * 90, 0, 0)).save(buf, "JPEG")
+            image = buf.getvalue()
             doc = dict(
                 categories=[dict(id=i, name=name) for i, name in enumerate(CLASSES)],
                 images=[
@@ -106,6 +111,7 @@ def test_unreviewed_cannot_fetch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 def test_exact_release(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     grants, files = sample(tmp_path)
     registry, pin = pinned(tmp_path, monkeypatch, grants)
+    monkeypatch.setattr(gate, "_current_policy", gate.POLICY.read_bytes)
     dest = tmp_path / "new"
     archive = tmp_path / "fixture.zip"
     acquire(registry, pin, dest, archive)
@@ -199,3 +205,86 @@ def test_digest_is_not_a_source_name() -> None:
     for record in (dict(source_id=incidental), dict(sha256="ac" + "dc")):
         with pytest.raises(ValueError):
             gate._screen(record, set())
+
+
+def test_revocation_and_mode_switch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    grants, _ = sample(tmp_path)
+    revoked = gate.POLICY.read_bytes()
+    registry, pin = pinned(tmp_path, monkeypatch, grants)
+    monkeypatch.setattr(gate, "_current_policy", lambda: revoked)
+    monkeypatch.setattr(
+        "scripts.acquire_public_detection.build_opener", lambda *_: pytest.fail("package fetch")
+    )
+    with pytest.raises(ValueError, match="withdrawn"):
+        acquire(registry, pin, tmp_path / "stage")
+    with pytest.raises(ValueError, match="fleet/CARLA"):
+        gate.original_review(registry.read_bytes(), pin)
+    policy = yaml.safe_load(gate.POLICY.read_bytes())
+    policy["fleet_carla_t4x2_registry_sha256"] = [pin]
+    with pytest.raises(ValueError, match="overlapping"):
+        public_registry_pins(policy)
+
+
+@pytest.mark.parametrize(
+    "mod",
+    [
+        {"bbox": [0, 0, 0, 1]},
+        {"bbox": [0, 0, 101, 10]},
+        {"bbox": [0, 0, True, 1]},
+        {"bbox": [0, 0, float("nan"), 1]},
+        {"iscrowd": 1},
+        {"ignore": 1},
+        {"image_id": 7},
+        {"image_id": True},
+        {"id": 1},
+        {"category_id": False},
+    ],
+)
+def test_bad_targets_cannot_establish_coverage(tmp_path: Path, mod: Row) -> None:
+    grants, files = sample(tmp_path)
+    row = grants.pop(digest(files["train"]))
+    doc = json.loads(files["train"])
+    doc["annotations"][0].update(mod)
+    files["train"] = json.dumps(doc).encode()
+    grants[digest(files["train"])] = row
+    with pytest.raises(ValueError):
+        gate.bind_annotations(grants, files)
+
+
+def test_numeric_archive_reference() -> None:
+    policy = yaml.safe_load(gate.POLICY.read_bytes())
+    alias = policy["quarantined_datasets"]["IP-011"]["RDD" + "2022"]["archive"]
+    with pytest.raises(ValueError, match="IP-011"):
+        gate._screen({"parent": int(Path(alias).stem)}, gate.exclusions())
+
+
+def test_reject_invalid_images() -> None:
+    row = dict(file_name="frame.png", width=12, height=12)
+    with pytest.raises(OSError):
+        pixel_hash(b"pretend image", row)
+    buf = BytesIO()
+    exif = Image.Exif()
+    exif[270] = "fixture"
+    Image.new("RGB", (12, 12)).save(buf, "PNG", exif=exif)
+    with pytest.raises(ValueError, match="metadata"):
+        pixel_hash(buf.getvalue(), row)
+    with pytest.raises(ValueError, match="shape"):
+        pixel_hash(buf.getvalue(), dict(row, height=10))
+
+
+def test_changed_cache_cannot_launch(tmp_path: Path) -> None:
+    n = json.loads((gate.ROOT / "notebooks/RoadVision_Run10E.ipynb").read_bytes())
+    launch = "".join(n["cells"][10]["source"])
+    (tmp_path / "run.json").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="configuration changed"):
+        exec(
+            launch,
+            dict(
+                CACHE=tmp_path,
+                MODE="PUBLIC_COCO",
+                REGISTRY_SHA256="a" * 64,
+                AUDIT=dict(mode="PUBLIC_COCO", registry_sha256="a" * 64),
+                RUN_SHA256=digest(b"original"),
+                hashlib=hashlib,
+            ),
+        )
