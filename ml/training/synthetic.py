@@ -115,7 +115,8 @@ def weather(image: Image, effect: str, seed: int, gap: float) -> Image:
         p = p * 0.29 + rng.normal(0, 5, p.shape)
     elif effect == "glare":
         y, x = np.indices(p.shape[:2])
-        p = p * 0.43 + 350 * np.exp(-((x - 180) ** 2 + (y - 126) ** 2) / 930)[:, :, None]
+        bloom = np.asarray(np.exp(-((x - 180) ** 2 + (y - 126) ** 2) / 930), dtype=float)
+        p = p * 0.43 + 350 * np.expand_dims(bloom, axis=2)
     elif effect == "rain":
         a = rng.random(p.shape[:2]) < 0.006
         p = (
