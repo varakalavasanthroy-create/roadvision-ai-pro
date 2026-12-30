@@ -189,3 +189,13 @@ def test_notebook() -> None:
     assert 'MODE = "PUBLIC_COCO"' in setup
     with pytest.raises(ValueError, match="Supply an approved"):
         exec(setup, {})
+
+
+def test_digest_is_not_a_source_name() -> None:
+    incidental = "1cae69acdc3a3b939e5359180bc68e47ba48249de69491591ec35c9d1a7ae43f"
+    gate._screen(
+        dict(sha256=incidental, package_sha256=incidental, source_sha256=incidental), set()
+    )
+    for record in (dict(source_id=incidental), dict(sha256="ac" + "dc")):
+        with pytest.raises(ValueError):
+            gate._screen(record, set())

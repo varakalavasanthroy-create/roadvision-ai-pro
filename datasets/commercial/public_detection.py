@@ -79,6 +79,14 @@ def _screen(value: object, blocked: set[str]) -> None:
     if isinstance(value, dict):
         for key, item in value.items():
             _screen(key, blocked)
+            # A digest may contain an incidental deny token. Only exact typed
+            # digest fields qualify. Still scan all source names and URLs.
+            if (
+                key in {"sha256", "package_sha256", "source_sha256"}
+                and isinstance(item, str)
+                and re.fullmatch("[a-f0-9]{64}", item)
+            ):
+                continue
             _screen(item, blocked)
     elif isinstance(value, list):
         for item in value:
@@ -134,7 +142,7 @@ def reviewed_sources(raw: bytes, pin: str) -> Row:
     )
     grants: Row = json.loads(raw, object_pairs_hook=_fields)
     _check(isinstance(grants, dict) and len(grants) == 3, "three annotation hashes required")
-    _screen(grants, exclusions())
+    _screen(list(grants.values()), exclusions())  # keys validated as digests below
     splits = set()
     sources: Row = {}
     for digest, grant in grants.items():
