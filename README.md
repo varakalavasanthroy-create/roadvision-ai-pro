@@ -187,6 +187,8 @@ For separate cost scenarios, run `python -m economics.bom_unit_economics`. The [
 
 [Run 10E](docs/RUN_10E.md) adds independent review for exact public six-class detector releases. This permission does not extend to production or Hailo calibration.
 
+[Run 10F](docs/RUN_10F.md) prepares reviewed RADROAD and DATS_2022 annotations for the private dual-T4 notebook. Public training remains pending independent D4 clearance.
+
 Project source is private and proprietary. Start with the [candidate stack](config/approved_commercial_stack.yaml). Obtain separate approval for code, exact weights, data, embedded SDKs and redistribution. The [model adapters](pod/perception_interfaces.py) accept reviewed export tensors through ONNX Runtime or an activated HailoRT pipeline. This repository includes no trained weights or fleet data.
 
 Supply a YAML or JSON dataset or model manifest with the artifact name, source, exact license and evidence of commercial rights. Keep binary weights in the reviewed registry. The [license firewall](scripts/check_license_firewall.py) checks restricted references and manifest completeness. IP-011 isolates both RDD2022 and N-RDD2024 from commercial use pending written clearance. Review transitive dependencies and vendor obligations separately.
