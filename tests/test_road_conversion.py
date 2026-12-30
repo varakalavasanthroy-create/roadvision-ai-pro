@@ -1,6 +1,7 @@
 """Run 10F tests. All source files are invented in temporary directories."""
 
 import csv
+import hashlib
 import json
 from pathlib import Path
 from zipfile import ZipFile
@@ -10,7 +11,13 @@ import yaml
 from PIL import Image
 
 from datasets.commercial import public_detection as gate
-from datasets.commercial.road_annotations import DATS, RAD, proposals
+from datasets.commercial.road_annotations import (
+    DATS,
+    EVIDENCE,
+    RAD,
+    proposals,
+    validate_road_release,
+)
 from ml.training.synthetic import CLASSES, SPLITS, Row, digest, encode
 from scripts import prepare_road_datasets as prep
 from scripts.acquire_public_detection import acquire
@@ -34,7 +41,7 @@ def fixture(folder: Path) -> Row:
     data.update(reviewer="fixture", rights_record="local-only-test", valid_until="2099-12-31")
     for sid, src in data["sources"].items():
         src.update(dict.fromkeys(prep.AUTH_FLAGS, True))
-        for k in gate.RECORDS:
+        for k in EVIDENCE:
             if k != "release":
                 src[k] = "fixture"
         for k in ("image", "annotation"):
@@ -61,7 +68,22 @@ def fixture(folder: Path) -> Row:
                     ann = prefix + ".xml"
                     (folder / ann).write_bytes(voc(name, "Animals"))
                     fmt = "voc_1based_inclusive"
-                writer.writerow([f"f{i}{n}", sid, s, s, s, s, f"record{i}{n}", name, ann, fmt])
+                writer.writerow(
+                    [
+                        f"f{i}{n}",
+                        sid,
+                        s,
+                        s,
+                        s,
+                        s,
+                        f"record{i}{n}",
+                        name,
+                        digest((folder / name).read_bytes()),
+                        ann,
+                        digest((folder / ann).read_bytes()),
+                        fmt,
+                    ]
+                )
     data["index"]["sha256"] = digest((folder / "frames.csv").read_bytes())
     return data
 
@@ -118,6 +140,7 @@ def test_determinism_and_unapproved_template(
             assert [o["name"] for o in data["categories"]] == list(CLASSES)
             assert sorted(o["category_id"] for o in data["annotations"]) == [1, 2, 3, 4, 4, 5, 6]
             assert b"_mp4-" not in z.read(f"{s}/annotations.json")
+            assert b"record00" not in z.read(f"{s}/annotations.json")
     blank = out / "registry.UNAPPROVED.json"
     with pytest.raises(ValueError, match="not approved"):
         acquire(blank, digest(blank.read_bytes()), p / "forbidden", out / "candidate.zip")
@@ -182,6 +205,9 @@ def test_malformed_yolo(line: bytes) -> None:
         "blocked",
         "mirror",
         "license",
+        "placeholder",
+        "retention",
+        "same-release",
         "sha",
         "symlink",
         "group",
@@ -208,15 +234,28 @@ def test_bad_inputs(tmp_path: Path, problem: str) -> None:
         source["source_url"] = "https://example.invalid/mirror"
     elif problem == "license":
         source["image_license"] = "unknown"
+    elif problem == "placeholder":
+        source["label_lineage"] = " Unknown "
+    elif problem == "retention":
+        source["retention_record"] = "TBD"
+    elif problem == "same-release":
+        source["source_sha256"] = data["sources"][RAD]["source_sha256"]
     elif problem == "sha":
         source["source_sha256"] = "bad"
     elif problem == "symlink":
         (p / "dats1.png").unlink()
         (p / "dats1.png").symlink_to(p / "dats2.png")
-    elif problem == "duplicate":
-        (p / "dats1.png").write_bytes((p / "dats2.png").read_bytes())
-    elif problem == "quarantine":
-        (p / "dats1.xml").write_bytes(voc("dats1.png", "Pandar128"))
+    elif problem in {"duplicate", "quarantine"}:
+        # Keep the inventory valid so the pixel and lineage checks are actually exercised.
+        name, raw = (
+            ("dats1.png", (p / "dats2.png").read_bytes())
+            if problem == "duplicate"
+            else ("dats1.xml", voc("dats1.png", "Pandar128"))
+        )
+        old = digest((p / name).read_bytes())
+        (p / name).write_bytes(raw)
+        csv_file.write_text(csv_file.read_text().replace(old, digest(raw)))
+        data["index"]["sha256"] = digest(csv_file.read_bytes())
     elif problem == "index":
         csv_file.write_bytes(csv_file.read_bytes() + b" ")
     else:
@@ -289,7 +328,7 @@ def test_notebook_defaults() -> None:
         exec(cells["settings"], {})
     assert "REVIEWED_COCO" not in str(cells)
     assert "active_review(" in cells["data-code"] and "active_review(" in cells["launch"]
-    assert "source digest mismatch" in cells["data-code"]
+    assert "validate_road_release(" in cells["data-code"]
     assert "CUDA_VISIBLE_DEVICES" in cells["launch"]
     assert all(name in cells["data-policy"] for name in CLASSES)
 
@@ -354,3 +393,134 @@ def test_temporary_import_into_notebook(tmp_path: Path, monkeypatch: pytest.Monk
         loader["prepare"](dict(request, registry_sha256=new), tmp_path / "cache")
     with pytest.raises(ValueError, match="not approved"):
         gate.active_review(encode(grants), pin)
+
+
+@pytest.mark.parametrize("kind", ["image", "annotation"])
+def test_changed_before_index(tmp_path: Path, kind: str) -> None:
+    p = tmp_path
+    pin = save(p / "rights", fixture(p))
+    if kind == "image":
+        Image.new("RGB", (100, 80), (47, 53, 87)).save(p / "dats1.png")
+    else:
+        (p / "dats1.xml").write_bytes(voc("dats1.png", "Dog"))
+    with pytest.raises(ValueError, match=f"{kind} changed since inventory review"):
+        prep.index(p, p / "rights", pin, p / "frames.csv", p / "index")
+    assert not (p / "index").exists()
+
+
+@pytest.mark.parametrize(
+    "alias",
+    [
+        "RDD2022",
+        "N-RDD2024",
+        "21431547.zip",
+        "ashmeera/rdd2022-yolo",
+        "zhangjs7676/RDD2022",
+        "N%252DRDD2024",
+        "27c8pwsd6v.5",
+    ],
+)
+def test_intake_blocks_upstream_and_mirrors(tmp_path: Path, alias: str) -> None:
+    data = fixture(tmp_path)
+    data["sources"][RAD]["label_lineage"] = f"derived from {alias}"
+    pin = save(tmp_path / "rights", data)
+    with pytest.raises(ValueError, match="IP-011"):
+        prep.index(tmp_path, tmp_path / "rights", pin, tmp_path / "frames.csv", tmp_path / "index")
+    with pytest.raises(ValueError, match="IP-011"):
+        proposals(
+            dict(image=dict(path="x.jpg"), format="voc_1based_inclusive"),
+            voc("x.jpg", alias),
+            [],
+            100,
+            80,
+        )
+
+
+def test_recording_groups_and_evidence_survive_export(tmp_path: Path) -> None:
+    out = candidate(tmp_path)
+    grants = json.loads((out / "registry.UNAPPROVED.json").read_bytes())
+    with ZipFile(out / "candidate.zip") as z:
+        raw = {s: z.read(f"{s}/annotations.json") for s in SPLITS}
+    docs = {s: json.loads(b) for s, b in raw.items()}
+    hashes = {s: digest(b) for s, b in raw.items()}
+    for grant in grants.values():
+        grant.update(reviewer="test", rights_record="test", policy_record="test")
+        for src in grant["sources"].values():
+            src["relabeling_permitted"] = True
+    # Exercise the additional checks independently of Run 10E's registry gate.
+    validate_road_release(grants, docs, hashes)
+    src = grants[hashes["evaluation"]]["sources"][DATS]
+    src["retention_record"] = "pending"
+    with pytest.raises(ValueError, match="retention_record"):
+        validate_road_release(grants, docs, hashes)
+    src["retention_record"] = "test"
+    docs["evaluation"]["images"][0]["recording_group"] = docs["train"]["images"][0][
+        "recording_group"
+    ]
+    with pytest.raises(ValueError, match="recording leakage"):
+        validate_road_release(grants, docs, hashes)
+
+
+def test_launch_and_handoff_recheck_live_permission(tmp_path: Path) -> None:
+    cells = {c["id"]: "".join(c["source"]) for c in render()["cells"]}
+    cfg = dict(
+        mode="PUBLIC_COCO",
+        registry="test.json",
+        data="data",
+        registry_sha256="a" * 64,
+        audit={"splits": {}},
+        ref="b" * 40,
+        output=str(tmp_path),
+    )
+    pin = save(tmp_path / "run.json", cfg)
+    checks: list[list[str]] = []
+
+    def check(cmd: list[str], cwd: Path) -> None:
+        assert "active_review(" in cmd[2] and cmd[-2:] == [cfg["registry"], cfg["registry_sha256"]]
+        if checks:
+            raise ValueError("withdrawn")
+        checks.append(cmd)
+
+    context = {k.upper(): v for k, v in cfg.items()} | dict(
+        CACHE=tmp_path,
+        RUN_SHA256=pin,
+        hashlib=hashlib,
+        json=json,
+        run=check,
+        PYTHON="python",
+        ROOT=tmp_path,
+    )
+    exec(cells["launch"].split("# GPU isolation")[0], context)
+    assert len(checks) == 1
+    with pytest.raises(ValueError, match="withdrawn"):
+        exec(cells["pack"], context)
+    context["DATA"] = "another mount"
+    with pytest.raises(ValueError, match="Inputs changed"):
+        exec(cells["pack"], context)
+    (tmp_path / "run.json").write_bytes(b"{}")
+    with pytest.raises(ValueError, match="configuration changed"):
+        exec(cells["pack"], context)
+
+
+def test_handoff_blocks_stale_or_partial_results(tmp_path: Path) -> None:
+    pack = next("".join(c["source"]) for c in render()["cells"] if c["id"] == "pack")
+    reports = {"yolox-s": {"run_sha256": "old"}}
+    context = dict(
+        verify_current_run=lambda: None,
+        reports=reports,
+        OUTPUT=tmp_path,
+        AUDIT={},
+        json=json,
+        RUN_SHA256="new",
+    )
+    with pytest.raises(ValueError, match="Both completed"):
+        exec(pack, context)
+    reports["rtdetr-r18vd"] = {"run_sha256": "new"}
+    save(tmp_path / "data_audit.json", {"changed": True})
+    with pytest.raises(ValueError, match="Changed data audit"):
+        exec(pack, context)
+    save(tmp_path / "data_audit.json", {})
+    (tmp_path / "yolox-s").mkdir()
+    save(tmp_path / "yolox-s/metrics.json", reports["yolox-s"])
+    with pytest.raises(ValueError, match="stale metrics"):
+        exec(pack, context)

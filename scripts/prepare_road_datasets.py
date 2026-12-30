@@ -18,7 +18,16 @@ from PIL import Image
 
 from datasets.commercial import public_detection as gate
 from datasets.commercial.public_detection import SPLITS, Row, _check, _fields, _screen, _text
-from datasets.commercial.road_annotations import ORIGINS, RAD, TARGETS, box, proposals
+from datasets.commercial.road_annotations import (
+    EVIDENCE,
+    ORIGINS,
+    RAD,
+    TARGETS,
+    box,
+    evidence,
+    proposals,
+    validate_source_pair,
+)
 from datasets.pipelines.split_validator import validate_splits
 from ml.training.synthetic import CLASSES, digest, encode
 from scripts.acquire_public_detection import pixel_hash
@@ -42,7 +51,7 @@ def template() -> Row:
     sources = {}
     for sid, url in ORIGINS.items():
         sources[sid] = {
-            **dict.fromkeys(gate.RECORDS + gate.URLS, ""),
+            **dict.fromkeys(EVIDENCE + gate.URLS, ""),
             **dict.fromkeys(AUTH_FLAGS, False),
             "country": "IN",
             "release": sid,
@@ -105,6 +114,11 @@ def _validate_frames(frames: list[Row]) -> None:
             _opaque(r, k)
         rec = _opaque(r, "recording_id").casefold()
         _check(seen.setdefault(("recording", rec), s) == s, "recording leakage")
+        for key in ("image", "annotation"):
+            if r[key] is not None:
+                _check(
+                    re.fullmatch("[a-f0-9]{64}", _text(r[key], "sha256")), "missing file binding"
+                )
         img = _reference(r["image"])
         _check(img.suffix.lower() in (".jpeg", ".jpg", ".png"), "expected a photo")
         fmt = r["format"]
@@ -132,19 +146,13 @@ def _authorization(path: Path, pin: str) -> Row:
     _screen(data, gate.exclusions())
     _check(data["scope"] == LOCAL_SCOPE, "wrong scope")
     for k in ("reviewer", "rights_record"):
-        _text(data, k)
+        evidence(data, k)
     _check(date.fromisoformat(data["valid_until"]) >= datetime.now(UTC).date(), "expired intake")
     policy = yaml.safe_load(gate.POLICY.read_bytes())
     public_registry_pins(policy)
     terms = policy["public_detection"]["licenses"]
-    _check(set(data["sources"]) == set(ORIGINS), "wrong releases")
-    for sid, src in data["sources"].items():
-        _check(
-            src["source_url"] == ORIGINS[sid] and src["country"] == "IN" and src["release"] == sid,
-            "wrong origin",
-        )
-        for k in gate.RECORDS:
-            _text(src, k)
+    validate_source_pair(data["sources"])
+    for src in data["sources"].values():
         for layer in ("image", "annotation"):
             link = urlsplit(_text(src, layer + "_license_url"))
             _check(
@@ -156,13 +164,23 @@ def _authorization(path: Path, pin: str) -> Row:
                 and not link.fragment,
                 "unsupported terms",
             )
-        _check(re.fullmatch("[0-9a-f]{64}", _text(src, "source_sha256")), "missing original digest")
         _check(all(src.get(k) is True for k in AUTH_FLAGS), "missing preparation rights")
         _check(isinstance(src["yolo_names"], list), "expected ordered class names")
     return data
 
 
-COLUMNS = ("id", "source_id", "split", *GROUPS, "recording_id", "image", "annotation", "format")
+COLUMNS = (
+    "id",
+    "source_id",
+    "split",
+    *GROUPS,
+    "recording_id",
+    "image",
+    "image_sha256",
+    "annotation",
+    "annotation_sha256",
+    "format",
+)
 
 
 def _inventory(root: Path, data: Row, csv_path: Path) -> list[Row]:
@@ -175,7 +193,9 @@ def _inventory(root: Path, data: Row, csv_path: Path) -> list[Row]:
         frame: Row = dict(row)
         for field in ("image", "annotation"):
             name = row[field]
-            frame[field] = {"path": name} if name else None
+            sha = frame.pop(field + "_sha256")
+            _check(bool(name) == bool(sha), "path and file digest must be supplied together")
+            frame[field] = {"path": name, "sha256": sha} if name else None
         _check(
             frame["image"] is not None
             and (frame["format"] == "unlabeled" or frame["annotation"] is not None),
@@ -195,7 +215,10 @@ def _inventory(root: Path, data: Row, csv_path: Path) -> list[Row]:
                     "unsafe payload",
                 )
                 with f.open("rb") as stream:
-                    ref["sha256"] = file_digest(stream, "sha256").hexdigest()
+                    _check(
+                        file_digest(stream, "sha256").hexdigest() == ref["sha256"],
+                        f"{field} changed since inventory review",
+                    )
     return frames
 
 
@@ -213,12 +236,6 @@ def index(root: Path, rights: Path, pin: str, csv_path: Path, out: Path) -> None
 def intake(path: Path, pin: str) -> Row:
     data = _authorization(path, pin)
     _validate_frames(data["frames"])
-    for row in data["frames"]:
-        for key in ("image", "annotation"):
-            if row[key] is not None:
-                _check(
-                    re.fullmatch("[a-f0-9]{64}", _text(row[key], "sha256")), "missing file binding"
-                )
     return data
 
 
@@ -236,7 +253,7 @@ def _objects(item: Row, decisions: Row, width: int, height: int) -> list[Row]:
         _check(b["original"] == original, "keep proposal order and original labels")
         target = _text(b, "target")
         if target == "exclude":
-            _text(b, "reason")
+            evidence(b, "reason")
             continue
         _check(target in TARGETS, "unresolved class or species")
         out.append(
@@ -247,7 +264,7 @@ def _objects(item: Row, decisions: Row, width: int, height: int) -> list[Row]:
             )
         )
     if not out:
-        _text(decisions, "negative_reason")
+        evidence(decisions, "negative_reason")
     return out
 
 
@@ -292,6 +309,9 @@ def _pack(root: Path, data: Row, sheet: Row, dest: Path, review_pin: str) -> Non
     counts: Row = {}
     summary: Row = {}
     categories = [dict(id=i, name=n) for i, n in enumerate(CLASSES, 1)]
+    # Keep recording groups verifiable across splits without exporting local recording IDs.
+    recordings = sorted({r["recording_id"].casefold() for r in data["frames"]})
+    group_id = {name: i for i, name in enumerate(recordings, 1)}
     archive = dest / "candidate.zip"
     with ZipFile(archive, "x") as z:
         for s in SPLITS:
@@ -317,6 +337,7 @@ def _pack(root: Path, data: Row, sheet: Row, dest: Path, review_pin: str) -> Non
                         width=item["width"],
                         height=item["height"],
                         source_id=r["source_id"],
+                        recording_group=group_id[r["recording_id"].casefold()],
                         sha256=r["image"]["sha256"],
                         **{k: r[k] for k in GROUPS},
                     )
@@ -406,7 +427,7 @@ def prepare(
         return
     sheet = json.loads(read_checked(review, review_pin), object_pairs_hook=_fields)
     _screen(sheet, gate.exclusions())
-    _text(sheet, "reviewer")
+    evidence(sheet, "reviewer")
     _check(
         sheet["sha256"] == pin and set(sheet["frames"]) == {r["id"] for r in data["frames"]},
         "worksheet does not match intake",

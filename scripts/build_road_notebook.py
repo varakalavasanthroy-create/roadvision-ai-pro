@@ -24,7 +24,7 @@ GUIDE = """## 1 · Attach only approved inputs
 2. Attach the staged train, calibration and evaluation folders as one private input. Attach the
    approved registry as a second private input. Never mount the raw folders, worksheet or receipt.
 3. Fill the four settings below with the two paths and the independent reviewer's registry digest
-   and full Git commit containing that pin. The committed and live policies must both allow it.
+   and full Git commit containing Run 10F and that pin. Both committed and live policies must allow it.
 4. Run through section 3 and inspect the object counts before starting the two workers in section 4.
 
 For a separate rehearsal, choose SYNTHETIC and leave the four release settings empty.
@@ -71,20 +71,53 @@ PAIR = """
     files = {s: regular(root / s / "annotations.json") for s in SPLITS}
     reviewed = bind_annotations(grants, files)
     source_hashes = {s: digest(content) for s, content in files.items()}
-    origins = __ORIGINS__
+    from datasets.commercial.road_annotations import ORIGINS, validate_road_release
+    require(ORIGINS == __ORIGINS__, "unexpected source definitions")
     require(tuple(CLASSES) == __CLASSES__, "unexpected detector taxonomy")
-    used = set()
-    for split, doc in reviewed.items():
-        sources = grants[source_hashes[split]]["sources"]
-        expected = []
-        for sid, src in sorted(sources.items()):
-            require(sid in origins and src["release"] == sid and src["source_url"] == origins[sid],
-                    "wrong source release")
-            require(src.get("relabeling_permitted") is True, "missing relabeling permission")
-            expected.append(dict(source_id=sid, source_sha256=src["source_sha256"]))
-            used.add(sid)
-        require(doc["info"]["origins"] == expected, "source digest mismatch")
-    require(used == set(origins), "both approved sources required")
+    validate_road_release(grants, reviewed, source_hashes)
+"""
+
+VERIFY = '''def verify_current_run():
+    # Reload the frozen configuration and recheck live policy at launch and handoff.
+    request = (CACHE / "run.json").read_bytes()
+    if hashlib.sha256(request).hexdigest() != RUN_SHA256:
+        raise ValueError("Run configuration changed after review")
+    cfg = json.loads(request)
+    if (cfg["audit"] != AUDIT or cfg["mode"] != MODE or cfg["ref"] != REF
+            or cfg["output"] != str(OUTPUT) or cfg["registry_sha256"] != REGISTRY_SHA256
+            or cfg["data"] != DATA or cfg["registry"] != REGISTRY):
+        raise ValueError("Inputs changed. Restart the notebook.")
+    if MODE == "SYNTHETIC" and not any((DATA, REGISTRY, REGISTRY_SHA256)):
+        return
+    if MODE != "PUBLIC_COCO":
+        raise ValueError("Unexpected input mode")
+    run([PYTHON, "-c", """
+import sys
+from pathlib import Path
+from datasets.commercial.public_detection import active_review
+active_review(Path(sys.argv[1]).read_bytes(), sys.argv[2])
+""", REGISTRY, REGISTRY_SHA256], ROOT)
+
+
+verify_current_run()
+'''
+
+RESULT_CHECK = """    if (m["model"] != name or not isinstance(m["onnx"], dict) or m["epochs"] != EPOCHS
+            or m["data"] != AUDIT["splits"] or m["source_revision"] != REF
+            or m["registry_sha256"] != REGISTRY_SHA256 or m["scope"] != MODE
+            or m["run_sha256"] != RUN_SHA256):
+        raise ValueError("Wrong run or incomplete detector result")
+"""
+
+HANDOFF = """verify_current_run()
+if set(reports) != {"yolox-s", "rtdetr-r18vd"}:
+    raise ValueError("Both completed detectors are required")
+if json.loads((OUTPUT / "data_audit.json").read_bytes()) != AUDIT:
+    raise ValueError("Changed data audit")
+for model, report in reports.items():
+    metrics = json.loads((OUTPUT / model / "metrics.json").read_bytes())
+    if metrics != report or metrics["run_sha256"] != RUN_SHA256:
+        raise ValueError("Changed or stale metrics")
 """
 
 
@@ -131,26 +164,16 @@ def render() -> Row:
             'elif cfg["mode"] == "PUBLIC_COCO":',
         ),
     )
+    section("launch", "if AUDIT[", "# GPU isolation", VERIFY)
     section(
-        "launch",
-        "from datasets.commercial.public_detection import active_review",
-        '""", CACHE',
-        """from datasets.commercial.public_detection import active_review
-cfg = json.loads(Path(sys.argv[1]).read_bytes())
-if cfg["mode"] != "PUBLIC_COCO":
-    raise ValueError("Expected approved public release")
-active_review(Path(cfg["registry"]).read_bytes(), cfg["registry_sha256"])
-""",
+        "worker-code",
+        "        model=name,",
+        '        scope=cfg["mode"],',
+        "        model=name,\n        run_sha256=expected,\n",
     )
-    put(
-        "compare",
-        src("compare").replace(
-            "    reports[name] = m",
-            """    if m["registry_sha256"] != REGISTRY_SHA256 or m["scope"] != MODE:
-        raise ValueError("Wrong release or mode in result")
-    reports[name] = m""",
-        ),
-    )
+    section("compare", "    assert isinstance", "    reports[name] = m", RESULT_CHECK)
+    pack = src("pack").replace('ZipFile(archive, "w",', 'ZipFile(archive, "x",')
+    put("pack", pack.replace("files = [OUTPUT", HANDOFF + "\nfiles = [OUTPUT"))
     for cell in cells.values():
         if cell["cell_type"] == "code":
             cell.update(outputs=[], execution_count=None)

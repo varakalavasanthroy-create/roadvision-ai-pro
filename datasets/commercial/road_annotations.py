@@ -6,7 +6,15 @@ import re
 from pathlib import PurePosixPath
 from xml.etree import ElementTree as ET
 
-from datasets.commercial.public_detection import Row, _check, _fields, _screen, _text, exclusions
+from datasets.commercial.public_detection import (
+    RECORDS,
+    Row,
+    _check,
+    _fields,
+    _screen,
+    _text,
+    exclusions,
+)
 from ml.training.synthetic import CLASSES
 
 RAD = "RADROAD_v3"
@@ -15,6 +23,75 @@ ORIGINS = {
     RAD: "https://www.kaggle.com/datasets/rohitsuresh15/radroad-anomaly-detection",
     DATS: "https://doi.org/10.17632/nfc34n8svj.2",
 }
+EVIDENCE = (*RECORDS, "retention_record")
+
+
+def evidence(row: Row, key: str) -> str:
+    """Reject blank or explicitly unresolved evidence. Humans must verify the actual records."""
+    value = _text(row, key).strip()
+    normalized = re.sub(r"[\W_]", "", value.casefold())
+    _check(
+        normalized
+        not in {
+            "",
+            "unknown",
+            "na",
+            "none",
+            "null",
+            "unverified",
+            "pending",
+            "tbd",
+            "todo",
+            "reviewrequired",
+            "permissionrequired",
+            "unlicensed",
+            "publicreleasepending",
+        },
+        f"unresolved {key}",
+    )
+    return value
+
+
+def validate_source_pair(sources: Row) -> None:
+    """Apply the same release-specific checks to local preparation and the Kaggle grants."""
+    _check(set(sources) == set(ORIGINS), "both approved sources required")
+    hashes = set()
+    for sid, src in sources.items():
+        _check(
+            src["source_url"] == ORIGINS[sid] and src["country"] == "IN" and src["release"] == sid,
+            "wrong source release",
+        )
+        for k in EVIDENCE:
+            evidence(src, k)
+        _check(src.get("relabeling_permitted") is True, "missing relabeling permission")
+        sha = _text(src, "source_sha256")
+        _check(re.fullmatch("[0-9a-f]{64}", sha), "missing original digest")
+        _check(sha not in hashes, "different releases require distinct delivery hashes")
+        hashes.add(sha)
+
+
+def validate_road_release(grants: Row, reviewed: dict[str, Row], hashes: dict[str, str]) -> None:
+    """Check Run 10F restrictions after the general D4 registry and COCO checks."""
+    sources: Row = {}
+    groups: dict[int, str] = {}
+    for split, doc in reviewed.items():
+        grant = grants[hashes[split]]
+        for key in ("reviewer", "rights_record", "policy_record"):
+            evidence(grant, key)
+        sources.update(grant["sources"])
+        expected = [
+            {"source_id": sid, "source_sha256": src["source_sha256"]}
+            for sid, src in sorted(grant["sources"].items())
+        ]
+        _check(doc.get("info", {}).get("origins") == expected, "source digest mismatch")
+        for image in doc["images"]:
+            group = image.get("recording_group")
+            if type(group) is not int or group <= 0:
+                raise ValueError("missing recording group")
+            _check(groups.setdefault(group, split) == split, "recording leakage")
+    validate_source_pair(sources)
+
+
 # No category index assumptions. Keep the two species distinct until COCO export.
 TARGETS = {name: name for name in CLASSES if name != "animal_cattle_dog"}
 TARGETS.update(cattle="animal_cattle_dog", dog="animal_cattle_dog")
