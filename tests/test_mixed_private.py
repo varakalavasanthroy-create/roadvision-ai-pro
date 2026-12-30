@@ -172,3 +172,24 @@ def test_smoke_replay_not_implicitly_cleared(tmp_path: Path) -> None:
         data.replay_review(registry, pin, "mixed_training", "0" * 64)
     with pytest.raises(ValueError):
         data.reviewed(tmp_path, registry, pin, purpose="mixed_training")
+
+
+def test_kaggle_private_notebook() -> None:
+    import ast
+
+    from ml.training.synthetic import ROOT
+
+    nb = json.loads((ROOT / "notebooks/RoadVision_Mixed_Real_Synth_T4x2.ipynb").read_bytes())
+    assert nb["nbformat"] == 4 and nb["metadata"]["kaggle"]["isInternetEnabled"]
+    code = []
+    for cell in nb["cells"]:
+        if cell["cell_type"] == "code":
+            assert not cell["outputs"] and cell["execution_count"] is None
+            src = "".join(cell["source"])
+            ast.parse(src)
+            code.append(src)
+    joined = "\n".join(code)
+    assert "START_TRAINING = False" in joined and 'PIN = ""' in joined
+    assert "--nproc_per_node=2" in joined and "scripts.hardware.mixed" in joined
+    assert "GIT_ASKPASS" in joined and "https://{token}" not in joined
+    assert joined.count("worker(True)") >= 2
