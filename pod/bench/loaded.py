@@ -73,7 +73,9 @@ if sys.platform == "linux":
                 probes[cpu] = worst
             chosen = min(probes, key=lambda c: probes[c])
             os.sched_setaffinity(0, {chosen})
-            return chosen, min(6_000_000, max(2_000_000, 2 * probes[chosen]))
+            # Avoid burning the virtual CPU for milliseconds on every 25/40 Hz
+            # tick. Reserve at most 1 ms for the final spin on a probed core.
+            return chosen, min(1_000_000, max(100_000, 2 * probes[chosen]))
         except BaseException:
             os.sched_setaffinity(0, cpus)
             raise

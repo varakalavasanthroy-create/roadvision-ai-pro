@@ -70,6 +70,20 @@ def measure(engine: edge.Engine, rows: list[Row]) -> Row:
     return dict(**stats, mean_ms=mean, fps=1000 / mean, max_ms=max(times))
 
 
+def validate_export(report: bytes, graph_sha: str) -> None:
+    proof = json.loads(report)
+    if (
+        proof["static_check"]["sha256"] != graph_sha
+        or proof["primary"] != PRIMARY
+        or proof["revision"] != REV
+        or proof.get("mode") != "ACCELERATOR_CANDIDATE"
+        or proof["raw_tensor_parity_frames"] != 6
+        or len(proof["prediction_parity"]) != 6
+        or any(r["raw_allclose"] is not True for r in proof["prediction_parity"])
+    ):
+        raise ValueError("exact deployment graph parity required")
+
+
 def execute(a: argparse.Namespace) -> dict[str, Any]:
     m = yaml.safe_load((ROOT / "deploy/hailo/r34vd_calib_manifest.yaml").read_bytes())
     if m["model"] != PRIMARY or m["precision"] != "INT8" or m["arch"] != "hailo8l":
@@ -94,16 +108,7 @@ def execute(a: argparse.Namespace) -> dict[str, Any]:
 
     records = original_review(a.registry.read_bytes(), a.pin)
     report = a.export_report.read_bytes()
-    proof = json.loads(report)
-    if (
-        proof["static_check"]["sha256"] != graph["sha256"]
-        or proof["primary"] != PRIMARY
-        or proof["revision"] != REV
-        or proof.get("mode") == "REFERENCE_ONLY"
-        or proof["raw_tensor_parity_frames"] != 6
-        or [r["raw_allclose"] for r in proof["prediction_parity"]] != [True] * 6
-    ):
-        raise ValueError("exact deployment graph parity required")
+    validate_export(report, graph["sha256"])
     approval = digest(a.approval.read_bytes())
     if any(
         g.get("hef_approval_sha256") != approval

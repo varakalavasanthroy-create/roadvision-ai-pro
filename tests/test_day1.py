@@ -156,6 +156,7 @@ def test_only_training_replay(tmp_path: Path) -> None:
 def plan() -> Row:
     return dict(
         dataset="proprietary_fleet",
+        prelabel_sha256=ingest.PRELABEL,
         release="test",
         reviewer="fixture",
         rights_record="fixture",
@@ -250,3 +251,91 @@ def test_uncertain_pixels_erased() -> None:
             arr, dict(sha256="0" * 64), LoggingConsent(True, "shadow-mode", ingest.now() + 50000)
         )
     assert not arr.any()
+
+
+def test_cannot_substitute_cpu_reference_for_dfc() -> None:
+    from ml.training.r34 import PRIMARY, REV
+    from scripts.hardware.compile_r34 import validate_export
+
+    good: Row = dict(
+        mode="ACCELERATOR_CANDIDATE",
+        primary=PRIMARY,
+        revision=REV,
+        static_check=dict(sha256="a" * 64),
+        raw_tensor_parity_frames=6,
+        prediction_parity=[dict(raw_allclose=True)] * 6,
+    )
+    validate_export(json.dumps(good).encode(), "a" * 64)
+    mutation: Row
+    for mutation in (
+        dict(mode="REFERENCE_ONLY"),
+        dict(raw_tensor_parity_frames=0),
+        dict(prediction_parity=[]),
+        dict(static_check=dict(sha256="b" * 64)),
+    ):
+        with pytest.raises(ValueError):
+            validate_export(json.dumps({**good, **mutation}).encode(), "a" * 64)
+
+
+def test_pi_dark_start_discards_old_uart_and_refuses_late_poll(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from unittest.mock import Mock
+
+    hub = object.__new__(day1.Inputs)
+    pin = Mock()
+    pin.wait_edge_events.return_value = False
+    hub.pins = pin
+    hub.data, hub.gps = Mock(), Mock()
+    hub.last = 0
+    hub.motion = {}
+    hub.pps = []
+    monkeypatch.setattr(day1, "clock", lambda: 500)
+    hub.start_window()
+    hub.data.reset_input_buffer.assert_called_once()
+    hub.gps.reset_input_buffer.assert_called_once()
+    with pytest.raises(RuntimeError):
+        hub.start_window()
+    monkeypatch.setattr(day1, "clock", lambda: 25500)
+    with pytest.raises(TimeoutError):
+        hub.poll()
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="Linux affinity")
+def test_scheduler_setup_restores_affinity_on_fault(monkeypatch: pytest.MonkeyPatch) -> None:
+    import os
+
+    from pod.bench import loaded
+
+    history: list[set[int]] = []
+
+    def fault(_: float) -> None:
+        raise OSError("probe")
+
+    monkeypatch.setattr(os, "sched_setaffinity", lambda _, cpus: history.append(cpus))
+    monkeypatch.setattr(loaded, "sleep", fault)
+    if sys.platform == "linux":
+        with pytest.raises(OSError):
+            loaded.reserve_writer({0, 1, 2}, 2)
+        assert history == [{2}, {0, 1, 2}]
+
+
+def test_decoder_exact_file_and_erasure(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from unittest.mock import Mock
+
+    camera = Mock()
+    frames = [np.full((8, 8, 3), i, np.uint8) for i in (9, 10)]
+    camera.read.side_effect = [(True, x) for x in frames] + [(False, None)]
+    cv = Mock()
+    cv.VideoCapture.return_value = camera
+    cv.cvtColor.side_effect = lambda bgr, _: bgr[:, :, ::-1].copy()
+    monkeypatch.setattr(ingest, "import_module", lambda _: cv)
+    path = tmp_path / "fixture.mp4"
+    path.write_bytes(b"transport fixture")
+    settings = dict(count=2, stride=2, sha256=digest(path.read_bytes()))
+    assert [i for i, _ in ingest.frames(path, settings)] == [0]
+    assert all(not frame.any() for frame in frames)
+    camera.release.assert_called_once()
+    path.write_bytes(b"substitution")
+    with pytest.raises(ValueError):
+        list(ingest.frames(path, settings))

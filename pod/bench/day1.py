@@ -91,7 +91,27 @@ class Inputs:
         self.fix: tuple[Fix | None, int] = (None, 0)
         self.pps: list[int] = []
 
+    def start_window(self) -> None:
+        """Start dark after BLE negotiation. Never timestamp queued input as fresh."""
+        if hasattr(self, "started") or self.last or self.motion or self.pps:
+            raise RuntimeError("cannot resynchronize an active writer")
+        # The MCU is still unarmed. Reject even a short ALERT pulse during startup.
+        while self.pins.wait_edge_events(0):
+            for e in self.pins.read_edge_events():
+                if e.global_seqno != self.last + 1 or e.line_offset in (24, 25):
+                    raise OSError("startup alert or lost edge")
+                self.last = e.global_seqno
+        if not self.pins.get_value(24) or not self.pins.get_value(25):
+            raise OSError("temperature alert")
+        self.data.reset_input_buffer()
+        self.gps.reset_input_buffer()
+        self.started = clock()
+
     def poll(self) -> tuple[list[int], Capture | None]:
+        at_poll = clock()
+        if not 0 <= at_poll - self.started < 25000:
+            raise TimeoutError("radar observation interval lost")
+        self.started = at_poll
         while self.pins.wait_edge_events(0):
             for e in self.pins.read_edge_events():
                 if e.global_seqno != self.last + 1 or e.line_offset in (24, 25):
@@ -119,7 +139,9 @@ class Inputs:
         fix, fix_at = self.fix
         self.fix = (None, 0)
         frame = frames[0]
-        stamp = clock() - self.cfg["max_radar_age_us"]
+        stamp = at_poll - self.cfg["max_radar_age_us"]
+        if clock() - stamp >= 25000:
+            raise TimeoutError("late sensor transaction")
         refs = [
             p
             for p in frame.points
@@ -162,11 +184,15 @@ def check(cfg: dict[str, Any]) -> None:
 
 async def pump(inputs: Inputs, pod: PodRuntime, slot: ProcessSlot, link: Gatt) -> None:
     # A slow, blocked or failed sensor read never holds the packet writer.
+    inputs.start_window()
     deadline = clock() + HEARTBEAT_US
     pending = asyncio.create_task(asyncio.to_thread(inputs.poll))
     sync = 0
     while True:
         now = clock()
+        if sync and now - sync > 1100000:
+            pod.invalidate()
+            raise TimeoutError("PPS lost")
         if now >= deadline:
             if sync:
                 await pod.heartbeat(clock, link, due_us=deadline)
@@ -179,8 +205,6 @@ async def pump(inputs: Inputs, pod: PodRuntime, slot: ProcessSlot, link: Gatt) -
                 for pps in pod.clock.clocks.values():
                     pps.edge(stamp, round(stamp / 1e6) * 1000000)
                 sync = stamp if all(c.previous for c in pod.clock.clocks.values()) else 0
-            if sync and clock() - sync > 1100000:
-                raise TimeoutError("PPS lost")
             if raw is not None and sync:
                 candidate = slot.take(clock())
                 if candidate:

@@ -1,0 +1,12 @@
+[Unit]
+Description=Allocate volatile RoadVision mailbox once per boot
+After=systemd-tmpfiles-setup.service
+Before=roadvision-safety-pod.service roadvision-vision-worker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/truncate --size=4168 /run/roadvision/slot
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/run/roadvision/slot

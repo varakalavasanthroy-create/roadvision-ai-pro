@@ -1,6 +1,7 @@
 [Unit]
 Description=RoadVision stationary bench safety and BLE
-After=bluetooth.target systemd-tmpfiles-setup.service
+Requires=roadvision-slot.service
+After=roadvision-slot.service bluetooth.target systemd-tmpfiles-setup.service
 ConditionPathExists=/etc/roadvision/bench.json
 ConditionPathExists=/run/roadvision/slot
 
@@ -21,6 +22,7 @@ LimitRTTIME=50000:100000
 Restart=no
 NoNewPrivileges=true
 ProtectSystem=strict
+ReadWritePaths=/run/roadvision/slot
 ProtectHome=true
 PrivateTmp=true
 RestrictSUIDSGID=yes

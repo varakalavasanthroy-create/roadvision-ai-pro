@@ -15,7 +15,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 from datasets.commercial.public_detection import _fields, _screen, exclusions
-from ml.training.r34_data import FLEET, _rows, fleet
+from ml.training.r34_data import FLEET, _rows, fleet, grants
 from ml.training.reviewed import plain
 from ml.training.synthetic import CLASSES, SPLITS, Row, digest
 from pod.bench import edge
@@ -39,6 +39,7 @@ def authority(file: Path, pin: str) -> Row:
     _screen(plan, exclusions())
     if (
         plan["dataset"] != FLEET
+        or plan.get("prelabel_sha256") != PRELABEL
         or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,95}", plan["release"])
         or not all(
             plan.get(k) is True
@@ -223,12 +224,21 @@ def finalize(
     root: Path, out: Path, plan: Row, pin: str, registry: Path, registry_pin: str, replay_pin: str
 ) -> None:
     """Publish only an exact D4-authorized release. Never copy proposal files or raw metadata."""
+    reviews = grants(out, registry, registry_pin, replay_pin)
     seen: set[str] = set()
     for split in SPLITS:
         folder = out / split
         folder.mkdir(mode=0o700)
         source = root / split
         raw = plain(source / "annotations.json")
+        grant = reviews.get(digest(raw))
+        if (
+            not grant
+            or grant["split"] != split
+            or grant["source_sha256"] != pin
+            or grant["release"] != plan["release"]
+        ):
+            raise ValueError("unapproved annotations or capture plan")
         doc = json.loads(raw, object_pairs_hook=_fields)
         expected = [
             (v, i)
