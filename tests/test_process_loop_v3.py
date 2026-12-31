@@ -3,10 +3,13 @@
 import gc
 from dataclasses import replace
 from multiprocessing import get_context
+from pathlib import Path
 from typing import cast
 
+import numpy as np
 import pytest
 
+from pod.bench.edge import R34, SIDE
 from pod.bench.loop import scenario
 from pod.bench.process_loop import SafetyRuntime, bench_window, deadlines
 from pod.bench.vision_worker import Mailbox, Prediction, VisionWorker
@@ -46,6 +49,17 @@ def test_cadence_and_latest() -> None:
     assert slot.overwrites == 1 and slot.take() == (2, bytearray(b"fresh"))
     assert slot.take() is None
     slot.wipe()
+
+    # Exercise the actual NumPy handoff without starting inference or loading a model.
+    worker = VisionWorker(Path("unused"), "0" * 64, R34)
+    rgb = np.zeros((SIDE, SIDE, 3), dtype=np.uint8)
+    rgb[0, 0] = (7, 13, 29)
+    rgb[-1, -1] = (17, 23, 31)
+    expected = bytearray(rgb.tobytes())
+    assert worker.offer(3, rgb)
+    assert not rgb.any()
+    assert worker.frames.take() == (3, expected)
+    assert worker.frames.take() is None
 
 
 def test_stale_and_wet() -> None:

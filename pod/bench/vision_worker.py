@@ -248,7 +248,7 @@ class VisionWorker:
         try:
             if rgb.dtype != np.uint8 or rgb.shape != (SIDE, SIDE, 3) or not rgb.flags.c_contiguous:
                 raise ValueError("expected contiguous RGB")
-            return self.frames.offer(exposure_us, memoryview(rgb))
+            return self.frames.offer(exposure_us, rgb.data)
         finally:
             rgb.fill(0)
 
