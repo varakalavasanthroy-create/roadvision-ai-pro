@@ -5,28 +5,31 @@ import hashlib
 import json
 import sys
 import time
+from importlib import import_module
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
+from typing import Any
 
 import numpy as np
-import onnx
-import onnxruntime as ort
-import torch
-import torch.nn.functional as F
-from torch import nn
+from torch import nn  # type: ignore[import-not-found]
+
+onnx = import_module("onnx")
+ort = import_module("onnxruntime")
+torch = import_module("torch")
+F = torch.nn.functional
 
 
-def namespace(name, path):
+def namespace(name: str, path: Path) -> ModuleType:
     mod = ModuleType(name)
     mod.__path__ = [str(path)]
     sys.modules[name] = mod
     return mod
 
 
-def lane(root, name, out):
+def lane(root: Path, name: str, out: Path) -> Any:
     if name == "ufld":
         sys.path.insert(0, str(root / "Ultra-Fast-Lane-Detection"))
-        from model.model import parsingNet
+        parsingNet = import_module("model.model").parsingNet
 
         return parsingNet(pretrained=False, backbone="18")
     if name == "lanedet":
@@ -34,30 +37,31 @@ def lane(root, name, out):
         base = root / "lanedet/lanedet"
         for sub in ("", "models", "models.backbones", "models.heads"):
             namespace("lanedet" + ("." + sub if sub else ""), base / sub.replace(".", "/"))
-        from lanedet.models.backbones.resnet import resnet18
-        from lanedet.models.heads.lane_cls import LaneCls
+        resnet18 = import_module("lanedet.models.backbones.resnet").resnet18
+        LaneCls = import_module("lanedet.models.heads.lane_cls").LaneCls
 
-        class Net(nn.Module):
-            def __init__(self):
+        class Net(nn.Module):  # type: ignore[misc]
+            def __init__(self) -> None:
                 super().__init__()
                 self.encoder = resnet18(pretrained=False, in_channels=[64, 128, 256, 512])
                 self.head = LaneCls((37, 10, 4), SimpleNamespace(featuremap_out_channel=512))
 
-            def forward(self, x):
+            def forward(self, x: Any) -> Any:
                 return self.head(self.encoder(x))["cls"]
 
         return Net()
     sys.path.insert(0, str(root / "LaneATT"))
 
     # The upstream NMS extension requires CUDA. Export raw pre-NMS proposals.
-    def unsupported(*args, **kwargs):
+    def unsupported(*args: Any, **kwargs: Any) -> None:
         raise RuntimeError("CUDA NMS unavailable")
 
-    sys.modules["nms"] = SimpleNamespace(nms=unsupported)
-    from lib.models import LaneATT
+    sys.modules["nms"] = ModuleType("nms")
+    vars(sys.modules["nms"])["nms"] = unsupported
+    from lib.models import LaneATT  # type: ignore[import-not-found]
 
-    class Raw(LaneATT):
-        def nms(self, proposals, *args):
+    class Raw(LaneATT):  # type: ignore[misc]
+        def nms(self, proposals: Any, *args: Any) -> Any:
             return proposals
 
     freq = out / "anchor_fixture.pt"
@@ -73,9 +77,11 @@ def lane(root, name, out):
     )
 
 
-def tracker():
-    import supervision as sv
-    from trackers import BoTSORTTracker, ByteTrackTracker, McByteTracker
+def tracker() -> None:
+    sv = import_module("supervision")
+    BoTSORTTracker = import_module("trackers").BoTSORTTracker
+    ByteTrackTracker = import_module("trackers").ByteTrackTracker
+    McByteTracker = import_module("trackers").McByteTracker
 
     for impl in (ByteTrackTracker, BoTSORTTracker, McByteTracker):
         engine = impl(**({} if impl == ByteTrackTracker else {"enable_cmc": False}))
@@ -94,8 +100,8 @@ def tracker():
         print(impl.__name__, len(ids), ids[:4], 100 / elapsed, flush=True)
 
 
-def depth(root):
-    from transformers import AutoModelForDepthEstimation
+def depth(root: Path) -> Any:
+    AutoModelForDepthEstimation = import_module("transformers").AutoModelForDepthEstimation
 
     path = root / "depthsmall"
     if (
@@ -104,27 +110,27 @@ def depth(root):
     ):
         raise ValueError("unexpected checkpoint")
 
-    class Relative(nn.Module):
-        def __init__(self):
+    class Relative(nn.Module):  # type: ignore[misc]
+        def __init__(self) -> None:
             super().__init__()
             self.net = AutoModelForDepthEstimation.from_pretrained(
                 path, local_files_only=True, use_safetensors=True, attn_implementation="eager"
             )
 
-        def forward(self, x):
+        def forward(self, x: Any) -> Any:
             return self.net(pixel_values=x).predicted_depth
 
     return Relative()
 
 
-def run(root, out, name):
+def run(root: Path, out: Path, name: str) -> None:
     torch.set_num_threads(2)
     torch.manual_seed(10)
     if name == "tracking":
         tracker()
         return
     out.mkdir(exist_ok=True, parents=True)
-    stats = {"name": name}
+    stats: dict[str, Any] = {"name": name}
     if name == "depth":
         model = depth(root)
         size = (224, 392)

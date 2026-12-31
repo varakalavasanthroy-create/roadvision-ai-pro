@@ -7,7 +7,7 @@ import urllib.request
 from pathlib import Path
 
 
-def fetch(root):
+def fetch(root: Path) -> None:
     root = root.resolve()
     repo = Path(__file__).resolve().parents[2]
     if root.is_relative_to(repo):
