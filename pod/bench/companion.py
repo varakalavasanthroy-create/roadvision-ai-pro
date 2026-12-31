@@ -94,15 +94,45 @@ class Companion:
     visible: bool = False
     accepted: bool = False
     disconnected: bool = False
+    # Omitted for a generic buffer fixture. A Model 515 sink requires a live day permit.
+    z100_daylight: Callable[[], bool] | None = None
+    pwm: Callable[[int], None] | None = None
+    _level: int = field(default=0, init=False)
+    _onset: int = field(default=0, init=False)
+
+    def _sound(self, now: int) -> None:
+        if self.pwm is None:
+            return
+        age = now - self._onset
+        urgent = self._level == 2 and age % 250000 < 125000
+        caution = self._level == 1 and age % 1000000 < 100000
+        self.pwm(2000 if urgent else 1000 if caution else 0)
+
+    def _day_permitted(self) -> bool:
+        if self.z100_daylight is None:
+            return True  # generic bench buffer
+        try:
+            return self.z100_daylight() is True
+        except Exception:
+            # A failed light sensor revokes the visual permit only. The
+            # authenticated audio path still expires on the normal watchdog.
+            return False
 
     def __post_init__(self) -> None:
+        if self.z100_daylight is not None and not callable(self.pwm):
+            raise ValueError("Z100 requires an independent audio sink")
         self.receiver = Receiver(self.session)
         self.blank()
 
     def blank(self) -> None:
         self.accepted = False
         self.visible = False
-        self.sink(BLANK)
+        self._level = 0
+        try:
+            if self.pwm is not None:
+                self.pwm(0)
+        finally:
+            self.sink(BLANK)
 
     def write(self, payload: bytes, now: int) -> bool:
         return self.consume(payload[:PACKET_SIZE], payload[PACKET_SIZE:], now)
@@ -123,6 +153,24 @@ class Companion:
         self.accepted = False
         self.visible = False
         try:
+            if self.pwm is not None:
+                level = max(
+                    (
+                        2 if t.ttc_ms <= 2000 else 1
+                        for t in packet.threats
+                        if t.kind == Kind.FCW
+                        and t.confidence_pct > 90
+                        and t.closing_cms > 0
+                        and frame is not BLANK
+                    ),
+                    default=0,
+                )
+                if level != self._level:
+                    self._onset = now
+                self._level = level
+                self._sound(now)
+            if not self._day_permitted():
+                frame = BLANK
             self.sink(frame)
         except Exception:
             self.blank()
@@ -170,6 +218,16 @@ class Companion:
             self.disconnected = True
         if self.disconnected or self.receiver.stale(now):
             self.blank()
+            return
+        try:
+            if self.visible and not self._day_permitted():
+                self.sink(BLANK)
+                self.visible = False
+            if self.accepted:
+                self._sound(now)
+        except Exception:
+            self.blank()
+            raise
 
 
 async def withdraw(address: str, session: Session, packet: HazardPacket) -> None:

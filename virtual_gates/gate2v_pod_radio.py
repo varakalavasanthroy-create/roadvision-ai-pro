@@ -19,8 +19,17 @@ from ml.training.synthetic import ROOT
 from pod.bench.companion import Companion, send
 from pod.bench.recovery import WetLatch, extrinsics
 from pod.bench.sil import Loopback
+from pod.power.automotive_transient_guard import (
+    LOAD_W,
+    OFF_SECONDS,
+    POLL_S,
+    SHUTDOWN_SECONDS,
+    Reserve,
+    Sequencer,
+    crank,
+)
 from protocol.hazard_packet import HazardPacket, Kind, State, Threat
-from protocol.link_transport import HEARTBEAT_US, PacketBuffer, Session
+from protocol.link_transport import HEARTBEAT_US, Bearer, PacketBuffer, Session, SimulatedLink
 from scripts.hardware.export_hailo_calib_set import SDK
 from scripts.hardware.validate_pinmux import load
 from validation.hil.hil_replay_harness import bridge
@@ -245,6 +254,29 @@ async def live(native: Path | None = None) -> dict[str, Any]:
 
 def run(native: Path | None = None) -> dict[str, Any]:
     carrier = power()
+    reserve = Reserve().usable_j() / LOAD_W
+    net = SimulatedLink()
+    probe = HazardPacket(
+        1, 100000, State.CRITICAL_FAULT, session_id=net.session.session_id, observed_us=100000
+    )
+    primary = net.transmit(probe)
+    repeat = HazardPacket(
+        2, 140000, State.CRITICAL_FAULT, session_id=net.session.session_id, observed_us=140000
+    )
+    backup = net.transmit(repeat, wifi=False)
+    sequence = Sequencer()
+    actions = []
+    for ok, fault in ((True, False), (False, True), (True, False)):
+        sequence.sample(
+            rails_good=ok,
+            fault=fault,
+            stopping=False,
+            inhibit=lambda: actions.append("inhibit"),
+            persist_pending=lambda: actions.append("preserve"),
+        )
+    remaining = min(
+        crank(bus, cold=True, dip_ms=ms, low_v=2.8) for bus, ms in product((12, 24), (15, 50))
+    )
     streams = [asyncio.run(live())]
     if native is not None:
         streams.append(asyncio.run(live(native)))
@@ -255,6 +287,13 @@ def run(native: Path | None = None) -> dict[str, Any]:
     sweep = rf()
     return result(
         dict(
+            reserve=remaining > 0 and reserve > OFF_SECONDS + POLL_S + SHUTDOWN_SECONDS,
+            sequencer=actions == ["inhibit", "preserve"] and not sequence.running,
+            fallback=primary is not None
+            and primary.bearer == Bearer.WIFI
+            and backup is not None
+            and backup.bearer == Bearer.BLE
+            and max(primary.at_us - probe.tx_us, backup.at_us - repeat.tx_us) < 10000,
             power=carrier["screen_passed"],
             link=all(s["passed"] for s in streams) and streams[-1]["ticks"] == streams[0]["ticks"],
             wet_veto=len(sweep["cases"]) == 90
@@ -262,6 +301,8 @@ def run(native: Path | None = None) -> dict[str, Any]:
             and all(row["withdraw"] for row in sweep["cases"]),
             extrinsics=pixel == (368, 320),
         ),
+        hold_up_s=reserve,
+        worst_crank_remaining_j=remaining,
         carrier=carrier,
         firmware=streams,
         wet=sweep,

@@ -1,6 +1,36 @@
+#include "field_guard.h"
 #include "display_hal.h"
 
+/* Preconfigured bank-0 fixture, no sensor wiring assumed on the reference DK. */
+static int fifo_burst(void *ctx, uint8_t reg, uint8_t *dst, size_t len) {
+    if (reg==0x2e && len==2) {
+        dst[0]=0;
+        dst[1]=20;
+        return 2;
+    }
+    if (reg!=0x30 || len!=20) return -1;
+    memcpy(dst,ctx,len);
+    return 20;
+}
+
 int rv_register_checks(void) {
+    rv_power_t power={0};
+    rv_fifo_t v;
+    uint8_t fifo[20]={0x78,[1]=0xff,[2]=0xff,[17]=0xc2};
+    if (!rv_fifo20(fifo,20,&v) || v.accel[0]!=-1 || v.gyro[0]!=1) return 21;
+    rv_fifo_clock_t timing={0};
+    if (!rv_fifo_read(fifo_burst,fifo,32000,0,&timing,&v)) return 24;
+    fifo[15]=0x13; fifo[16]=0x13;
+    if (!rv_fifo_read(fifo_burst,fifo,32000,5000,&timing,&v) ||
+        rv_fifo_read(fifo_burst,fifo,32000,10000,&timing,&v)) return 25;
+    fifo[17]=1;
+    if (rv_fifo20(fifo,20,&v) || !rv_power_step(&power,true,false,false) ||
+        rv_power_step(&power,false,false,false) || rv_power_step(&power,true,false,false)) return 22;
+    uint8_t empty[40]={2,1,4,3,6,5,8,7,[8]=1,[12]=40,[16]=1};
+    rv_points_t view;
+    if (!rv_parse_oob(empty,40,&view) || view.interference_known ||
+        rv_channel(5900,80,false) || rv_vlp_channel(5900,80,140,10) ||
+        rv_vlp_channel(5180,20,141,10)) return 23;
     double t;
     if (!rv_tmp_code(0xfff0,&t) || t!=-0.0625 || rv_tmp_code(0xffff,&t) ||
         !rv_tmp_code(0x2b00,&t) || t!=43) return 1;

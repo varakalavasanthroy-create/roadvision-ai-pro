@@ -134,6 +134,14 @@ class DesktopHud:
             if draw and slot not in occupied:
                 glyphs.append(Glyph(GLYPHS[threat.kind], slot, 0))
                 occupied.add(slot)
+        if (
+            chime is None
+            and draw
+            and self.thermal == 0
+            and packet.state == State.NOMINAL_FUSION
+            and any(g.name == GLYPHS[Kind.POTHOLE] for g in glyphs)
+        ):
+            chime = "surface-soft"
         return Frame(packet.state, tuple(glyphs), nits if glyphs else 0.0, chime, ble_only)
 
 

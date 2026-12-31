@@ -114,3 +114,61 @@ def reject_near_field_clutter(range_m: float, rain_mm_h: float, corroborated: bo
     if corroborated or rain_mm_h == 0:
         return False
     return range_m <= (3 if rain_mm_h >= 25 else 2)
+
+
+CFG_BAUD = 115200
+DATA_BAUD = 3125000
+
+
+def data_baud(value: int) -> int:
+    """Match the installed demo. Explicit legacy USB bridge option."""
+    if type(value) is not int or value not in (DATA_BAUD, 921600):
+        raise ValueError("unsupported radar data UART")
+    return value
+
+
+@dataclass
+class BlockageMonitor:
+    """Maintenance telemetry only. Never delay or clear the independent 2 dB veto."""
+
+    consecutive: int = 0
+    last_us: int = -1
+    events: int = 0
+    active: bool = False
+    status: str | None = None
+
+    last_frame: int | None = None
+    untrusted: bool = False
+
+    def observe(
+        self,
+        at_us: int,
+        drop_db: float,
+        noise_rise_db: float,
+        interference: bool,
+        *,
+        frame_id: int,
+    ) -> bool:
+        nonnegative(abs(drop_db), abs(noise_rise_db))
+        # Count consecutive hardware frames, not exact equality of Linux poll times.
+        # Use the wet latch's continuity limit for maintenance only. D1 is unchanged.
+        step = 1 if self.last_frame is None else (frame_id - self.last_frame) & 0xFFFFFFFF
+        stale = at_us <= self.last_us or not 0 < step < 2**31
+        if step != 1 or at_us - self.last_us > 37500:
+            self.consecutive = 0
+        if not stale:
+            self.last_frame, self.last_us = frame_id, at_us
+        # A raised noise floor or interference must not be diagnosed as a film.
+        self.untrusted = interference or noise_rise_db >= 2 or stale
+        if self.untrusted:
+            self.consecutive = 0
+            self.status = "RADAR_INTERFERENCE_OR_STALE"
+            return True
+        self.consecutive = self.consecutive + 1 if drop_db >= 4 else 0
+        if self.consecutive >= 3 and not self.active:
+            self.events += 1
+            self.active = True
+        if drop_db <= 1:
+            self.active = False
+        self.status = "RADOME_WET_BLOCKAGE_DEGRADED" if self.active else None
+        return self.active

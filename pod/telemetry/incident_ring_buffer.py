@@ -11,6 +11,8 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from protocol.hazard_packet import HazardPacket, Kind, State, Weather
 
 WINDOW_US = 60_000_000
+# Two hex encodings, per-event nonce/tag and up to 3000 four-track records.
+MAX_SNAPSHOT_HEX = 8_000_000
 AAD = b"RoadVision/incident/v1/"
 STATES = ("ALIGNED", "CAL_DEGRADED", "POD_DETACHED")
 
@@ -141,3 +143,41 @@ class IncidentRing:
             )
             result.append(Event(at, v, g, tuple(tuple(t) for t in tracks), status, fcw, glare))
         return result
+
+    def envelope(self, snapshot: bytes) -> bytes:
+        """Internal eDAR/iRAD staging. No plaintext fields or network publication."""
+        events = self.read(snapshot)
+        if not events or len(events) > 3000 or len(snapshot) * 2 > MAX_SNAPSHOT_HEX:
+            raise ValueError("invalid event count")
+        if events[-1].at_us - events[0].at_us >= WINDOW_US:
+            raise ValueError("incident exceeds recording window")
+        previous = -1
+        for index, event in enumerate(events):
+            event.encode()
+            triggered = event.fcw == 2 or event.longitudinal_g < -0.6
+            if event.at_us <= previous or triggered != (index == len(events) - 1):
+                raise ValueError("invalid event order or trigger")
+            previous = event.at_us
+        return json.dumps(
+            {"schema": "RV-incident-1", "alg": "AES-256-GCM", "snapshot_hex": snapshot.hex()},
+            separators=(",", ":"),
+        ).encode()
+
+    def report(self, envelope: bytes) -> dict[str, float | int | bool]:
+        """Authorized local prefill only. A stop is not proof of a collision."""
+        if len(envelope) > MAX_SNAPSHOT_HEX + 100:
+            raise ValueError("incident envelope size")
+        data = json.loads(envelope)
+        if not isinstance(data, dict) or type(data.get("snapshot_hex")) is not str:
+            raise ValueError("missing encrypted snapshot")
+        snapshot = bytes.fromhex(data["snapshot_hex"])
+        if self.envelope(snapshot) != envelope:
+            raise ValueError("unknown incident fields or noncanonical envelope")
+        rows = self.read(snapshot)
+        return {
+            "duration_ms": (rows[-1].at_us - rows[0].at_us) / 1000,
+            "vehicle_speed_kmh": rows[-1].speed_mps * 3.6,
+            "minimum_longitudinal_g": min(e.longitudinal_g for e in rows),
+            "fcw": rows[-1].fcw,
+            "glare": rows[-1].glare,
+        }

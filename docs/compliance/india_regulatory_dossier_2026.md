@@ -101,3 +101,45 @@ date, corrections and phased provisions with counsel. Apply safeguards now.
   of awareness unless extended on written request. Include facts, cause,
   harm reduction, identity findings, recurrence controls and notice records.
   Log delivery and follow up. Never wait 72 hours to give initial notice.
+
+## December 2026 evidence review
+
+Each row below remains **PHYSICAL_GATE_OPEN**. The [software tests](../../tests/test_research_hardware.py) exercise the limits with fixtures. An accepted configuration cannot substitute for ETA, certification, conformity testing or legal review.
+
+### Radio link and radar
+
+* [DoT G.S.R. 47(E), 20 January 2026, Rule 5(2)](https://www.dot.gov.in/static/uploads/2026/02/88f0ac8c74eb6f6907934d17d0015ab5.pdf#page=7) prohibits indoor use on land vehicles including cars and trains. Rule 4 sets the outdoor VLP caps at 14 dBm EIRP and 1 dBm/MHz. RF-002 blocks the entire 5925–6425 MHz range including exterior equipment, recovery and updates. The additional VLP power check never enables a lower-6-GHz channel.
+* [G.S.R. 468(E), 11 June 2026](https://www.dot.gov.in/static/uploads/2026/06/d44ff2aec0505d538d9f3d51eba88936.pdf#page=6) supplies the mask above. Compile-time MHz and tenths-of-dB checks supplement Python validation of the original and outgoing sweeps. Keep RF transmission inhibited on the bench. Obtain signed antenna gain, installed spectrum and regional power evidence. Nominal CLI values cannot prove EIRP.
+* Primary transport uses approved 20 MHz channels in the 5 GHz band. The fallback target is BLE 5.4. The reference board builds the BLE peripheral role only. Verify the controller, central, coexistence and authenticated delivery in hardware. The ICD payload remains 64 bytes plus a separate 32-byte tag. The simulation checks both bearers.
+
+### BIS categories and vehicle applicability
+
+[BIS Reg/2026/G-01, 13 August 2026, paragraphs 2–4](https://drive.google.com/file/d/1F3LZkcb5Kb34jerIPWyetJBeTklbb6yc/view) requires separate licences for the specified product names. Classify wireless audio-only glasses under Wireless Earphones and Headphones. Camera glasses go under Digital Camera for stills or Video Camera for photo and video capability. An overlay visible through the lens is an XR product, including AR Glasses even without a camera. Do not transfer a licence from Audio Glasses or Smart Glasses. Verify Sl. 20 lithium registrations separately under IS 16046 (Part 2):2018.
+
+The [MoRTH notification index](https://morth.nic.in/backend/api/gazettes-notifications?per_page=500) and the [G.S.R. 184(E) draft of 20 March 2025](https://morth.nic.in/backend/old_files/notifications_document/1-GSR%20184%28E%29%20dated%20the%2020th%20March%202025%20reg%20advanced%20driver%20assistance%20systems%20applicable%20to%20MHCVs.pdf) support this engineering crosswalk for commercial vehicle categories M2, M3, N2 and N3. The reported **G.S.R. 834(E), 11 November 2025** remains **PRIMARY_TEXT_PENDING**. Obtain the signed final Gazette and amendments before determining effective dates, vehicle coverage or type approval.
+
+| AIS reference | Function | RoadVision boundary |
+|---|---|---|
+| AIS-162 | Advanced emergency braking | FCW advice only. No brake actuation |
+| AIS-184 | Driver drowsiness and attention warning | No qualified driver-state monitoring |
+| AIS-186 | Blind spot information | No credited side coverage |
+| AIS-187 | Moving off information | No credited near-field coverage |
+| AIS-188 | Lane departure warning | Advisory cues require independent tests |
+
+### Accident data and local reporting
+
+[MoRTH, Road Accidents in India 2024](https://drive.google.com/file/d/1TbmM1ZLINkOG4x9YE6Ok1uoGjUIXXxsF/view) records **4,87,707 accidents, 1,77,175 deaths and 4,71,441 injuries**. Table 4.4 lists 36,526 pedestrian, 4,161 bicycle and 81,780 two-wheeler deaths. Aggregating these categories gives 122,467 / 177,175 or 69.1%. The supplied **64.0% VRU** claim requires its own definition and source. The **13,795 NH blackspots** claim also requires a dated official inventory. The report's West Bengal time series contains that number in a different context. No count or coordinate was seeded into the software.
+
+A reviewed local landmark can raise an advisory within the existing 50 m map radius when the fix is fresh, visibility is adequate and no higher-priority warning is present. Never record coordinates or use the geofence to confirm FCW. The [encrypted JSON schema](../../pod/telemetry/incident.schema.json) carries only an authenticated frozen record. Authorized local review can prefill duration, speed, braking, FCW level and glare for eDAR/iRAD reconciliation. Require human verification of actual event, time, place, case identity and lawful disclosure in the authorized system. The project has no verified government submission API or automatic reporting. A braking sample alone cannot establish an accident.
+
+### ICAT Manesar environmental plan · RV-23
+
+[ICAT Component Test Lab brochure, pp. 2–3](https://drive.google.com/file/d/1kI7kB3r7z6Dh_skNBj6P-KVWeBjP6KMM/view) lists a 1,000 kgf combined shaker with thermal chamber, dust chamber with IP55/65 references, water spray chamber, salt spray chamber and Atlas Ci4000 Xenon Arc Weather-O-Meter. Confirm current accreditation, fixtures, simultaneous chamber capability and severity with the lab.
+
+| Sequence | Collect before and after exposure |
+|---|---|
+| Combined vibration and thermal cycling | Mount retention, tether, fastener torque, connector continuity, IMU drift and radar extrinsics |
+| Dust and spray | Seal condition, moisture, insulation and radar insertion loss. Qualify IP67 immersion separately |
+| Salt and Xenon weathering | Corrosion, adhesion, coating wettability, optical transmission and RF loss against dry controls |
+
+Archive specimen ID, calibration, preconditions, exposures and uncertainty. Confirm the exact spray severity independently. The shaker rating is equipment capacity, never an applied test load.
