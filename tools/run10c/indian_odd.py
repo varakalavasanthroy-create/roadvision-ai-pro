@@ -1,6 +1,7 @@
 """Generate scenario requests for a licensed CARLA installation, no simulator launch."""
 
 import json
+from collections.abc import Iterator
 from itertools import product
 
 WEATHER = {
@@ -14,7 +15,7 @@ WEATHER = {
 HAZARDS = ("two_wheeler", "three_wheeler", "cow", "dog", "pothole", "unpainted_speed_breaker")
 
 
-def scenarios():
+def scenarios() -> Iterator[dict[str, object]]:
     for seed, (condition, hazard) in enumerate(product(WEATHER, HAZARDS), 1000):
         weather, target = WEATHER[condition]
         yield dict(

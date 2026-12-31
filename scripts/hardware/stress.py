@@ -3,6 +3,7 @@
 import asyncio
 import json
 import struct
+import subprocess
 from collections import Counter
 from dataclasses import replace
 from hashlib import sha256
@@ -21,6 +22,8 @@ from pod.bench.sil import Loopback
 from pod.bench.streams import HEADER, MAGIC, RadarStream
 from pod.time_sync import TimeSync
 from protocol.link_transport import Session
+from simulation.virtual_loop.run_virtual_glasses_e2e import verify_stroke
+from validation.hil.hil_replay_harness import bridge
 
 
 def rain_scene(seed: int) -> Rgb:
@@ -74,6 +77,7 @@ async def run(n: int = 1024) -> dict[str, Any]:
     scenes_rgb = [rain_scene(i) for i in range(5)]
     counts: Counter[str] = Counter()
     labels: Counter[str] = Counter()
+    trace: list[str] = []
     timings = []
     link_us = []
     accepted_us = []
@@ -136,6 +140,13 @@ async def run(n: int = 1024) -> dict[str, Any]:
             if pod.link_ns is None:
                 raise ValueError("unmeasured delivery")
             link_us.append(pod.link_ns / 1000)
+        if packet is None:
+            raise ValueError("no initial session packet")
+        # The C bridge accepts the same checked 64 bytes, with no RX event on coalesced ticks.
+        flags = 16 | (64 if i == 2 else 0)
+        trace.append(
+            f"{arrival} {42 if packet is not before else 0} 3 {flags} 1 1 0 36 {hot} {hot - 1} {event.lux} {packet.encode().hex()}"
+        )
         peer.tick(arrival)
         counts["glare_only_frames"] += int(empty)
         counts["unconfirmed"] += int(
@@ -166,7 +177,26 @@ async def run(n: int = 1024) -> dict[str, Any]:
             counts["foveal"] += int(
                 np.count_nonzero((x - 320) ** 2 + (y - 240) ** 2 <= (5 * PX_PER_DEG) ** 2)
             )
-    supervisor = await loop.closed_loop()
+    result = subprocess.run(
+        [str(bridge()), "--hud"],
+        input="\n".join(trace) + "\n",
+        text=True,
+        capture_output=True,
+        check=True,
+        timeout=15,
+    )
+    ticks = [line.split() for line in result.stdout.splitlines()]
+    if (
+        len(ticks) != n
+        or sum(int(t[6]) for t in ticks) != len(accepted_us)
+        or [t[4] for t in ticks[-3:]] != ["1", "1", "2"]
+        or any(t[5] != "0" for t in ticks[-2:])
+    ):
+        raise ValueError("C receiver or thermal state drift")
+    for tick in ticks:
+        for j in range(10, len(tick), 4):
+            verify_stroke(*map(float, tick[j : j + 4]))
+            counts["checked_strokes"] += 1
     return dict(
         status="PHYSICAL_GATE_OPEN",
         source="SIL noisy RGB + scripted YOLOX output; no real images",
@@ -184,7 +214,8 @@ async def run(n: int = 1024) -> dict[str, Any]:
         host_cycle_p95_ms=float(np.percentile(timings, 95)),
         host_cycle_max_ms=max(timings),
         thermal=pod.thermal.state,
-        modeled_c_watchdog_us=supervisor["modeled_watchdog_cutoff_us"],
+        c_ticks=len(ticks),
+        modeled_c_watchdog_us=int(ticks[2][9]),
     )
 
 

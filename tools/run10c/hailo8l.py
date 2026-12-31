@@ -5,16 +5,23 @@ import hashlib
 import json
 import shlex
 import subprocess
-from importlib import metadata
+from importlib import import_module, metadata
 from pathlib import Path
+from typing import TypedDict
 
 import yaml
 
 ZOO = "4a189d6ee6c99bdb19a70d998b49a86d25ac61c7"
 
 
-def inspect(path):
-    import onnx
+class GraphCheck(TypedDict):
+    input: list[int]
+    sha256: str
+    targets_only: dict[str, float]
+
+
+def inspect(path: Path) -> GraphCheck:
+    onnx = import_module("onnx")
 
     model = onnx.load(path, load_external_data=False)
     if any(i.data_location == onnx.TensorProto.EXTERNAL for i in model.graph.initializer):
@@ -39,7 +46,7 @@ def inspect(path):
     }
 
 
-def approved(record, digest, recipe, images):
+def approved(record: object, digest: str, recipe: Path, images: list[Path]) -> bool:
     """Bind the reviewed assets to the actual compiler inputs."""
     sources = {"CARLA-synthetic", "proprietary consented Indian dataset"}
     if not isinstance(record, dict):
@@ -61,7 +68,7 @@ def approved(record, digest, recipe, images):
     )
 
 
-def main():
+def main() -> None:
     from PIL import Image
 
     parser = argparse.ArgumentParser()

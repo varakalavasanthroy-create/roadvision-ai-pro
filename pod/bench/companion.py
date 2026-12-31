@@ -4,6 +4,7 @@ import asyncio
 import struct
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from functools import lru_cache
 from typing import Protocol
 
 from protocol.hazard_packet import PACKET_SIZE, HazardPacket, Kind, State, Weather
@@ -27,11 +28,20 @@ def peripheral(packet: HazardPacket) -> bytes:
     ):
         return BLANK
     # The bench tests only an FCW chevron. No text, navigation or model output.
-    frame = bytearray(BLANK)
+    directions = 0
     for threat in packet.threats:
-        if threat.kind != Kind.FCW or threat.confidence_pct <= 90 or threat.closing_cms <= 0:
+        if threat.kind == Kind.FCW and threat.confidence_pct > 90 and threat.closing_cms > 0:
+            directions |= 1 if threat.azimuth_cdeg < 0 else 2
+    return _chevrons(directions) if directions else BLANK
+
+
+@lru_cache(maxsize=3)
+def _chevrons(directions: int) -> bytes:
+    """Cache only the three static icon masks. Eligibility is recomputed per packet."""
+    frame = bytearray(BLANK)
+    for bit, direction in ((1, -1), (2, 1)):
+        if not directions & bit:
             continue
-        direction = -1 if threat.azimuth_cdeg < 0 else 1
         for dy in range(-14, 15):
             for offset in (0, 1):
                 dx = direction * (round(8 * PX_PER_DEG) + 9 - abs(dy) - offset)
@@ -51,9 +61,8 @@ async def send(client: Gatt, session: Session, packet: HazardPacket) -> None:
         raise ValueError("unpaired session")
     wire = packet.encode()
     # One acknowledged write. Refuse fragmentation by the application.
-    await asyncio.wait_for(
-        client.write_gatt_char(SNAPSHOT, wire + session.tag(wire), response=True), 0.15
-    )
+    async with asyncio.timeout(0.15):
+        await client.write_gatt_char(SNAPSHOT, wire + session.tag(wire), response=True)
 
 
 @dataclass
