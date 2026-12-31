@@ -108,7 +108,19 @@ class Companion:
         caution = self._level == 1 and age % 1000000 < 100000
         self.pwm(2000 if urgent else 1000 if caution else 0)
 
+    def _day_permitted(self) -> bool:
+        if self.z100_daylight is None:
+            return True  # generic bench buffer
+        try:
+            return self.z100_daylight() is True
+        except Exception:
+            # A failed light sensor revokes the visual permit only. The
+            # authenticated audio path still expires on the normal watchdog.
+            return False
+
     def __post_init__(self) -> None:
+        if self.z100_daylight is not None and not callable(self.pwm):
+            raise ValueError("Z100 requires an independent audio sink")
         self.receiver = Receiver(self.session)
         self.blank()
 
@@ -157,7 +169,7 @@ class Companion:
                     self._onset = now
                 self._level = level
                 self._sound(now)
-            if self.z100_daylight is not None and self.z100_daylight() is not True:
+            if not self._day_permitted():
                 frame = BLANK
             self.sink(frame)
         except Exception:
@@ -208,7 +220,7 @@ class Companion:
             self.blank()
             return
         try:
-            if self.visible and self.z100_daylight is not None and self.z100_daylight() is not True:
+            if self.visible and not self._day_permitted():
                 self.sink(BLANK)
                 self.visible = False
             if self.accepted:

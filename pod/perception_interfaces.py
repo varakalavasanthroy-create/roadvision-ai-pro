@@ -128,7 +128,10 @@ def wet_depth_advisory(
         and inverse_depth > 0
     ):
         raise ValueError("invalid independent scale or depth")
-    return metric_scale_m / inverse_depth
+    estimate = metric_scale_m / inverse_depth
+    if not np.isfinite(estimate) or estimate <= 0:
+        raise ValueError("unrepresentable depth")
+    return estimate
 
 
 def uncertainty_score(

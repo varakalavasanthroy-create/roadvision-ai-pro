@@ -189,6 +189,8 @@ def test_thermal_contract_and_review_only_depth(tmp_path: Path) -> None:
     assert wet_depth_advisory(model, 2, blocked=True, metric_scale_m=None) is None
     assert wet_depth_advisory(model, 2, blocked=True, metric_scale_m=8) == 4
     assert wet_depth_advisory(model, 2, blocked=False, metric_scale_m=8) is None
+    with pytest.raises(ValueError, match="unrepresentable"):
+        wet_depth_advisory(model, 1e-320, blocked=True, metric_scale_m=8)
 
 
 def test_mask_glare_and_glance() -> None:

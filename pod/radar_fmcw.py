@@ -137,14 +137,30 @@ class BlockageMonitor:
     active: bool = False
     status: str | None = None
 
-    def observe(self, at_us: int, drop_db: float, noise_rise_db: float, interference: bool) -> bool:
+    last_frame: int | None = None
+    untrusted: bool = False
+
+    def observe(
+        self,
+        at_us: int,
+        drop_db: float,
+        noise_rise_db: float,
+        interference: bool,
+        *,
+        frame_id: int,
+    ) -> bool:
         nonnegative(abs(drop_db), abs(noise_rise_db))
-        if at_us <= self.last_us or self.last_us < 0 or at_us - self.last_us != 25000:
+        # Count consecutive hardware frames, not exact equality of Linux poll times.
+        # Use the wet latch's continuity limit for maintenance only. D1 is unchanged.
+        step = 1 if self.last_frame is None else (frame_id - self.last_frame) & 0xFFFFFFFF
+        stale = at_us <= self.last_us or not 0 < step < 2**31
+        if step != 1 or at_us - self.last_us > 37500:
             self.consecutive = 0
-        stale = at_us <= self.last_us
-        self.last_us = max(at_us, self.last_us)
+        if not stale:
+            self.last_frame, self.last_us = frame_id, at_us
         # A raised noise floor or interference must not be diagnosed as a film.
-        if interference or noise_rise_db >= 2 or stale:
+        self.untrusted = interference or noise_rise_db >= 2 or stale
+        if self.untrusted:
             self.consecutive = 0
             self.status = "RADAR_INTERFERENCE_OR_STALE"
             return True

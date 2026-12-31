@@ -83,6 +83,7 @@ class PodRuntime:
     def invalidate(self) -> None:
         """Require fresh D1 confirmation after a missed deadline or ambiguous send."""
         self.current = None
+        self.fusion.geofence_advisory = self.fusion.wet_advisory = None
         self.vision.clear()
         self.fusion.tracker.tracks.clear()
         self.fusion.request_reacquisition = False
@@ -213,6 +214,8 @@ class PodRuntime:
         except (ValueError, OSError, RuntimeError, KeyError):
             self.fusion.tracker.tracks.clear()
             self.fusion.request_reacquisition = False
+            self.fusion.geofence_advisory = self.fusion.wet_advisory = None
+            self.fusion.wet.clear = 0
             self.fusion.seq += 1
             now = now_local()
             # No timestamp forgery on a clock fault. Let the peer watchdog expire.

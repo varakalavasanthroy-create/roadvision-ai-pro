@@ -38,9 +38,13 @@ def guard_vehicle_link(
 ) -> None:
     """No RF-002 exception for VLP. Additional caps never authorize a channel."""
     validate_wifi(center_mhz)
+    if type(outdoor_vlp) is not bool:
+        raise RegulatoryComplianceError("explicit VLP mode required")
     if outdoor_vlp and (
         eirp_dbm is None
         or psd_dbm_mhz is None
+        or type(eirp_dbm) not in (float, int)
+        or type(psd_dbm_mhz) not in (float, int)
         or not isfinite(eirp_dbm)
         or not isfinite(psd_dbm_mhz)
         or eirp_dbm > 14

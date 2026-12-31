@@ -8,7 +8,15 @@
 #define RV_INDIA_MASK(lo, hi, mean, peak, oob) \
     ((lo)>=77000 && (hi)<=81000 && (hi)>(lo) && ((hi)-(lo))<=4000 && \
      (mean)<=500 && (mean)<=(peak) && (peak)<=550 && (oob)<=-300)
-#ifndef RV_START_MHZ
+/* Defaults apply only when no board profile was supplied. Never replace
+ * a partial (possibly illegal) build override with a passing example. */
+#if defined(RV_START_MHZ) || defined(RV_END_MHZ) || defined(RV_MEAN_DBM10) || \
+    defined(RV_PEAK_DBM10) || defined(RV_OOB_DBM10)
+#if !defined(RV_START_MHZ) || !defined(RV_END_MHZ) || !defined(RV_MEAN_DBM10) || \
+    !defined(RV_PEAK_DBM10) || !defined(RV_OOB_DBM10)
+#error "RF-001 incomplete sweep and power evidence"
+#endif
+#else
 #define RV_START_MHZ 77100
 #define RV_END_MHZ 78700
 #define RV_MEAN_DBM10 350
@@ -28,6 +36,11 @@ static inline bool rv_channel(unsigned mhz, unsigned width, bool ble) {
         default: return false;
     }
 }
+/* RF-002 excludes lower 6 GHz even at VLP power. Units are tenths of
+ * dBm EIRP and tenths of dBm/MHz spectral density respectively. */
+static inline bool rv_vlp_channel(unsigned mhz, unsigned width, int eirp10, int psd10) {
+    return rv_channel(mhz,width,false) && eirp10<=140 && psd10<=10;
+}
 static inline bool rv_hydro_risk(double kmh, double psi, bool wet) {
     const double edge=0.8*10.35*1.609344;
     return wet && psi>0 && kmh>0 && kmh*kmh > edge*edge*psi;
@@ -37,7 +50,7 @@ static inline bool rv_hydro_risk(double kmh, double psi, bool wet) {
 typedef struct {
     const uint8_t *points, *side;
     uint32_t count, frame;
-    bool interference;
+    bool interference_known, interference;
 } rv_points_t;
 
 static inline uint32_t rv_u32(const uint8_t *p) {
@@ -58,7 +71,6 @@ static inline bool rv_parse_diagnostics(const uint8_t *p, size_t len, rv_points_
         !rv_u32(p+8) || rv_u32(p+12)!=len || !rv_u32(p+16) || rv_u32(p+36)) return false;
     if (abi && (!abi->mask || !abi->tag || abi->tag==1 || abi->tag==7 ||
                 abi->platform!=rv_u32(p+16) || abi->version!=rv_u32(p+8))) return false;
-    bool found=false;
     rv_points_t view={.count=rv_u32(p+28),.frame=rv_u32(p+20)};
     uint32_t tags[64], n=rv_u32(p+32);
     if (view.count>2048 || n>64) return false;
@@ -87,12 +99,12 @@ static inline bool rv_parse_diagnostics(const uint8_t *p, size_t len, rv_points_
             view.side=p+pos;
         } else if (abi && tag==abi->tag) {
             if (size!=4) return false;
-            found=true;
+            view.interference_known=true;
             view.interference=(rv_u32(p+pos)&abi->mask)!=0;
         }
         pos+=size;
     }
-    if (abi && !found) return false;
+    if (abi && !view.interference_known) return false;
     if (view.count && (!view.points || !view.side)) return false;
     if (pos<len) {
         if (len%32 || len-pos>=32 || (p[pos]!=0 && p[pos]!=255)) return false;
@@ -120,6 +132,37 @@ static inline bool rv_fifo20(const uint8_t *p, size_t len, rv_fifo_t *out) {
         else v.gyro[i-3]=raw/2;
     }
     *out=v;
+    return true;
+}
+
+/* DS-000347 §§12.7 and 14.22–24. The caller provides a bank-0 burst
+ * reader returning the number of bytes read, or a negative driver error.
+ * No cached sample may survive a transfer, timestamp or cadence fault. */
+typedef int (*rv_burst_t)(void *bus, uint8_t reg, uint8_t *dst, size_t len);
+typedef struct { bool valid; uint16_t ticks; uint64_t edge_us; } rv_fifo_clock_t;
+static inline bool rv_fifo_read(rv_burst_t read_reg, void *bus, uint32_t clock_hz,
+                                uint64_t edge_us, rv_fifo_clock_t *clock, rv_fifo_t *out) {
+    if (!out || !clock) return false;
+    *out=(rv_fifo_t){0};
+    uint8_t count[2], packet[20];
+    rv_fifo_t next;
+    if (!read_reg || clock_hz<31000 || clock_hz>50000 ||
+        read_reg(bus,0x2e,count,2)!=2 || count[0]!=0 || count[1]!=20 ||
+        read_reg(bus,0x30,packet,20)!=20 || !rv_fifo20(packet,20,&next)) return false;
+    if (clock->valid) {
+        uint16_t delta=(uint16_t)(next.ticks-clock->ticks);
+        /* 200 Hz at 32 kHz CLKIN. Check the same two-us tolerance as the Pi. */
+        int64_t residual=(int64_t)delta*32768 - 5000LL*32000;
+        int64_t tolerance=2LL*clock_hz;
+        if (edge_us<=clock->edge_us || residual < -tolerance || residual>tolerance)
+            return false;
+        uint64_t span=edge_us-clock->edge_us;
+        if (span>10000) return false;
+        int64_t drift=(int64_t)(span*clock_hz)-(int64_t)delta*32768;
+        if (drift<=-1000LL*clock_hz || drift>=1000LL*clock_hz) return false;
+    }
+    *clock=(rv_fifo_clock_t){true,next.ticks,edge_us};
+    *out=next;
     return true;
 }
 

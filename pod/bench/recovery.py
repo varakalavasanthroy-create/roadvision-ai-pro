@@ -14,6 +14,7 @@ import yaml
 from pod.bench.edge import SIDE, Rgb
 from pod.bench.streams import RadarFrame, RadarStream
 from pod.fusion_kalman import Calibration
+from pod.radar_fmcw import DATA_BAUD, data_baud
 from scripts.hardware.validate_pinmux import PinLoader
 
 
@@ -151,10 +152,12 @@ def reconnect(
             pause = min(2.0, pause * 2)
 
 
-def uart_frames(path: str) -> Iterator[RadarFrame]:
+def uart_frames(path: str, *, radar_baud: int = 921600) -> Iterator[RadarFrame]:
     from pod.bench.platform_io import linux_driver as import_module
 
-    with import_module("serial").Serial(path, 921600, timeout=0.1, exclusive=True) as port:
+    with import_module("serial").Serial(
+        path, data_baud(radar_baud), timeout=0.1, exclusive=True
+    ) as port:
         stream = RadarStream()
         while True:
             chunk = port.read(min(16384, port.in_waiting or 1))
@@ -175,6 +178,7 @@ def radar_service(
     bind: str = "127.0.0.1",
     port: int = 4098,
     udp: bool = False,
+    radar_baud: int = DATA_BAUD,
 ) -> Iterator[RadarFrame]:
     import socket
 
@@ -183,9 +187,12 @@ def radar_service(
     if bool(path) == bool(source):
         raise ValueError("select one transport")
 
+    if path:
+        data_baud(radar_baud)  # reject unsupported configuration before reconnect
+
     def connect() -> Iterator[RadarFrame]:
         if path:
-            yield from uart_frames(path)
+            yield from uart_frames(path, radar_baud=radar_baud)
             return
         with socket.socket(type=socket.SOCK_DGRAM if udp else socket.SOCK_STREAM) as sock:
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)

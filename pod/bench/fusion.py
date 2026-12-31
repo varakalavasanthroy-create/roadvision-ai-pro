@@ -113,22 +113,39 @@ class Fusion:
             or min(s.at_us, s.fix_us, s.image_us, *(m.edge_us for m in s.imu)) < 0
             or len(s.imu) != (2 if s.failed_imu is None else 1)
         ):
+            self.wet.clear = 0
             return withdraw(State.RADAR_BLOCKED)
         dry, current = s.reference
         if not all(math.isfinite(v) for v in s.reference):
+            self.wet.clear = 0
             return withdraw(State.RADAR_BLOCKED)
         health = radar_health(dry, current, True)
         rain_or_film = s.profile == "monsoon" or health.wet_radome or self.wet.wet
-        if s.fix.valid and s.fix.speed_mps is not None and 0 <= s.fix.speed_mps <= 150:
+        if (
+            s.fix.valid
+            and s.fix.speed_mps is not None
+            and 0 <= s.fix.speed_mps <= 150
+            and 0 <= tx_us - s.fix_us <= 100000
+            and not s.holdover
+        ):
             if wet_lead_s(s.fix.speed_mps * 3.6, rain_or_film, s.pressure_psi):
                 self.wet_advisory = "WET_HYDROPLANE_RISK"
-        if self.wet.update(s.at_us, dry - current):
-            weather |= Weather.WET_RADOME
-        if not math.isfinite(s.noise_rise_db):
-            return withdraw(State.RADAR_BLOCKED)
+        invalid_noise = not math.isfinite(s.noise_rise_db)
         blocked = self.blockage.observe(
-            s.at_us, dry - current, s.noise_rise_db, s.radar.interference is True
+            s.at_us,
+            dry - current,
+            0 if invalid_noise else s.noise_rise_db,
+            invalid_noise or s.radar.interference is True,
+            frame_id=s.radar.frame_id,
         )
+        # Corrupt, interfered and noisy returns may set the immediate veto,
+        # but must never contribute to the dry recovery count.
+        if self.blockage.untrusted:
+            self.wet.clear = 0
+        if not self.blockage.untrusted or health.wet_radome:
+            self.wet.update(s.at_us, dry - current)
+        if self.wet.wet:
+            weather |= Weather.WET_RADOME
         if self.wet.wet or health.blocked or blocked:
             return withdraw(State.RADAR_BLOCKED)
         if self.last_frame is not None and (s.radar.frame_id - self.last_frame) & 0xFFFFFFFF != 1:
@@ -342,6 +359,7 @@ class Fusion:
         if (
             "nh_blackspot" in s.fix.near
             and not adverse
+            and s.thermal == "normal"
             and not threats
             and not hazards
             and not self.wet_advisory

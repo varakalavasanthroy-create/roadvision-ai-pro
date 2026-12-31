@@ -8,6 +8,6 @@
   "properties": {
     "schema": {"const": "RV-incident-1"},
     "alg": {"const": "AES-256-GCM"},
-    "snapshot_hex": {"type": "string", "minLength": 56, "maxLength": 3999900, "pattern": "^(?:[a-f0-9]{2})+$"}
+    "snapshot_hex": {"type": "string", "minLength": 56, "maxLength": 8000000, "pattern": "^(?:[a-f0-9]{2})+$"}
   }
 }

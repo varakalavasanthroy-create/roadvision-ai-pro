@@ -28,6 +28,57 @@ MODES = {
 }
 
 
+CLI_COMMANDS = frozenset(
+    {
+        "sensorStop",
+        "enetStreamCfg",
+        "flushCfg",
+        "dfeDataOutputMode",
+        "channelCfg",
+        "adcCfg",
+        "adcbufCfg",
+        "profileCfg",
+        "chirpCfg",
+        "frameCfg",
+        "lowPower",
+        "guiMonitor",
+        "cfarCfg",
+        "clutterRemoval",
+        "aoaFovCfg",
+        "cfarFovCfg",
+        "multiObjBeamForming",
+        "calibDcRangeSig",
+        "extendedMaxVelocity",
+        "bpmCfg",
+        "lvdsStreamCfg",
+        "compRangeBiasAndRxChanPhase",
+        "measureRangeBiasAndRxChanPhase",
+        "CQRxSatMonitor",
+        "CQSigImgMonitor",
+        "analogMonitor",
+        "calibData",
+        "dataPathClkCfg",
+        "antennaCalibParams",
+        "compressionCfg",
+        "intfMitigCfg",
+        "localMaxCfg",
+        "rangeSelCfg",
+        "multiObjBeamFormingCfg",
+        "procChainCfg",
+        "rxGainPhaseMismatchCfg",
+    }
+)
+
+
+def _validate_arguments(fields: list[str]) -> None:
+    if not fields or fields[0] not in CLI_COMMANDS:
+        raise ValueError("unsupported TDM command")
+    # Python accepts numeric underscores and Unicode digits. Do not forward
+    # a value the board can truncate to a different frequency or slope.
+    if any(not arg.isascii() or "_" in arg or not math.isfinite(float(arg)) for arg in fields[1:]):
+        raise ValueError("invalid CLI argument")
+
+
 def validate_sweep(fields: list[str]) -> None:
     """Apply RF-001 before rewriting a profile and again at the serial boundary."""
     if len(fields) != 15 or fields[1] != "0":
@@ -52,47 +103,7 @@ def commands(name: str, base: bytes, digest: str) -> list[str]:
         key = fields[0]
         if key == "sensorStart":
             continue
-        if key not in {
-            "sensorStop",
-            "enetStreamCfg",
-            "flushCfg",
-            "dfeDataOutputMode",
-            "channelCfg",
-            "adcCfg",
-            "adcbufCfg",
-            "profileCfg",
-            "chirpCfg",
-            "frameCfg",
-            "lowPower",
-            "guiMonitor",
-            "cfarCfg",
-            "clutterRemoval",
-            "aoaFovCfg",
-            "cfarFovCfg",
-            "multiObjBeamForming",
-            "calibDcRangeSig",
-            "extendedMaxVelocity",
-            "bpmCfg",
-            "lvdsStreamCfg",
-            "compRangeBiasAndRxChanPhase",
-            "measureRangeBiasAndRxChanPhase",
-            "CQRxSatMonitor",
-            "CQSigImgMonitor",
-            "analogMonitor",
-            "calibData",
-            "dataPathClkCfg",
-            "antennaCalibParams",
-            "compressionCfg",
-            "intfMitigCfg",
-            "localMaxCfg",
-            "rangeSelCfg",
-            "multiObjBeamFormingCfg",
-            "procChainCfg",
-            "rxGainPhaseMismatchCfg",
-        }:
-            raise ValueError("unsupported TDM command")
-        if any(not math.isfinite(float(arg)) for arg in fields[1:]):
-            raise ValueError("nonfinite CLI argument")
+        _validate_arguments(fields)
         if key == "chirpCfg" and (len(fields) != 9 or fields[3:8] != ["0"] * 5):
             raise ValueError("profile 0 with no chirp overrides required")
         if key == "enetStreamCfg" and (
@@ -180,12 +191,14 @@ def configure(port: Cli, name: str, base: bytes, digest: str) -> None:
 
 
 def write_commands(port: Cli, rows: list[str]) -> None:
-    if any(not cmd.split() or cmd.split()[0] == "sensorStart" or len(cmd.splitlines()) != 1
-           for cmd in rows):
+    # Validate exactly the immutable wire commands before any I/O.
+    commands_to_send = tuple(rows)
+    if any(not cmd.isascii() or not cmd.isprintable() for cmd in commands_to_send):
         raise ValueError("configuration only")
     profiles = 0
-    for row in rows:
+    for row in commands_to_send:
         fields = row.split()
+        _validate_arguments(fields)
         if fields[0] == "profileCfg":
             validate_sweep(fields)
             profiles += 1
@@ -193,7 +206,7 @@ def write_commands(port: Cli, rows: list[str]) -> None:
             raise ValueError("unreviewed frequency override")
     if profiles != 1:
         raise ValueError("single profile required")
-    for cmd in rows:
+    for cmd in commands_to_send:
         wire = cmd.encode("ascii") + b"\n"
         if port.write(wire) != len(wire):
             raise OSError("short CLI write")

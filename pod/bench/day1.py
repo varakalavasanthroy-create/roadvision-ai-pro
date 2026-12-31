@@ -2,6 +2,7 @@
 
 import argparse
 import asyncio
+import hashlib
 import json
 import math
 import os
@@ -20,7 +21,8 @@ from pod.bench.recovery import extrinsics
 from pod.bench.rl_policy import load
 from pod.bench.runtime import Capture, PodRuntime, VisionResult
 from pod.bench.sensors import Icm42688, Motion, contact_c, light_lux, start_light
-from pod.bench.streams import Fix, InterferenceField, Navigation, RadarStream
+from pod.bench.streams import Fix, InterferenceField, Landmark, Navigation, RadarStream
+from pod.dual_imu_decoupler import clocked_rate_hz
 from pod.mount import Mount
 from pod.radar_fmcw import DATA_BAUD, data_baud
 from pod.time_sync import TimeSync
@@ -58,14 +60,52 @@ def vision(cfg: dict[str, Any], slot: ProcessSlot) -> None:
                 frame.fill(0)
 
 
+def offline_navigation(cfg: dict[str, Any]) -> Navigation:
+    """Optional locally reviewed route subset. Do not fetch, persist fixes or infer approval."""
+    if not any(
+        key in cfg for key in ("nh_blackspots", "nh_blackspots_sha256", "nh_blackspots_reviewed")
+    ):
+        return Navigation()
+    source = cfg.get("nh_blackspots")
+    if cfg.get("nh_blackspots_reviewed") is not True or not isinstance(source, str):
+        raise ValueError("reviewed blackspot subset required")
+    path = Path(source)
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("local regular file required")
+    with path.open("rb") as handle:
+        raw = handle.read(65537)
+    if len(raw) > 65536 or hashlib.sha256(raw).hexdigest() != cfg.get("nh_blackspots_sha256"):
+        raise ValueError("unverified blackspot subset")
+    rows = json.loads(raw)
+    # Bound per-fix work on the safety process. Require a route subset, never
+    # load a nationwide corpus into the real-time sensor polling loop.
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 256:
+        raise ValueError("invalid blackspot subset")
+    points = []
+    for row in rows:
+        if (
+            not isinstance(row, list)
+            or len(row) != 2
+            or any(type(v) not in (float, int) for v in row)
+        ):
+            raise ValueError("invalid blackspot pair")
+        point = Landmark(row[0], row[1], "nh_blackspot")
+        point.nearby(0, 0)  # validate before opening hardware
+        points.append(point)
+    return Navigation(tuple(points))
+
+
 class Inputs:
     """Read only on the stationary reflector jig. Invalidate any ambiguous target."""
 
+    clkin_khz: float | None = None
+
     def __init__(self, cfg: dict[str, Any], stack: ExitStack):
+        self.clkin_khz = cfg.get("imu_clkin_khz")
         self.cfg = cfg
         abi = cfg.get("interference_tlv")
         self.radar = RadarStream(diagnostic=InterferenceField(**abi) if abi is not None else None)
-        self.nav = Navigation()
+        self.nav = offline_navigation(cfg)
         self.data = stack.enter_context(
             linux_driver("serial").Serial(
                 "/dev/roadvision_radar_data",
@@ -87,7 +127,7 @@ class Inputs:
             spi.mode = 0
             spi.max_speed_hz = 4000000
             sensor = Icm42688(spi, shock_range=True)
-            sensor.configure()
+            sensor.configure(clkin_khz=self.clkin_khz)
             self.imu.append(sensor)
         sleep(0.22)
         self.pins = stack.enter_context(Lines("/dev/gpiochip0", (22, 23, 18), (24, 25)))
@@ -110,6 +150,9 @@ class Inputs:
             raise OSError("temperature alert")
         self.data.reset_input_buffer()
         self.gps.reset_input_buffer()
+        if self.clkin_khz is not None:
+            for sensor in self.imu:
+                sensor.start_fifo()
         self.started = clock()
 
     def poll(self) -> tuple[list[int], Capture | None]:
@@ -176,8 +219,18 @@ class Inputs:
 
 def check(cfg: dict[str, Any]) -> None:
     data_baud(cfg.get("data_baud", DATA_BAUD))
-    if not math.isfinite(cfg.get("dry_noise_db", 0.0)):
+    if "imu_clkin_khz" in cfg:
+        freq = cfg["imu_clkin_khz"]
+        if type(freq) not in (float, int):
+            raise ValueError("require measured CLKIN")
+        clocked_rate_hz(freq)
+    noise = cfg.get("dry_noise_db", 0.0)
+    if type(noise) not in (int, float) or not math.isfinite(noise):
         raise ValueError("bad noise baseline")
+    if "pressure_psi" in cfg:
+        pressure = cfg["pressure_psi"]
+        if type(pressure) not in (int, float) or not math.isfinite(pressure) or pressure <= 0:
+            raise ValueError("invalid measured tyre pressure")
     if cfg["use"] != "STATIONARY_DUMMY_LOAD" or cfg["weather"] not in ("highway", "monsoon", "fog"):
         raise ValueError("bench only")
     for name, limit in (("max_radar_age_us", 25000), ("max_gnss_age_us", 100000)):
