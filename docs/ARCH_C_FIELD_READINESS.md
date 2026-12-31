@@ -42,6 +42,13 @@ Do not substitute motion-derived yaw for intrinsic or radar-to-camera calibratio
 
 [Z100 manufacturer announcement](https://ir.vuzix.com/news-events/press-releases/detail/2104/vuzix-announces-general-availability-of-z100-smart-glasses)
 and [support](https://support.vuzix.com/docs/z100) identify the product.
+**Do not use this fixture for twilight or night driving.** The official
+[Z100 model 515 user manual, p. 6](https://vuzix-website.s3.amazonaws.com/files/Content/developer-resources/User+Manuals/UltraliteUserManual--Z100.pdf)
+states “Not suitable for driving in twilight or at night” in its limitations
+of use. The night-pupil calculation is a headform simulation only. Obtain
+written confirmation of the exact lens variant and restrictions before
+considering any change of scope.
+
 The accessible material did not establish a current clip-in single-vision
 insert SKU or dimensional drawing. Treat this combination as a procurement
 requirement pending written Vuzix confirmation. Do not adapt another model's
