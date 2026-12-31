@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 
 from mechanical.ansys.thermal_cfd.run9b_git_audit import audit_entry
-from validation.virtual_lab.test_release_acceptance import (
+from validation.virtual_lab.legacy_run9b_reports import (
     BASE,
     REPORTS,
     finite,

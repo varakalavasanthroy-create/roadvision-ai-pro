@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "status": "FAIL",
+  "completed_utc": "2026-12-31T17:12:02.932891+00:00",
+  "checks": {
+    "pytest": {
+      "exit_code": 1,
+      "command": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\roadvision-run9b-venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "--junitxml=D:\\roadvision-ai-pro\\build\\run10e\\verification_02\\pytest.xml"
+      ],
+      "log_local_only": "build/run10e/verification_02/pytest.log",
+      "sha256": "54151daa06dda33088bbf549a525c0d47bd2ff6d57061d2daf99733a7f4b6b4e",
+      "counts": {
+        "total": 688,
+        "passed": 685,
+        "failed": 3,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failed_test_ids": [
+        "validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[fluent]",
+        "validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[mapdl]",
+        "validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[hfss]"
+      ]
+    },
+    "ctest": {
+      "exit_code": 0,
+      "command": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\roadvision-run9b-venv\\Scripts\\ctest.exe",
+        "--test-dir",
+        "D:\\roadvision-ai-pro\\build\\run10e\\firmware_02",
+        "--output-on-failure"
+      ],
+      "log_local_only": "build/run10e/verification_02/ctest.log",
+      "sha256": "0b08cb2fc3c2788e934811dbf1d2b06579fdb4f68599db21929299f250e0e726",
+      "output": "Test project D:/roadvision-ai-pro/build/run10e/firmware_02\n    Start 1: glasses_safety\n1/2 Test #1: glasses_safety ...................   Passed    0.01 sec\n    Start 2: native_cycle_host\n2/2 Test #2: native_cycle_host ................   Passed    0.01 sec\n\n100% tests passed out of 2\n\nTotal Test time (real) =   0.02 sec\n"
+    },
+    "ruff": {
+      "exit_code": 0,
+      "command": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\roadvision-run9b-venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "."
+      ],
+      "log_local_only": "build/run10e/verification_02/ruff.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "mypy": {
+      "exit_code": 0,
+      "command": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\roadvision-run9b-venv\\Scripts\\python.exe",
+        "-m",
+        "mypy"
+      ],
+      "log_local_only": "build/run10e/verification_02/mypy.log",
+      "sha256": "056585551f942bb24709e6cfe3c42e7aa87e935c66fa382030da866593c7ff04"
+    },
+    "license_firewall": {
+      "exit_code": 0,
+      "command": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\roadvision-run9b-venv\\Scripts\\python.exe",
+        "scripts/check_license_firewall.py",
+        "--strict"
+      ],
+      "log_local_only": "build/run10e/verification_02/license_firewall.log",
+      "sha256": "f9543544865760cdeebcfeeb9c88eb22e707e6f9fdc120daf26f606f7304ccc2",
+      "output": "Commercial License Firewall: PASS (0 findings)\n"
+    },
+    "staged_artifacts": {
+      "exit_code": 0,
+      "command": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\roadvision-run9b-venv\\Scripts\\python.exe",
+        "-m",
+        "mechanical.ansys.run10e.audit"
+      ],
+      "log_local_only": "build/run10e/verification_02/staged_artifacts.log",
+      "sha256": "ce634bc7a4b487ce6d4549b45337affdf4bdf3d29bb4493174d661487017992b"
+    },
+    "protected_sources": {
+      "exit_code": 0,
+      "command": [
+        "git",
+        "diff",
+        "--exit-code",
+        "origin/main",
+        "--",
+        "docs/SRS_ARCHITECTURE_C.md",
+        "docs/ROADVISION_AI_PRO_MASTER_PLAN_V2.0.md",
+        "scripts/check_license_firewall.py"
+      ],
+      "log_local_only": "build/run10e/verification_02/protected_sources.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "git_diff_check": {
+      "exit_code": 0,
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "log_local_only": "build/run10e/verification_02/git_diff_check.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "git_staged_diff_check": {
+      "exit_code": 0,
+      "command": [
+        "git",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "log_local_only": "build/run10e/verification_02/git_staged_diff_check.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "nonrelease_test_failures": [],
+  "firmware": {
+    "build_directory_local_only": "build/run10e/firmware_02",
+    "strict_flags": "-Wall -Wextra -Werror -pedantic -UNDEBUG",
+    "cache_sha256": "9e14b34cdd70128f336122a01ff4591174f80fd28b6cd48b4867b4f873390aa0",
+    "build_rules_sha256": "0772e5100c6ee8f69fe3a467a4244e8473bfbc077108f2f9ab43d934ab285bf2",
+    "assertions_enabled": true,
+    "checked_compile_rules": 11,
+    "test_executable_sha256": "82c5c3dc245df66ae16301c679b14bebe8febabfd1265c6845b8ce447fb93b90"
+  }
+}

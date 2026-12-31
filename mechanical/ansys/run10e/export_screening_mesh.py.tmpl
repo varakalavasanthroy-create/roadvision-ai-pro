@@ -1,0 +1,58 @@
+# Native Mechanical IronPython, executed through Workbench 2026 R1.
+import json,traceback,os
+from System.IO import File
+work=__WORK__
+info={'analysis_executed':False,'qualification':'SCREENING_ASSUMPTION'}
+try:
+    config=json.load(open(os.path.join(work,'config.json')))
+    ExtAPI.Application.ActiveUnitSystem=MechanicalUnitSystem.StandardMKS
+    model=ExtAPI.DataModel.Project.Model
+    bodies=model.Geometry.GetChildren(DataModelObjectCategory.Body,True)
+    byname=dict((str(body.Name).split('\\')[-1],body) for body in bodies)
+    # The native body meshes remain distinct; explicit bonded MPC contacts carry loads.
+    for child in list(model.Connections.Children):
+        child.Delete()
+    contact_names=[]
+    for index,pair in enumerate(config['bonds']):
+        source,target=pair
+        connection=model.Connections.AddContactRegion()
+        connection.Name='SCREEN_BOND_'+str(index)+'_'+source
+        connection.ContactType=ContactType.Bonded
+        connection.ContactFormulation=ContactFormulation.MPC
+        connection.Behavior=ContactBehavior.Asymmetric
+        source_selection=ExtAPI.SelectionManager.CreateSelectionInfo(SelectionTypeEnum.GeometryEntities)
+        source_selection.Ids=[face.Id for face in byname[source].GetGeoBody().Faces]
+        target_selection=ExtAPI.SelectionManager.CreateSelectionInfo(SelectionTypeEnum.GeometryEntities)
+        target_selection.Ids=[face.Id for face in byname[target].GetGeoBody().Faces]
+        connection.SourceLocation=source_selection
+        connection.TargetLocation=target_selection
+        connection.PinballRegion=ContactPinballType.Radius
+        connection.PinballRadius=Quantity('20 [mm]' if source=='RADAR_PATCH_REFERENCE_BOARD_AIRGAP_1P900MM' else '0.75 [mm]')
+        contact_names.append(str(connection.Name))
+    model.Mesh.ElementSize=Quantity('2.5 [mm]')
+    model.Mesh.GenerateMesh()
+    mesh=ExtAPI.DataModel.MeshDataByName('Global')
+    mapped=[]
+    for name,body in byname.items():
+        region=mesh.MeshRegionById(body.GetGeoBody().Id)
+        ids=[int(n) for n in region.NodeIds]
+        mapped.append({'name':name,'node_ids':ids})
+    coords=[]
+    for nid in mesh.NodeIds:
+        node=mesh.NodeById(nid)
+        coords.append([int(nid),float(node.X),float(node.Y),float(node.Z)])
+    File.WriteAllText(os.path.join(work,'body-map.json'),json.dumps({'bodies':mapped,'nodes':coords}))
+    # Temporary export support is deleted from the MAPDL database before real screening fixtures.
+    analysis=model.Analyses[0]
+    fixed=analysis.AddFixedSupport()
+    selection=ExtAPI.SelectionManager.CreateSelectionInfo(SelectionTypeEnum.GeometryEntities)
+    host='D5_KEYED_QUICK_RELEASE' if config['product']=='pod' else 'AZ91D_BROW_D6_DATUM'
+    selection.Ids=[byname[host].GetGeoBody().Faces[0].Id]
+    fixed.Location=selection
+    analysis.WriteInputFile(os.path.join(work,'native-mesh.dat'))
+    info.update({'status':'NATIVE_MESH_EXPORT_COMPLETED','nodes':mesh.NodeCount,'elements':mesh.ElementCount,
+                 'bodies':len(bodies),'contacts':contact_names,'unit_system':str(ExtAPI.Application.ActiveUnitSystem)})
+except Exception:
+    info['status']='BLOCKED_NATIVE_MESH_EXPORT'
+    info['error']=traceback.format_exc()
+File.WriteAllText(os.path.join(work,'export.json'),json.dumps(info,indent=2))

@@ -1,0 +1,50 @@
+{
+  "status": "RELEASE_BLOCKED",
+  "gates": {
+    "spaceclaim": {
+      "release_gate": "PASS",
+      "native_execution": "NATIVE_SOLVER_PASS",
+      "requirements_status": "PASS",
+      "reason": "All current native release assertions verified on this machine"
+    },
+    "fluent": {
+      "release_gate": "FAIL",
+      "native_execution": "NATIVE_SOLVER_FAIL",
+      "requirements_status": "OPEN_MODEL_SCOPE",
+      "reason": "Native execution: NATIVE_SOLVER_FAIL"
+    },
+    "mapdl": {
+      "release_gate": "FAIL",
+      "native_execution": "NATIVE_SOLVER_PASS",
+      "requirements_status": "OPEN_MODEL_SCOPE",
+      "reason": "Architecture C acceptance: OPEN_MODEL_SCOPE"
+    },
+    "hfss": {
+      "release_gate": "FAIL",
+      "native_execution": "BLOCKED_SOLVER_UNAVAILABLE",
+      "requirements_status": "OPEN",
+      "reason": "Native HFSS executable unavailable; openEMS evidence remains separate"
+    }
+  },
+  "physical_gates": {
+    "Stage 1.5": "PHYSICAL_GATE_OPEN",
+    "Stage 4.5": "PHYSICAL_GATE_OPEN",
+    "Stage 7.5": "PHYSICAL_GATE_OPEN",
+    "Stage 8/8.5": "PHYSICAL_GATE_OPEN",
+    "Stage 9": "PHYSICAL_GATE_OPEN",
+    "G1-G5": "PHYSICAL_GATE_OPEN",
+    "GOV-01": "PHYSICAL_GATE_OPEN",
+    "Stage 8": "PHYSICAL_GATE_OPEN",
+    "Stage 8.5": "PHYSICAL_GATE_OPEN",
+    "G1": "PHYSICAL_GATE_OPEN",
+    "G2": "PHYSICAL_GATE_OPEN",
+    "G3": "PHYSICAL_GATE_OPEN",
+    "G4": "PHYSICAL_GATE_OPEN",
+    "G5": "PHYSICAL_GATE_OPEN",
+    "Stage 12 BIS/WPC": "PHYSICAL_GATE_OPEN",
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  }
+}

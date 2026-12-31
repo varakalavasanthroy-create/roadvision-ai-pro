@@ -1,0 +1,76 @@
+"""Native Fluent watertight-meshing transfer of the SpaceClaim computational CAD."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import traceback
+from importlib import import_module
+from pathlib import Path
+from typing import Any
+
+from mechanical.ansys.run10e.common import EXES, ROOT, sha, write
+
+
+def main(geometry: Path, work: Path, air_regions: int) -> None:
+    work.mkdir(parents=True, exist_ok=False)
+    session = import_module("ansys.fluent.core").launch_fluent(
+        product_version="26.1.0", fluent_path=str(EXES["fluent"]), mode="meshing",
+        precision="double", processor_count=4, ui_mode="no_gui", cwd=str(work), start_timeout=90,
+    )
+    metadata: dict[str, Any] = {"native_version": str(session.get_fluent_version().value),
+                "geometry_sha256": sha(geometry), "geometry": geometry.relative_to(ROOT).as_posix(),
+                "completed_tasks": [], "mesh_written": False}
+    try:
+        session.transcript.start(file_name=str(work / "meshing.log"), write_to_stdout=False)
+        session.workflow.InitializeWorkflow(WorkflowType="Watertight Geometry")
+        tasks = session.workflow.TaskObject
+
+        def execute(name: str, arguments: dict[str, object] | None = None) -> None:
+            task = tasks[name]
+            if arguments:
+                task.Arguments.set_state(arguments)
+            write(work / "progress.json", {**metadata, "active_task": name})
+            print("Executing", name, flush=True)
+            task.Execute()
+            metadata["completed_tasks"].append(name)
+            write(work / "progress.json", metadata)
+
+        execute("Import Geometry", {"FileName": str(geometry), "LengthUnit": "mm"})
+        execute("Add Local Sizing")
+        execute("Generate the Surface Mesh", {"CFDSurfaceMeshControls": {
+            "MinSize": .12, "MaxSize": 8, "ScopeProximityTo": "faces"}})
+        execute("Describe Geometry", {
+            "SetupType": "The geometry consists of both fluid and solid regions and/or voids",
+            "CappingRequired": "No", "InvokeShareTopology": "Yes"})
+        write(work / "workflow-state.json", session.workflow.get_state())
+        names = tasks.get_object_names()
+        if "Apply Share Topology" in names:
+            execute("Apply Share Topology")
+        execute("Update Boundaries")
+        execute("Create Regions", {"NumberOfFlowVolumes": air_regions})
+        write(work / "region-state.json", tasks["Update Regions"].Arguments.get_state())
+        execute("Update Regions")
+        execute("Add Boundary Layers", {"AddChild": "no"})
+        execute("Generate the Volume Mesh")
+        session.tui.mesh.check_mesh()
+        session.tui.file.write_mesh(str(work / "cad.msh.h5"))
+        metadata["mesh_written"] = (work / "cad.msh.h5").exists()
+        metadata["mesh_sha256"] = sha(work / "cad.msh.h5")
+    except Exception:
+        metadata["error"] = traceback.format_exc()
+        print(metadata["error"], flush=True)
+    finally:
+        session.exit()
+    metadata["transcript_sha256"] = sha(work / "meshing.log")
+    write(work / "mesh-result.json", metadata)
+    print(json.dumps(metadata, indent=2))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--geometry", type=Path, required=True)
+    parser.add_argument("--work", type=Path, required=True)
+    parser.add_argument("--air-regions", type=int, required=True)
+    args = parser.parse_args()
+    main(args.geometry.resolve(), args.work.resolve(), args.air_regions)

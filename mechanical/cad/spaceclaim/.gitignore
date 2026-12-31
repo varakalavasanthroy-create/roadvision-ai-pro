@@ -1,0 +1,7 @@
+outputs/*
+!outputs/run10e_cad_report.json
+!outputs/run10e_glasses.step
+!outputs/run10e_pod.step
+!outputs/run10e_*.png
+*.scdoc*
+*.scbak

@@ -1,0 +1,1042 @@
+{
+  "schema_version": 1,
+  "status": "NATIVE_SOLVER_FAIL",
+  "requirements_status": "OPEN_MODEL_SCOPE",
+  "native_run_attempted": true,
+  "software_version": "ANSYS Fluent 2026 R1 / 26.1.0 / installed Build Id 10262",
+  "scope": "Repository-generated 6,528-cell U-frame surrogate; not the missing frozen 17-file bundle",
+  "converged": false,
+  "cases": [
+    {
+      "case": "38C_6500",
+      "power_w": 0.65,
+      "ambient_c": 38.0,
+      "status": "NATIVE_SOLVER_FAIL",
+      "converged": false,
+      "last_residuals": {
+        "continuity": 0.01648150940025878,
+        "x-velocity": 4.208168633778368e-05,
+        "y-velocity": 8.895541546102803e-05,
+        "z-velocity": 2.864061205621679e-05,
+        "energy": 8.035830812631706e-08
+      },
+      "residual_criteria": {
+        "continuity": 0.0001,
+        "x-velocity": 0.0001,
+        "y-velocity": 0.0001,
+        "z-velocity": 0.0001,
+        "energy": 1e-06
+      },
+      "iteration": 2000,
+      "T_skin_raw_max_c": 57.006830000000036,
+      "uncertainty_c": 0.3,
+      "T_skin_max_c": 57.30683000000003,
+      "T_brow_max_c": 57.015690000000006,
+      "margin_below_43_c": -14.306830000000037,
+      "temperature_includes_uncertainty": true,
+      "thermal_limit_pass": false,
+      "energy_imbalance_fraction": 0.0011721373076923076,
+      "source_power_verified": true,
+      "coupled_wall_pairs": 7,
+      "interface_conditions": {
+        "coupled-air-az91d_brow": "Coupled",
+        "coupled-air-az91d_brow-shadow": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-air-tr90_temple_left": "Coupled",
+        "coupled-air-tr90_temple_left-shadow": "Coupled",
+        "coupled-air-tr90_temple_right": "Coupled",
+        "coupled-air-tr90_temple_right-shadow": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right-shadow": "Coupled"
+      },
+      "skin_contact_conditions": {
+        "skin_contact_nose": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "enable_shell_conduction": false,
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_temple": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "enable_shell_conduction": false,
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_temple:009": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "enable_shell_conduction": false,
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        }
+      },
+      "flow_held_fixed_after_convergence": false,
+      "native_report_selection": "Last appended native report block; earlier blocks retained",
+      "net_mass_imbalance_kg_s": 4.8940488e-08,
+      "architecture_limit_pass": false,
+      "requested_41p1_comparison_pass": false,
+      "mesh_cells": 6528,
+      "native_report_sha256": {
+        "mass": "8776226d3e1e26ddab61c12e0f18568f759ce060d36c9a1e3a2576d237fe9180",
+        "skin": "7f1dd35886d39a4c69dd15b0e245330e59baddc6b7f8dd8bc5145eeecb65887f",
+        "brow": "7f9b63ccdddb855a39cbb05fd86267f3c31ec9779818f4672f72271ed949679d",
+        "flux": "7730d785bd4652244215704ca9ae0cc32f1f3fc238f27f38d53f361da5ce656e"
+      },
+      "mass_imbalance_fraction": 1.958402881152461e-05
+    },
+    {
+      "case": "38C_5625",
+      "power_w": 0.5625,
+      "ambient_c": 38.0,
+      "status": "NATIVE_SOLVER_FAIL",
+      "converged": false,
+      "last_residuals": {
+        "continuity": 0.01073664460982072,
+        "x-velocity": 5.145562373523046e-05,
+        "y-velocity": 0.0001075031635268339,
+        "z-velocity": 3.664636753150367e-05,
+        "energy": 6.057342653369498e-08
+      },
+      "residual_criteria": {
+        "continuity": 0.0001,
+        "x-velocity": 0.0001,
+        "y-velocity": 0.0001,
+        "z-velocity": 0.0001,
+        "energy": 1e-06
+      },
+      "iteration": 4000,
+      "T_skin_raw_max_c": 54.4898,
+      "uncertainty_c": 0.3,
+      "T_skin_max_c": 54.7898,
+      "T_brow_max_c": 54.49740000000003,
+      "margin_below_43_c": -11.789800000000003,
+      "temperature_includes_uncertainty": true,
+      "thermal_limit_pass": false,
+      "energy_imbalance_fraction": 0.0009428341688888888,
+      "source_power_verified": true,
+      "coupled_wall_pairs": 7,
+      "interface_conditions": {
+        "coupled-air-az91d_brow": "Coupled",
+        "coupled-air-az91d_brow-shadow": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-air-tr90_temple_left": "Coupled",
+        "coupled-air-tr90_temple_left-shadow": "Coupled",
+        "coupled-air-tr90_temple_right": "Coupled",
+        "coupled-air-tr90_temple_right-shadow": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right-shadow": "Coupled"
+      },
+      "skin_contact_conditions": {
+        "skin_contact_nose": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "enable_shell_conduction": false,
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_temple": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "enable_shell_conduction": false,
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_temple:009": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "enable_shell_conduction": false,
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        }
+      },
+      "flow_held_fixed_after_convergence": false,
+      "native_report_selection": "Last appended native report block; earlier blocks retained",
+      "net_mass_imbalance_kg_s": 2.0192925e-08,
+      "architecture_limit_pass": false,
+      "requested_41p1_comparison_pass": false,
+      "mesh_cells": 6528,
+      "native_report_sha256": {
+        "mass": "b659ed7bd5cf1a41175be143427e08b864becdea16eb10173196ff899a06bc56",
+        "skin": "49f995a430542ff80280ff772624d18705567391b291df2cfb0fc6714d218199",
+        "brow": "02a33d6f76d2d4ca2de5aa17eef9f034802f16971601dbdee09b16996ef16ea6",
+        "flux": "756201bcddda26d55ec34fe305695d51c35d6106eed0692b0c7d53aa947e7c72"
+      },
+      "mass_imbalance_fraction": 8.080402160864345e-06
+    },
+    {
+      "case": "38C_5000",
+      "power_w": 0.5,
+      "ambient_c": 38.0,
+      "status": "NATIVE_SOLVER_FAIL",
+      "converged": false,
+      "last_residuals": {
+        "continuity": 0.006756555621896454,
+        "x-velocity": 3.531515816550851e-05,
+        "y-velocity": 6.572440759013118e-05,
+        "z-velocity": 1.811466201968695e-05,
+        "energy": 3.414563337395961e-08
+      },
+      "residual_criteria": {
+        "continuity": 0.0001,
+        "x-velocity": 0.0001,
+        "y-velocity": 0.0001,
+        "z-velocity": 0.0001,
+        "energy": 1e-06
+      },
+      "iteration": 6000,
+      "T_skin_raw_max_c": 52.64938000000001,
+      "uncertainty_c": 0.3,
+      "T_skin_max_c": 52.949380000000005,
+      "T_brow_max_c": 52.65616,
+      "margin_below_43_c": -9.949380000000009,
+      "temperature_includes_uncertainty": true,
+      "thermal_limit_pass": false,
+      "energy_imbalance_fraction": 0.00124664224,
+      "source_power_verified": true,
+      "coupled_wall_pairs": 7,
+      "interface_conditions": {
+        "coupled-air-az91d_brow": "Coupled",
+        "coupled-air-az91d_brow-shadow": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w": "Coupled",
+        "coupled-air-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-air-tr90_temple_left": "Coupled",
+        "coupled-air-tr90_temple_left-shadow": "Coupled",
+        "coupled-air-tr90_temple_right": "Coupled",
+        "coupled-air-tr90_temple_right-shadow": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w": "Coupled",
+        "coupled-az91d_brow-heat_source_pcb_0p65w-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left": "Coupled",
+        "coupled-az91d_brow-tr90_temple_left-shadow": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right": "Coupled",
+        "coupled-az91d_brow-tr90_temple_right-shadow": "Coupled"
+      },
+      "skin_contact_conditions": {
+        "skin_contact_nose": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "enable_shell_conduction": false,
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_temple": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "enable_shell_conduction": false,
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        },
+        "skin_contact_temple:009": {
+          "thermal_condition": "Heat Flux",
+          "material": "aluminum",
+          "heat_flux": {
+            "option": "value",
+            "value": 0
+          },
+          "wall_thickness": {
+            "option": "value",
+            "value": 0
+          },
+          "heat_generation_rate": {
+            "option": "value",
+            "value": 0
+          },
+          "enable_shell_conduction": false,
+          "caf": {
+            "option": "value",
+            "value": 1
+          }
+        }
+      },
+      "flow_held_fixed_after_convergence": false,
+      "native_report_selection": "Last appended native report block; earlier blocks retained",
+      "net_mass_imbalance_kg_s": 4.0206052e-08,
+      "architecture_limit_pass": false,
+      "requested_41p1_comparison_pass": false,
+      "mesh_cells": 6528,
+      "native_report_sha256": {
+        "mass": "810d7e587dd60af19b19ac422f4aee5e440aba8dd43dbf3d37fdd6b4364acd0e",
+        "skin": "cb6e9df049a15d36ac7475dd4cd5ee2583a5aaf1c53fba84e18e467f69eea26e",
+        "brow": "9bd124ba6362cb9ee49a71721b94673b3633d5b388519d10967abe232967b31c",
+        "flux": "f306aafe1de1584742c7855001c049d467b970867b7612eeecc57e565d5149a3"
+      },
+      "mass_imbalance_fraction": 1.6088856342537014e-05
+    }
+  ],
+  "T_skin_max_c": null,
+  "diagnostic_skin_upper_c": 57.30683000000003,
+  "thermal_target_pass": false,
+  "full_pod_55c_thermal_verified": false,
+  "tilted_pod_120kmh_aerodynamics_verified": false,
+  "blockers": [
+    "Native 6,528-cell surrogate did not satisfy strict residual convergence; reported hot temperatures are diagnostic only.",
+    "At 0.65 W the unconverged skin upper temperature exceeds both 41.0 C frozen C-03 and requested 41.1 C comparison; no accepted safe temperature is available.",
+    "Native sealed-pod 55 C/9.5 W/120 km/h screening completed, but continuity and energy conservation fail; temperatures, drag and pressure remain diagnostic only.",
+    "Package envelope temperatures are not qualified junction/case predictions; i.MX/Hailo diagnostic temperatures also exceed project comparisons.",
+    "CFD used CAD revision 09; final CAD revision 10 adds three perimeter drip-frame pieces. No resolved monsoon water film or final-revision aerodynamic acceptance.",
+    "Requested original 17-file frozen manifest unavailable; regenerated inputs are separately hashed."
+  ],
+  "physical_gates": {
+    "Stage 1.5": "PHYSICAL_GATE_OPEN",
+    "Stage 4.5": "PHYSICAL_GATE_OPEN",
+    "Stage 7.5": "PHYSICAL_GATE_OPEN",
+    "Stage 8/8.5": "PHYSICAL_GATE_OPEN",
+    "Stage 9": "PHYSICAL_GATE_OPEN",
+    "G1-G5": "PHYSICAL_GATE_OPEN",
+    "GOV-01": "PHYSICAL_GATE_OPEN",
+    "Stage 8": "PHYSICAL_GATE_OPEN",
+    "Stage 8.5": "PHYSICAL_GATE_OPEN",
+    "G1": "PHYSICAL_GATE_OPEN",
+    "G2": "PHYSICAL_GATE_OPEN",
+    "G3": "PHYSICAL_GATE_OPEN",
+    "G4": "PHYSICAL_GATE_OPEN",
+    "G5": "PHYSICAL_GATE_OPEN",
+    "Stage 12 BIS/WPC": "PHYSICAL_GATE_OPEN",
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  },
+  "work_local_only": "build/run10e/fluent_baseline_01",
+  "input_sha256": {
+    "glasses_6528.msh": "f2251ee849c64751b69292b51616d8b85cc0f5e42dc7691a4242c2f0ce9dca61",
+    "driver.py": "3a123db1e0ad8f6271b2162e4c889697d459ed2ba473f357b0aaca47f70e1fa4",
+    "fluent_native.py": "a222979c7e54492093999d2af208deb7e9cbee2918a143f817bef180a19916c7",
+    "thermal_profiles.c": "e80d2154c1e9041c1f9ec113cc880698d24844bc940521be7d37c20fa920c2c4"
+  },
+  "transcript_sha256": "6eff61beeecc1343ac2ac4d28446aa8f0050961e6a33a9ec5e15abb2fbd6a3d2",
+  "artifacts_sha256": {
+    "fluent_residuals.csv": "079cc7a0ea55d9d66cc92aa8585f8bbd6bea9448f8cfbf127243f0a41ab26711",
+    "fluent_skin.png": "b7f174bc07bcc77d436948557bbf7181ab03293215068bef551d19930347f777"
+  },
+  "version_evidence": {
+    "installed_executable": {
+      "installed": true,
+      "executable": "C:\\Program Files\\ANSYS Inc\\v261\\fluent\\ntbin\\win64\\fluent.exe",
+      "executable_sha256": "93df11b61c28071a20819a6556939f186ff935e174b1a858d69911dbf6495388",
+      "FileName": "C:\\Program Files\\ANSYS Inc\\v261\\fluent\\ntbin\\win64\\fluent.exe",
+      "ProductName": "Fluent",
+      "ProductVersion": "26.1.0",
+      "FileVersion": "26.1.0",
+      "native_query": "26.1.0"
+    },
+    "original_session_version_query_captured": false,
+    "independent_native_probe_version": "26.1.0",
+    "note": "Original startup predates transcript capture; exact version independently confirmed by native readback using the same installed executable"
+  },
+  "requested_baselines": {
+    "schema_version": 1,
+    "input_authority": "User-provided Run 10E baseline clarification; recorded without modifying frozen Architecture C/D1-D6",
+    "glasses": {
+      "power_w": 0.65,
+      "ambient_c": 38.0,
+      "requested_skin_comparison_c": 41.1,
+      "frozen_c03_limit_c": 41.0,
+      "measurement_allowance_c": 0.3,
+      "project_hard_limit_c": 43.0,
+      "hard_limit_attribution": "User described IEC 62368-1; universal standard applicability is not asserted by this virtual model"
+    },
+    "pod": {
+      "ambient_c": 55.0,
+      "total_heat_w": 9.5,
+      "heat_sources_w": {
+        "AWR2944": 2.2,
+        "IMX8MP": 3.5,
+        "HAILO8L": 2.0,
+        "camera_GNSS_DCDC": 1.8
+      },
+      "component_limits_c": {
+        "AWR2944_Tj": 125.0,
+        "IMX8MP_Tj": 105.0,
+        "HAILO8L_Tc": 85.0,
+        "IMX585": 85.0
+      },
+      "source": "USER_BASELINE",
+      "junction_to_case_models": "Not supplied; a package-envelope temperature is not automatically junction temperature"
+    },
+    "aerodynamics": {
+      "vehicle_speed_kmh": 120.0,
+      "airflow_ms": 33.333333333333336,
+      "tilt_deg": 15.0,
+      "asa_mm": 0.9,
+      "ptfe_mm": 0.35,
+      "drip_edge_mm": 1.0,
+      "air_gap_mm": 1.9,
+      "source": "USER_BASELINE"
+    },
+    "structural": {
+      "shock_peak_g": 50.0,
+      "shock_duration_s": 0.011,
+      "shock_shape": "half_sine",
+      "shock_source": "USER_BASELINE",
+      "requested_random_band_hz": [
+        10.0,
+        2000.0
+      ],
+      "standard_reference": "ISO 16750-3:2012 Test IV passenger-car sprung masses, public preview Table 7",
+      "standard_psd_frequency_hz": [
+        10.0,
+        400.0,
+        1000.0
+      ],
+      "standard_psd_m2_s4_per_hz": [
+        30.0,
+        0.2,
+        0.2
+      ],
+      "standard_source_url": "https://cdn.standards.iteh.ai/samples/58049/7b18ead72b7f4b4e97f72f4b8fd8d185/ISO-16750-3-2012.pdf",
+      "standard_profile_status": "STANDARD_DERIVED_REFERENCE_NOT_CERTIFICATION",
+      "extension_1000_to_2000_hz": "Not specified by the cited Test IV profile; do not fabricate ISO values or silently extrapolate",
+      "edition_and_extended_psd_acceptance": "OPEN_INPUT_QUALIFICATION",
+      "bga_package_mm": [
+        12.0,
+        12.0
+      ],
+      "bga_pitch_mm": 0.65,
+      "board_attachment": "4 x M2.5 standoffs",
+      "coupler_datum_limit_mm": 0.05,
+      "pcb_stackup_ball_map_solder_and_damping": "UNASSIGNED/UNPROVIDED in source BOM"
+    }
+  },
+  "user_pod_baselines_applied_to_surrogate": false,
+  "pod_screening": {
+    "schema_version": 1,
+    "status": "NATIVE_SCREEN_COMPLETED",
+    "requirements_status": "OPEN_INPUT_QUALIFICATION",
+    "native_run_attempted": true,
+    "physical_gates": {
+      "Stage 1.5": "PHYSICAL_GATE_OPEN",
+      "Stage 4.5": "PHYSICAL_GATE_OPEN",
+      "Stage 7.5": "PHYSICAL_GATE_OPEN",
+      "Stage 8/8.5": "PHYSICAL_GATE_OPEN",
+      "Stage 9": "PHYSICAL_GATE_OPEN",
+      "G1-G5": "PHYSICAL_GATE_OPEN",
+      "GOV-01": "PHYSICAL_GATE_OPEN",
+      "Stage 8": "PHYSICAL_GATE_OPEN",
+      "Stage 8.5": "PHYSICAL_GATE_OPEN",
+      "G1": "PHYSICAL_GATE_OPEN",
+      "G2": "PHYSICAL_GATE_OPEN",
+      "G3": "PHYSICAL_GATE_OPEN",
+      "G4": "PHYSICAL_GATE_OPEN",
+      "G5": "PHYSICAL_GATE_OPEN",
+      "Stage 12 BIS/WPC": "PHYSICAL_GATE_OPEN",
+      "hardware": "PHYSICAL_GATE_OPEN",
+      "EMC": "PHYSICAL_GATE_OPEN",
+      "optical_lab": "PHYSICAL_GATE_OPEN",
+      "BIS_WPC": "PHYSICAL_GATE_OPEN"
+    },
+    "work_local_only": "build/run10e/pod_screen_04",
+    "mesh_sha256": "a288120b2f8b054a83b003e1ed5a257437763359144976fa16c50094a9568144",
+    "source_power_w": 9.5,
+    "ambient_c": 55,
+    "speed_kmh": 120,
+    "junction_to_case_models_qualified": false,
+    "design_acceptance": false,
+    "software_version": "26.1.0",
+    "setup": {
+      "materials": {
+        "aluminum_fin_10": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "aluminum_fin_04": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "aluminum_fin_02": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "aluminum_fin_07": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "m2p5_standoff_20_50": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "aluminum_fin_00": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "aluminum_fin_09": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "aluminum_fin_06": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "aluminum_fin_08": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "m2p5_standoff_20_25": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "awr2944_tim_pad": {
+          "density_kg_m3": 2300,
+          "cp_j_kg_k": 1000,
+          "k_w_m_k": 3,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "awr2944_2p2w_bga_envelope": {
+          "density_kg_m3": 2000,
+          "cp_j_kg_k": 700,
+          "k_w_m_k": 2,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "imx8mp_al_heat_pedestal": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "aluminum_fin_03": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "aluminum_fin_05": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "awr2944_al_heat_pedestal": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "imx8mp_3p5w": {
+          "density_kg_m3": 2000,
+          "cp_j_kg_k": 700,
+          "k_w_m_k": 2,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "imx8mp_tim_pad": {
+          "density_kg_m3": 2300,
+          "cp_j_kg_k": 1000,
+          "k_w_m_k": 3,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "magnet_18": {
+          "density_kg_m3": 7500,
+          "cp_j_kg_k": 450,
+          "k_w_m_k": 8,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "suction_pad_18": {
+          "density_kg_m3": 1200,
+          "cp_j_kg_k": 1500,
+          "k_w_m_k": 0.2,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "aluminum_fin_01": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "recessed_hdr_camera_barrel": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "camera_barrel_to_housing_seal": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "camera_radial_sealing_ring": {
+          "density_kg_m3": 1200,
+          "cp_j_kg_k": 1500,
+          "k_w_m_k": 0.2,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "hdr_camera_lens_envelope": {
+          "density_kg_m3": 2450,
+          "cp_j_kg_k": 840,
+          "k_w_m_k": 1,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "aluminum_fin_16": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "d6_chassis_imu": {
+          "density_kg_m3": 2000,
+          "cp_j_kg_k": 700,
+          "k_w_m_k": 2,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "m2p5_standoff_88_50": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "hailo8l_al_heat_pedestal": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "rear_316ss_safety_tether_lug": {
+          "density_kg_m3": 8000,
+          "cp_j_kg_k": 500,
+          "k_w_m_k": 16,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "aluminum_fin_14": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "aluminum_fin_11": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "aluminum_fin_19": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "aluminum_fin_17": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "aluminum_fin_18": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "aluminum_fin_12": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "hailo8l_2p0w_envelope": {
+          "density_kg_m3": 2000,
+          "cp_j_kg_k": 700,
+          "k_w_m_k": 2,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "aluminum_fin_15": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "m2p5_standoff_88_25": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "suction_pad_97": {
+          "density_kg_m3": 1200,
+          "cp_j_kg_k": 1500,
+          "k_w_m_k": 0.2,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "aluminum_fin_13": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "magnet_97": {
+          "density_kg_m3": 7500,
+          "cp_j_kg_k": 450,
+          "k_w_m_k": 8,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "hailo8l_tim_pad": {
+          "density_kg_m3": 2300,
+          "cp_j_kg_k": 1000,
+          "k_w_m_k": 3,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "ip68_m8_gland_envelope": {
+          "density_kg_m3": 1200,
+          "cp_j_kg_k": 1500,
+          "k_w_m_k": 0.2,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "gland_cable_4mm_sealing_envelope": {
+          "density_kg_m3": 1200,
+          "cp_j_kg_k": 1500,
+          "k_w_m_k": 0.2,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "gland_to_housing_radial_seal": {
+          "density_kg_m3": 1200,
+          "cp_j_kg_k": 1500,
+          "k_w_m_k": 0.2,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "d5_keyed_quick_release": {
+          "density_kg_m3": 1200,
+          "cp_j_kg_k": 1500,
+          "k_w_m_k": 0.2,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "main_pcb_envelope": {
+          "density_kg_m3": 1900,
+          "cp_j_kg_k": 1100,
+          "k_w_m_k": 0.3,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "radar_patch_reference_board_airgap_1p900mm": {
+          "density_kg_m3": 1900,
+          "cp_j_kg_k": 1100,
+          "k_w_m_k": 0.3,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "perimeter_1mm_45deg_drip_edge": {
+          "density_kg_m3": 1200,
+          "cp_j_kg_k": 1500,
+          "k_w_m_k": 0.2,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "ptfe_liner_0p350mm": {
+          "density_kg_m3": 2200,
+          "cp_j_kg_k": 1000,
+          "k_w_m_k": 0.25,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "cnc_aluminum_top_heatsink": {
+          "density_kg_m3": 2700,
+          "cp_j_kg_k": 900,
+          "k_w_m_k": 167,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "radome_perimeter_gasket": {
+          "density_kg_m3": 1200,
+          "cp_j_kg_k": 1500,
+          "k_w_m_k": 0.2,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "ip67_housing_proposal": {
+          "density_kg_m3": 1200,
+          "cp_j_kg_k": 1500,
+          "k_w_m_k": 0.2,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        },
+        "asa_radome_0p900mm_15deg": {
+          "density_kg_m3": 1200,
+          "cp_j_kg_k": 1500,
+          "k_w_m_k": 0.2,
+          "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+        }
+      },
+      "boundaries": {
+        "farfield_0_0.315": {
+          "type": "symmetry",
+          "min_m": [
+            0.3149999976158142,
+            -0.30000001192092896,
+            0.0
+          ],
+          "max_m": [
+            0.3149999976158142,
+            0.5,
+            0.25
+          ]
+        },
+        "farfield_2_0.250": {
+          "type": "symmetry",
+          "min_m": [
+            -0.20000000298023224,
+            -0.30000001192092896,
+            0.25
+          ],
+          "max_m": [
+            0.3149999976158142,
+            0.5,
+            0.25
+          ]
+        },
+        "inlet_55c_120kmh": {
+          "type": "velocity-inlet",
+          "min_m": [
+            -0.20000000298023224,
+            -0.30000001192092896,
+            0.0
+          ],
+          "max_m": [
+            0.3149999976158142,
+            -0.30000001192092896,
+            0.25
+          ]
+        },
+        "outlet_55c": {
+          "type": "pressure-outlet",
+          "min_m": [
+            -0.20000000298023224,
+            0.5,
+            0.0
+          ],
+          "max_m": [
+            0.3149999976158142,
+            0.5,
+            0.25
+          ]
+        },
+        "roof_55c": {
+          "type": "wall",
+          "min_m": [
+            -0.20000000298023224,
+            -0.30000001192092896,
+            0.0
+          ],
+          "max_m": [
+            0.3149999976158142,
+            0.5,
+            0.0
+          ]
+        },
+        "farfield_0_-0.200": {
+          "type": "symmetry",
+          "min_m": [
+            -0.20000000298023224,
+            -0.30000001192092896,
+            0.0
+          ],
+          "max_m": [
+            -0.20000000298023224,
+            0.5,
+            0.25
+          ]
+        },
+        "roof_55c_6": {
+          "type": "wall",
+          "min_m": [
+            0.10300000011920929,
+            0.06199999898672104,
+            0.0
+          ],
+          "max_m": [
+            0.10899999737739563,
+            0.06499999761581421,
+            0.0
+          ]
+        }
+      },
+      "heat_sources_w": {
+        "awr2944_2p2w_bga_envelope": 2.2,
+        "imx8mp_3p5w": 3.5,
+        "hailo8l_2p0w_envelope": 2,
+        "main_pcb_envelope": 1.8
+      },
+      "unclassified_exposed_air_walls": [],
+      "unqualified_heat_map": "camera/GNSS/DC-DC 1.8 W distributed in main PCB envelope",
+      "water_film_model": "No resolved liquid film; dry airflow on tilted multilayer face"
+    },
+    "last_residuals": {
+      "continuity": 0.006516335170498293,
+      "x-velocity": 1.537769203216527e-06,
+      "y-velocity": 3.015035318620693e-06,
+      "z-velocity": 1.33857635118494e-06,
+      "energy": 2.204854568448394e-08,
+      "k": 0.0001954577488315051,
+      "omega": 1.212124947519728e-05
+    },
+    "iteration": 1000,
+    "package_envelope_temperatures_c_diagnostic_only": {
+      "awr2944_2p2w_bga_envelope": 101.39459000000005,
+      "imx8mp_3p5w": 129.97040000000004,
+      "hailo8l_2p0w_envelope": 125.45024000000001,
+      "main_pcb_envelope": 126.30635000000001
+    },
+    "energy_imbalance_fraction": 0.5254408526315789,
+    "net_mass_imbalance_kg_s": 5.2301508e-07,
+    "drag_report_local_only": "build/run10e/pod_screen_04/drag.txt",
+    "pressure_facet_count": 70174,
+    "solver_iterations_completed": true,
+    "artifacts_sha256": {
+      "console.log": "b7197052991b9c5b5d3230efd85117daf7982d678ec497e8c05cbf7ff4c713a3",
+      "drag.txt": "e709e44b2bb161169b9fbacd3daf47bb8232d4f7b43d3e9397920419d9584872",
+      "driver.py": "adc460633949d8535647754d9dcb21558ffdaf461394bf418711cb42164fd99f",
+      "energy.txt": "b41ec3785e07217c5eff4c7decc12efc75e036696312d7f73c498802eeeff826",
+      "mass.txt": "7c87119d09b21d75b4983e0b61f4a7c57b4b104825f8eea4b45fdbe4931fabc9",
+      "pod.cas.h5": "df74cbe31ff4692246bce5ced858bd7800518bc47228f62ecee74a035247d3db",
+      "pod.dat.h5": "b4c1d1c2aeba4daf139ac3c5ca6fab15ff5ae2bb45bc0d81dc6ca02b5690e6c6",
+      "setup.cas.h5": "a6807814d0e52c318c8cbc48f58b800a9b6d6ac1ace24f3ae49fb5085fee22fc",
+      "temperature-awr2944_2p2w_bga_envelope.txt": "825d0553ec54b5e34e529f1cd90af4b686182c5996bb73e6ecc320055bb0b296",
+      "temperature-hailo8l_2p0w_envelope.txt": "cf98b0d557660f6709483667a7920e671ee47b6547ace70b7f790fe73002c3e9",
+      "temperature-imx8mp_3p5w.txt": "96baa23db240f8cc423a8df617ff8eb51ab11e81b22a15038ce635929d532eb9",
+      "temperature-main_pcb_envelope.txt": "b055d24373517434561c5ad8fd5517733f75b6b0636f46f590295d8f5ef7634b",
+      "volume-awr2944_2p2w_bga_envelope.txt": "ce13e5337d16aa1cb1b5bf516629e989a52504876976f1f186cd97956ecd5ddd",
+      "volume-hailo8l_2p0w_envelope.txt": "447673bb74b2a80c3fc89f93dc5866d418d3d869b2da33181c59b567a5e09c06",
+      "volume-imx8mp_3p5w.txt": "95a577fe5e27a0da9b166407e077079b9b8e180fbb31b75c70ae87e9c4a477ce",
+      "volume-main_pcb_envelope.txt": "e20c11da509fa47ae0b11cb6ce016761b83f51bdaba4e8eea004ca9152c19ea6"
+    },
+    "drag_n_diagnostic_only": 2.3681301,
+    "mass_imbalance_fraction": 9.948374749683378e-08,
+    "residual_converged": false,
+    "energy_balance_pass": false,
+    "source_cad_local_only": "build/run10e/spaceclaim_09",
+    "superseded_by_product_cad": "build/run10e/spaceclaim_10",
+    "final_cad_10_aerodynamics_verified": false
+  }
+}
