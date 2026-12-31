@@ -141,7 +141,13 @@ def _vision(mailbox: Mailbox, ready: Any, go: Any, stop: Any, start: Any, counts
         mailbox.offer(pod.vision.pop())
         counts[2] += 1
         counts[3] = frames.dropped
-        stop.wait(max(0, 1 / 60 - (perf_counter_ns() - began) / 1e9))
+        delay = max(0, 1 / 60 - (perf_counter_ns() - began) / 1e9)
+        if sys.platform == "win32":
+            # Event.wait can round a camera period to two Windows timer ticks.
+            # Use Python's high-resolution sleep and check stop at the loop head.
+            sleep(delay)
+        else:
+            stop.wait(delay)
     frames.clear()
 
 

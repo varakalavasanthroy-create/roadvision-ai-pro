@@ -23,6 +23,16 @@ compile_commands.json
 *.mkv
 *.bag
 *.onnx
+*.safetensors
+*.pth
+*.ckpt
+*.pdf
+**/unified_6class/
+**/rnd_all_zips_prehardware/
+**/full_virtual_prehardware_v3/
+**/rnd_5agent_prehardware/
+/datasets/**/images/
+/datasets/**/frames/
 *.hef
 *.pt
 data/raw/

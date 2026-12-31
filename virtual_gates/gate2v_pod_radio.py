@@ -145,9 +145,13 @@ def rf() -> dict[str, Any]:
     )
 
 
-async def live(native: Path | None = None) -> dict[str, Any]:
+async def live(native: Path | tuple[str, ...] | None = None) -> dict[str, Any]:
     """Wait for the compiled supervisor after each packet. Timestamps use a virtual clock."""
-    command = [str(native)] if native else [str(bridge()), "--hud"]
+    command = (
+        list(native)
+        if isinstance(native, tuple)
+        else ([str(native)] if native else [str(bridge()), "--hud"])
+    )
     proc = await asyncio.create_subprocess_exec(
         *command, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE
     )
@@ -243,7 +247,7 @@ async def live(native: Path | None = None) -> dict[str, Any]:
     return dict(target="Zephyr 4.5.1" if native else "host C11", ticks=ticks, passed=valid)
 
 
-def run(native: Path | None = None) -> dict[str, Any]:
+def run(native: Path | tuple[str, ...] | None = None) -> dict[str, Any]:
     carrier = power()
     streams = [asyncio.run(live())]
     if native is not None:
