@@ -14,6 +14,7 @@ from time import time_ns
 import numpy as np
 from PIL import Image, ImageFilter
 
+from datasets.commercial.fleet_privacy import validate_privacy
 from datasets.commercial.public_detection import _fields, _screen, exclusions
 from ml.training.r34_data import FLEET, _rows, fleet, grants
 from ml.training.reviewed import plain
@@ -37,6 +38,7 @@ def authority(file: Path, pin: str) -> Row:
         raise ValueError("independent custodian pin required")
     plan: Row = json.loads(raw, object_pairs_hook=_fields)
     _screen(plan, exclusions())
+    validate_privacy(plan)
     if (
         plan["dataset"] != FLEET
         or plan.get("prelabel_sha256") != PRELABEL
@@ -174,6 +176,7 @@ def proposals(folder: Path, image: Row, engine: edge.Engine) -> list[Row]:
 
 
 def stage(root: Path, out: Path, plan: Row, engine: edge.Engine) -> None:
+    validate_privacy(plan)
     consent = LoggingConsent(
         True, "shadow-mode", int(datetime.fromisoformat(plan["expires_utc"]).timestamp() * 1e6)
     )
@@ -224,6 +227,7 @@ def finalize(
     root: Path, out: Path, plan: Row, pin: str, registry: Path, registry_pin: str, replay_pin: str
 ) -> None:
     """Publish only an exact D4-authorized release. Never copy proposal files or raw metadata."""
+    validate_privacy(plan)
     reviews = grants(out, registry, registry_pin, replay_pin)
     seen: set[str] = set()
     for split in SPLITS:
@@ -240,6 +244,12 @@ def finalize(
         ):
             raise ValueError("unapproved annotations or capture plan")
         doc = json.loads(raw, object_pairs_hook=_fields)
+        # Keep the stage receipt on the edge only. Annotation corrections cannot
+        # silently substitute pixels for the automatically redacted frames.
+        receipt = json.loads(plain(source / "proposals.json"), object_pairs_hook=_fields)
+        for im, staged in zip(doc["images"], receipt["images"], strict=True):
+            if any(im[k] != staged[k] for k in ("sha256", "video_id", "frame_index", "file_name")):
+                raise ValueError("redacted frame substitution")
         expected = [
             (v, i)
             for v in plan["videos"]
@@ -267,6 +277,7 @@ def finalize(
             training_lineage="roadvision-t4x2",
         )
         (folder / "manifest.json").write_text(json.dumps(manifest))
+    validate_privacy(plan)
     fleet(out, registry, registry_pin, replay_pin, set())
 
 

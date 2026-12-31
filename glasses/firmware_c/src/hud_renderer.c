@@ -123,6 +123,10 @@ void rv_render_task(rv_glasses_t *glasses, uint64_t now_us) {
     if (thermal == RV_THERMAL_DIM) nits *= 0.5;
     /* Darkness is immediate even while the ALS day-mode timer is pending. */
     if (!glasses->als.day || lux < 200.0) nits = fmin(nits, 15.0);
+    /* During a cold ALS start in glare the previous baseline may be zero.
+     * Reserve the 5 nit floor for one urgent chevron only. Keep the
+     * normal dimming rule and never override the D2 audio/off veto. */
+    const bool minimal = thermal == RV_THERMAL_DIM && lux > 80000 && nits < 5;
     const bool draw = thermal < RV_THERMAL_AUDIO && nits >= 5.0;
     if (draw && glasses->state == RV_VISION_DEGRADED)
         rv_hud_place(&glasses->frame, RV_VISION_LIMITED, 0, 8);
@@ -140,6 +144,12 @@ void rv_render_task(rv_glasses_t *glasses, uint64_t now_us) {
             if (threat->kind == RV_FCW && glasses->chime == RV_SILENT)
                 glasses->chime = signed_az < 0 ? RV_CHIME_LEFT :
                     signed_az > 0 ? RV_CHIME_RIGHT : RV_CHIME_CENTER;
+            const bool urgent = threat->kind == RV_FCW &&
+                rv_get_le(threat->ttc_ms_le, 2) <= RV_URGENT_TTC_MS;
+            if (minimal && urgent && !glasses->frame.count) {
+                rv_hud_place(&glasses->frame, RV_CHEVRON, signed_az < 0 ? -8 : 8, 0);
+                nits = 5.0;
+            }
             if (draw && rv_hud_place(&glasses->frame, (rv_glyph_t)threat->kind,
                                      signed_az < 0 ? -8 : 8, 0)) {
                 glasses->frame.accent[glasses->frame.count-1] =

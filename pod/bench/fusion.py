@@ -12,6 +12,7 @@ from pod.bench.recovery import WetLatch
 from pod.bench.rl_policy import Evidence, Proposal, shield
 from pod.bench.sensors import Motion, attitude, level_pose, pair_ok
 from pod.bench.streams import Fix, RadarFrame
+from pod.calibration.online_mount_calibrator import OnlineMountCalibrator
 from pod.fusion_kalman import Calibration, KalmanTracker, RadarDetection, alert_allowed
 from pod.mount import Mount
 from pod.radar_fmcw import radar_health, reject_near_field_clutter
@@ -59,7 +60,12 @@ class Fusion:
         session_id: int,
         *,
         policy: Proposal | None = None,
+        alignment: OnlineMountCalibrator | None = None,
     ) -> None:
+        if alignment and alignment.mount is not mount:
+            raise ValueError("alignment generation mismatch")
+        self.alignment = alignment
+        self.ego: tuple[int, float] | None = None
         self.policy = policy
         self.tracker = KalmanTracker(mount=mount)
         self.calibration = calibration
@@ -85,6 +91,14 @@ class Fusion:
                 self.seq, tx_us, reason, weather, session_id=self.session_id, observed_us=tx_us
             ), []
 
+        cal = self.alignment
+        if cal and s.imu:
+            cal.monitor(
+                s.at_us,
+                math.hypot(*s.imu[0].accel_mps2) / 9.80665,
+                retained=cal.mount.mount_class is not None,
+            )
+            cal.ready(s.at_us)
         if (
             s.reference is None
             or min(s.at_us, s.fix_us, s.image_us, *(m.edge_us for m in s.imu)) < 0
@@ -110,7 +124,7 @@ class Fusion:
             self.tracker.tracks.clear()
         if (
             s.thermal not in ("normal", "dim")
-            or not self.tracker.mount.enabled
+            or (cal is None and not self.tracker.mount.enabled)
             or previous is not None
             and s.at_us - previous < self.tracker.period_us
             or not 0 <= tx_us - s.at_us <= 25000
@@ -146,6 +160,22 @@ class Fusion:
             )
         except ValueError:
             return withdraw(State.CRITICAL_FAULT)
+        if cal:
+            speed = s.fix.speed_mps
+            steady = (
+                self.ego is not None
+                and 0 < s.at_us - self.ego[0] <= 25000
+                and abs(speed - self.ego[1]) < 0.05
+                and not s.holdover
+                and len(s.imu) == 2
+                and all(math.hypot(*m.gyro_rads) < 0.015 for m in s.imu)
+            )
+            self.ego = s.at_us, speed
+            ax, ay, az = (
+                sum(axis) / len(s.imu) for axis in zip(*(m.accel_mps2 for m in s.imu), strict=True)
+            )
+            if not cal.update(s.at_us, (ax, ay, az), speed, s.radar.points, steady=steady):
+                return withdraw(State.RADAR_BLOCKED)
         self.shock = pose.shock
         adverse = (
             s.light in ("night", "glare") or s.obscured or s.failed_imu is not None or s.holdover
@@ -160,7 +190,8 @@ class Fusion:
         matches: list[tuple[float, float, Detection]] = []
         # Radar confirmation is mandatory even when vision persists under glare.
         for p in s.radar.points:
-            x, y, z = pose.level(p.right_m, p.forward_m, p.up_m)
+            x, y, z = cal.correct(p) if cal else pose.level(p.right_m, p.forward_m, p.up_m)
+            lateral = abs(x) + (cal.lateral_bound(p.range_m) if cal else 0)
             if y <= 0 or p.snr_db < mode.minimum_db or not 0 < p.range_m <= 150:
                 continue
             pixel = self.calibration.project(np.array([x, -z, y]))
@@ -174,7 +205,7 @@ class Fusion:
                     not s.objects
                     and pixel is not None
                     and len(s.radar.points) == 1
-                    and abs(x) <= 1.5
+                    and lateral <= 1.5
                     and p.closing_mps > 0
                     and p.range_m >= 5
                     and not s.holdover
@@ -199,7 +230,7 @@ class Fusion:
                     p.range_m,
                     p.closing_mps,
                     math.degrees(math.atan2(x, y)),
-                    in_ego_path=abs(x) <= 1.5,
+                    in_ego_path=lateral <= 1.5,
                     label=hits[0].label,
                 )
             )

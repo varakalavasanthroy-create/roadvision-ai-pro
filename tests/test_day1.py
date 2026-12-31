@@ -4,6 +4,7 @@ import csv
 import json
 import subprocess
 import sys
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -170,7 +171,25 @@ def plan() -> Row:
         dpdp_review=True,
         original_capture=True,
         annotation_rights=True,
-        expires_utc="2099-01-01T00:00:00Z",
+        expires_utc=(datetime.now(UTC) + timedelta(days=7)).isoformat(),
+        privacy=dict(
+            standalone_notice=True,
+            plain_language_reviewed=True,
+            affirmative=True,
+            withdrawal_available=True,
+            processor_deletion=True,
+            automated_face_plate_redaction=True,
+            independent_redaction_review=True,
+            withdrawn=False,
+            retention_days=14,
+            notice_sha256=digest(b"notice"),
+            receipt_sha256=digest(b"receipt"),
+            granted_utc=(datetime.now(UTC) - timedelta(days=1)).isoformat(),
+            purposes=["edge_redaction", "commercial_training", "private_kaggle"],
+            data_categories=["road_video", "redacted_frames", "hazard_labels"],
+            rights_contact="custodian",
+            breach_board_hours=72,
+        ),
         videos=[
             dict(
                 split=s,
@@ -339,3 +358,35 @@ def test_decoder_exact_file_and_erasure(tmp_path: Path, monkeypatch: pytest.Monk
     path.write_bytes(b"substitution")
     with pytest.raises(ValueError):
         list(ingest.frames(path, settings))
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "standalone_notice",
+        "plain_language_reviewed",
+        "independent_redaction_review",
+        "automated_face_plate_redaction",
+        "processor_deletion",
+        "withdrawal_available",
+        "notice_sha256",
+        "affirmative",
+        "purposes",
+        "data_categories",
+        "rights_contact",
+        "breach_board_hours",
+        "retention_days",
+        "withdrawn",
+    ],
+)
+def test_receipt_required(field: str, tmp_path: Path) -> None:
+    record = plan()
+    record["privacy"][field] = {
+        "withdrawn": True,
+        "breach_board_hours": 73,
+        "retention_days": 1,
+    }.get(field, False)
+    path = tmp_path / "review.json"
+    path.write_text(json.dumps(record))
+    with pytest.raises(ValueError, match="consent|privacy"):
+        ingest.authority(path, digest(path.read_bytes()))

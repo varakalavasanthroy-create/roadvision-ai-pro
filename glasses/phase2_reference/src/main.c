@@ -1,5 +1,7 @@
 /* PHASE2_REFERENCE_BOARD_PENDING_CUSTOM_PCB. No production optical output. */
 #include <zephyr/kernel.h>
+#include <zephyr/drivers/pwm.h>
+static const struct device *const buzzer = DEVICE_DT_GET(DT_NODELABEL(pwm1));
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/sensor.h>
 #include <zephyr/drivers/spi.h>
@@ -37,9 +39,21 @@ static void trip(const struct device *port, struct gpio_callback *cb, uint32_t p
 static bool safe(void) {
     return !atomic_get(&hot) && gpio_pin_get_dt(&alert)==0 && gpio_pin_get_dt(&interlock)==1;
 }
-static unsigned rendered;
+static unsigned rendered, frequency;
+static rv_cadence_t cadence;
+static int tone(unsigned mask) {
+    unsigned hz = rv_chime_hz(&cadence, mask, now_us(), false);
+    if (hz == frequency) return 0;
+    uint32_t period = hz ? PWM_HZ(hz) : PWM_MSEC(1);
+    int rc = pwm_set(buzzer, 0, period, hz ? period/2 : 0, PWM_POLARITY_NORMAL);
+    if (!rc) frequency = hz;
+    return rc;
+}
 static int power(bool on) {
-    if (!on) return gpio_pin_set_dt(&enable, 0);
+    if (!on) {
+        int rc = gpio_pin_set_dt(&enable, 0);
+        return tone(0) || rc;
+    }
     unsigned key = irq_lock();
     bool ok = IS_ENABLED(CONFIG_RV_DUMMY_LOAD) && safe() && rendered && rendered==rv_link_mask();
     int rc = gpio_pin_set_dt(&enable, ok);
@@ -57,7 +71,8 @@ static int send_tile(const uint8_t *data) {
     tx[sizeof(tx)-1] = 0x04;
     const struct spi_buf b = { .buf = tx, .len = sizeof(tx) };
     const struct spi_buf_set set = { .buffers = &b, .count = 1 };
-    return spi_write_dt(&spi, &set);
+    /* Both outputs are gated by the same enable and external cutoff. */
+    return spi_write_dt(&spi, &set) || tone(rendered);
 }
 static int set16(uint8_t reg, uint16_t value) {
     uint8_t b[3]={reg};
@@ -104,7 +119,7 @@ static void acquire(void *a, void *b, void *c) {
 K_THREAD_DEFINE(reader, 2048, acquire, NULL, NULL, NULL, 5, 0, SYS_FOREVER_MS);
 
 int main(void) {
-    if (!gpio_is_ready_dt(&enable) || gpio_pin_configure_dt(&enable, GPIO_INPUT | GPIO_OUTPUT_INACTIVE) ||
+    if (!device_is_ready(buzzer) || !gpio_is_ready_dt(&enable) || gpio_pin_configure_dt(&enable, GPIO_INPUT | GPIO_OUTPUT_INACTIVE) ||
         !gpio_is_ready_dt(&progress) || gpio_pin_configure_dt(&progress, GPIO_OUTPUT_INACTIVE) ||
         !gpio_is_ready_dt(&interlock) || gpio_pin_configure_dt(&interlock, GPIO_INPUT) ||
         !gpio_is_ready_dt(&button) || gpio_pin_configure_dt(&button, GPIO_INPUT) ||
@@ -140,7 +155,8 @@ int main(void) {
         int pressed = gpio_pin_get_dt(&button);
         if (pressed == 0) released = true;
         if (pressed < 0) sample.contact.status = RV_TMP_UNKNOWN;
-        rv_fixture_tick(&fixture, &io, sample.contact, sample.rail_uw,
+        rv_fixture_tick(&fixture, &io, sample.contact,
+                        sample.rail_uw > 0 ? sample.rail_uw + RV_AUDIO_RESERVE_UW : 0,
                         IS_ENABLED(CONFIG_RV_DUMMY_LOAD) && released && pressed == 1 && rv_link_mask());
         if (fixture.hotspot.mode == RV_THERMAL_OFF) {
             printk("RV power, thermal or service fault latched, load off\n");
