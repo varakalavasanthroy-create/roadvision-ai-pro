@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
-from time import perf_counter_ns
+from time import perf_counter_ns, thread_time_ns
 
 from pod.bench.companion import Gatt, send
 from pod.bench.edge import Engine, Rgb, detect
@@ -50,6 +50,7 @@ class PodRuntime:
     navigation: str = "DENIED"
     slot: PacketBuffer = field(default_factory=PacketBuffer, init=False, repr=False)
     link_ns: int | None = None
+    link_cpu_ns: int | None = None
 
     def navigation_fix(self, raw: Fix | None, fix_us: int, now_local_us: int) -> tuple[int, Fix]:
         self.navigation = "DENIED"
@@ -169,10 +170,12 @@ class PodRuntime:
             hazards = []
         if self.last and packet.tx_us <= self.last.tx_us:
             raise ValueError("lost common epoch")
-        self.link_ns = None
+        self.link_ns = self.link_cpu_ns = None
         if self.last is None or heartbeat_due(self.last, packet):
+            cpu = thread_time_ns()
             started = perf_counter_ns()
             await send(client, self.session, packet, self.slot)
             self.link_ns = perf_counter_ns() - started
+            self.link_cpu_ns = thread_time_ns() - cpu
             self.last = packet
         return hazards

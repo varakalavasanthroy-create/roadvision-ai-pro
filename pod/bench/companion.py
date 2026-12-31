@@ -4,7 +4,6 @@ import asyncio
 import struct
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from functools import lru_cache
 from typing import Protocol
 
 from protocol.hazard_packet import PACKET_SIZE, HazardPacket, Kind, State, Weather
@@ -32,10 +31,9 @@ def peripheral(packet: HazardPacket) -> bytes:
     for threat in packet.threats:
         if threat.kind == Kind.FCW and threat.confidence_pct > 90 and threat.closing_cms > 0:
             directions |= 1 if threat.azimuth_cdeg < 0 else 2
-    return _chevrons(directions) if directions else BLANK
+    return MASKS[directions]
 
 
-@lru_cache(maxsize=3)
 def _chevrons(directions: int) -> bytes:
     """Cache only the three static icon masks. Eligibility is recomputed per packet."""
     frame = bytearray(BLANK)
@@ -50,6 +48,10 @@ def _chevrons(directions: int) -> bytes:
                 i = (HEIGHT // 2 + dy) * WIDTH + WIDTH // 2 + dx
                 frame[i // 8] |= 128 >> (i % 8)
     return bytes(frame)
+
+
+# Pay even the first render cost during initialization, outside the safety deadline.
+MASKS = (BLANK, _chevrons(1), _chevrons(2), _chevrons(3))
 
 
 class Gatt(Protocol):
@@ -126,7 +128,7 @@ class Companion:
             self.blank()
             raise
         self.accepted = True
-        self.visible = frame != BLANK
+        self.visible = frame is not BLANK
         return True
 
     def receipt(self) -> bytes:

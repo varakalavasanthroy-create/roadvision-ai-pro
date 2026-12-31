@@ -121,9 +121,9 @@ def trial(condition: str, speed: float) -> dict[str, Any]:
         raise RuntimeError("missing pilot packet")
     frame = hud.tick(delivery.at_us, 38, 38, 50000 if condition == "glare" else 60)
     # Conservative circular two-degree-radius footprint for each rendered icon or label.
-    y, x = np.ogrid[:HEIGHT, :WIDTH]
-    x = (x - WIDTH / 2) / PX_PER_DEG
-    y = (y - HEIGHT / 2) / PX_PER_DEG
+    rows, columns = np.ogrid[:HEIGHT, :WIDTH]
+    x = (columns - WIDTH / 2) / PX_PER_DEG
+    y = (rows - HEIGHT / 2) / PX_PER_DEG
     occupied = np.zeros((HEIGHT, WIDTH), dtype=bool)
     for glyph in frame.glyphs:
         occupied |= (x - glyph.x_deg) ** 2 + (y - glyph.y_deg) ** 2 <= 4
