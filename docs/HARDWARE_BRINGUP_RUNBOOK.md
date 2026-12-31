@@ -4,6 +4,10 @@
 
 Start with [the mock run](#offline-checks). Stop at a missing device, inconsistent revision, stale sample, unverified timing, saturation, blanking failure or missing interlock. Disconnect power before changing wiring. Keep the vehicle disconnected. Use a fused, current-limited supply, dummy load, emergency disconnect, no optics and no transmitting radar during dry bring-up.
 
+## Day 1 stationary deployment
+
+Follow the [Day 1 checklist](DAY1_DEPLOYMENT_CHECKLIST.md) for the three DK images, P1.09 ALERT, private pairing, Pi installation, reviewed radar profile loading, Hailo handoff and stop conditions. Use the [fleet custody procedure](DAY1_FLEET.md) only on the authorized edge workstation.
+
 ## Offline checks
 
 Use the repository root and Python 3.11+ on Linux. Build the host C replay bridge before invoking either self-test mode.
@@ -26,7 +30,7 @@ python scripts/check_license_firewall.py --strict
 python -m ml.training.roadvision_train_pipeline --check-firewall
 ```
 
-The pinmux check regenerates and compares the [BOM](../hardware/pcb/carrier/BOM.csv) and [netlist](../hardware/pcb/carrier/pod_carrier.net). Stop on stale part numbers or changed connections. Choose a fresh directory for each carrier export. [Pin ownership and assumed current allocations](../config/hardware_pinmux_arch_c.yaml) drive validation. The generator emits a KiCad legacy S-expression connectivity file and module-level BOM with pin order. Software ERC checks named nets, power boundaries, address straps, chip selects and the fixed carrier contract. **PRE_FAB_SOFTWARE_NETLIST_PHYSICAL_GATE_OPEN** applies to both files. The existing RF board stays separate. Footprints, ratings, decoupling, copper, creepage, SI, EMC, power sequencing and a native EDA review remain required.
+The pinmux check regenerates and compares the [BOM](../hardware/pcb/carrier/BOM.csv) and [netlist](../hardware/pcb/carrier/pod_carrier.net). Stop on stale part numbers or changed connections. Choose a fresh directory for each carrier export. [Pin ownership and assumed current allocations](../config/hardware_pinmux_arch_c.yaml) drive validation. The generator emits a KiCad legacy S-expression connectivity file and module-level BOM with pin order. Software ERC checks named nets, power boundaries, address straps, chip selects and the fixed carrier contract. **PRE_FAB_SOFTWARE_VERIFIED_PHYSICAL_GATE_OPEN** applies to the module files. The placement review stays on hold. The existing RF board stays separate. Footprints, ratings, decoupling, copper, creepage, SI, EMC, power sequencing and a native EDA review remain required.
 
 The existing GitHub Actions matrix builds the C targets and runs [the stack tests](../tests/test_arch_c_stack.py) through pytest. CI exercises both notebook generators, mock device interfaces, provenance and C replay without fetching imagery or needing GPU credentials. The four native solver acceptance tests remain visible under `python -m pytest -q -m release_gate`.
 

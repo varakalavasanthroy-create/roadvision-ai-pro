@@ -56,6 +56,29 @@ def _writer_cpu(
     )
 
 
+if sys.platform == "linux":
+
+    def reserve_writer(cpus: set[int], preferred: int) -> tuple[int, int]:
+        """Probe wake jitter before starting either clock. Restore affinity on failed setup."""
+        probes = {}
+        # Bound setup even on many-core hosts. Keep the camera CPU free.
+        try:
+            for cpu in [preferred, *sorted(cpus - {min(cpus), preferred})[:3]]:
+                os.sched_setaffinity(0, {cpu})
+                worst = 0
+                for _ in range(24):
+                    due = perf_counter_ns() + 1_000_000
+                    sleep(0.001)
+                    worst = max(worst, perf_counter_ns() - due)
+                probes[cpu] = worst
+            chosen = min(probes, key=lambda c: probes[c])
+            os.sched_setaffinity(0, {chosen})
+            return chosen, min(6_000_000, max(2_000_000, 2 * probes[chosen]))
+        except BaseException:
+            os.sched_setaffinity(0, cpus)
+            raise
+
+
 class WallLink(Loopback):
     """Sample arrival at the receiver, including elapsed time during a writer stall."""
 
@@ -150,6 +173,7 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
     beat_at = EPOCH + 2000
     before = _cpu_ticks()
     writer_cpu: int | None = None
+    guard_ns = 2_000_000
     worker.start()
     original: set[int] | None = None
     collect = gc.isenabled()
@@ -161,9 +185,8 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
             try:
                 cpus = os.sched_getaffinity(0)
                 if len(cpus) > 1:
-                    chosen = _writer_cpu(cpus, before, active)
-                    os.sched_setaffinity(0, {chosen})
-                    writer_cpu = chosen
+                    writer_cpu, guard_ns = reserve_writer(cpus, _writer_cpu(cpus, before, active))
+                    active = _cpu_ticks()
                     original = cpus
             except OSError:
                 pass
@@ -179,7 +202,6 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
             due = start.value + (at - EPOCH) * 1000
             # Absolute deadlines. Only the writer occupies the final scheduling quantum.
             remaining = due - perf_counter_ns()
-            guard_ns = 2_000_000
             if remaining > guard_ns:
                 sleep((remaining - guard_ns) / 1e9)
             while perf_counter_ns() < due:
@@ -255,6 +277,7 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
         wake_lateness=latency_stats(late),
         writer_cpu=latency_stats(cpu),
         writer_cpu_id=writer_cpu,
+        scheduling_guard_us=guard_ns / 1000,
         writer_vcpu_steal_ticks=(
             finished[writer_cpu][1] - active[writer_cpu][1]
             if writer_cpu is not None and writer_cpu in finished and writer_cpu in active

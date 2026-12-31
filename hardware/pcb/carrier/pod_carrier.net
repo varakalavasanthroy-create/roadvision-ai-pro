@@ -1,5 +1,5 @@
 (export (version "E")
- (design (source "PRE_FAB_SOFTWARE_NETLIST_PHYSICAL_GATE_OPEN"))
+ (design (source "PRE_FAB_SOFTWARE_VERIFIED_PHYSICAL_GATE_OPEN"))
  (components
   (comp (ref "J1") (value "Pi5_signal_header") (fields (field (name "MPN") "ESQ-120-14-G-D")))
   (comp (ref "J2") (value "12V_24V_input") (fields (field (name "MPN") "B2P-VH")))

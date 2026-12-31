@@ -16,3 +16,4 @@ endif()
 target_sources(app PRIVATE ${proto}/hazard_packet.c
   ${core}/src/hud_renderer.c ${core}/src/thermal_guard.c ${core}/src/als_dimmer.c
   ${core}/src/sotif_fsm.c ${core}/src/watchdog.c ${core}/src/ota.c ${core}/src/crash_sos.c)
+target_sources(app PRIVATE ../phase2_reference/src/display_hal.c ../phase2_reference/src/register_selftest.c)

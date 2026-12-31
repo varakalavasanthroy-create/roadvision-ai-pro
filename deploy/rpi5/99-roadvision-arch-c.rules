@@ -1,0 +1,6 @@
+# Match the individual XDS110 and camera, never enumeration order alone.
+SUBSYSTEM=="tty", KERNEL=="ttyACM*", ENV{ID_SERIAL_SHORT}=="@RADAR@", ENV{ID_USB_INTERFACE_NUM}=="00", SYMLINK+="roadvision_radar_cli", GROUP="roadvision", MODE="0660"
+SUBSYSTEM=="tty", KERNEL=="ttyACM*", ENV{ID_SERIAL_SHORT}=="@RADAR@", ENV{ID_USB_INTERFACE_NUM}=="03", SYMLINK+="roadvision_radar_data", GROUP="roadvision", MODE="0660"
+SUBSYSTEM=="tty", KERNEL=="ttyAMA0", SYMLINK+="roadvision_gnss", GROUP="roadvision", MODE="0660"
+SUBSYSTEM=="video4linux", ATTRS{serial}=="@CAMERA@", ATTR{index}=="0", SYMLINK+="roadvision_camera", GROUP="roadvision", MODE="0660"
+KERNEL=="gpiochip0|i2c-1|spidev0.0|spidev0.1|hailo0", GROUP="roadvision", MODE="0660"

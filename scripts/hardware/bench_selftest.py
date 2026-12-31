@@ -21,8 +21,8 @@ from scripts.hardware.validate_pinmux import load, serial_paths
 
 
 def provision(path: Path) -> Session:
-    if path.is_symlink() or not path.is_file() or stat.S_IMODE(path.stat().st_mode) != 0o600:
-        raise ValueError("require private mode 0600 session file")
+    if path.is_symlink() or not path.is_file() or stat.S_IMODE(path.stat().st_mode) not in (0o400, 0o600):
+        raise ValueError("require private mode 0400 or 0600 session file")
     data = json.loads(path.read_bytes())
     return Session(data["session_id"], bytes.fromhex(data["key"]))
 

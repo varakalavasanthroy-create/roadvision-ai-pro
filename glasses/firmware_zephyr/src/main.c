@@ -15,7 +15,9 @@ _Static_assert(RV_PACKET_SIZE == 64 && RV_PROTOCOL_VERSION == 2, "ICD-07 v2");
 _Static_assert(RV_PROGRESS_LIMIT_US + RV_ENABLE_DELAY_US + RV_LIGHT_DECAY_US <= 8000,
                "D2 model exceeds budget");
 
+int rv_register_checks(void);
 static int exercise(void) {
+    if (rv_register_checks()) return 80;
     rv_glasses_t g = {0};
     if (!rv_bind_session(&g.receiver, 42)) return 1;
     rv_gate_poll(&g, 0, false);

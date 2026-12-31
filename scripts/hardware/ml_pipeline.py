@@ -153,6 +153,7 @@ def main() -> None:
     parser.add_argument("--onnx", type=Path)
     parser.add_argument("--sha256")
     parser.add_argument("--weights", type=Path)
+    parser.add_argument("--reference",action="store_true",help="R34 CPU numerical reference only")
     parser.add_argument("--fetch", action="store_true")
     parser.add_argument("--zoo", type=Path)
     parser.add_argument("--count", type=int, default=120)
@@ -173,7 +174,7 @@ def main() -> None:
         torch.set_num_threads(2)
         torch.manual_seed(42)
         args.output.mkdir(parents=True, exist_ok=False)
-        result = r34.export_six(r34.detector(args.weights), args.output)
+        result = r34.export_six(r34.detector(args.weights), args.output, reference=args.reference)
         if args.zoo:
             subprocess.run(
                 [
