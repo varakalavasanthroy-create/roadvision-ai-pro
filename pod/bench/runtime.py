@@ -236,7 +236,7 @@ class PodRuntime:
         self.current = packet
         self.current_generation = self.fusion.tracker.mount.generation
         await self._publish(packet, client)
-        return hazards
+        return hazards if self.current is not None else []
 
     def _regresses(self, p: HazardPacket) -> bool:
         # The receiver reconstructs an age rounded UP to milliseconds.
@@ -292,6 +292,10 @@ class PodRuntime:
         else:
             packet = pending
         await self._publish(packet, client, periodic=True)
+        # A write can individually take <10 ms yet finish after the timer budget.
+        # Do not reuse its observation or confirmations on the next cycle.
+        if due_us is not None and not 0 <= now_local() - due_us < 10_000:
+            self.invalidate()
 
     async def _publish(self, packet: HazardPacket, client: Gatt, *, periodic: bool = False) -> None:
         if self.last and packet.tx_us <= self.last.tx_us:

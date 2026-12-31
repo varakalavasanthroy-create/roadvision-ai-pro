@@ -172,3 +172,25 @@ def test_writer_never_refreshes_after_overrun(lateness: int) -> None:
     asyncio.run(pod.heartbeat(partial(int, now), Loopback(peer, now), due_us=at))
     assert not peer.visible and pod.current is None
     assert peer.receiver.packet and peer.receiver.packet.state == State.CRITICAL_FAULT
+
+
+def test_late_completion_spends_remaining_timer_budget() -> None:
+    pod, raw, peer = fixture()
+    at = raw.radar_us
+    publish(pod, LatestFrames(), at - 500)
+    asyncio.run(pod.cycle(raw, partial(int, at), Loopback(peer, at)))
+    original = pod.current
+    assert original is not None
+    ticks = iter((at + 9500, at + 10000))
+    asyncio.run(pod.heartbeat(lambda: next(ticks), Loopback(peer, at + 10000), due_us=at))
+    assert pod.current is None and not pod.fusion.tracker.tracks
+
+
+def test_writer_prefers_idle_core_and_respects_parent_affinity() -> None:
+    from pod.bench.loaded import _cpu_ticks, _writer_cpu
+
+    assert _cpu_ticks("win32") == {}
+    before = {i: (0, 0) for i in range(6)}
+    after = {0: (0, 0), 1: (99, 80), 2: (7, 2), 3: (7, 4), 4: (1, 1)}
+    assert _writer_cpu({0, 1, 2, 3}, before, after) == 2
+    assert _writer_cpu({1, 5}, before, {}) == 5

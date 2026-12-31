@@ -5,6 +5,7 @@ import multiprocessing as mp
 import os
 import sys
 from dataclasses import replace
+from pathlib import Path
 from time import perf_counter_ns, sleep
 from typing import Any
 
@@ -22,6 +23,37 @@ from protocol.hazard_packet import State
 from protocol.link_transport import HEARTBEAT_US, WATCHDOG_US, PacketBuffer, Session
 
 EPOCH = 1_100_000
+
+
+def _cpu_ticks(platform: str = sys.platform) -> dict[int, tuple[int, int]]:
+    """Linux scheduler diagnostics. No reads on the timed packet path."""
+    if platform != "linux":
+        return {}
+    try:
+        rows = {}
+        for line in Path("/proc/stat").read_text(encoding="ascii").splitlines():
+            name, *fields = line.split()
+            if name.startswith("cpu") and name[3:].isdigit():
+                # user, nice, system, idle, iowait, irq, softirq, stolen
+                ticks = list(map(int, fields[:8]))
+                rows[int(name[3:])] = sum(ticks) - ticks[3], ticks[7]
+        return rows
+    except (OSError, ValueError, IndexError):
+        return {}
+
+
+def _writer_cpu(
+    cpus: set[int], before: dict[int, tuple[int, int]], after: dict[int, tuple[int, int]]
+) -> int:
+    """Leave the vision core alone. Prefer spare capacity over a fixed vCPU."""
+    candidates = cpus - {min(cpus)}
+    online = candidates & before.keys() & after.keys()
+    if not online:
+        return max(cpus)
+    return min(
+        online,
+        key=lambda i: (after[i][0] - before[i][0], after[i][1] - before[i][1], -i),
+    )
 
 
 class WallLink(Loopback):
@@ -116,17 +148,22 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
     sample = scenes[0]
     radar_at = EPOCH
     beat_at = EPOCH + 2000
+    before = _cpu_ticks()
+    writer_cpu: int | None = None
     worker.start()
     original: set[int] | None = None
     collect = gc.isenabled()
     try:
         if not ready.wait(30):
             raise TimeoutError("vision startup")
+        active = _cpu_ticks()
         if sys.platform == "linux":
             try:
                 cpus = os.sched_getaffinity(0)
                 if len(cpus) > 1:
-                    os.sched_setaffinity(0, {max(cpus)})
+                    chosen = _writer_cpu(cpus, before, active)
+                    os.sched_setaffinity(0, {chosen})
+                    writer_cpu = chosen
                     original = cpus
             except OSError:
                 pass
@@ -190,6 +227,7 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
             valid += int(packet.state == State.NOMINAL_FUSION)
             visible += int(peer.visible)
     finally:
+        finished = _cpu_ticks()
         if collect:
             gc.enable()
         stop.set()
@@ -216,7 +254,12 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
         timer=latency_stats(wake),
         wake_lateness=latency_stats(late),
         writer_cpu=latency_stats(cpu),
-        writer_cpu_id=max(original) if original else None,
+        writer_cpu_id=writer_cpu,
+        writer_vcpu_steal_ticks=(
+            finished[writer_cpu][1] - active[writer_cpu][1]
+            if writer_cpu is not None and writer_cpu in finished and writer_cpu in active
+            else None
+        ),
         watchdog_us=WATCHDOG_US,
         watchdog_expirations=link.expirations,
         max_observation_age_ms=link.max_gap_us / 1000,
