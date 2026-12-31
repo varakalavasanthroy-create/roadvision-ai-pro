@@ -137,5 +137,7 @@ def validate(cfg: Config) -> None:
 
 
 if __name__ == "__main__":
-    load()
+    from hardware.pcb.generate_pod_carrier_netlist import verify_export
+
+    verify_export(CONFIG.parents[1] / "hardware/pcb/carrier")
     print("PHASE1_BENCH_PINMAP validated. PHYSICAL_GATE_OPEN")

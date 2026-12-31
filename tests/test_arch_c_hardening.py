@@ -11,7 +11,7 @@ from hardware.pcb import generate_pod_carrier_netlist as pcb
 from ml.training.synthetic import ROOT
 from pod.bench import companion, recovery, sensors, sil
 from pod.bench.sensors import Motion
-from pod.bench.streams import RadarFrame, radar_frame
+from pod.bench.streams import RadarFrame, RadarStream, radar_frame
 from protocol.hazard_packet import HazardPacket, Kind, State, Threat
 from protocol.link_transport import Session
 from scripts.hardware import validate_pinmux as mux
@@ -264,3 +264,65 @@ def test_uart_damage_closes_session_before_reopening(monkeypatch: pytest.MonkeyP
     assert next(stream).frame_id == 10 and withdrawn == [1]
     stream.close()
     assert closed == ["fixture", "fixture"]
+
+
+@pytest.mark.parametrize("cut", [8, 27, 43, 60, 76, 82, 95])
+def test_partial_tlv_and_padded_header(cut: int) -> None:
+    stream = RadarStream()
+    broken = bytearray(sil.radar_bytes()[:cut])
+    if 16 <= cut < 76:
+        struct.pack_into("<I", broken, 12, 65535)
+    assert not stream.feed(bytes(broken))
+    good = sil.radar_bytes(2)
+    frames = stream.feed(good[:5]) + stream.feed(good[5:])
+    assert [f.frame_id for f in frames] == [2] and not stream.buffer
+
+
+@pytest.mark.parametrize("bad", [1, 2])
+def test_confirmed_stationary_bias(bad: int) -> None:
+    monitor = sensors.ImuMonitor()
+    for i in range(3):
+        biased = replace(motion(i), gyro_rads=(0.06 + i * 0.01, 0, 0))
+        pair = (biased, motion(i)) if bad == 1 else (motion(i), biased)
+        if i < 2:
+            with pytest.raises(ValueError, match="unresolved"):
+                monitor.update(pair, i, stationary_verified=True)
+        else:
+            assert monitor.update(pair, i, stationary_verified=True) == (motion(i),)
+    assert monitor.failed == bad
+    for i in range(3, 11):
+        monitor.update((motion(i), motion(i)), i, stationary_verified=True)
+    assert monitor.failed is None
+
+
+def test_impact_is_one_impulse_and_cannot_survive_an_outage() -> None:
+    monitor = sensors.ImuMonitor()
+    events = []
+    for i, g in enumerate([1, 5, 10, 4.5, 6, 1, 8]):
+        monitor.update((None, motion(i, g)), i)
+        events.append(monitor.impulse)
+    assert events == [False, True, False, False, False, False, True]
+    with pytest.raises(ValueError):
+        monitor.update((None, None), 7)
+    assert not monitor.impulse and monitor.peak_g == 0
+
+
+@pytest.mark.parametrize("filename,token", [("BOM.csv", "LDP01-35AY"), ("pod_carrier.net", "SCL")])
+def test_carrier_export_rejects_tamper(tmp_path: Path, filename: str, token: str) -> None:
+    pcb.verify_export(ROOT / "hardware/pcb/carrier")
+    out = tmp_path / "fresh"
+    pcb.generate(out)
+    target = out / filename
+    target.write_text(target.read_text().replace(token, "unreviewed", 1))
+    with pytest.raises(ValueError, match="carrier export"):
+        pcb.verify_export(out)
+
+
+def test_unexplained_divergence_cannot_isolate_the_constant_healthy_unit() -> None:
+    monitor = sensors.ImuMonitor()
+    for i in range(8):
+        monitor.update((motion(i), motion(i)), i)
+    with pytest.raises(ValueError, match="discrepancy"):
+        monitor.update((motion(8), motion(8, x=3)), 8)
+    assert monitor.failed is None
+    assert monitor.update((motion(9), motion(9, x=3)), 9, fault=2) == (motion(9),)

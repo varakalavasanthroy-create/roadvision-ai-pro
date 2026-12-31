@@ -188,10 +188,19 @@ class ImuMonitor:
     recovery: int = 0
     peak_g: float = 0
     impulse: bool = False
+    above_threshold: bool = False
+    drift_count: tuple[int, int] = (0, 0)
 
     def update(
-        self, raw: tuple[Motion | None, Motion | None], now: int, fault: int | None = None
+        self,
+        raw: tuple[Motion | None, Motion | None],
+        now: int,
+        fault: int | None = None,
+        *,
+        stationary_verified: bool = False,
     ) -> tuple[Motion, ...]:
+        self.peak_g = 0
+        self.impulse = False
         if fault not in (1, 2, None):
             raise ValueError("unknown sensor")
         valid = []
@@ -216,19 +225,27 @@ class ImuMonitor:
         self.previous = raw
         self.last_edges = (edges[0], edges[1])
         self.repeats = (repeats[0], repeats[1])
-        # Repeated values at rest are not alone evidence of a freeze.
+        # Independently established standstill only (e.g. a stationary fixture).
+        # A zero GNSS speed or two disagreeing IMUs cannot establish this.
+        drift = [0, 0]
+        if stationary_verified:
+            for i in valid:
+                m = raw[i]
+                assert m is not None
+                if (
+                    abs(math.hypot(*m.accel_mps2) - 9.80665) > 0.5
+                    or math.hypot(*m.gyro_rads) > 0.05
+                ):
+                    drift[i] = self.drift_count[i] + 1
+        self.drift_count = (drift[0], drift[1])
+        if any(drift):
+            self.recovery = 0
+            if max(drift) < 3 or min(drift):
+                raise ValueError("unresolved static IMU bias")
+            valid = [i for i in valid if not drift[i]]
         if len(valid) == 2:
-            valid = [i for i in valid if not (repeats[i] >= 8 and repeats[1 - i] == 0)]
-        if not valid:
-            self.recovery = 0
-            raise ValueError("both IMUs unavailable")
-        if len(valid) == 1:
-            bad = 2 - valid[0]
-            if self.failed is not None and self.failed != bad:
-                raise ValueError("healthy IMU lost")
-            self.failed = bad
-            self.recovery = 0
-        else:
+            # Repeated codes cannot identify a healthy peer when both
+            # measurements disagree. Require independent evidence in that case.
             a, b = raw
             assert a is not None and b is not None
             if not pair_ok(a, b, now):
@@ -239,6 +256,18 @@ class ImuMonitor:
             except ValueError:
                 self.recovery = 0
                 raise
+            if not stationary_verified:
+                valid = [i for i in valid if not (repeats[i] >= 8 and repeats[1 - i] == 0)]
+        if not valid:
+            self.recovery = 0
+            raise ValueError("both IMUs unavailable")
+        if len(valid) == 1:
+            self.recovery = 0
+            bad = 2 - valid[0]
+            if self.failed is not None and self.failed != bad:
+                raise ValueError("healthy IMU lost")
+            self.failed = bad
+        else:
             self.recovery += 1
             if self.recovery >= 8:
                 self.failed = None
@@ -249,7 +278,11 @@ class ImuMonitor:
             raise ValueError("no healthy sensor")
         peak = max(abs(m.accel_mps2[2]) for m in active)
         self.peak_g = peak / 9.80665
-        self.impulse = 5 * 9.80665 <= peak <= 15 * 9.80665
+        self.impulse = not self.above_threshold and 5 * 9.80665 <= peak <= 15 * 9.80665
+        if peak >= 5 * 9.80665:
+            self.above_threshold = True
+        elif peak < 4 * 9.80665:
+            self.above_threshold = False
         if peak > 15 * 9.80665:
             raise ValueError("impact over measurement budget")
         return active

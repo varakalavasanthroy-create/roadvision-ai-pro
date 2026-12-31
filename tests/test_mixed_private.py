@@ -193,3 +193,87 @@ def test_kaggle_private_notebook() -> None:
     assert "--nproc_per_node=2" in joined and "scripts.hardware.mixed" in joined
     assert "GIT_ASKPASS" in joined and "https://{token}" not in joined
     assert joined.count("worker(True)") >= 2
+
+
+def test_offline_inventory_keeps_duplicate_pixels_without_fetching() -> None:
+    from scripts.hardware.scene_inventory import inventory
+
+    folder = "14faf864-022a-4f3e-bd09-fadea3c0b08f"
+    item = dict(
+        id="a5b83449-c797-47c7-8732-6085801de71c",
+        filename="0101.png",
+        folder_id=folder,
+        content_details=dict(size=123, sha256_hash="a" * 64, download_url="never_read"),
+    )
+    other = dict(item, id="003ea913-6b38-4838-b161-f41bbf5f9afc")
+    raw, report = inventory({folder: [other, item]})
+    assert (raw, report) == inventory({folder: [item, other]})
+    assert report["by_type"]["png"] == dict(files=2, distinct_published_sha256=1)
+    assert report["status"] == data.PENDING and not report["content_verified"]
+    assert b"never_read" not in raw
+    empty = dict(
+        other, filename="030.txt", content_details=dict(size=0, sha256_hash=sha256(b"").hexdigest())
+    )
+    assert inventory({folder: [empty]})[1]["empty_text_files"] == 1
+    for invalid in [
+        item,
+        dict(other, filename="../0101.png"),
+        dict(empty, filename="030.png"),
+        dict(other, folder_id=other["id"]),
+        dict(other, content_details=dict(size=123, sha256_hash="bogus")),
+    ]:
+        with pytest.raises(ValueError):
+            inventory({folder: [item, invalid]})
+
+
+def test_voc_proposal_binds_numbering_and_image() -> None:
+    frame = {"format": "voc_1based_inclusive", "image": {"path": "scene/0101.png"}}
+    raw = b"""<annotation><filename>0101.png</filename><size><width>640</width>
+    <height>480</height></size><object><name>auto rickshaw</name><bndbox>
+    <xmin>1</xmin><ymin>121</ymin><xmax>170</xmax><ymax>290</ymax>
+    </bndbox></object></annotation>"""
+    result = data.scene_sidecar(frame, raw, [], 640, 480)
+    assert result[0]["bbox"] == [0, 120, 170, 170] and result[0]["target"] == "2w_3w"
+    assert result[0]["review"] == data.PENDING
+    for bad in [raw.replace(b"0101.png", b"0102.png"), b"<!DOCTYPE doc>" + raw]:
+        with pytest.raises(ValueError):
+            data.scene_sidecar(frame, bad, [], 640, 480)
+
+
+def test_matched_loss_excludes_denoising_and_keeps_single_class_weight() -> None:
+    from types import SimpleNamespace
+
+    # Minimal array shim so the CI matrix can check query selection without PyTorch.
+    class Tensor(np.ndarray[Any, Any]):
+        def float(self) -> "Tensor":
+            return self
+
+        def numel(self) -> int:
+            return int(self.size)
+
+    def matcher(outputs: data.Row, labels: list[data.Row]) -> list[tuple[list[int], list[int]]]:
+        for name, width in [("pred_boxes", 4), ("logits", 6)]:
+            assert outputs[name].shape == (1, 300, width)
+            assert not outputs[name].any()
+        return [([0], [0])]
+
+    def ce(scores: Any, truth: Any, reduction: str) -> Any:
+        assert reduction == "none" and not scores.any()
+        return np.ones(len(truth))
+
+    mock = SimpleNamespace(
+        cat=lambda arrays: np.concatenate(arrays).view(Tensor),
+        nn=SimpleNamespace(functional=SimpleNamespace(cross_entropy=ce)),
+    )
+    out = SimpleNamespace(
+        loss=4,
+        logits=np.zeros((1, 340, 6)).view(Tensor),
+        pred_boxes=np.zeros((1, 340, 4)).view(Tensor),
+    )
+    out.logits[:, :40] = out.pred_boxes[:, :40] = 99
+    labels = [{"class_labels": np.array([2])}]
+    weights = np.array([1, 1, 3, 1, 1, 1])
+    assert mixed.objective(out, labels, matcher, weights, mock) == 7
+    out.logits = out.logits[:, :299]
+    with pytest.raises(ValueError):
+        mixed.objective(out, labels, matcher, weights, mock)

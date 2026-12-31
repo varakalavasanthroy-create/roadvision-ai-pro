@@ -11,11 +11,12 @@ from time import perf_counter_ns
 from typing import Any
 
 import numpy as np
+from PIL import Image
 
-from ml.training.synthetic import ROOT
+from ml.training.synthetic import ROOT, render, weather
 from pod.bench import loop
 from pod.bench.companion import BLANK, PX_PER_DEG, Companion
-from pod.bench.edge import YOLO, Rgb, Tensor
+from pod.bench.edge import RT, YOLO, Rgb, Tensor
 from pod.bench.recovery import LatestFrames, extrinsics
 from pod.bench.runtime import Capture, PodRuntime
 from pod.bench.sil import Loopback
@@ -27,20 +28,33 @@ from validation.hil.hil_replay_harness import bridge
 
 
 def rain_scene(seed: int) -> Rgb:
+    rgb, _ = render(0, seed, 2, 20)
+    rainy = weather(weather(rgb, "rain", seed, 20), "glare", seed, 20)
     rng = np.random.default_rng(seed)
-    im = rng.integers(20, 70, (640, 640, 3), dtype=np.uint8)
-    for x in rng.integers(0, 600, 100):
-        y = int(rng.integers(0, 600))
-        im[y : y + 32, x : x + 2] += 70
+    # Shot noise, independent read noise and correlated sensor row offset.
+    noisy = (
+        rng.poisson(rainy.astype(float))
+        + rng.normal(0, 2, rainy.shape)
+        + rng.normal(0, 3, (rainy.shape[0], 1, 1))
+    )
+    im = np.array(Image.fromarray(np.clip(noisy, 0, 255).astype(np.uint8)).resize((640, 640)))
     im[280:370, 480:520] = 255
     return im
 
 
-def head(x: Tensor) -> list[Tensor]:
+def head(x: Tensor, model: str = YOLO) -> list[Tensor]:
     if x.shape != (1, 3, 640, 640) or x[0, 0, 300, 505] != 1:
         raise ValueError("missing glare")
+    objects = ((320, 2), (286, 1), (354, 3), (385, 4), (500, 2))
+    if model == RT:
+        logits = np.full((1, 300, 6), -10, np.float32)
+        boxes = np.zeros((1, 300, 4), np.float32)
+        for i, (cx, label) in enumerate(objects):
+            logits[0, i, label] = 10
+            boxes[0, i] = [cx / 640, 0.5, 22 / 640, 60 / 640]
+        return [logits, boxes]
     out = np.zeros((1, 8400, 11), np.float32)
-    for i, (cx, label) in enumerate(((320, 2), (286, 1), (354, 3), (385, 4), (500, 2))):
+    for i, (cx, label) in enumerate(objects):
         out[0, i, :5] = [cx, 320, 22, 60, 1]
         out[0, i, 5 + label] = 0.99
     return [out]
@@ -58,7 +72,7 @@ def wire(i: int, at: int, empty: bool) -> bytes:
     )
 
 
-async def run(n: int = 1024) -> dict[str, Any]:
+async def run(n: int = 1024, *, model: str = YOLO) -> dict[str, Any]:
     fusion, scenes = loop.scenario()
     calibration = ROOT / "config/extrinsics_arch_c.yaml"
     fusion.calibration = extrinsics(
@@ -69,7 +83,7 @@ async def run(n: int = 1024) -> dict[str, Any]:
         c.edge(0, 0)
         c.edge(1000000, 1000000)
     session = Session(42)
-    pod = PodRuntime(timers, fusion, YOLO, head, session)
+    pod = PodRuntime(timers, fusion, model, lambda x: head(x, model), session)
     display = [BLANK]
     peer = Companion(session, lambda data: display.__setitem__(0, data))
     radar = RadarStream()
@@ -99,10 +113,11 @@ async def run(n: int = 1024) -> dict[str, Any]:
         if len(frames) != 1 or frames[0].frame_id != i:
             raise ValueError("TLV resynchronization")
         hot = {n - 3: 41.5, n - 2: 42.3, n - 1: 43.0}.get(i, 36.0 + (i % 3) / 16)
-        z = 8 if phase in (13, 22) else 1
+        combined = i == n - 1
+        z = 9 if combined else 8 if phase in (13, 22) else 1
         motion = replace(scenes[0].imu[0], edge_us=at - 200, accel_mps2=(0.0, 0.0, 9.80665 * z))
-        failed = 10 <= phase <= 13 or 20 <= phase <= 23
-        wet = 20 <= phase <= 24
+        failed = combined or 10 <= phase <= 13 or 20 <= phase <= 23
+        wet = combined or 20 <= phase <= 24
         glitch = 44 <= phase <= 51
         fix = scenes[0].fix if not i % 4 and not glitch else None
         if i % 19 == 9:
@@ -133,6 +148,9 @@ async def run(n: int = 1024) -> dict[str, Any]:
         before = peer.receiver.packet
         started = perf_counter_ns()
         hazards = await pod.latest(queue, inputs, clock, Loopback(peer, arrival))
+        # The SIL GATT write returns synchronously. Yield between exposures
+        # so the event loop reaps cancelled write deadlines like a live feed.
+        await asyncio.sleep(0)
         timings.append((perf_counter_ns() - started) / 1e6)
         packet = peer.receiver.packet
         if packet is not None and packet is not before:
@@ -143,11 +161,16 @@ async def run(n: int = 1024) -> dict[str, Any]:
         if packet is None:
             raise ValueError("no initial session packet")
         # The C bridge accepts the same checked 64 bytes, with no RX event on coalesced ticks.
-        flags = 16 | (64 if i == 2 else 0)
+        flags = 8 | 16 | (64 if i == 2 else 0)
         trace.append(
             f"{arrival} {42 if packet is not before else 0} 3 {flags} 1 1 0 36 {hot} {hot - 1} {event.lux} {packet.encode().hex()}"
         )
         peer.tick(arrival)
+        if combined:
+            # The thermal veto must win before inference or any degraded fallback.
+            if hazards or display[0] != BLANK or pod.thermal.state != "off":
+                raise ValueError("combined fault withdrawal")
+            counts["combined_thermal_veto"] += 1
         counts["glare_only_frames"] += int(empty)
         counts["unconfirmed"] += int(
             (empty and bool(hazards or peer.visible))
@@ -199,7 +222,8 @@ async def run(n: int = 1024) -> dict[str, Any]:
             counts["checked_strokes"] += 1
     return dict(
         status="PHYSICAL_GATE_OPEN",
-        source="SIL noisy RGB + scripted YOLOX output; no real images",
+        source=f"SIL rainy RGB with sensor noise and scripted {model} output",
+        model=model,
         frames=n,
         counts=counts,
         labels=labels,
@@ -215,9 +239,12 @@ async def run(n: int = 1024) -> dict[str, Any]:
         host_cycle_max_ms=max(timings),
         thermal=pod.thermal.state,
         c_ticks=len(ticks),
+        # Worst wait for the next 1 kHz supervisor step + enable fall and decay.
+        # Excludes thermal conversion and sensor propagation time.
+        modeled_thermal_us=1000 + int(ticks[-1][8]),
         modeled_c_watchdog_us=int(ticks[2][9]),
     )
 
 
 if __name__ == "__main__":
-    print(json.dumps(asyncio.run(run()), indent=2))
+    print(json.dumps([asyncio.run(run()), asyncio.run(run(1200, model=RT))], indent=2))

@@ -117,7 +117,16 @@ def compare_outputs(reference: list[Any], actual: list[Any], yolo: bool) -> tupl
     return max(errors), moved
 
 
-def export(model: Any, yolo: bool, x: Any, torch: Any, path: Path, extra: list[Any]) -> Row:
+def export(
+    model: Any,
+    yolo: bool,
+    x: Any,
+    torch: Any,
+    path: Path,
+    extra: list[Any],
+    *,
+    reference_cpu: bool = False,
+) -> Row:
     ort = import_module("onnxruntime")
     onnx = import_module("onnx")
 
@@ -147,6 +156,8 @@ def export(model: Any, yolo: bool, x: Any, torch: Any, path: Path, extra: list[A
     onnx.checker.check_model(str(path))
     options = ort.SessionOptions()
     options.intra_op_num_threads = 2
+    if reference_cpu:
+        options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_BASIC
     session = ort.InferenceSession(
         str(path), sess_options=options, providers=["CPUExecutionProvider"]
     )

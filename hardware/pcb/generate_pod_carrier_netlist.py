@@ -4,6 +4,7 @@ import argparse
 import csv
 from collections import defaultdict
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from scripts.hardware.validate_pinmux import Config, load, validate
 
@@ -220,7 +221,7 @@ def generate(out: Path) -> None:
     out.mkdir(parents=True, exist_ok=False)
     rows = ['(export (version "E")', f' (design (source "{LABEL}"))', " (components"]
     with (out / "BOM.csv").open("x", newline="") as stream:
-        csvout = csv.writer(stream)
+        csvout = csv.writer(stream, lineterminator="\n")
         csvout.writerow(
             [
                 "Reference",
@@ -270,6 +271,21 @@ def generate(out: Path) -> None:
             rows.append(f'   (node (ref "{ref}") (pin "{pin}"))')
         rows.append("  )")
     (out / "pod_carrier.net").write_text("\n".join(rows + [" )", ")", ""]))
+
+
+def verify_export(out: Path) -> None:
+    """Catch stale, manually modified or incomplete pre-fab handoffs."""
+    with TemporaryDirectory() as tmp:
+        expected = Path(tmp) / "carrier"
+        generate(expected)
+        for name in ("BOM.csv", "pod_carrier.net"):
+            path = out / name
+            if (
+                path.is_symlink()
+                or not path.is_file()
+                or path.read_bytes() != (expected / name).read_bytes()
+            ):
+                raise ValueError(f"carrier export differs from validated design: {name}")
 
 
 if __name__ == "__main__":

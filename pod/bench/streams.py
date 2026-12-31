@@ -62,7 +62,13 @@ def radar_frame(raw: bytes) -> RadarFrame:
             raise ValueError("invalid TLV")
         fields[tag] = raw[pos : pos + size]
         pos += size
-    if total != pos and (total % 32 or total - pos >= 32):
+    # Only uniform zero/FF padding is supported. A truncated final pad can
+    # otherwise consume the next frame's first magic byte and lose sync.
+    if total != pos and (
+        total % 32
+        or total - pos >= 32
+        or raw[pos:] not in (bytes(total - pos), b"\xff" * (total - pos))
+    ):
         raise ValueError("unexpected padding")
     if len(fields.get(1, b"")) != n * 16 or len(fields.get(7, b"")) != n * 4:
         raise ValueError("missing or inconsistent points and side information")

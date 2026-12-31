@@ -23,9 +23,10 @@ python -m pytest -q -m 'not release_gate'
 python -m ruff check .
 python -m mypy
 python scripts/check_license_firewall.py --strict
+python -m ml.training.roadvision_train_pipeline --check-firewall
 ```
 
-Choose a fresh directory for each carrier export. [Pin ownership and assumed current allocations](../config/hardware_pinmux_arch_c.yaml) drive validation. The generator emits a KiCad legacy S-expression connectivity file and module-level BOM with pin order. Software ERC checks named nets, power boundaries, address straps, chip selects and the fixed carrier contract. **PRE_FAB_SOFTWARE_NETLIST_PHYSICAL_GATE_OPEN** applies to both files. The existing RF board stays separate. Footprints, ratings, decoupling, copper, creepage, SI, EMC, power sequencing and a native EDA review remain required.
+The pinmux check regenerates and compares the [BOM](../hardware/pcb/carrier/BOM.csv) and [netlist](../hardware/pcb/carrier/pod_carrier.net). Stop on stale part numbers or changed connections. Choose a fresh directory for each carrier export. [Pin ownership and assumed current allocations](../config/hardware_pinmux_arch_c.yaml) drive validation. The generator emits a KiCad legacy S-expression connectivity file and module-level BOM with pin order. Software ERC checks named nets, power boundaries, address straps, chip selects and the fixed carrier contract. **PRE_FAB_SOFTWARE_NETLIST_PHYSICAL_GATE_OPEN** applies to both files. The existing RF board stays separate. Footprints, ratings, decoupling, copper, creepage, SI, EMC, power sequencing and a native EDA review remain required.
 
 The existing GitHub Actions matrix builds the C targets and runs [the stack tests](../tests/test_arch_c_stack.py) through pytest. CI exercises both notebook generators, mock device interfaces, provenance and C replay without fetching imagery or needing GPU credentials. The four native solver acceptance tests remain visible under `python -m pytest -q -m release_gate`.
 
@@ -119,6 +120,15 @@ The [DPDP preview](../scripts/hardware/ml_pipeline.py) requires live consent and
 ## Recovery and fault injection
 
 Follow [the hardening and data review](ARCH_C_HARDENING.md) before connecting any hardware. Test cable removal and reconnect on a dummy bench with the independent watchdog active. Verify the peer blanks on failed authentication, disconnect and heartbeat expiry. Reprovision a new session ID and key after disconnect. Validate the calibration digest against the physical keyed mount and record a new calibration after moving it. The shipped transform is usable only in SIL. Check the wet threshold and dry recovery against the same measured reflector. Record drop counters, packet timings, optical timing and each active hold separately.
+
+### Fault replay acceptance
+
+Use the [two-format replay and measured host timings](ARCH_C_HARDENING.md#replay-boundaries). Each run must finish, recover all damaged headers, confirm at 50 ms and leave zero unconfirmed glare alerts and zero covered central pixels. Record host packet P95 and maximum separately from the simulated receiver time. Both packet metrics must stay below 10 ms. The complete host cycle can exceed 10 ms. No sensor-to-photon claim follows from packet timing.
+
+1. Cut radar data in the header, payload and final padding. Verify blanking and a fresh parser on reconnect. Check 00 or FF padding against the actual firmware before using the supplied decoder.
+2. Verify standstill externally before testing the optional static bias detector. On the moving fixture, withdraw on unexplained disagreement. Require eight good pairs after isolation. Try 5, 9 and 15 g in the simulator and confirm a single event until the reading falls below 4 g.
+3. Cover one TMP112 channel with a constant simulated code and change the other. Confirm dimming after 5 s and latched shutdown after 10 s. Disconnect either input and verify shutdown. The independent interlock must work even when software hangs.
+4. Review [D4 eligibility and the CPU transfer diagnostic](ARCH_C_HARDENING.md#reproduce-the-six-class-transfer-check) before any export. Optimized black-frame parity is unresolved. Keep the private mixed notebook disabled pending signed data, replay, upstream-weight and distribution rights. The calibration writer produces a command for later review. HEF remains **BLOCKED_SDK_UNAVAILABLE**.
 
 ## Physical checklist
 

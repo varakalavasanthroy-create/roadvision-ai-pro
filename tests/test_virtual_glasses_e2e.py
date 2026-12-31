@@ -37,3 +37,12 @@ def test_radar_failure_and_foveal_crossing() -> None:
         verify_stroke(-8, 0, 8, 0)
     with pytest.raises(ValueError):
         verify_stroke(8, 0, 11, 0)
+
+
+def test_one_stuck_contact_overrides_healthy_peer() -> None:
+    rows = list(run("tractor", 405, stuck_left=True))
+    assert rows[2].nits == 11 and rows[199].bearer == "wifi-udp"
+    assert rows[202].bearer == "ble" and rows[399].state == "NOMINAL_FUSION"
+    assert all(
+        row.state == "CRITICAL_FAULT" and not row.strokes and not row.nits for row in rows[401:]
+    )

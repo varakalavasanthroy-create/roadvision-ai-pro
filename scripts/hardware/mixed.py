@@ -129,14 +129,22 @@ def batch(rows: list[Row], torch: Any, device: Any) -> tuple[Any, list[Row]]:
 
 def objective(out: Any, labels: list[Row], matcher: Any, weights: Any, torch: Any) -> Any:
     """Keep native localization, auxiliary and denoising losses. Reweight matched positives."""
-    indices = matcher({"logits": out.logits.float(), "pred_boxes": out.pred_boxes.float()}, labels)
-    scores = torch.cat([out.logits[i, src].float() for i, (src, _) in enumerate(indices)])
+    # Transformers prefixes denoising queries in training. These already have
+    # assigned labels and must never compete for the 300 detection matches.
+    if out.logits.shape[1] < 300 or out.pred_boxes.shape[:2] != out.logits.shape[:2]:
+        raise ValueError("unexpected RT-DETR training queries")
+    logits = out.logits[:, -300:].float()
+    boxes = out.pred_boxes[:, -300:].float()
+    indices = matcher({"logits": logits, "pred_boxes": boxes}, labels)
+    scores = torch.cat([logits[i, src] for i, (src, _) in enumerate(indices)])
     truth = torch.cat(
         [row["class_labels"][dst] for row, (_, dst) in zip(labels, indices, strict=True)]
     )
     if not truth.numel():
         return out.loss
-    return out.loss + torch.nn.functional.cross_entropy(scores, truth, weight=weights)
+    # Normalize by match count so a single-class batch retains its weighting.
+    ce = torch.nn.functional.cross_entropy(scores, truth, reduction="none")
+    return out.loss + (ce * weights[truth]).mean()
 
 
 def evaluate(rows: list[Row], net: Any, torch: Any) -> Row:

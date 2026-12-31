@@ -6,6 +6,20 @@ double rv_als_update(rv_als_t *dimmer, double lux, uint64_t now_us) {
         *dimmer = (rv_als_t){0};
         return 0;
     }
+    /* Hold pre-spike brightness while qualifying an upward step. Do not
+     * elevate the output on missing samples or delay a transition to dark. */
+    if (now_us - dimmer->last_us > 100000u) dimmer->beam_pending = false;
+    const bool transition = dimmer->high_beam ? lux < 40000.0 : lux > 50000.0;
+    if (!transition) dimmer->beam_pending = false;
+    else if (!dimmer->beam_pending) {
+        dimmer->beam_since_us = now_us;
+        dimmer->beam_pending = true;
+    } else if (now_us - dimmer->beam_since_us >= 50000u) {
+        dimmer->high_beam = !dimmer->high_beam;
+        dimmer->beam_pending = false;
+    }
+    if (!dimmer->high_beam && lux > 50000.0) lux = dimmer->baseline_lux;
+    else if (lux <= 50000.0) dimmer->baseline_lux = lux;
     dimmer->last_us = now_us;
     const bool switch_mode = dimmer->day ? lux <= 100 : lux >= 200;
     if (!switch_mode) dimmer->pending = false;

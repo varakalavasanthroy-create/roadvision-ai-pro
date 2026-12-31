@@ -28,17 +28,37 @@ static bool healthy(rv_tmp_t s, uint64_t now) {
            isfinite(s.c) && s.c >= -40 && s.c <= 125;
 }
 
+/* A fresh timestamp alone cannot prove a changing ADC. Conservative bench
+ * timeout may also trip at equilibrium. Requalify on calibrated hardware. */
+static bool rv_tmp_progress(rv_thermal_t *g, unsigned side, rv_tmp_t s) {
+    if (side >= 2 || s.status != RV_TMP_OK || !isfinite(s.c)) return false;
+    if (g->probe[side].seen && s.at_us < g->probe[side].last) return false;
+    if (!g->probe[side].seen || s.c != g->probe[side].c) {
+        g->probe[side].changed = s.at_us;
+        g->probe[side].c = s.c;
+        g->probe[side].seen = true;
+    }
+    g->probe[side].last = s.at_us;
+    return s.at_us - g->probe[side].changed < UINT64_C(10000000);
+}
+
 void rv_thermal_sample(rv_thermal_t *g, uint64_t now, rv_tmp_t left, rv_tmp_t right,
                        double ambient_c) {
     g->power_limit_w = 0;
     if (ambient_c >= 60 || left.c >= 60 || right.c >= 60) g->soaked = true;
-    if (!healthy(left, now) || !healthy(right, now) || !isfinite(ambient_c) ||
+    if (!healthy(left, now) || !healthy(right, now) ||
+        !rv_tmp_progress(g, 0, left) || !rv_tmp_progress(g, 1, right) || !isfinite(ambient_c) ||
         ambient_c > 38 || ambient_c < -40 || g->soaked) {
         g->mode = RV_THERMAL_OFF;
         return;
     }
     rv_thermal_update(g, left.c, right.c);
     if (g->mode == RV_THERMAL_OFF) return;
+    if (g->mode == RV_THERMAL_NORMAL &&
+        (left.at_us - g->probe[0].changed >= UINT64_C(5000000) ||
+         right.at_us - g->probe[1].changed >= UINT64_C(5000000))) {
+        g->mode = RV_THERMAL_DIM;
+    }
     /* SIL / MOCKED VERIFICATION. Include uncertainty and reserve before emergency dim. */
     g->power_limit_w = fmin(0.65, (41.0 - ambient_c - 0.3) / 4.8);
     if (fmax(left.c, right.c) >= 40.5) g->power_limit_w = fmin(g->power_limit_w, 0.50);

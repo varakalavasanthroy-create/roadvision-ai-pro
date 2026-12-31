@@ -28,6 +28,58 @@
           "url": "https://data.mendeley.com/public-api/datasets/pwffhg6nhz/files?folder_id=root&version=2",
           "bytes": 2,
           "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "url": "https://data.mendeley.com/public-api/datasets/pwffhg6nhz/folders/2",
+          "bytes": 3489,
+          "sha256": "b739bb533a531698c2953a6a2b4ef50909e8dc63c885958809588dead9714a55"
+        }
+      ],
+      "publisher_inventory": {
+        "status": "CANDIDATE_PENDING_HUMAN_SIGNOFF",
+        "folders": 23,
+        "files": 2719,
+        "empty_text_files": 54,
+        "published_bytes": 1666892802,
+        "by_type": {
+          "png": {
+            "files": 1002,
+            "distinct_published_sha256": 736
+          },
+          "xml": {
+            "files": 861,
+            "distinct_published_sha256": 858
+          },
+          "txt": {
+            "files": 856,
+            "distinct_published_sha256": 799
+          }
+        },
+        "metadata_sha256": "28b3ec3b4befe5a5813b7d6d44dbd4875dcff42e3ba642b7959a8e2c981199bc",
+        "content_verified": false
+      },
+      "listing_template": "https://data.mendeley.com/public-api/datasets/pwffhg6nhz/files?folder_id={uuid}&version=2&$start=0&$limit=1000",
+      "published_examples": [
+        {
+          "bytes": 584571,
+          "folder_id": "fb96c23c-2b16-4ba2-b685-eaf465402743",
+          "id": "003ea913-6b38-4838-b161-f41bbf5f9afc",
+          "name": "098098.png",
+          "sha256": "1b2293e0874c46907b58b475aed084c86c8ed50401e6a7d072be2f9f0b4c4d0d"
+        },
+        {
+          "bytes": 1122,
+          "folder_id": "2a009295-f7db-44ee-add2-c19eaa232317",
+          "id": "0053e363-090c-4a4c-9c79-f1d936bdf2b6",
+          "name": "rainy03151_png.rf.07564f66527c6baec0775849cb6ff2c8.xml",
+          "sha256": "18edeaeecfc6af92bbccda54140117b96b496edc935e281a3bff3a0674d06871"
+        },
+        {
+          "bytes": 1210,
+          "folder_id": "7ad0bbbc-565e-4ea8-9011-85cb66674e01",
+          "id": "00798ba6-7c25-42fa-820d-076b43525809",
+          "name": "0394.txt",
+          "sha256": "ec24bc48fa645870745081589b2e373c54973f1776d145e48c66219fe7adbd6a"
         }
       ]
     },
@@ -234,7 +286,43 @@
       "RT-DETRv2 COCO": "8d743759569a4404fe75eb009eaef587d3913a5393fd270e36be8a2989a25cb5",
       "RT-DETRv2 reinitialized heads": "559baff00a7bb0d4e04736abb4eaf68b7eb6de12a20a6a4a57aaf852435f1e6b",
       "yolox-s scratch": "11b971ce4957d7c2ecea0942af75e879afc4d593dd9bf99504d0ae2a10c526da",
-      "rtdetr-r18vd scratch": "1d252d6d12fe17888020b6f558c57ba472df77cd6cbe01e3ad1f2644683a9cd7"
+      "rtdetr-r18vd scratch": "1d252d6d12fe17888020b6f558c57ba472df77cd6cbe01e3ad1f2644683a9cd7",
+      "RT-DETRv2 six-class CPU reference, seed 42": "cb0a92578d88123b92f89e6053d05e4d04b08b064260e01af2743f56cf53a4b1"
+    },
+    "transfer_reference": {
+      "torch": "2.8.0+cpu",
+      "transformers": "4.57.6",
+      "onnxruntime": "1.23.2",
+      "reference": "CPU, MKLDNN disabled, ORT_ENABLE_BASIC, seeded noise and black",
+      "shapes": [
+        [
+          1,
+          3,
+          640,
+          640
+        ],
+        [
+          1,
+          300,
+          6
+        ],
+        [
+          1,
+          300,
+          4
+        ]
+      ],
+      "max_abs_difference": 7.033348083496094e-05,
+      "onnx_parity_frames": 2,
+      "onnx_cpu_median_ms": 857.6854639995872,
+      "optimized_black_frame": "PARITY_FAILED",
+      "optimized_max_abs_violation": 0.00180221
+    },
+    "operators_for_dfc_review": {
+      "GridSample": 9,
+      "ScatterND": 12,
+      "GatherElements": 2,
+      "TopK": 1
     }
   }
 }

@@ -30,6 +30,7 @@ class Capture:
     obscured: bool = False
     temperatures: tuple[float, float] | None = None
     imu_fault: int | None = None
+    stationary_verified: bool = False
 
 
 @dataclass
@@ -72,7 +73,9 @@ class PodRuntime:
                 raise ValueError("expired speed holdover")
             fix_at, fix = self.cached
             self.navigation = "HOLDOVER" if raw.fix is None else "FIX"
-            motions = self.health.update(raw.imu, raw.radar_us, raw.imu_fault)
+            motions = self.health.update(
+                raw.imu, raw.radar_us, raw.imu_fault, stationary_verified=raw.stationary_verified
+            )
             stamps = {
                 Sensor.RADAR: raw.radar_us,
                 Sensor.CAMERA: raw.exposure_us,
