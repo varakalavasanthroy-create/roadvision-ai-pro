@@ -12,3 +12,6 @@ properties:
   progress-gpios:
     type: phandle-array
     required: true
+  alert-gpios:
+    type: phandle-array
+    required: true

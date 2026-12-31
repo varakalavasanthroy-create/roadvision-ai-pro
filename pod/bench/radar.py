@@ -165,7 +165,14 @@ class Cli(Protocol):
 
 
 def configure(port: Cli, name: str, base: bytes, digest: str) -> None:
-    for cmd in commands(name, base, digest):
+    write_commands(port, commands(name, base, digest))
+
+
+def write_commands(port: Cli, rows: list[str]) -> None:
+    if any(not cmd.split() or cmd.split()[0] == "sensorStart" or len(cmd.splitlines()) != 1
+           for cmd in rows):
+        raise ValueError("configuration only")
+    for cmd in rows:
         wire = cmd.encode("ascii") + b"\n"
         if port.write(wire) != len(wire):
             raise OSError("short CLI write")

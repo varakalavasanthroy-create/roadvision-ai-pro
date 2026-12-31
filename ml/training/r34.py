@@ -136,7 +136,87 @@ def predictions_match(reference: list[Any], actual: list[Any]) -> Row:
     )
 
 
-def export_six(model: Any, out: Path) -> Row:
+def reference_model(original: Any, torch: Any) -> Any:
+    """CPU numerical oracle. Fold BN and accumulate dots in FP64 at static batch one.
+
+    Use a copy so neither checkpoint parameters nor the accelerator graph are rewritten.
+    Extracting patches explicitly avoids provider-specific fused Conv kernels.
+    """
+    from copy import deepcopy
+
+    m = deepcopy(original)
+
+    class Accurate(torch.nn.Module):  # type: ignore[misc]
+        def __init__(self, c: Any) -> None:
+            super().__init__()
+            if (
+                c.dilation != (1, 1)
+                or c.groups != 1
+                or any(a != b for a, b in (c.kernel_size, c.padding, c.stride))
+                or c.padding_mode != "zeros"
+            ):
+                raise ValueError("unsupported reference convolution")
+            self.weights = c.weight
+            self.bias = c.bias
+            self.s = c.stride[0]
+            self.p = c.padding[0]
+            self.k = c.kernel_size[0]
+
+        def forward(self, x: Any) -> Any:
+            if self.p:
+                x = torch.nn.functional.pad(x, (self.p,) * 4)
+            h = (int(x.shape[2]) - self.k) // self.s + 1
+            w = (int(x.shape[3]) - self.k) // self.s + 1
+            tiles = [
+                x[:, :, i : i + self.s * h : self.s, j : j + self.s * w : self.s]
+                for i in range(self.k)
+                for j in range(self.k)
+            ]
+            X = torch.cat(tiles, 1).reshape(1, -1, h * w)
+            K = self.weights.permute(0, 2, 3, 1).flatten(1)
+            y = (K.double() @ X.double()).float().reshape(1, -1, h, w)
+            if self.bias is not None:
+                y = y + self.bias.view(1, -1, 1, 1)
+            return y
+
+    class Linear(torch.nn.Module):  # type: ignore[misc]
+        def __init__(self, layer: Any) -> None:
+            super().__init__()
+            self.lin = layer.double()
+
+        def forward(self, x: Any) -> Any:
+            return self.lin(x.double()).float()
+
+    for module in list(m.modules()):
+        layers = list(module.named_children())
+        for (n1, l1), (n2, l2) in zip(layers, layers[1:], strict=False):
+            if isinstance(l1, torch.nn.Conv2d) and hasattr(l2, "running_mean"):
+                if not hasattr(l2, "eps"):
+                    l2.eps = 1e-5
+                setattr(module, n1, torch.nn.utils.fusion.fuse_conv_bn_eval(l1, l2))
+                setattr(module, n2, torch.nn.Identity())
+    for module in list(m.modules()):
+        for name, layer in module.named_children():
+            if isinstance(layer, torch.nn.Conv2d):
+                setattr(module, name, Accurate(layer))
+            if isinstance(layer, torch.nn.Linear):
+                setattr(module, name, Linear(layer))
+
+    class Fixed(torch.nn.Module):  # type: ignore[misc]
+        def __init__(self) -> None:
+            super().__init__()
+            self.core = m
+
+        def forward(self, x: Any) -> Any:
+            result = self.core(x)
+            result.logits = result.logits.reshape(1, 300, 6)
+            result.pred_boxes = result.pred_boxes.reshape(1, 300, 4)
+            return result
+
+    return Fixed().eval()
+
+
+def export_six(model: Any, out: Path, *, reference: bool = False) -> Row:
     """Six reviewed synthetic evaluation scenes, one per class. No gradients."""
     torch = import_module("torch")
     ort = import_module("onnxruntime")
@@ -157,10 +237,15 @@ def export_six(model: Any, out: Path) -> Row:
     path = out / "r34.onnx"
     if path.exists() or path.is_symlink():
         raise FileExistsError(path)
-    wrapper = export_graph(model.cpu().float().eval(), False, batches[0], torch, path)
+    model = model.cpu().float().eval()
+    if reference:
+        model = reference_model(model, torch)
+    wrapper = export_graph(model, False, batches[0], torch, path)
     checked = static_check(path)
     options = ort.SessionOptions()
     options.intra_op_num_threads = 2
+    if reference:
+        options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
     session = ort.InferenceSession(
         str(path), sess_options=options, providers=["CPUExecutionProvider"]
     )
@@ -170,6 +255,7 @@ def export_six(model: Any, out: Path) -> Row:
             native = [x.numpy() for x in wrapper(batch)]
             parity.append(predictions_match(native, session.run(None, {"pixels": batch.numpy()})))
     report: Row = dict(
+        mode="REFERENCE_ONLY" if reference else "ACCELERATOR_CANDIDATE",
         primary=PRIMARY,
         revision=REV,
         license=LICENSE,
@@ -184,4 +270,6 @@ def export_six(model: Any, out: Path) -> Row:
     )
     with (out / "export.json").open("x", encoding="utf8") as f:
         json.dump(report, f, indent=2, allow_nan=False)
+    if reference and report["raw_tensor_parity_frames"] != 6:
+        raise ValueError("raw reference parity failed")
     return report

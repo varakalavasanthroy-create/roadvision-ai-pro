@@ -108,6 +108,17 @@ def train(a: argparse.Namespace) -> None:
         ]
         seen = {r["sha"] for part in replay.values() for r in part}
         real = fleet(a.data, a.registry, a.pin, sha, seen)
+        physics_sha = None
+        if a.physics:
+            from ml.training.physics_replay import prepare
+
+            training_replay, physics_sha = prepare(training_replay, a.out / f"weather-{rank}")
+            reviewed = grants(a.data, a.registry, a.pin, sha)
+            if any(
+                g["synthetic_replay"].get("physics_sha256") != physics_sha
+                for g in reviewed.values()
+            ):
+                raise ValueError("independent weather replay review missing")
         model = r34.detector(a.weights).to(rank)
         ddp = torch.nn.parallel.DistributedDataParallel(
             model, device_ids=[rank], find_unused_parameters=True
@@ -158,6 +169,7 @@ def train(a: argparse.Namespace) -> None:
     summary: Row = dict(
         history=history,
         replay_sha256=sha,
+        physics_sha256=physics_sha,
         registry_sha256=a.pin,
         retention=diagnostics,
         passed_retention=retained(diagnostics),
@@ -188,5 +200,6 @@ if __name__ == "__main__":
         p.add_argument("--" + name, type=Path, required=True)
     p.add_argument("--pin", required=True)
     p.add_argument("--epochs", type=int, default=12)
+    p.add_argument("--physics", action="store_true")
     p.add_argument("--benchmark", type=Path)
     train(p.parse_args())

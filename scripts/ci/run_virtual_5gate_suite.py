@@ -13,6 +13,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from sim.rl_fusion_env import run
+from sim.virtual_world.engine import regression
 from virtual_gates import BADGE
 from virtual_gates.__main__ import evaluate
 
@@ -87,6 +88,10 @@ def main() -> int:
             traceback.print_exc()
             rl = dict(passed=False, error=type(exc).__name__, detail=str(exc))
         result = scoreboard(evidence, rl)
+        result["world"] = regression()
+        if not result["world"]["passed"]:
+            result["failed"].append("coupled world")
+            result["passed"] = False
     except Exception as exc:
         traceback.print_exc()
         result = dict(

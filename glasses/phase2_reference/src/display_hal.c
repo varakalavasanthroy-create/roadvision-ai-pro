@@ -64,3 +64,41 @@ void rv_fixture_tick(rv_fixture_t *d, const rv_fixture_io_t *io, rv_tmp_t contac
     d->pulse = !d->pulse;
     d->active = true;
 }
+
+bool rv_tmp_code(uint16_t word, double *c) {
+    if (!c || (word & 15u)) return false; /* 12-bit normal mode only */
+    int code = word >> 4;
+    if (code & 0x800) code -= 4096;
+    *c = code * 0.0625;
+    return *c >= -40 && *c <= 125;
+}
+
+unsigned rv_display_mask(const rv_receiver_t *rx, uint64_t at) {
+    const roadvision_hazard_packet_t *p = &rx->latest;
+    if (rv_receiver_state(rx, at) > RV_VISION_DEGRADED ||
+        (p->weather_flags & 8u) || at - rx->last_rx_us >= 40000) return 0;
+    unsigned mask = 0;
+    for (unsigned i=0; i<rv_threat_count(p); ++i) {
+        const rv_threat_t *t = &p->threats[i];
+        if (t->kind == RV_FCW && t->confidence_pct > 90 &&
+            (int16_t)rv_get_le(t->closing_cms_le, 2) > 0)
+            mask |= (t->azimuth_cdeg_le[1] & 128) ? 1u : 2u;
+    }
+    return mask;
+}
+
+/* Fixed 64x16 1bpp peripheral window. Logical x=0..15 and 624..639
+ * map to the outer strips of the 640x480 HUD, all other pixels dark. */
+void rv_columns(uint8_t tile[RV_TILE_BYTES], unsigned mask, bool dim) {
+    memset(tile, 0, RV_TILE_BYTES);
+    for (unsigned y=0; y<16; ++y) {
+        unsigned x = 3u + (y < 8 ? 7-y : y-8);
+        for (unsigned side=0; side<2; ++side) {
+            if (!(mask & (1u << side))) continue;
+            for (unsigned w=0; w<(dim ? 1u : 2u); ++w) {
+                unsigned pos = side ? 63-x-w : x+w;
+                tile[8*y+pos/8] |= (uint8_t)(0x80u >> (pos%8));
+            }
+        }
+    }
+}

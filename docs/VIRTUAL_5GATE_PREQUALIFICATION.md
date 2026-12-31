@@ -66,7 +66,15 @@ The new actionable crossing fixtures use stationary longitudinal obstacles with 
 
 **Emergency controls remain inside SSD.** The original 80 km/h scenes run separately with their original approach speeds. The 80 m truck locks at 78.89 m (−51.27 m), reaching 3.500 s TTC at 100 ms. The 25 m auto and 34 m pedestrian warn at 150 ms (−106.66 and −98.86 m against stationary SSD). The 38 m unlit obstructions warn at 50 ms (−93.27 m, 1.660 s TTC). These tests require prompt warning and retain the shortfalls. No collision avoidance or automated braking is claimed.
 
+## Day 1 regression scope
+
+[The unified world](../sim/virtual_world/engine.py) adds five coupled points across the MOR, wet film, pupil, shock, GNSS, temperature and solar envelopes. The runner retains the original five gates and separately requires coupled regression, RL, isolated and loaded timing. The thermal and RF screens remain reduced-order estimates. The 5/5 count cannot override a failed timer or a watchdog event.
+
+The [Day 1 deployment checklist](DAY1_DEPLOYMENT_CHECKLIST.md) identifies the remaining bench and compiler dependencies. A CPU reference export folds batch normalization and accumulates convolution and linear products in double precision. It passed all six raw comparisons at the existing tolerances. This result does not transfer to the original accelerator candidate, which passed the application comparison on six frames but failed the raw tolerance on all six. Both reports remain experimental.
+
 ## Packet timing and portability
+
+The Linux loaded replay probes scheduler wake-up delay on up to four spare CPUs before starting either stream. It binds the writer for the measured interval, limits final spin to 0.1–1 ms on the probed core, and restores affinity on exit. The replay still includes every late wake, elapsed sink time and observation age. The first Day 1 Cloud run recorded 26/250 late timers and two watchdog expirations during vCPU contention. The same revision's GitHub run measured 0/250 late timers. Preserve that discrepancy when qualifying a host. A VM can be descheduled beyond the budget even under guest FIFO scheduling.
 
 The isolated loop advances 40 ms of virtual time per authenticated 64-byte snapshot. The loaded replay runs a wall-paced 25 Hz timer alongside 40 Hz radar and a separate 640×640 scripted vision worker. Raw RGB and completed results each have a latest-only slot. A simulated 60 ms accelerator stall every 30 calls exercises withdrawal. No stale inference can refresh the observation watermark. The timer metric includes wakeup delay through the synchronous companion sink. The write metric starts at packet packing. All observations count.
 

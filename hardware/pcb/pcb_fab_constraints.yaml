@@ -1,0 +1,44 @@
+status: PRE_FAB_SOFTWARE_VERIFIED_PHYSICAL_GATE_OPEN
+outline_mm: [110, 62]
+mount_side: top
+stackup:
+  order: [L1_signal, L2_solid_GND, L3_power, L4_signal]
+  copper_um: [35, 35, 35, 35]
+  dielectric_mm: [0.18, 1.10, 0.18]
+  nominal_mm: 1.60
+  material: FR4_Tg170
+  impedance_tolerance_pct: 10
+  require_vendor_coupon_and_field_solver: true
+routing:
+  usb3: {ohms: 90, pair_skew_mm_max: 0.15, layer: L1, via_pairs_max: 1}
+  ethernet: {ohms: 100, pair_skew_mm_max: 0.5, layer: L1, population: external_only}
+  single: {ohms: 50, layer: L1}
+  reference: L2_solid_GND
+  no_plane_crossing: true
+  L4_low_speed_only: true
+  min_trace_gap_mm: 0.15
+  vin_logic_clearance_mm: 1.0
+  esd_to_entry_mm_max: 5
+power:
+  input_v: [12, 24]
+  protected_path: [J2, F1, Q1, FL1, U1, U2]
+  opposed_tvs: [D1, D2]
+  surge: [ISO_7637-2, ISO_16750-2]
+  via_finished_mm: 0.30
+  minimum_vias_per_exposed_pad: 4
+  minimum_copper_mm2_per_buck: 100
+  minimum_sys5_pour_width_mm: 4
+  minimum_margin_pct: 25
+  thermal_limits_c: {hot_ambient: 85, design_junction: 125}
+  # Qualification targets for the assembled module and its copper, pending measurements.
+  worst_case_efficiency: {SYS5: 0.90, SENS3V3: 0.85}
+  required_theta_ja_max: {SYS5: 9, SENS3V3: 100}
+harness:
+  sealed_bulkhead: DT04-2P
+  mating_plug: DT06-2S
+  mated_target: IP67
+  pin1: J2.1_VIN
+  pin2: J2.2_GND
+  internal_only: JST_B2P-VH
+  qualification: PHYSICAL_GATE_OPEN
+release_blockers: [module_schematics, pad_mapping, supplier_stackup, DRC, creepage, thermal, surge, EMC, IP67, assembly_drawing]
