@@ -6,6 +6,9 @@
 typedef struct {
     bool day;
     bool pending;
+    bool high_beam, beam_pending;
+    uint64_t beam_since_us;
+    double baseline_lux;
     uint64_t since_us;
     uint64_t last_us;
 } rv_als_t;

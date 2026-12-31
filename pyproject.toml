@@ -6,16 +6,21 @@ build-backend = "setuptools.build_meta"
 name = "roadvision-ai-pro"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["numpy>=2", "scipy>=1.14", "PyYAML>=6"]
+dependencies = ["numpy>=2", "scipy>=1.14", "PyYAML>=6", "cryptography>=48.0.1,<49"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.11", "mypy>=1.15", "types-PyYAML>=6"]
+bench = ["pyserial==3.5", "spidev==3.8; sys_platform == 'linux'", "smbus2==0.5.0", "bleak==1.1.1"]
+edge-cpu = ["onnxruntime==1.23.2"]
+continuous = ["onnx==1.20.1", "onnxruntime==1.23.2"]
+public-data = ["Pillow>=11.3"]
+dev = ["Pillow>=11.3", "pytest>=8", "ruff>=0.11", "mypy>=1.15", "types-PyYAML>=6"]
 
 [tool.setuptools.packages.find]
-include = ["sim*", "pod*", "protocol*", "glasses*", "economics*", "datasets*", "validation*", "simulation*", "hardware*", "mechanical*", "research*"]
+include = ["ml*", "scripts*", "sim*", "pod*", "protocol*", "glasses*", "economics*", "datasets*", "validation*", "simulation*", "hardware*", "mechanical*", "research*", "virtual_gates*"]
 namespaces = false
 
 [tool.setuptools.package-data]
+"virtual_gates" = ["*.cir"]
 "datasets.pipelines" = ["*.yaml"]
 "validation.eol" = ["wpc_eta_schedule.json"]
 "simulation.scenarios" = ["*.yaml"]
@@ -35,7 +40,7 @@ select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
 [tool.mypy]
 # Native solver work directories contain generated IronPython scripts, not project modules.
 exclude = ['(^|[\\/])outputs[\\/]', '^build[\\/]']
-files = ["sim", "protocol", "pod", "glasses", "economics", "scripts", "tests", "datasets", "validation", "simulation", "hardware", "mechanical", "research"]
+files = ["ml", "sim", "protocol", "pod", "glasses", "economics", "scripts", "tests", "datasets", "validation", "simulation", "hardware", "mechanical", "research", "virtual_gates"]
 strict = true
 warn_unreachable = true
 follow_imports = "normal"

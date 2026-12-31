@@ -1,0 +1,204 @@
+[
+  {
+    "name": "tmp",
+    "scope": "FACTS_ONLY",
+    "license": "Vendor publication",
+    "url": "https://www.ti.com/lit/ds/symlink/tmp112.pdf",
+    "sha256": "6c8170ee079f3fbfa9dbfa6ab2baa2c15f750ce32afa05768d41b206c8846b56",
+    "bytes": 1785531
+  },
+  {
+    "name": "ina",
+    "scope": "FACTS_ONLY",
+    "license": "Vendor publication",
+    "url": "https://www.ti.com/lit/ds/symlink/ina219.pdf",
+    "sha256": "58004eda854d07478e6fc6f4398c114f60a3bcf18d4877471c7c1a306d1fa1cb",
+    "bytes": 892731
+  },
+  {
+    "name": "veml",
+    "scope": "FACTS_ONLY",
+    "license": "Vendor publication",
+    "url": "https://www.vishay.com/docs/84286/veml7700.pdf",
+    "sha256": "f338cf7d5911828a2f2ac8ae8324049380c852e34aa5afa43ac92c98ffe827d1",
+    "bytes": 295562
+  },
+  {
+    "name": "gnss",
+    "scope": "FACTS_ONLY",
+    "license": "Vendor publication",
+    "url": "https://content.u-blox.com/sites/default/files/u-blox-M10-SPG-5.10_InterfaceDescription_UBX-21035062.pdf",
+    "sha256": "b20859d86b043458494a3473c28f03ec8ad1e9e9d6a61ea2d220aa0f739248b6",
+    "bytes": 2416899
+  },
+  {
+    "name": "guide",
+    "scope": "FACTS_ONLY",
+    "license": "CC-BY-SA-3.0-US document only",
+    "url": "https://dr-download.ti.com/software-development/software-development-kit-sdk/MD-U4MY7aGNn5/04.07.02.01/mmwave_mcuplus_sdk_user_guide.pdf",
+    "sha256": "929a8fdf69d1b246b9ad36c64427e9f80cd214d803a9f2c9f9ba1397c73c606a",
+    "bytes": 25354478
+  },
+  {
+    "name": "HailoRT-core-python-cli",
+    "scope": "API_REFERENCE",
+    "license": "MIT",
+    "url": "https://raw.githubusercontent.com/hailo-ai/hailort/08f088d3b443c7846af067269ce998c6d5d91449/README.md",
+    "sha256": "e96c1bb520f20ce980fff6af731c379387a72f78751b44ae1f299cb1e2a035a0",
+    "bytes": 2914,
+    "commit": "08f088d3b443c7846af067269ce998c6d5d91449"
+  },
+  {
+    "name": "HailoRT-api",
+    "scope": "API_REFERENCE",
+    "license": "MIT",
+    "url": "https://raw.githubusercontent.com/hailo-ai/hailort/08f088d3b443c7846af067269ce998c6d5d91449/hailort/libhailort/bindings/python/platform/hailo_platform/pyhailort/pyhailort.py",
+    "sha256": "15183b3009b0aad0c3d6ada5e33e99921e5d2afed1beef8df791a437925611c3",
+    "bytes": 189919,
+    "commit": "08f088d3b443c7846af067269ce998c6d5d91449"
+  },
+  {
+    "name": "Zoo",
+    "scope": "API_REFERENCE",
+    "license": "MIT",
+    "url": "https://raw.githubusercontent.com/hailo-ai/hailo_model_zoo/4a189d6ee6c99bdb19a70d998b49a86d25ac61c7/LICENSE",
+    "sha256": "40c75f6b37cc1b7fb91947a1e650dba1f18e24d56a902c3d03d6694aadc245bc",
+    "bytes": 1102,
+    "commit": "4a189d6ee6c99bdb19a70d998b49a86d25ac61c7"
+  },
+  {
+    "name": "DFC-pin",
+    "scope": "API_REFERENCE",
+    "license": "MIT",
+    "url": "https://raw.githubusercontent.com/hailo-ai/hailo_model_zoo/4a189d6ee6c99bdb19a70d998b49a86d25ac61c7/setup.py",
+    "sha256": "018a97da900b23123f011c8cce4951b36b293094ccb79568f709a8e56c262070",
+    "bytes": 2434,
+    "commit": "4a189d6ee6c99bdb19a70d998b49a86d25ac61c7"
+  },
+  {
+    "name": "Runtime-pin",
+    "scope": "API_REFERENCE",
+    "license": "MIT",
+    "url": "https://raw.githubusercontent.com/hailo-ai/hailo_model_zoo/4a189d6ee6c99bdb19a70d998b49a86d25ac61c7/docs/GETTING_STARTED.rst",
+    "sha256": "d23292bac3eef798c9aaa7feff7781a38b19a4d1df2fda3f459a5b551ca5467d",
+    "bytes": 12149,
+    "commit": "4a189d6ee6c99bdb19a70d998b49a86d25ac61c7"
+  },
+  {
+    "name": "Vuzix-license",
+    "scope": "FACTS_ONLY",
+    "license": "Excluded proprietary SDK",
+    "url": "https://raw.githubusercontent.com/Vuzix/ultralite-sdk-android/031059135813437faccbeaac85055c7065f8825a/LICENSE.md",
+    "sha256": "a42805d45d2e78b5a2f957f82c47f942efa90ac3ca1bad11d59b26495ab7a1d6",
+    "bytes": 408,
+    "commit": "031059135813437faccbeaac85055c7065f8825a"
+  },
+  {
+    "name": "icm4268x_reg.h",
+    "scope": "API_REFERENCE",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/zephyrproject-rtos/zephyr/4e66dbffab0d56bca34990519c5d1cdcc98dcf36/drivers/sensor/tdk/icm4268x/icm4268x_reg.h",
+    "sha256": "a7a6758d25ccc48ced376f6bb729eec3652590eab6d1dfbf141b504d6baa072e",
+    "bytes": 19838,
+    "commit": "4e66dbffab0d56bca34990519c5d1cdcc98dcf36"
+  },
+  {
+    "name": "tmp112.c",
+    "scope": "API_REFERENCE",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/zephyrproject-rtos/zephyr/4e66dbffab0d56bca34990519c5d1cdcc98dcf36/drivers/sensor/ti/tmp112/tmp112.c",
+    "sha256": "6d1c7b8ab898bfb41ee4401e918db9f6efd3257c907f18aa9f0eba60f80e3503",
+    "bytes": 9276,
+    "commit": "4e66dbffab0d56bca34990519c5d1cdcc98dcf36"
+  },
+  {
+    "name": "ina219.c",
+    "scope": "API_REFERENCE",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/zephyrproject-rtos/zephyr/4e66dbffab0d56bca34990519c5d1cdcc98dcf36/drivers/sensor/ti/ina219/ina219.c",
+    "sha256": "8d1dbb80ae197141d344eaab3c51e3a3448a87f16fe7772a71bbf0b0c4639009",
+    "bytes": 7168,
+    "commit": "4e66dbffab0d56bca34990519c5d1cdcc98dcf36"
+  },
+  {
+    "name": "veml7700.c",
+    "scope": "API_REFERENCE",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/zephyrproject-rtos/zephyr/4e66dbffab0d56bca34990519c5d1cdcc98dcf36/drivers/sensor/vishay/veml7700/veml7700.c",
+    "sha256": "58d654abfb58cb1e1b558a7f59abb2bb40d2c8926dc02331a176b129f36b5003",
+    "bytes": 16733,
+    "commit": "4e66dbffab0d56bca34990519c5d1cdcc98dcf36"
+  },
+  {
+    "name": "hf",
+    "scope": "GRANT_REFERENCE",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/PekingU/rtdetr_v2_r18vd/raw/5650961749fa93567c0d46fc7f43ea4f9e914107/README.md",
+    "sha256": "4a26a3a6de73500f181e4edbc75b3f3f19ca6dde0fdaceeeb78167f223973305",
+    "bytes": 3542,
+    "commit": "5650961749fa93567c0d46fc7f43ea4f9e914107"
+  },
+  {
+    "name": "yolox",
+    "scope": "GRANT_REFERENCE",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/Megvii-BaseDetection/YOLOX/6ddff4824372906469a7fae2dc3206c7aa4bbaee/LICENSE",
+    "sha256": "0ec3668d3274bcf29e8a29e9576d5a2cd96fc78d3c5bec4387355a796e5d9088",
+    "bytes": 11371,
+    "commit": "6ddff4824372906469a7fae2dc3206c7aa4bbaee"
+  },
+  {
+    "name": "opencv-core",
+    "scope": "GRANT_REFERENCE",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/49486f61fb25722cbcf586b7f4320921d46fb38e/LICENSE",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "bytes": 11358,
+    "commit": "49486f61fb25722cbcf586b7f4320921d46fb38e"
+  },
+  {
+    "name": "spidev-3.8",
+    "scope": "DISTRIBUTION_METADATA",
+    "license": "MIT",
+    "url": "https://pypi.org/pypi/spidev/3.8/json",
+    "filename": "spidev-3.8.tar.gz",
+    "sha256": "2bc02fb8c6312d519ebf1f4331067427c0921d3f77b8bcaf05189a2e8b8382c0",
+    "bytes": 13893
+  },
+  {
+    "name": "smbus2-0.5.0",
+    "scope": "DISTRIBUTION_METADATA",
+    "license": "MIT",
+    "url": "https://pypi.org/pypi/smbus2/0.5.0/json",
+    "filename": "smbus2-0.5.0.tar.gz",
+    "sha256": "4a5946fd82277870c2878befdb1a29bb28d15cda14ea4d8d2d54cf3d4bdcb035",
+    "bytes": 16950
+  },
+  {
+    "name": "pyserial-3.5",
+    "scope": "DISTRIBUTION_METADATA",
+    "license": "BSD-3-Clause",
+    "url": "https://pypi.org/pypi/pyserial/3.5/json",
+    "filename": "pyserial-3.5.tar.gz",
+    "sha256": "3c77e014170dfffbd816e6ffc205e9842efb10be9f58ec16d3e8675b4925cddb",
+    "bytes": 159125
+  },
+  {
+    "name": "bleak-1.1.1",
+    "scope": "DISTRIBUTION_METADATA",
+    "license": "MIT",
+    "url": "https://pypi.org/pypi/bleak/1.1.1/json",
+    "filename": "bleak-1.1.1.tar.gz",
+    "sha256": "eeef18053eb3bd569a25bff62cd4eb9ee56be4d84f5321023a7c4920943e6ccb",
+    "bytes": 116277
+  },
+  {
+    "name": "onnxruntime-1.23.2",
+    "scope": "DISTRIBUTION_METADATA",
+    "license": "MIT",
+    "url": "https://pypi.org/pypi/onnxruntime/1.23.2/json",
+    "filename": "onnxruntime-1.23.2-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+    "sha256": "76ff670550dc23e58ea9bc53b5149b99a44e63b34b524f7b8547469aaa0dcb8c",
+    "bytes": 15226915
+  }
+]

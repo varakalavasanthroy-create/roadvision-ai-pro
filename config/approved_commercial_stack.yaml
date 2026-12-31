@@ -48,3 +48,12 @@ approved:
   TI mmWave SDK: review-required
   proprietary consented Indian dataset: permission-required
   CARLA-synthetic: permission-required
+
+# Separate from general release and hardware calibration permissions.
+fleet_carla_t4x2_registry_sha256: []
+public_detection:
+  decision: D4
+  origin: verified_public
+  scope: roadvision-t4x2
+  licenses: [Apache-2.0, MIT, CC0-1.0, CC-BY-4.0]
+  registry_sha256: []

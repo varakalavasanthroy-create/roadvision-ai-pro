@@ -1,0 +1,184 @@
+{
+  "scope": "Review evidence only. No license or approval transfer.",
+  "hardware": "PHYSICAL_GATE_OPEN",
+  "vendor_documents": {
+    "scope": "FACTS_ONLY",
+    "license": "Vendor publication",
+    "evidence": [
+      {
+        "url": "https://www.st.com/resource/en/datasheet/ldp01-35ay.pdf",
+        "bytes": 462593,
+        "sha256": "7c700397afe023888bb0ae0f37ceb023fa085aa034a4946b3d2e134658493f65",
+        "mpns": [
+          "LDP01-35AY"
+        ]
+      },
+      {
+        "url": "https://www.ti.com/product/LM70880-Q1",
+        "bytes": 331176,
+        "sha256": "743da4792ac873cdb4227ad26c99c367d67c618bd263c2558068e66e904d719b",
+        "mpns": [
+          "LM70880QRRXRQ1"
+        ]
+      },
+      {
+        "url": "https://www.ti.com/product/TPS62160-Q1",
+        "bytes": 369042,
+        "sha256": "be9b8829fe764dc041a4c500a87c0a742e1feec3294590ea3fbbcc409303776e",
+        "mpns": [
+          "TPS62160QDSGRQ1"
+        ]
+      },
+      {
+        "url": "https://www.ti.com/product/LM74700-Q1",
+        "bytes": 382612,
+        "sha256": "e3bce596a8f5e90d866206750332ce9ecd30e4e62fb899fbca9bcac63966a067",
+        "mpns": [
+          "LM74700QDBVRQ1"
+        ]
+      },
+      {
+        "url": "https://www.ti.com/product/CSD19536KTT",
+        "bytes": 338276,
+        "sha256": "8f4cb846d720b6f32e82b2b25cbe5af384c0269f3997603425a0a3afe37f7f56",
+        "mpns": [
+          "CSD19536KTT"
+        ]
+      },
+      {
+        "url": "https://www.ti.com/product/TMP112-Q1",
+        "bytes": 427829,
+        "sha256": "ae387b2c2bd2f984a02c0417418edf437b43177a7e18b4baacd4365e2d8c299a",
+        "mpns": [
+          "TMP112AQDRLRQ1"
+        ]
+      },
+      {
+        "url": "https://www.ti.com/product/TPD4E05U06-Q1",
+        "bytes": 318930,
+        "sha256": "db4c772aefcc04ded07fe83b6f61d707ff08683d6792b36b993e0c88b0edb215",
+        "mpns": [
+          "TPD4E05U06QDQARQ1"
+        ]
+      },
+      {
+        "url": "https://www.ti.com/product/TPD2E2U06-Q1",
+        "bytes": 329582,
+        "sha256": "c1a1e1743ed4312bb3c6d749c1e7c5e6d5b8019b86174fe7347b85b48815f4b1",
+        "mpns": [
+          "TPD2E2U06QDBZRQ1"
+        ]
+      },
+      {
+        "url": "https://www.ti.com/product/ESD2CAN24-Q1",
+        "bytes": 309606,
+        "sha256": "06f58aee0bdf74541fa68508e5673d3bfa90177ac9f31f709412e9608e837f2b",
+        "mpns": [
+          "ESD2CAN24DBZRQ1"
+        ]
+      },
+      {
+        "url": "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf",
+        "bytes": 175724,
+        "sha256": "9426b136902f11900825077535e5c65032b7fbc31ffb59c5e9e1f463bb20fb90",
+        "mpns": [
+          "B3B-XH-A",
+          "B4B-XH-A",
+          "B5B-XH-A",
+          "B6B-XH-A",
+          "B7B-XH-A"
+        ]
+      },
+      {
+        "url": "https://www.jst-mfg.com/product/pdf/eng/eVH.pdf",
+        "bytes": 122881,
+        "sha256": "d51e669c597988b20c0963daf5bef7356cbd2104c1f867e9107c6fa6cd2b899c",
+        "mpns": [
+          "B2P-VH"
+        ]
+      },
+      {
+        "url": "https://www.we-online.com/components/products/datasheet/692112030100.pdf",
+        "bytes": 628752,
+        "sha256": "fc4ec57762c08f28ef3a25dfbf1b515e921ae2c1aebd6cd35c0b6c810774275c",
+        "mpns": [
+          "692112030100"
+        ]
+      },
+      {
+        "url": "https://www.we-online.com/components/products/datasheet/692122030100.pdf",
+        "bytes": 737801,
+        "sha256": "df28a01bf0fb46ac7b1c53ac0eb441b0eacc0ec015a1a1ed93e776d1bf8f5f2c",
+        "mpns": [
+          "692122030100"
+        ]
+      },
+      {
+        "url": "https://www.coilcraft.com/en-us/products/power/shielded-inductors/molded-inductor/xal/xal1010/xal1010-103/",
+        "bytes": 216013,
+        "sha256": "f4f41f0606941c3726219bc1b083500ed11f414cdeb051f6110c18068aafd6ee",
+        "mpns": [
+          "XAL1010-103MED"
+        ]
+      },
+      {
+        "url": "https://suddendocs.samtec.com/catalog_english/esq_th.pdf",
+        "bytes": 487505,
+        "sha256": "a2145f4fcc571903cbcda85e4009a787f5a04f0f141c1e158b55e96267ad55b8",
+        "mpns": [
+          "ESQ-120-14-G-D"
+        ]
+      },
+      {
+        "url": "https://www.littelfuse.com/products/fuses-overcurrent-protection/fuses/automotive-fuses/blade-fuses-shunt/atof/287/0287005-pxcn",
+        "bytes": 179958,
+        "sha256": "e7b0753dca387ac5348c2b9a41aa08db027ff87a5488f1fad5bf9451d50f2e1c",
+        "mpns": [
+          "0287005.PXCN"
+        ]
+      },
+      {
+        "url": "https://product.tdk.com/en/search/sensor/mortion-inertial/imu/info?part_no=ICM-42688-P",
+        "bytes": 473024,
+        "sha256": "dc307ebd3ba3d69660455fccda2eedd3d3437ce6d6552ecff6f46d23d93f6108",
+        "mpns": [
+          "ICM-42688-P"
+        ]
+      },
+      {
+        "url": "https://content.u-blox.com/sites/default/files/MAX-M10S_DataSheet_UBX-20035208.pdf",
+        "bytes": 3259178,
+        "sha256": "e36d9c8585809c0dc486804d2634c66cd1888ad71af0f28ce0b830ffa8df6bec",
+        "mpns": [
+          "MAX-M10S-00B"
+        ]
+      },
+      {
+        "url": "https://www.vishay.com/docs/84286/veml7700.pdf",
+        "bytes": 295562,
+        "sha256": "f338cf7d5911828a2f2ac8ae8324049380c852e34aa5afa43ac92c98ffe827d1",
+        "mpns": [
+          "VEML7700-TT"
+        ]
+      },
+      {
+        "url": "https://www.tme.eu/en/details/rc0603fr-0733rl/smd-resistors-0603/yageo/",
+        "bytes": 762096,
+        "sha256": "5ddf3efc2fdae7ef5fea5bbd0dd68690bd129afeb4d4c3cfb725d76805ee7a55",
+        "mpns": [
+          "RC0603FR-0733RL"
+        ],
+        "source_type": "distributor"
+      },
+      {
+        "url": "https://www.lcsc.com/product-detail/Chip-Resistor-Surface-Mount_YAGEO-RC0603FR-0710KL_C98220.html",
+        "bytes": 427854,
+        "sha256": "3b3de584b88ab4c62c67f804d4a55c39524bc460dbc25932e5d608a405e9d747",
+        "mpns": [
+          "RC0603FR-0710KL"
+        ],
+        "source_type": "distributor"
+      }
+    ]
+  }
+}

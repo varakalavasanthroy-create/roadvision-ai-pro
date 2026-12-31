@@ -21,6 +21,7 @@ class RadarDetection:
     range_variance: float = 0.25
     speed_variance: float = 0.16
     in_ego_path: bool = False
+    label: str | None = None
 
     def __post_init__(self) -> None:
         nonnegative(self.range_m, abs(self.closing_m_s), abs(self.azimuth_deg),
@@ -97,7 +98,7 @@ def fuse_camera(detection: RadarDetection, calibration: Calibration,
     return RadarDetection(
         variance * (radar_weight * detection.range_m + vision_weight * camera.range_m),
         detection.closing_m_s, detection.azimuth_deg, variance, detection.speed_variance,
-        detection.in_ego_path,
+        detection.in_ego_path, detection.label,
     )
 
 
@@ -110,6 +111,7 @@ class Track:
     in_ego_path: bool
     closing_frames: int = 0
     missed: int = 0
+    label: str | None = None
 
     def probability(self, horizon_s: float) -> float:
         # For positive closing speed: TTC < T iff range - T*closing < 0.
@@ -137,6 +139,10 @@ def alert_allowed(kind: Kind, speed_kmh: float, *, imminent: bool = False,
     return True
 
 
+# Warning reserve, separate from physical SSD and the qualified measurement range.
+# The half-second lead covers the D1 sampling window and uncertainty at the TTC gate.
+MIN_RESERVE_M = 15.0
+WARNING_LEAD_S = 0.50
 ODD_RANGE = "ODD_SPEED_EXCEEDS_ACTIONABLE_RANGE"
 
 
@@ -152,7 +158,10 @@ def warning_policy(speed_kmh: float, friction: float, grade: float = 0, *,
     if not 5 <= qualified_m <= 150 or not isfinite(floor_s) or floor_s <= 0:
         raise ValueError("invalid qualification envelope")
     distance = warning_envelope(speed_kmh, friction, grade).ssd_m
-    horizon = max(floor_s, distance / (speed_kmh / 3.6)) if speed_kmh else floor_s
+    speed_mps = speed_kmh / 3.6
+    horizon = floor_s
+    if speed_mps:
+        horizon = max(floor_s, (distance + MIN_RESERVE_M) / speed_mps + WARNING_LEAD_S)
     return WarningPolicy(distance, horizon, ODD_RANGE if distance > qualified_m else None)
 
 
@@ -189,7 +198,7 @@ class KalmanTracker:
         if self.timestamp_us is not None and now_us - self.timestamp_us < self.period_us:
             raise ValueError("radar capture too early for an independent frame")
         self.timestamp_us = now_us
-        if dt > 1.5 / self.frame_rate_hz:
+        if dt > 1 / self.frame_rate_hz:
             self.tracks.clear()
         f = np.array([[1, -dt], [0, 1]])
         acceleration = np.array([-0.5 * dt**2, dt])
@@ -216,6 +225,8 @@ class KalmanTracker:
         pairs: list[tuple[float, int, int]] = []
         for track in self.tracks.values():
             for index, (measurement, noise) in enumerate(measurements):
+                if track.label != detections[index].label:
+                    continue
                 azimuth_error = (detections[index].azimuth_deg - track.azimuth_deg + 180) % 360 - 180
                 if abs(azimuth_error) > 4:
                     continue
@@ -251,12 +262,12 @@ class KalmanTracker:
                 state, covariance = measurements[index]
                 self.tracks[self.next_id] = Track(
                     self.next_id, state, covariance, detection.azimuth_deg,
-                    detection.in_ego_path, int(detection.closing_m_s > 0)
+                    detection.in_ego_path, int(detection.closing_m_s > 0), label=detection.label
                 )
                 self.next_id += 1
 
     def alerts(self, speed_kmh: float, *, friction: float = 0.70, grade: float = 0,
-               qualified_m: float = 150) -> tuple[Threat, ...]:
+               qualified_m: float = 150, radar_horizon_only: bool = False) -> tuple[Threat, ...]:
         policy = warning_policy(speed_kmh, friction, grade, qualified_m=qualified_m,
                                 floor_s=self.critical_ttc_s)
         self.advisory = policy.advisory
@@ -264,11 +275,15 @@ class KalmanTracker:
             return ()
         alerts: list[Threat] = []
         for track in self.tracks.values():
-            probability = track.probability(policy.horizon_s)
+            probability = track.probability(self.critical_ttc_s if radar_horizon_only else policy.horizon_s)
             if not (track.in_ego_path and track.closing_frames >= 3 and probability > 0.90):
                 continue
             distance, closing = (float(v) for v in track.state)
-            if not 5 <= distance <= qualified_m:
+            # A larger horizon must not turn a diffuse return into a precise
+            # threat. Even one standard deviation must fit the range tolerance.
+            if not 5 <= distance <= qualified_m or not range_qualified(
+                distance, distance + sqrt(float(track.covariance[0, 0]))
+            ):
                 continue
             ttc = distance / closing
             if alert_allowed(Kind.FCW, speed_kmh, imminent=ttc <= 2):

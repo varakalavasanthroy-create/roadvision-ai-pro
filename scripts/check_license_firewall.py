@@ -4,8 +4,10 @@ import argparse
 import json
 import re
 import tomllib
+import unicodedata
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 import yaml
 
@@ -267,6 +269,27 @@ def _release_errors(path: str, data: object) -> list[str]:
     return errors
 
 
+def public_registry_pins(policy: dict[str, Any]) -> frozenset[str]:
+    """Pin reviewed registries separately from the general commercial allowlist."""
+    block = policy.get("public_detection")
+    if not isinstance(block, dict):
+        raise ValueError("IP-010 missing D4 detection policy")
+    pins = block.get("registry_sha256")
+    if (block != {"decision": "D4", "origin": "verified_public", "scope": "roadvision-t4x2",
+                  "licenses": ["Apache-2.0", "MIT", "CC0-1.0", "CC-BY-4.0"],
+                  "registry_sha256": pins}
+            or not isinstance(pins, list)
+            or not all(isinstance(v, str) and re.fullmatch("[a-f0-9]{64}", v) for v in pins)
+            or len(set(pins)) != len(pins) or "verified_public" in policy["approved"]):
+        raise ValueError("IP-010 invalid scoped D4 registry")
+    original = policy.get("fleet_carla_t4x2_registry_sha256")
+    if (not isinstance(original, list)
+            or not all(isinstance(v, str) and re.fullmatch("[a-f0-9]{64}", v) for v in original)
+            or len(set(original)) != len(original) or set(original).intersection(pins)):
+        raise ValueError("IP-010 invalid or overlapping fleet/CARLA notebook registry")
+    return frozenset(pins)
+
+
 def _policy(root: Path, strict: bool) -> dict[str, Any]:
     path = root / POLICY
     if path.is_symlink() or path.parent.is_symlink():
@@ -276,6 +299,7 @@ def _policy(root: Path, strict: bool) -> dict[str, Any]:
         raise ValueError("invalid commercial stack configuration")
     approved: dict[str, Any] = data["approved"]
     if strict:
+        public_registry_pins(data)
         isolated = data.get("isolated_pending_written_clearance")
         quarantined = data.get("quarantined_datasets")
         active = {
@@ -394,6 +418,46 @@ def scan(root: Path, *, strict: bool = True) -> list[str]:
                 continue
             errors.extend(_file_errors(rel, text, approved))
     return sorted(errors)
+
+
+
+# Same rules for the static checker and the pre-transfer / training boundary.
+TRAINING_DENY = (
+    "ultralytics", "segformer", "depth-anything-v2-base", "depth-anything-v2-large",
+    "rf-detr-xl", "rf-detr-2xl", "rdd2022", "21431547.zip", "ashmeera/rdd2022-yolo",
+    "zhangjs7676/RDD2022", "n-rdd2024", "idd", "indus-ad", "bdd100k", "acdc",
+    "seeingthroughfog", "nuscenes", "oxford-robotcar", "roadscapesqa",
+)
+
+
+def guard_training_source(value: str) -> None:
+    """Reject a known restriction. A clean string still needs a positive source pin."""
+    normalized = unicodedata.normalize("NFKC", value).casefold()
+    for _ in range(4):
+        normalized = unquote(normalized)
+    if not normalized.strip() or "%" in normalized or ".." in normalized:
+        raise ValueError("ambiguous resource identifier")
+    for rule, pattern in PATTERNS.items():
+        if pattern.search(normalized):
+            raise ValueError(f"{rule} prohibited training input")
+    compact = re.sub("[^a-z0-9]", "", normalized)
+    if any(re.sub("[^a-z0-9]", "", token.casefold()) in compact
+           for token in TRAINING_DENY if token != "idd") or any(alias in compact for alias in (
+               "ccbysa", "driveindia", "clayroboticspotholeai", "thirdeyelabsindianroaddataset"
+           )):
+        raise ValueError("restricted input or share-alike grant")
+
+
+def training_self_test() -> int:
+    for token in TRAINING_DENY:
+        try:
+            guard_training_source(token)
+        except ValueError:
+            continue
+        raise RuntimeError(f"unexpected training allowance for {token}")
+    for name in ("CARLA-synthetic", "PekingU/rtdetr_v2_r18vd", "YOLOX", "RF-DETR-Large"):
+        guard_training_source(name)
+    return len(TRAINING_DENY)
 
 
 def main() -> int:

@@ -81,10 +81,10 @@ def weather_replay(*, mor_m: float = 10, rain_mm_h: float = 0, start_range_m: fl
         ) + fog_loss_db(77, 293.15, fog_water_content(mor_m, 2.2), distance)
         detections = () if health.blocked or reject_near_field_clutter(
             distance, rain_mm_h, corroborated=False
-        ) else (RadarDetection(distance, speed, -4, in_ego_path=True),)
+        ) else (RadarDetection(distance, speed, -0.3, in_ego_path=True),)
         tracker.step(now, detections)
         packet = HazardPacket(index, now, state, flags, tracker.alerts(
-            speed_kmh, friction=0.35 if rain_mm_h > 0 else 0.70
+            speed_kmh, friction=0.35 if rain_mm_h > 0 or mor_m <= 50 else 0.70
         ),
                               session_id=link.session.session_id, observed_us=now)
         delivery = link.transmit(packet)

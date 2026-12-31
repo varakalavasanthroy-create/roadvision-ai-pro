@@ -26,7 +26,7 @@ All mass, optical, power, mounting and physical timing entries require represent
 - D1: Qualify faster radar profiles starting at 40 Hz (retaining 3 independent confirmation frames, <=120 ms E2E ceiling, <=80 ms target).
 - D2: Independent hardware watchdog + software supervision with direct MicroLED display-enable disable (<15 ms optical extinction).
 - D3: YOLOX as Hailo-8L deployment baseline; benchmark RT-DETR and RF-DETR (Nano–Large) on identical hardware/data.
-- D4: Commercial training on verified N-RDD2024 + edge-redacted proprietary fleet data; isolate RDD2022 pending written clearance.
+- D4: Use reviewed CARLA and authorized edge-redacted fleet data. Allow [verified public data](RUN_10E.md) only for the six-class detector experiment with an independent registry pin. Keep RDD2022 and N-RDD2024 quarantined under IP-011.
 - D5: Keyed mechanical registration + independent secondary retention (120 km/h equivalent) + automatic alignment verification after every remount (invalidate prior alignment on removal).
 - D6: Dual 200 Hz TDK ICM-42688-P IMUs — one rigidly on glasses front brow, one on chassis-fixed pod.
 

@@ -1,0 +1,225 @@
+{
+  "base": "74f82cc89dd44daae6b9200baa5c4a62ac4ea0ac",
+  "scope": "SYNTHETIC_SMOKE_ONLY",
+  "hardware": {
+    "os": "Windows 11 Home Single Language 10.0.26300",
+    "cpu": "Intel Core Ultra 5 125H",
+    "gpu": "Intel Arc integrated",
+    "dedicated_vram_verified": false,
+    "ram_gib": 16,
+    "cuda_available": false,
+    "python": "3.12.16",
+    "disk_d_free_bytes_at_verification": 366250106880
+  },
+  "channel": "CPU measurements under shared workstation load",
+  "caveats": [
+    "No real fleet samples or pretrained tensors used",
+    "No real-time detection qualification",
+    "Fixed batch one, 256x256 only",
+    "Train-only RT-DETR batch norm statistics. Joint pairing of complete box and score tuples. No confidence or spatial tolerance relaxation."
+  ],
+  "models": [
+    {
+      "model": "yolox-s",
+      "scope": "SYNTHETIC_SMOKE_ONLY",
+      "initialization": "random",
+      "train_only_bn_refresh": false,
+      "seed": 101,
+      "shape": [
+        1,
+        3,
+        256,
+        256
+      ],
+      "device": "cpu",
+      "torch": "2.8.0+cpu",
+      "history": [
+        {
+          "epoch": 1,
+          "loss": 24.095438957214355,
+          "images_per_second": 1.1821100936069089
+        },
+        {
+          "epoch": 2,
+          "loss": 22.98443380991618,
+          "images_per_second": 1.2378052714046077
+        }
+      ],
+      "batch_size": 2,
+      "classes": [
+        "vehicle",
+        "2w_3w",
+        "pedestrian",
+        "animal_cattle_dog",
+        "pothole",
+        "speed_breaker"
+      ],
+      "split_sha256": {
+        "train": "b4613dff4e0094dca51e04c8ec6338159b51a7c7a71b2abbe66f5c5c7be11ede",
+        "calibration": "f2b043839ee25c5d519426fac956778bb5e59738df352561631a7e26a421405c",
+        "evaluation": "a232f4b63803c561ed894773367e31552f3889f55dfe8232e086cabaf0164137"
+      },
+      "dataset_sha256": "97ea6526e0f81515c0b4b1cc90a959ac06f262b73e420c092ac47dd3e7ed1f25",
+      "counts": [
+        24,
+        6,
+        6
+      ],
+      "trainable_parameters": 8939617,
+      "checkpoint": {
+        "path": "build/run10b/yolox-s/model.safetensors",
+        "bytes": 35899900,
+        "sha256": "9b5821c730b370c99284c0590c797408f3c7e653a80aeab6703f75c3a971ab47"
+      },
+      "hailo": "UNVERIFIED",
+      "physical": "PHYSICAL_GATE_OPEN",
+      "fp32_median_ms": 255.81719999900088,
+      "fp32_samples_ms": [
+        250.5339999916032,
+        230.09579998324625,
+        226.53650000574999,
+        227.18350001377985,
+        342.9277999966871,
+        273.5977999982424,
+        271.6360999911558,
+        240.59159998432733,
+        261.10040000639856,
+        303.7532000162173
+      ],
+      "validation": {
+        "mAP50": 0,
+        "mAP50_95": 0
+      },
+      "test": {
+        "mAP50": 0,
+        "mAP50_95": 0
+      },
+      "onnxruntime": "1.32.0",
+      "onnx": {
+        "path": "build/run10b/yolox-s/detector.onnx",
+        "bytes": 35812254,
+        "sha256": "a5135d64d0d36c54d280c232d1d09305066d0393f9e5b9b58c8596db86f16ec3"
+      },
+      "max_abs_difference": 0.0000152587890625,
+      "onnx_parity_frames": 6,
+      "onnx_cpu_median_ms": 108.26880000240635,
+      "onnx_cpu_samples_ms": [
+        49.9036000110209,
+        86.98950000689365,
+        90.50799999386072,
+        103.02160002174787,
+        110.24750000797212,
+        129.38260001828894,
+        127.92119997902773,
+        119.1957000119146,
+        124.9134999816306,
+        106.29009999684058
+      ]
+    },
+    {
+      "model": "rtdetr-v2-r18vd",
+      "scope": "SYNTHETIC_SMOKE_ONLY",
+      "initialization": "random",
+      "train_only_bn_refresh": true,
+      "seed": 101,
+      "shape": [
+        1,
+        3,
+        256,
+        256
+      ],
+      "device": "cpu",
+      "torch": "2.8.0+cpu",
+      "history": [
+        {
+          "epoch": 1,
+          "loss": 53.60499080022176,
+          "images_per_second": 0.46791417277276204
+        },
+        {
+          "epoch": 2,
+          "loss": 20.596072673797607,
+          "images_per_second": 0.8559511347203214
+        }
+      ],
+      "batch_size": 2,
+      "classes": [
+        "vehicle",
+        "2w_3w",
+        "pedestrian",
+        "animal_cattle_dog",
+        "pothole",
+        "speed_breaker"
+      ],
+      "split_sha256": {
+        "train": "b4613dff4e0094dca51e04c8ec6338159b51a7c7a71b2abbe66f5c5c7be11ede",
+        "calibration": "f2b043839ee25c5d519426fac956778bb5e59738df352561631a7e26a421405c",
+        "evaluation": "a232f4b63803c561ed894773367e31552f3889f55dfe8232e086cabaf0164137"
+      },
+      "dataset_sha256": "97ea6526e0f81515c0b4b1cc90a959ac06f262b73e420c092ac47dd3e7ed1f25",
+      "counts": [
+        24,
+        6,
+        6
+      ],
+      "trainable_parameters": 20089448,
+      "checkpoint": {
+        "path": "build/run10b/rtdetr-v2-r18vd-scratch/model.safetensors",
+        "bytes": 80529392,
+        "sha256": "1dec9ccd046621641ce67bf7807bff1412da9507c4f8af44adb36a1638765984"
+      },
+      "hailo": "UNVERIFIED",
+      "physical": "PHYSICAL_GATE_OPEN",
+      "fp32_median_ms": 552.3742499935906,
+      "fp32_samples_ms": [
+        537.5958999793511,
+        549.0637999901082,
+        555.684699997073,
+        567.93839999591,
+        573.9451000117697,
+        595.6135999877006,
+        528.6590000032447,
+        492.4989999854006,
+        503.43660000362433,
+        565.7930000161286
+      ],
+      "validation": {
+        "mAP50": 0.00462962962962963,
+        "mAP50_95": 0.0013888888888888892
+      },
+      "test": {
+        "mAP50": 0,
+        "mAP50_95": 0
+      },
+      "onnxruntime": "1.32.0",
+      "onnx": {
+        "path": "build/run10b/rtdetr-v2-r18vd-scratch/detector.onnx",
+        "bytes": 80629634,
+        "sha256": "f6b2b483dbaecf1c9f8c50f1983a2b3b0b1d264a7a565251e506518362845e3a"
+      },
+      "max_abs_difference": 0.0000030994415283203125,
+      "reordered_rows_by_frame": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "onnx_parity_frames": 6,
+      "onnx_cpu_median_ms": 345.81789998628665,
+      "onnx_cpu_samples_ms": [
+        328.0378000054043,
+        352.65240000444464,
+        347.36009998596273,
+        322.92480001342483,
+        330.7780000031926,
+        332.27489999262616,
+        366.29679999896325,
+        344.27569998661056,
+        348.0899999849498,
+        375.0196000037249
+      ]
+    }
+  ]
+}

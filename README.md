@@ -16,6 +16,12 @@
 > [!IMPORTANT]
 > **Software-in-the-loop prototype.** The hardware above is AI-generated concept art. Keep public-road trials passive with HUD light output physically disabled until all [five validation gates](docs/VALIDATION_5GATES.md) have signed approval for the intended driving conditions.
 
+## Virtual scoreboard
+
+**9/10 project stages tracked for virtual readiness.** This project summary carries forward four earlier stages and the five [modeled screens](docs/VIRTUAL_5GATE_PREQUALIFICATION.md). Stage 4 still needs College Desktop ANSYS Run 10E, HFSS and CAD evidence. Hailo-8L DFC compilation remains blocked. Each virtual result is `VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)`. The separate packet and policy budgets can fail even when all five models pass.
+
+[Architecture C CI](https://github.com/varakalavasanthroy-create/roadvision-ai-pro/actions/workflows/ci.yml) runs `python scripts/ci/run_virtual_5gate_suite.py` and publishes a JSON scoreboard. The [R34VD transfer pipeline](docs/R34_MIXED_TRAINING.md) is the primary new experiment. The approved baseline stays pinned. The learned advisory filter is off by default.
+
 ## Fog replay
 
 In the [20 Hz comparison replay](sim/replay/adverse_weather_sim.py), a truck is 80 m ahead and the gap closes at 80 km/h. With visibility set to 10 m, the camera quality score drops by 99%. The simulation assumes radar can detect the truck in the vehicle’s path.
@@ -184,6 +190,14 @@ For multi-configuration generators, add `--config Release` to the build and `-C 
 For separate cost scenarios, run `python -m economics.bom_unit_economics`. The [cost model](economics/bom_unit_economics.py) compares four variants across six production volumes.
 
 ## Commercial policy
+
+[Run 10E](docs/RUN_10E.md) adds independent review for exact public six-class detector releases. This permission does not extend to production or Hailo calibration.
+
+[Run 10F](docs/RUN_10F.md) prepares reviewed RADROAD and DATS_2022 annotations for the private dual-T4 notebook. Public training remains pending independent D4 clearance.
+
+[Run 10G](docs/RUN_10G.md) compares synthetic empty-road glare with a matched YOLOX-S control. The local IPID annotation converter produces review proposals only.
+
+Use the [hardware bring-up runbook](docs/HARDWARE_BRINGUP_RUNBOOK.md) for pin checks, carrier export, closed-loop SIL, the Pi 5 probes and synthetic 640×640 model handoff. The [reference fixture](docs/PHASE1_BENCH.md) covers the Z100 companion boundary and nRF5340 builds.
 
 Project source is private and proprietary. Start with the [candidate stack](config/approved_commercial_stack.yaml). Obtain separate approval for code, exact weights, data, embedded SDKs and redistribution. The [model adapters](pod/perception_interfaces.py) accept reviewed export tensors through ONNX Runtime or an activated HailoRT pipeline. This repository includes no trained weights or fleet data.
 

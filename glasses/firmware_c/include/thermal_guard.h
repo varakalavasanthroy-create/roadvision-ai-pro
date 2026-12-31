@@ -12,6 +12,7 @@ typedef struct {
     rv_thermal_mode_t mode;
     bool soaked;
     double power_limit_w;
+    struct { double c; uint64_t changed, last; bool seen; } probe[2];
 } rv_thermal_t;
 #define RV_TMP_MAX_AGE_US 100000u
 void rv_thermal_sample(rv_thermal_t *guard, uint64_t now, rv_tmp_t left, rv_tmp_t right,
@@ -19,5 +20,7 @@ void rv_thermal_sample(rv_thermal_t *guard, uint64_t now, rv_tmp_t left, rv_tmp_
 bool rv_thermal_reset(rv_thermal_t *guard, uint64_t now, rv_tmp_t left, rv_tmp_t right,
                       double ambient_c, bool pack_and_unit_ok, bool deliberate);
 
+/* Scalar ladder for a bench hotspot. Wearable use still requires rv_thermal_sample. */
+rv_thermal_mode_t rv_thermal_hotspot(rv_thermal_t *guard, double hot);
 rv_thermal_mode_t rv_thermal_update(rv_thermal_t *guard, double left_c, double right_c);
 #endif

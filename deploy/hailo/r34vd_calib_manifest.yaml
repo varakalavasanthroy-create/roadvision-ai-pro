@@ -1,0 +1,11 @@
+model: PekingU/rtdetr_v2_r34vd
+model_zoo: 2.20.0
+dfc: 3.34.0
+arch: hailo8l
+precision: INT8
+rgb_hwc: [640, 640, 3]
+normalization: [0, 1]
+target_fps: 25
+max_mean_ms: 30
+approval: REQUIRED_SEPARATE_D4_REVIEW
+status: BLOCKED_SDK_UNAVAILABLE

@@ -1,0 +1,28 @@
+[Unit]
+Description=RoadVision stationary bench R34 camera
+Requires=roadvision-slot.service
+After=roadvision-slot.service bluetooth.target systemd-tmpfiles-setup.service
+ConditionPathExists=/etc/roadvision/bench.json
+ConditionPathExists=/run/roadvision/slot
+
+[Service]
+Type=simple
+User=roadvision
+Group=roadvision
+WorkingDirectory=/opt/roadvision
+Environment=OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/roadvision/.venv/bin/python -m pod.bench.day1 vision
+CPUAffinity=0 1 2
+Nice=5
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/run/roadvision/slot
+ProtectHome=true
+PrivateTmp=true
+RestrictSUIDSGID=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

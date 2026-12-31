@@ -34,7 +34,7 @@ def test_all_braking_scenarios() -> None:
             assert policy.horizon_s * row.speed_kmh / 3.6 + 1e-9 >= row.ssd_m
             covered += 1
     assert (fixed, covered, inhibited) == (6, 21, 3)
-    assert warning_policy(80, 0.35).horizon_s == pytest.approx(5.857, abs=0.005)
+    assert warning_policy(80, 0.35).horizon_s == pytest.approx(7.032, abs=0.005)
     assert warning_policy(80, 0.35, qualified_m=100).advisory == ODD_RANGE
     assert not alert_allowed(Kind.POTHOLE, 40, heavy_rain=True)
     assert not alert_allowed(Kind.POTHOLE, 40, standing_water=True)
@@ -46,7 +46,7 @@ def test_all_braking_scenarios() -> None:
 def test_adaptive_tracker_and_explicit_inhibit() -> None:
     wet = weather_replay(rain_mm_h=50, start_range_m=120, speed_kmh=80)
     assert wet[2].packet.threats and not wet[2].advisory
-    dry = weather_replay(start_range_m=120, speed_kmh=80)
+    dry = weather_replay(mor_m=1000, start_range_m=120, speed_kmh=80)
     assert not dry[2].packet.threats
     beyond = weather_replay(rain_mm_h=50, speed_kmh=100)
     assert all(f.advisory == ODD_RANGE and not f.packet.threats for f in beyond)
