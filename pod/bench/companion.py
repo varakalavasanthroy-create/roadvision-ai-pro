@@ -187,7 +187,7 @@ async def withdraw(address: str, session: Session, packet: HazardPacket) -> None
 async def blank_latency(address: str, session: Session, seq: int) -> dict[str, float]:
     """Only for a provisioned, clock-aligned RoadVision peer with a buffer receipt."""
     from importlib import import_module
-    from time import monotonic_ns
+    from time import monotonic_ns, perf_counter_ns
 
     receipt = RECEIPT
     async with import_module("bleak").BleakClient(address, timeout=8) as client:
@@ -212,17 +212,19 @@ async def blank_latency(address: str, session: Session, seq: int) -> dict[str, f
 
         await client.start_notify(receipt, complete)
         try:
+            # Keep the negotiated wire epoch, but measure elapsed time with Windows QPC.
+            started = perf_counter_ns()
             tx = monotonic_ns() // 1000
             packet = HazardPacket(
                 seq, tx, State.CRITICAL_FAULT, session_id=session.session_id, observed_us=tx
             )
             expected = session.tag(b"blank-buffer" + struct.pack("<IQ", seq, tx))
             await send(client, session, packet)
-            written = monotonic_ns()
+            written = perf_counter_ns()
             await asyncio.wait_for(ready.wait(), 0.15)
             return dict(
-                write_ms=(written / 1000 - tx) / 1000,
-                blank_buffer_roundtrip_ms=(monotonic_ns() / 1000 - tx) / 1000,
+                write_ms=(written - started) / 1e6,
+                blank_buffer_roundtrip_ms=(perf_counter_ns() - started) / 1e6,
             )
         finally:
             await client.stop_notify(receipt)

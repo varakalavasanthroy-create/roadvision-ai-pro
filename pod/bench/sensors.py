@@ -224,6 +224,10 @@ class ImuMonitor:
                 valid.append(i)
         self.previous = raw
         self.last_edges = (edges[0], edges[1])
+        # Compare repeat runs over the same consecutive pairs. A returning
+        # sensor's first code is not evidence that its healthy peer froze.
+        if len(valid) < 2:
+            repeats = [0, 0]
         self.repeats = (repeats[0], repeats[1])
         # Independently established standstill only (e.g. a stationary fixture).
         # A zero GNSS speed or two disagreeing IMUs cannot establish this.

@@ -143,6 +143,7 @@ class SimulatedLink:
     wifi_authenticated: bool = field(default=True, init=False)
     inhibited: bool = field(default=True, init=False)
     _blocked_until_us: int = field(default=0, init=False)
+    _slot: PacketBuffer = field(default_factory=PacketBuffer, init=False, repr=False, compare=False)
     _approved_config: bool = field(default=True, init=False)
 
     def configure(
@@ -200,10 +201,10 @@ class SimulatedLink:
             or retry_delay_us < 0
         ):
             raise ValueError("invalid session or framing")
-        wire = packet.encode()
+        packet.encode_into(self._slot.wire, self._slot.payload)
         # SIL profiles. Delay includes the first complete frame. Reserve capacity for
         # 29 full snapshots per second, authentication, framing and declared retries.
-        size = len(wire) + 32 + framing_bytes
+        size = PACKET_SIZE + 32 + framing_bytes
         demand = 29 * size * 8 * (1 + retries)
         online = wifi and self.wifi_authenticated and packet.tx_us >= self._blocked_until_us
         profiles = (
@@ -233,6 +234,8 @@ class SimulatedLink:
                 return None
         self.inhibited = False
         self.last = packet
+        # Deliveries may outlive this tick, so freeze exactly once at the ownership boundary.
+        wire = bytes(self._slot.wire)
         tag = self.session.tag(wire)
         self.meter.payload_bytes += len(wire)
         self.meter.auth_bytes += len(tag)
