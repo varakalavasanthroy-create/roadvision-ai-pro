@@ -6,6 +6,7 @@ import shutil
 import subprocess
 from collections import Counter
 from copy import copy
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -71,7 +72,11 @@ def test_night_layout_bounds() -> None:
 
 def test_power_screen_and_headroom(evidence: dict[str, Any]) -> None:
     c = evidence["gates"]["2V"]["metrics"]["carrier"]
-    assert c["matched_refs"] == 34 and c["arrays"] == 10
+    assert c["matched_refs"] == 34 and c["arrays"] == 10 and c["reviewed_codes"] == 25
+    with pytest.raises(ValueError, match="lacks matching"):
+        radio.check_sources(
+            {"unverified"}, Path(__file__).resolve().parents[1] / "docs/ARCH_C_REVIEW_SOURCES.json"
+        )
     assert min(c["margin_pct"].values()) >= 25
     assert all(p["bus_v"] < p["clamp_v"] < 60 and p["energy_j"] > 0 for p in c["pulses"])
     assert radio.surge(24, 174, 0.5, 350, 125)["peak_a"] > 95

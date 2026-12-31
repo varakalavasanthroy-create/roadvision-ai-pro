@@ -3,7 +3,9 @@
 import asyncio
 import csv
 import hmac
+import json
 import math
+import re
 from itertools import product
 from pathlib import Path
 from typing import Any
@@ -29,7 +31,7 @@ def surge(
     bus: int, peak: float, resistance: float, duration_ms: int, junction: int
 ) -> dict[str, float]:
     """Former pulse 5a screen. Thevenin decay to 10%, opposed diode + TVS, open load."""
-    # ST LDP01-35AY table 3. Extrapolation beyond the short pulse rating needs a bench test.
+    # ST LDP01-35AY table 4. Extrapolation beyond the short pulse rating needs a bench test.
     k = 1 + 0.00099 * (junction - 25)
     knee = 36.9 * k + 1.5
     dynamic = 0.091 * k
@@ -49,6 +51,23 @@ def surge(
     )
 
 
+def check_sources(codes: set[str], manifest: Path) -> int:
+    """Offline coverage of the part IDs observed in the pinned vendor publications."""
+    sources = json.loads(manifest.read_bytes())["vendor_documents"]["evidence"]
+    matches = set()
+    for source in sources:
+        if (
+            not source["url"].startswith("https://")
+            or source["bytes"] <= 0
+            or not re.fullmatch("[a-f0-9]{64}", source["sha256"])
+        ):
+            raise ValueError("invalid source record")
+        matches.update(source["mpns"])
+    if matches != codes:
+        raise ValueError("manufacturer code lacks matching review evidence")
+    return len(matches)
+
+
 def power(directory: Path = ROOT / "hardware/pcb/carrier") -> dict[str, Any]:
     pcb.verify_export(directory)
     cfg = load()
@@ -61,6 +80,8 @@ def power(directory: Path = ROOT / "hardware/pcb/carrier") -> dict[str, Any]:
         for k, part in parts.items()
     ):
         raise ValueError("unmatched manufacturer code")
+    codes = {code for part in parts.values() for code in part[1:] if code}
+    reviewed = check_sources(codes, ROOT / "docs/ARCH_C_REVIEW_SOURCES.json")
     margins = {
         k: 100 * (1 - int(rows[k]["Load_mA"]) / int(rows[k]["Assumed_hot_mA"]))
         for k in ("U1", "U2")
@@ -85,6 +106,7 @@ def power(directory: Path = ROOT / "hardware/pcb/carrier") -> dict[str, Any]:
     )
     return dict(
         matched_refs=len(rows),
+        reviewed_codes=reviewed,
         arrays=len(pcb.ESD),
         margin_pct=margins,
         pulses=pulses,

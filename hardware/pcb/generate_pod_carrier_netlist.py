@@ -48,7 +48,7 @@ CAN = ("CAN_H", "GND", "CAN_L")
 def order_codes(cfg: Config) -> dict[str, tuple[str, str, str]]:
     surge = cfg["surge"]
     result = {
-        "J1": ("Samtec", "ESQ-120-03-G-D", ""),
+        "J1": ("Samtec", "ESQ-120-14-G-D", ""),
         "J2": ("JST", "B2P-VH", ""),
         "J3": ("JST", "B2P-VH", ""),
         "F1": ("Littelfuse", "0287005.PXCN", ""),
