@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "FAIL",
-  "completed_utc": "2026-12-31T17:12:02.932891+00:00",
+  "completed_utc": "2026-12-31T17:24:36.362554+00:00",
   "checks": {
     "pytest": {
       "exit_code": 1,
@@ -10,21 +10,41 @@
         "-m",
         "pytest",
         "-q",
-        "--junitxml=D:\\roadvision-ai-pro\\build\\run10e\\verification_02\\pytest.xml"
+        "--junitxml=D:\\roadvision-ai-pro\\build\\run10e\\verification_04\\pytest.xml"
       ],
-      "log_local_only": "build/run10e/verification_02/pytest.log",
-      "sha256": "54151daa06dda33088bbf549a525c0d47bd2ff6d57061d2daf99733a7f4b6b4e",
+      "log_local_only": "build/run10e/verification_04/pytest.log",
+      "sha256": "7705d676c67bfff76455d9cd92cb438b6af7ed97d62ff31de8ac095efd374235",
       "counts": {
-        "total": 688,
-        "passed": 685,
-        "failed": 3,
+        "total": 1257,
+        "passed": 1248,
+        "failed": 5,
         "errors": 0,
-        "skipped": 0
+        "skipped": 4
       },
       "failed_test_ids": [
+        "tests.test_road_conversion::test_bad_inputs[symlink]",
+        "tests.test_run10g::test_no_implicit_permission[symlink]",
         "validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[fluent]",
         "validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[mapdl]",
         "validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[hfss]"
+      ],
+      "skipped_tests": [
+        {
+          "test_id": "tests.test_arch_c_stack::test_kernel_edges",
+          "reason": "Linux kernel ioctl ABI"
+        },
+        {
+          "test_id": "tests.test_arch_c_stack::test_v4l2_controls_and_erase",
+          "reason": "Linux kernel ioctl ABI"
+        },
+        {
+          "test_id": "tests.test_day1::test_process_slot",
+          "reason": "Linux service ABI"
+        },
+        {
+          "test_id": "tests.test_day1::test_scheduler_setup_restores_affinity_on_fault",
+          "reason": "Linux affinity"
+        }
       ]
     },
     "ctest": {
@@ -32,12 +52,17 @@
       "command": [
         "C:\\Users\\Admin\\AppData\\Local\\Temp\\roadvision-run9b-venv\\Scripts\\ctest.exe",
         "--test-dir",
-        "D:\\roadvision-ai-pro\\build\\run10e\\firmware_02",
+        "D:\\roadvision-ai-pro\\build\\run10e\\firmware_03",
         "--output-on-failure"
       ],
-      "log_local_only": "build/run10e/verification_02/ctest.log",
-      "sha256": "0b08cb2fc3c2788e934811dbf1d2b06579fdb4f68599db21929299f250e0e726",
-      "output": "Test project D:/roadvision-ai-pro/build/run10e/firmware_02\n    Start 1: glasses_safety\n1/2 Test #1: glasses_safety ...................   Passed    0.01 sec\n    Start 2: native_cycle_host\n2/2 Test #2: native_cycle_host ................   Passed    0.01 sec\n\n100% tests passed out of 2\n\nTotal Test time (real) =   0.02 sec\n"
+      "log_local_only": "build/run10e/verification_04/ctest.log",
+      "sha256": "1683d016f68f084662145672424949a1090fbca7ed783d419c00c2eb6a6747ec",
+      "output": "Test project D:/roadvision-ai-pro/build/run10e/firmware_03\n    Start 1: glasses_safety\n1/3 Test #1: glasses_safety ...................   Passed    0.01 sec\n    Start 2: native_cycle_host\n2/3 Test #2: native_cycle_host ................   Passed    0.01 sec\n    Start 3: phase2_display_hal\n3/3 Test #3: phase2_display_hal ...............   Passed    0.01 sec\n\n100% tests passed out of 3\n\nTotal Test time (real) =   0.80 sec\n",
+      "counts": {
+        "total": 3,
+        "failed": 0,
+        "passed": 3
+      }
     },
     "ruff": {
       "exit_code": 0,
@@ -48,7 +73,7 @@
         "check",
         "."
       ],
-      "log_local_only": "build/run10e/verification_02/ruff.log",
+      "log_local_only": "build/run10e/verification_04/ruff.log",
       "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
     },
     "mypy": {
@@ -58,8 +83,8 @@
         "-m",
         "mypy"
       ],
-      "log_local_only": "build/run10e/verification_02/mypy.log",
-      "sha256": "056585551f942bb24709e6cfe3c42e7aa87e935c66fa382030da866593c7ff04"
+      "log_local_only": "build/run10e/verification_04/mypy.log",
+      "sha256": "f9b157d8f086e8ad7509e7852f632115fcfd257906f3af3b208076b55f6d74f1"
     },
     "license_firewall": {
       "exit_code": 0,
@@ -68,7 +93,7 @@
         "scripts/check_license_firewall.py",
         "--strict"
       ],
-      "log_local_only": "build/run10e/verification_02/license_firewall.log",
+      "log_local_only": "build/run10e/verification_04/license_firewall.log",
       "sha256": "f9543544865760cdeebcfeeb9c88eb22e707e6f9fdc120daf26f606f7304ccc2",
       "output": "Commercial License Firewall: PASS (0 findings)\n"
     },
@@ -79,8 +104,8 @@
         "-m",
         "mechanical.ansys.run10e.audit"
       ],
-      "log_local_only": "build/run10e/verification_02/staged_artifacts.log",
-      "sha256": "ce634bc7a4b487ce6d4549b45337affdf4bdf3d29bb4493174d661487017992b"
+      "log_local_only": "build/run10e/verification_04/staged_artifacts.log",
+      "sha256": "d1fc6b71ead7d7e9560cf62400eb614d7ab19ee516e5ae0b9ae6026bc7b7cc20"
     },
     "protected_sources": {
       "exit_code": 0,
@@ -94,7 +119,7 @@
         "docs/ROADVISION_AI_PRO_MASTER_PLAN_V2.0.md",
         "scripts/check_license_firewall.py"
       ],
-      "log_local_only": "build/run10e/verification_02/protected_sources.log",
+      "log_local_only": "build/run10e/verification_04/protected_sources.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "git_diff_check": {
@@ -104,8 +129,8 @@
         "diff",
         "--check"
       ],
-      "log_local_only": "build/run10e/verification_02/git_diff_check.log",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "log_local_only": "build/run10e/verification_04/git_diff_check.log",
+      "sha256": "335a10e58a9946f9c28fed31a204b1f12628825e5278a73b9ba6ed013f030640"
     },
     "git_staged_diff_check": {
       "exit_code": 0,
@@ -115,18 +140,23 @@
         "--cached",
         "--check"
       ],
-      "log_local_only": "build/run10e/verification_02/git_staged_diff_check.log",
+      "log_local_only": "build/run10e/verification_04/git_staged_diff_check.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   },
-  "nonrelease_test_failures": [],
+  "verified_git_head": "242d9cb31f8542e23268918e3a5cbbe863aff836",
+  "verified_origin_main": "e11593caf9af7030317896e33b972f57e1cbc4af",
+  "nonrelease_test_failures": [
+    "tests.test_road_conversion::test_bad_inputs[symlink]",
+    "tests.test_run10g::test_no_implicit_permission[symlink]"
+  ],
   "firmware": {
-    "build_directory_local_only": "build/run10e/firmware_02",
+    "build_directory_local_only": "build/run10e/firmware_03",
     "strict_flags": "-Wall -Wextra -Werror -pedantic -UNDEBUG",
-    "cache_sha256": "9e14b34cdd70128f336122a01ff4591174f80fd28b6cd48b4867b4f873390aa0",
-    "build_rules_sha256": "0772e5100c6ee8f69fe3a467a4244e8473bfbc077108f2f9ab43d934ab285bf2",
+    "cache_sha256": "4c2e65a6ddff83c8c3f7644c88f2c14710c71a4b1f164e4a970cd95d70abc7e2",
+    "build_rules_sha256": "dfc094a24dae2a7016305f06df13c051eed0f52d97f80f6a54bf4638bde6f1ec",
     "assertions_enabled": true,
-    "checked_compile_rules": 11,
-    "test_executable_sha256": "82c5c3dc245df66ae16301c679b14bebe8febabfd1265c6845b8ce447fb93b90"
+    "checked_compile_rules": 15,
+    "test_executable_sha256": "ca9983ad8516de46e535397c75010533262f910e14e7aceaf631330bcfc0433d"
   }
 }

@@ -130,5 +130,7 @@
       "verified_files": 0,
       "reason": "Neither origin/main nor the supplied 1935ffe handoff contains that frozen manifest; 14 regenerated files are not a 17/17 verification"
     }
-  }
+  },
+  "native_execution_base_origin_main": "74f82cc89dd44daae6b9200baa5c4a62ac4ea0ac",
+  "integration_origin_main": "e11593caf9af7030317896e33b972f57e1cbc4af"
 }

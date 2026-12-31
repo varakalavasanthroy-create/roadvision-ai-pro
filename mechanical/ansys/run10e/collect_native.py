@@ -36,7 +36,10 @@ def read(path: Path) -> dict[str, Any]:
 
 def collect(cad_work: Path) -> None:
     baseline = read(Path(__file__).with_name("baselines.json"))
+    previous_info = read(OUT / "inventory.json")
     info = inventory()
+    info["native_execution_base_origin_main"] = previous_info.get("native_execution_base_origin_main", previous_info["base_origin_main"])
+    info["integration_origin_main"] = info["base_origin_main"]
     info["regenerated_inputs"] = read(OUT / "inputs.sha256.json")
     found = list(INSTALL.rglob("ansysedt.exe"))
     assert not found, "HFSS discovered: investigate availability rather than publishing a stale blocker"

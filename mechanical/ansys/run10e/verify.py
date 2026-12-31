@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -47,6 +48,7 @@ def main(work: Path, firmware: Path) -> bool:
         print(name, run.returncode, flush=True)
     suites = ET.parse(work / "pytest.xml").getroot()
     failed = []
+    skipped_tests = []
     total = errors = failures = skipped = 0
     for suite in suites:
         total += int(suite.attrib["tests"])
@@ -54,16 +56,29 @@ def main(work: Path, firmware: Path) -> bool:
         failures += int(suite.attrib["failures"])
         skipped += int(suite.attrib["skipped"])
         for test in suite:
+            if (skip := test.find("skipped")) is not None:
+                skipped_tests.append({"test_id": f"{test.attrib['classname']}::{test.attrib['name']}",
+                                      "reason": skip.attrib.get("message", skip.text or "")})
             if test.find("failure") is not None or test.find("error") is not None:
                 failed.append(f"{test.attrib['classname']}::{test.attrib['name']}")
     results["pytest"]["counts"] = {"total": total, "passed": total-errors-failures-skipped,
                                     "failed": failures, "errors": errors, "skipped": skipped}
     results["pytest"]["failed_test_ids"] = failed
+    results["pytest"]["skipped_tests"] = skipped_tests
     results["ctest"]["output"] = (work / "ctest.log").read_text()
+    ctest_total = re.search(r"out of (\d+)", results["ctest"]["output"])
+    ctest_failed = re.search(r"(\d+) tests failed", results["ctest"]["output"])
+    assert ctest_total, "CTest summary counts are missing"
+    failures_c = int(ctest_failed[1]) if ctest_failed else 0
+    assert ctest_failed or "100% tests passed" in results["ctest"]["output"]
+    results["ctest"]["counts"] = {"total": int(ctest_total[1]), "failed": failures_c,
+                                     "passed": int(ctest_total[1])-failures_c}
     results["license_firewall"]["output"] = (work / "license_firewall.log").read_text()
     passed = all(r["exit_code"] == 0 for r in results.values())
     report = {"schema_version": 1, "status": "PASS" if passed else "FAIL",
               "completed_utc": datetime.now(UTC).isoformat(), "checks": results,
+              "verified_git_head": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+              "verified_origin_main": subprocess.check_output(["git", "rev-parse", "origin/main"], cwd=ROOT, text=True).strip(),
               "nonrelease_test_failures": [name for name in failed if not name.startswith("validation.virtual_lab.test_release_acceptance::")],
               "firmware": {"build_directory_local_only": firmware.relative_to(ROOT).as_posix(),
                            "strict_flags": "-Wall -Wextra -Werror -pedantic -UNDEBUG",

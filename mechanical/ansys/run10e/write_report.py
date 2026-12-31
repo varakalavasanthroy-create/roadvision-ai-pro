@@ -20,12 +20,15 @@ def main() -> None:
     inventory, verification = read("inventory.json"), read("verification.json")
     native, gates = read("native_artifacts.sha256.json"), read("gate_status.json")["gates"]
     pod, counts = fluent["pod_screening"], verification["checks"]["pytest"]["counts"]
+    ctest = verification["checks"]["ctest"]["counts"]
     lines = ["# Run 10E - College native ANSYS Workbench verification", "",
              "**RELEASE BLOCKED.** SpaceClaim CAD checks pass. Native Fluent screening failed thermal/convergence "
              "acceptance. Native full-geometry MAPDL screening executed; full-assembly acceptance stays "
              "**OPEN_MODEL_SCOPE / BLOCKED_MISSING_INPUT**. HFSS stays **BLOCKED_SOLVER_UNAVAILABLE**. "
              "HFSS is not the only failing virtual release gate.", "",
-             f"Feature branch `feat/run10e-college-ansys-spaceclaim`, base main `{inventory['base_origin_main']}`. "
+             f"Feature branch `feat/run10e-college-ansys-spaceclaim`. Native execution baseline main "
+             f"`{inventory.get('native_execution_base_origin_main', inventory['base_origin_main'])}`; integrated main "
+             f"`{inventory.get('integration_origin_main', inventory['base_origin_main'])}`. "
              "Draft PR for Vasanth's review; auto-merge OFF; no direct push to main.", "",
              "## Gate dispositions", "", "| Gate | Native execution | Requirements | Strict release test |",
              "|---|---|---|---|"]
@@ -59,8 +62,10 @@ def main() -> None:
               "See [input hashes](../mechanical/ansys/run10e/outputs/inputs.sha256.json), "
               "[original baselines](../mechanical/ansys/run10e/baselines.json) and "
               "[authorized screening inputs](../mechanical/ansys/run10e/screening_inputs.json). "
-              "Architecture C and D1-D6 source documents remain unchanged. Both IP-011 quarantined datasets "
-              "remain blocked from commercial paths; historical D4 prose is preserved verbatim and cannot relax the firewall.", "",
+              "Architecture C and D1-D6 source documents are unchanged by this PR relative to integrated main. "
+              "Upstream policy amendments are retained verbatim. Both IP-011 quarantined datasets remain blocked "
+              "from commercial paths; this change does not relax the firewall. Native mechanical inputs and "
+              "solver artifacts retain their original recorded hashes; software verification was rerun after integration.", "",
               "| Unchanged protected source | SHA-256 of checked-out bytes |", "|---|---|"]
     for name in ("docs/SRS_ARCHITECTURE_C.md", "docs/ROADVISION_AI_PRO_MASTER_PLAN_V2.0.md", "scripts/check_license_firewall.py"):
         assert subprocess.check_output(["git", "diff", "origin/main", "--", name], cwd=ROOT) == b""
@@ -204,12 +209,21 @@ def main() -> None:
               "| Check | Exit code | Result |", "|---|---|---|"]
     lines += [f"| {name} | {c['exit_code']} | {'PASS' if c['exit_code'] == 0 else '**FAIL**'} |"
               for name, c in verification["checks"].items()]
-    lines += ["", "Fresh strict C build uses `-Wall -Wextra -Werror -pedantic -UNDEBUG`; CTest 2/2 passed. "
+    lines += ["", f"Fresh strict C build uses `-Wall -Wextra -Werror -pedantic -UNDEBUG`; CTest {ctest['passed']}/{ctest['total']}. "
               "Pytest uses that C executable through `ROADVISION_C_TEST_EXE`. Mypy excludes generated solver "
               "outputs/build copies only. Strict license/IP-011 firewall: 0 findings. "
               "[Verification JSON](../mechanical/ansys/run10e/outputs/verification.json) retains command/log hashes.", "",
               "Failed tests:", ""]
     lines += [f"- `{name}`" for name in verification["checks"]["pytest"]["failed_test_ids"]]
+    if verification["checks"]["pytest"].get("skipped_tests"):
+        lines += ["", "Upstream nonrelease platform skips (no native release gate is skipped):", ""]
+        lines += [f"- `{entry['test_id']}`: {entry['reason']}"
+                  for entry in verification["checks"]["pytest"]["skipped_tests"]]
+    if verification["nonrelease_test_failures"]:
+        lines += ["", "The Windows account lacks SeCreateSymbolicLinkPrivilege; two upstream symlink "
+                  "rejection fixtures fail with WinError 1314 before reaching their validators. This is an "
+                  "environment blocker, retained as a failure. The reviewed notebook hash was preserved by "
+                  "restoring exact committed bytes after Windows line-ending conversion; its review pin was unchanged."]
     lines += ["", "Strict SpaceClaim proof verifies original local native execution/export hashes. A machine/CI "
               "without those ignored files will fail native-proof checks; summaries alone do not recreate proof.", "",
               "## SHA-256 and retained artifacts", "",
@@ -235,7 +249,7 @@ def main() -> None:
               "Selected directory names are recorded in MAPDL JSON and `screening_report.SELECTED`. After native runs:", "",
               "```powershell", "python -m mechanical.ansys.run10e.screening_report",
               "python -m mechanical.ansys.run10e.collect_native --cad-work build/run10e/spaceclaim_10",
-              "python -m mechanical.ansys.run10e.verify --work build/run10e/verification_NEW --firmware build/run10e/firmware_02",
+              f"python -m mechanical.ansys.run10e.verify --work build/run10e/verification_NEW --firmware {verification['firmware']['build_directory_local_only']}",
               "python -m mechanical.ansys.run10e.write_report", "python -m mechanical.ansys.run10e.audit", "```", "",
               "Collectors require actual native files and do not synthesize missing results. Verification exits "
               "nonzero while release gates fail. Source snapshots/decks are hashed in the local ledger.", "",

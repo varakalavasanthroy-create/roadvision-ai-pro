@@ -2,7 +2,7 @@
 
 **RELEASE BLOCKED.** SpaceClaim CAD checks pass. Native Fluent screening failed thermal/convergence acceptance. Native full-geometry MAPDL screening executed; full-assembly acceptance stays **OPEN_MODEL_SCOPE / BLOCKED_MISSING_INPUT**. HFSS stays **BLOCKED_SOLVER_UNAVAILABLE**. HFSS is not the only failing virtual release gate.
 
-Feature branch `feat/run10e-college-ansys-spaceclaim`, base main `74f82cc89dd44daae6b9200baa5c4a62ac4ea0ac`. Draft PR for Vasanth's review; auto-merge OFF; no direct push to main.
+Feature branch `feat/run10e-college-ansys-spaceclaim`. Native execution baseline main `74f82cc89dd44daae6b9200baa5c4a62ac4ea0ac`; integrated main `e11593caf9af7030317896e33b972f57e1cbc4af`. Draft PR for Vasanth's review; auto-merge OFF; no direct push to main.
 
 ## Gate dispositions
 
@@ -32,13 +32,13 @@ Initial glasses Fluent startup predates transcript capture. Native readback with
 
 Inspected `origin/feat/run10b-realtime-training` at `1935ffeb774149194699e8d08b7adc6890991ed8` and its college handoff. The original 17-file manifest is unavailable: **0/17 / BLOCKED_MISSING_INPUT**. The repository generator actually produces **14 files**, including the 6,528-cell mesh. All **14/14** matched independent regeneration after LF normalization. This is separate from verification of the missing original bundle.
 
-See [input hashes](../mechanical/ansys/run10e/outputs/inputs.sha256.json), [original baselines](../mechanical/ansys/run10e/baselines.json) and [authorized screening inputs](../mechanical/ansys/run10e/screening_inputs.json). Architecture C and D1-D6 source documents remain unchanged. Both IP-011 quarantined datasets remain blocked from commercial paths; historical D4 prose is preserved verbatim and cannot relax the firewall.
+See [input hashes](../mechanical/ansys/run10e/outputs/inputs.sha256.json), [original baselines](../mechanical/ansys/run10e/baselines.json) and [authorized screening inputs](../mechanical/ansys/run10e/screening_inputs.json). Architecture C and D1-D6 source documents are unchanged by this PR relative to integrated main. Upstream policy amendments are retained verbatim. Both IP-011 quarantined datasets remain blocked from commercial paths; this change does not relax the firewall. Native mechanical inputs and solver artifacts retain their original recorded hashes; software verification was rerun after integration.
 
 | Unchanged protected source | SHA-256 of checked-out bytes |
 |---|---|
-| `docs/SRS_ARCHITECTURE_C.md` | `5a47f5310971143a3544d49e94cca7bee88d8a235c3ecbdbb1547c2cad22ca80` |
-| `docs/ROADVISION_AI_PRO_MASTER_PLAN_V2.0.md` | `91076ba338efe1e7129a119d7d90c0050bf4c72ea6fcb953f4251a36d6c6c62a` |
-| `scripts/check_license_firewall.py` | `ef29c8f100ac8d09300c72dcd0de1253a720a5078e20e8539fddcf260fee07e9` |
+| `docs/SRS_ARCHITECTURE_C.md` | `9d790101b05591e87350908a6d206abdca6abb2659b403f906029fee6ab4be4a` |
+| `docs/ROADVISION_AI_PRO_MASTER_PLAN_V2.0.md` | `e7197116e1f7724e5862a4f9ec5ccccf68c96ea54bc51d534cc2793f1987c360` |
+| `scripts/check_license_firewall.py` | `58969958aabfa98c2a4118730cd5cd8e76714a9bd141bce7385ba0bb9e9ffcb4` |
 
 ## Native SpaceClaim geometry
 
@@ -149,7 +149,7 @@ The inherited limited pod/mount/strap diagnostic remains separate: minimum FoS *
 
 ## Verification
 
-Unfiltered pytest: **685 passed, 3 failed, 0 errors, 0 skipped** (688 total). Blocked gates are real failures, never skips/xfails. Nonrelease failures: **0**.
+Unfiltered pytest: **1248 passed, 5 failed, 0 errors, 4 skipped** (1257 total). Blocked gates are real failures, never skips/xfails. Nonrelease failures: **2**.
 
 | Check | Exit code | Result |
 |---|---|---|
@@ -163,13 +163,24 @@ Unfiltered pytest: **685 passed, 3 failed, 0 errors, 0 skipped** (688 total). Bl
 | git_diff_check | 0 | PASS |
 | git_staged_diff_check | 0 | PASS |
 
-Fresh strict C build uses `-Wall -Wextra -Werror -pedantic -UNDEBUG`; CTest 2/2 passed. Pytest uses that C executable through `ROADVISION_C_TEST_EXE`. Mypy excludes generated solver outputs/build copies only. Strict license/IP-011 firewall: 0 findings. [Verification JSON](../mechanical/ansys/run10e/outputs/verification.json) retains command/log hashes.
+Fresh strict C build uses `-Wall -Wextra -Werror -pedantic -UNDEBUG`; CTest 3/3. Pytest uses that C executable through `ROADVISION_C_TEST_EXE`. Mypy excludes generated solver outputs/build copies only. Strict license/IP-011 firewall: 0 findings. [Verification JSON](../mechanical/ansys/run10e/outputs/verification.json) retains command/log hashes.
 
 Failed tests:
 
+- `tests.test_road_conversion::test_bad_inputs[symlink]`
+- `tests.test_run10g::test_no_implicit_permission[symlink]`
 - `validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[fluent]`
 - `validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[mapdl]`
 - `validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[hfss]`
+
+Upstream nonrelease platform skips (no native release gate is skipped):
+
+- `tests.test_arch_c_stack::test_kernel_edges`: Linux kernel ioctl ABI
+- `tests.test_arch_c_stack::test_v4l2_controls_and_erase`: Linux kernel ioctl ABI
+- `tests.test_day1::test_process_slot`: Linux service ABI
+- `tests.test_day1::test_scheduler_setup_restores_affinity_on_fault`: Linux affinity
+
+The Windows account lacks SeCreateSymbolicLinkPrivilege; two upstream symlink rejection fixtures fail with WinError 1314 before reaching their validators. This is an environment blocker, retained as a failure. The reviewed notebook hash was preserved by restoring exact committed bytes after Windows line-ending conversion; its review pin was unchanged.
 
 Strict SpaceClaim proof verifies original local native execution/export hashes. A machine/CI without those ignored files will fail native-proof checks; summaries alone do not recreate proof.
 
@@ -179,11 +190,11 @@ Native databases, meshes, projects, case/data and solver results remain ignored 
 
 | Key artifact | SHA-256 |
 |---|---|
-| `mechanical/ansys/run10e/outputs/inventory.json` | `c4dc6bc0e32ca0b239c41cdaa07afe7a8bae4fa8330126b9304dd95c018cb12c` |
+| `mechanical/ansys/run10e/outputs/inventory.json` | `e1d0507082a404a1da4e057ee59f82cd0adaabb057dde88b71542d34ab333e4c` |
 | `mechanical/ansys/run10e/outputs/inputs.sha256.json` | `78fb7cab9e3ea9ecd423efe5f42cf894d564e7680659d67fdd620968d1282449` |
 | `mechanical/ansys/run10e/outputs/mapdl_summary.json` | `0f68a612d00241c0bc9143b0ac645cc80b43574aa06b5cab5193ff183034cb29` |
 | `mechanical/ansys/run10e/outputs/fluent_summary.json` | `c91e862d41bd15c4906fc50afa8a56308bd2daa7ac26adf3b1c6cafdd05e52fc` |
-| `mechanical/ansys/run10e/outputs/verification.json` | `a469ed9b50be5671533bf4606d06c31d4d427b43cc0c2c9976dd3175ed99ed6a` |
+| `mechanical/ansys/run10e/outputs/verification.json` | `5c3ff3888d2f0070393ac8eb5c447e0c39d039e23b4ed3d7954b01dc96f6a81e` |
 | `mechanical/ansys/run10e/outputs/full_glasses_screening.sha256.json` | `1c5e3707b5bca6485e16b52b323fa9355c79207544b2e23bdc297d858a863353` |
 | `mechanical/ansys/run10e/outputs/full_pod_screening.sha256.json` | `0bb89e1dd047951e2c77aca6a3f3dae667dbc1716baf20686cf7ba66007156ec` |
 | `mechanical/ansys/run10e/outputs/native_artifacts.sha256.json` | `56c8156220ac0f5413fe12c29ecf828d64d45703d47d4b14c3dedaada83e72e7` |
@@ -238,7 +249,7 @@ Use new isolated work directories and the recorded v261 executables. The supplie
 ```powershell
 python -m mechanical.ansys.run10e.screening_report
 python -m mechanical.ansys.run10e.collect_native --cad-work build/run10e/spaceclaim_10
-python -m mechanical.ansys.run10e.verify --work build/run10e/verification_NEW --firmware build/run10e/firmware_02
+python -m mechanical.ansys.run10e.verify --work build/run10e/verification_NEW --firmware build/run10e/firmware_03
 python -m mechanical.ansys.run10e.write_report
 python -m mechanical.ansys.run10e.audit
 ```
