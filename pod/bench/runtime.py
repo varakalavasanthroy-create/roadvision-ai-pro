@@ -1,11 +1,12 @@
 """One bench acquisition cycle. Hardware adapters supply event times, never dequeue estimates."""
 
+from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from time import perf_counter_ns, thread_time_ns
 
 from pod.bench.companion import Gatt, send
-from pod.bench.edge import Engine, Rgb, detect
+from pod.bench.edge import Detection, Engine, Rgb, detect
 from pod.bench.fusion import Fusion, Hazard, Snapshot
 from pod.bench.recovery import LatestFrames
 from pod.bench.sensors import ImuMonitor, LightControl, Motion, ThermalGuard
@@ -19,7 +20,7 @@ from protocol.link_transport import PacketBuffer, Session, heartbeat_due
 class Capture:
     radar: RadarFrame
     radar_us: int
-    rgb: Rgb
+    rgb: Rgb | None  # None selects the asynchronous vision mailbox.
     exposure_us: int
     imu: tuple[Motion | None, Motion | None]
     fix: Fix | None
@@ -31,6 +32,13 @@ class Capture:
     temperatures: tuple[float, float] | None = None
     imu_fault: int | None = None
     stationary_verified: bool = False
+
+
+@dataclass(frozen=True)
+class VisionResult:
+    exposure_us: int
+    epochs: tuple[int, ...]
+    objects: tuple[Detection, ...]
 
 
 @dataclass
@@ -51,6 +59,23 @@ class PodRuntime:
     slot: PacketBuffer = field(default_factory=PacketBuffer, init=False, repr=False)
     link_ns: int | None = None
     link_cpu_ns: int | None = None
+
+    # Single inference producer, single link consumer. deque append/pop are
+    # atomic. No inference, raw pixels or blocking queue on the packet thread.
+    vision: deque[VisionResult] = field(default_factory=lambda: deque(maxlen=1), init=False)
+    current: HazardPacket | None = field(default=None, init=False)
+    current_generation: int | None = field(default=None, init=False)
+
+    def infer_latest(self, frames: LatestFrames, now_local: Callable[[], int]) -> None:
+        """Worker only. Retain the exposure and PPS epoch even if inference stalls."""
+        epochs = tuple(self.clock.clocks[s].epoch for s in Sensor)
+        try:
+            with frames.latest(now_local()) as (exposure, rgb):
+                objects = tuple(detect(rgb, self.model, self.engine))
+            self.vision.append(VisionResult(exposure, epochs, objects))
+        except Exception:
+            self.vision.clear()
+            raise
 
     def navigation_fix(self, raw: Fix | None, fix_us: int, now_local_us: int) -> tuple[int, Fix]:
         self.navigation = "DENIED"
@@ -82,9 +107,21 @@ class PodRuntime:
             motions = self.health.update(
                 raw.imu, raw.radar_us, raw.imu_fault, stationary_verified=raw.stationary_verified
             )
+            exposure = raw.exposure_us
+            if raw.rgb is None:
+                try:
+                    ready = self.vision.pop()
+                except IndexError as exc:
+                    raise ValueError("no completed exposure") from exc
+                if ready.epochs != epochs or not 0 <= now_local_us - ready.exposure_us <= 35000:
+                    raise ValueError("stale inference")
+                exposure = ready.exposure_us
+                objects = ready.objects
+            else:
+                objects = tuple(detect(raw.rgb, self.model, self.engine))
             stamps = {
                 Sensor.RADAR: raw.radar_us,
-                Sensor.CAMERA: raw.exposure_us,
+                Sensor.CAMERA: exposure,
                 Sensor.IMU: motions[0].edge_us,
                 Sensor.GNSS: fix_at,
             }
@@ -99,12 +136,11 @@ class PodRuntime:
                 for m in motions
             )
             lighting = self.light.update(raw.lux)
-            objects = detect(raw.rgb, self.model, self.engine)
             return Snapshot(
                 aligned[Sensor.RADAR],
                 raw.radar,
                 aligned[Sensor.CAMERA],
-                tuple(objects),
+                objects,
                 samples,
                 aligned[Sensor.GNSS],
                 fix,
@@ -117,7 +153,8 @@ class PodRuntime:
                 mode,
             )
         finally:
-            raw.rgb.fill(0)
+            if raw.rgb is not None:
+                raw.rgb.fill(0)
 
     async def latest(
         self,
@@ -154,12 +191,21 @@ class PodRuntime:
                 raise ValueError("capture epoch changed during inference")
             tx = times[Sensor.RADAR]
             packet, hazards = self.fusion.step(snapshot, tx)
+            if self._regresses(packet):
+                raise ValueError("result predates the last withdrawal")
         except (ValueError, OSError, RuntimeError, KeyError):
             self.fusion.tracker.tracks.clear()
+            self.fusion.request_reacquisition = False
             self.fusion.seq += 1
             now = now_local()
             # No timestamp forgery on a clock fault. Let the peer watchdog expire.
             tx = self.clock.clocks[Sensor.RADAR].aligned_us(now, now_us=now)
+            # A camera outage must never hide simultaneous radome attenuation.
+            # Fault paths can set the latch but cannot clear it.
+            if raw is not None and raw.reference is not None:
+                drop = raw.reference[0] - raw.reference[1]
+                if drop >= 2:
+                    self.fusion.wet.update(tx, drop)
             packet = HazardPacket(
                 self.fusion.seq,
                 tx,
@@ -168,14 +214,69 @@ class PodRuntime:
                 observed_us=tx,
             )
             hazards = []
+        self.current = packet
+        self.current_generation = self.fusion.tracker.mount.generation
+        await self._publish(packet, client)
+        return hazards
+
+    def _regresses(self, p: HazardPacket) -> bool:
+        # The receiver reconstructs an age rounded UP to milliseconds.
+        # An inference completing after withdrawal can predate its watermark.
+        if self.last is None:
+            return False
+        prev = self.last.tx_us - self.last.age_ms * 1000
+        observed = p.tx_us - p.age_ms * 1000
+        return observed < prev or (
+            observed == prev and bool(p.threats) and p.threats != self.last.threats
+        )
+
+    async def heartbeat(self, now_local: Callable[[], int], client: Gatt) -> None:
+        """25 Hz timer on the same writer as event-driven 40 Hz cycle calls.
+
+        Never extend the lifetime of a measurement. Missing or expired snapshots
+        withdraw immediately. An unlocked clock must expire the peer watchdog.
+        """
+        now = now_local()
+        times = self.clock.align({s: now for s in Sensor}, now={s: now for s in Sensor})
+        tx = times[Sensor.RADAR]
+        p = self.current
+        mount = self.fusion.tracker.mount
+        self.fusion.seq += 1
+        pending = replace(p, seq=self.fusion.seq, tx_us=tx) if p is not None else None
+        if (
+            pending is None
+            or p is None
+            or not 0 <= tx - p.tx_us <= self.fusion.tracker.period_us
+            or not 0 <= tx - p.observed_us <= 35000
+            or self.epochs != tuple(self.clock.clocks[s].epoch for s in Sensor)
+            or not mount.enabled
+            or mount.generation != self.current_generation
+            or self.thermal.state != "normal"
+            or self.fusion.wet.wet
+            or self.health.failed is not None
+            or self._regresses(pending)
+        ):
+            self.current = None
+            self.fusion.tracker.tracks.clear()
+            packet = HazardPacket(
+                self.fusion.seq,
+                tx,
+                State.CRITICAL_FAULT,
+                session_id=self.session.session_id,
+                observed_us=tx,
+            )
+        else:
+            packet = pending
+        await self._publish(packet, client, periodic=True)
+
+    async def _publish(self, packet: HazardPacket, client: Gatt, *, periodic: bool = False) -> None:
         if self.last and packet.tx_us <= self.last.tx_us:
             raise ValueError("lost common epoch")
         self.link_ns = self.link_cpu_ns = None
-        if self.last is None or heartbeat_due(self.last, packet):
+        if periodic or self.last is None or heartbeat_due(self.last, packet):
             cpu = thread_time_ns()
             started = perf_counter_ns()
             await send(client, self.session, packet, self.slot)
             self.link_ns = perf_counter_ns() - started
             self.link_cpu_ns = thread_time_ns() - cpu
             self.last = packet
-        return hazards

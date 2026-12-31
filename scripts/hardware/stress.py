@@ -184,6 +184,7 @@ async def run(n: int = 1024, *, model: str = YOLO) -> dict[str, Any]:
         counts["denied"] += int(glitch and pod.navigation == "DENIED")
         if (
             wet
+            or pod.health.failed is not None
             or fusion.wet.wet
             or phase == 56
             or (glitch and pod.navigation == "DENIED")
@@ -252,4 +253,6 @@ async def run(n: int = 1024, *, model: str = YOLO) -> dict[str, Any]:
 
 
 if __name__ == "__main__":
-    print(json.dumps([asyncio.run(run()), asyncio.run(run(1200, model=RT))], indent=2))
+    # More 80-frame cycles retain >=400 visible frames per model even with
+    # mandatory blanking throughout single-IMU isolation and requalification.
+    print(json.dumps([asyncio.run(run(1344)), asyncio.run(run(1360, model=RT))], indent=2))

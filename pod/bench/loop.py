@@ -173,8 +173,6 @@ async def closed_loop(ble_delay_us: int = 6000) -> dict[str, Any]:
 
 async def repeat_packets(count: int = 1000, *, fifo: bool = False) -> dict[str, float | int]:
     """Time every encode through authenticated synchronous sink return, without sleeps."""
-    from math import ceil
-
     from protocol.hazard_packet import HazardPacket, Kind, State, Threat
     from protocol.link_transport import HEARTBEAT_US, fifo_priority
 
@@ -203,6 +201,13 @@ async def repeat_packets(count: int = 1000, *, fifo: bool = False) -> dict[str, 
             times[index] = perf_counter_ns() - start
             if not peer.visible or peer.receiver.packet != packet:
                 raise RuntimeError("missing or stale heartbeat")
+    return dict(**latency_stats(times), fifo=scheduled)
+
+
+def latency_stats(times: list[int]) -> dict[str, float | int]:
+    from math import ceil
+
+    count = len(times)
     times.sort()
     return dict(
         count=count,
@@ -211,7 +216,6 @@ async def repeat_packets(count: int = 1000, *, fifo: bool = False) -> dict[str, 
         p99_ms=times[ceil(0.99 * count) - 1] / 1e6,
         max_ms=times[-1] / 1e6,
         over_10ms=sum(v > 10_000_000 for v in times),
-        fifo=scheduled,
     )
 
 

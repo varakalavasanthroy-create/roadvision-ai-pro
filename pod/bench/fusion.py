@@ -60,9 +60,12 @@ class Fusion:
         self.last_image = -1
         self.last_fix: tuple[int, Fix] | None = None
         self.shock = False
+        self.request_reacquisition = False
+        self.was_isolated = False
 
     def step(self, s: Snapshot, tx_us: int) -> tuple[HazardPacket, list[Hazard]]:
         self.seq += 1
+        self.request_reacquisition = False
         self.shock = False
         weather = {"fog": Weather.FOG, "monsoon": Weather.RAIN, "highway": Weather.CLEAR}[s.profile]
 
@@ -119,6 +122,10 @@ class Fusion:
             or not 0 <= s.at_us - s.imu[0].edge_us <= 10_000
         ):
             return withdraw(State.CRITICAL_FAULT)
+        if self.was_isolated != (s.failed_imu is not None):
+            # Never reuse isolated-IMU matches to complete normal confirmation.
+            self.tracker.tracks.clear()
+        self.was_isolated = s.failed_imu is not None
         self.last_fix = s.fix_us, s.fix
         self.last_image = s.image_us
         try:
@@ -137,6 +144,9 @@ class Fusion:
             weather |= Weather.OPTICAL_OBSCURATION
         mode = MODES[s.profile]
         detections = []
+        # Provisional radar tracks can request a fresh visual acquisition but
+        # cannot supply an alert or count towards a labelled confirmation.
+        provisional: list[RadarDetection] = []
         matches: list[tuple[float, float, Detection]] = []
         # Radar confirmation is mandatory even when vision persists under glare.
         for p in s.radar.points:
@@ -147,9 +157,28 @@ class Fusion:
             hits = [
                 b for b in s.objects if b.score >= 0.5 and pixel is not None and b.contains(pixel)
             ]
-            if len(hits) != 1 or reject_near_field_clutter(
-                p.range_m, 50 if mode.clutter else 0, False
-            ):
+            if reject_near_field_clutter(p.range_m, 50 if mode.clutter else 0, False):
+                continue
+            if len(hits) != 1:
+                if (
+                    not s.objects
+                    and pixel is not None
+                    and len(s.radar.points) == 1
+                    and abs(x) <= 1.5
+                    and p.closing_mps > 0
+                    and p.range_m >= 5
+                    and not s.holdover
+                    and s.failed_imu is None
+                    and s.thermal == "normal"
+                ):
+                    provisional.append(
+                        RadarDetection(
+                            p.range_m,
+                            p.closing_mps,
+                            math.degrees(math.atan2(x, y)),
+                            in_ego_path=True,
+                        )
+                    )
                 continue
             if hits[0].label == "pothole" and not alert_allowed(
                 Kind.POTHOLE, s.fix.speed_mps * 3.6, heavy_rain=mode.clutter
@@ -169,11 +198,24 @@ class Fusion:
         uses = Counter(box for _, _, box in matches)
         self.tracker.step(
             s.at_us,
-            tuple(d for d, (_, _, box) in zip(detections, matches, strict=True) if uses[box] == 1),
+            tuple(d for d, (_, _, box) in zip(detections, matches, strict=True) if uses[box] == 1)
+            + tuple(provisional),
         )
         threats = []
         hazards = []
-        for t in self.tracker.alerts(s.fix.speed_mps * 3.6, radar_horizon_only=True):
+        alerts = self.tracker.alerts(
+            s.fix.speed_mps * 3.6,
+            friction=0.35 if s.profile in ("fog", "monsoon") else 0.70,
+            radar_horizon_only=s.holdover or s.failed_imu is not None,
+        )
+        if provisional:
+            # Never transmit an unmatched return. Request just one extra burst
+            # at the third matched closing sample, including potential clutter.
+            self.request_reacquisition = bool(alerts) and any(
+                t.label is None and t.closing_frames == 3 for t in self.tracker.tracks.values()
+            )
+            alerts = ()
+        for t in alerts:
             match = [
                 box
                 for angle, dist, box in matches
@@ -207,7 +249,7 @@ class Fusion:
                     flags,
                 )
             )
-            if s.thermal == "dim" or (adverse and kind != Kind.FCW):
+            if s.failed_imu is not None or s.thermal == "dim" or (adverse and kind != Kind.FCW):
                 continue
             threats.append(
                 Threat(
@@ -219,9 +261,9 @@ class Fusion:
                     t.ttc_ms,
                 )
             )
-        # GNSS may veto a warning but cannot extend the radar horizon, increase
-        # confidence or supply any transmitted measurement. Date the actual
-        # observations, never the speed-policy cache or the time of transmission.
+        # Only fresh ego speed selects the stopping envelope. No GNSS or
+        # map match supplies radar measurements or substitutes for confirmation.
+        # Date actual observations, never the time of transmission.
         oldest = min(s.at_us, s.image_us, *(m.edge_us for m in s.imu))
         return HazardPacket(
             self.seq,

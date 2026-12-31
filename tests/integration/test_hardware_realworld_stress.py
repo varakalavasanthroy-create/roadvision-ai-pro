@@ -20,7 +20,7 @@ def measured() -> dict[str, dict[str, Any]]:
     return {r["model"]: r for r in reports}
 
 
-@pytest.mark.parametrize("model,n", [(YOLO, 1024), (RT, 1200)])
+@pytest.mark.parametrize("model,n", [(YOLO, 1344), (RT, 1360)])
 def test_monsoon_overlapping_faults(
     model: str, n: int, measured: dict[str, dict[str, Any]]
 ) -> None:
