@@ -16,6 +16,12 @@
 > [!IMPORTANT]
 > **Software-in-the-loop prototype.** The hardware above is AI-generated concept art. Keep public-road trials passive with HUD light output physically disabled until all [five validation gates](docs/VALIDATION_5GATES.md) have signed approval for the intended driving conditions.
 
+## Virtual scoreboard
+
+**9/10 project stages tracked for virtual readiness.** This project summary carries forward four earlier stages and the five [modeled screens](docs/VIRTUAL_5GATE_PREQUALIFICATION.md). Stage 4 still needs College Desktop ANSYS Run 10E, HFSS and CAD evidence. Hailo-8L DFC compilation remains blocked. Each virtual result is `VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)`. The separate packet and policy budgets can fail even when all five models pass.
+
+[Architecture C CI](https://github.com/varakalavasanthroy-create/roadvision-ai-pro/actions/workflows/ci.yml) runs `python scripts/ci/run_virtual_5gate_suite.py` and publishes a JSON scoreboard. The [R34VD transfer pipeline](docs/R34_MIXED_TRAINING.md) is the primary new experiment. The approved baseline stays pinned. The learned advisory filter is off by default.
+
 ## Fog replay
 
 In the [20 Hz comparison replay](sim/replay/adverse_weather_sim.py), a truck is 80 m ahead and the gap closes at 80 km/h. With visibility set to 10 m, the camera quality score drops by 99%. The simulation assumes radar can detect the truck in the vehicle’s path.

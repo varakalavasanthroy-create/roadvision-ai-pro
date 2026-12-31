@@ -10,6 +10,7 @@ import numpy as np
 from pod.bench.companion import BLANK, PX_PER_DEG, Companion, send
 from pod.bench.edge import YOLO, Tensor, detect
 from pod.bench.fusion import Fusion, Snapshot
+from pod.bench.rl_policy import Proposal
 from pod.bench.sensors import Icm42688, contact_c, light_lux, lighting, start_light
 from pod.bench.sil import I2cFixture, Loopback, SpiFixture, nav_bytes
 from pod.bench.streams import HEADER, MAGIC, Landmark, Navigation, RadarStream
@@ -84,8 +85,11 @@ def scenario() -> tuple[Fusion, list[Snapshot]]:
     return fusion, snapshots
 
 
-async def closed_loop(ble_delay_us: int = 6000) -> dict[str, Any]:
+async def closed_loop(
+    ble_delay_us: int = 6000, *, policy: Proposal | None = None
+) -> dict[str, Any]:
     fusion, frames = scenario()
+    fusion.policy = policy
     session = Session(42)
     link = SimulatedLink(session=session, ble_delay_us=ble_delay_us)
     slot = PacketBuffer()

@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install -e ".[dev]"
+      - run: python -m pip install -e ".[dev,continuous]"
       - run: ruff check .
       - run: mypy
       - run: python3 scripts/check_license_firewall.py --root . --strict
@@ -37,9 +37,34 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -e ".[dev]"
+      - run: python -m pip install -e ".[dev,continuous]"
       - run: python -m mypy --platform win32
       - run: cmake -S glasses/firmware_c -B build/glasses -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build/glasses --parallel
       - run: ctest --test-dir build/glasses --output-on-failure
       - run: python -m pytest -q -m "not release_gate" --tb=short
+
+  continuous-5gate:
+    runs-on: ubuntu-latest
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e ".[dev,continuous]"
+      - run: python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+      - run: python scripts/ci/run_virtual_5gate_suite.py
+      - name: Preserve scoreboard and gate evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: architecture-c-virtual
+          path: |
+            build/continuous-5gate/scoreboard.json
+            build/continuous-5gate/virtual/metrics.json
+            build/continuous-5gate/virtual/shadow.jsonl
+            build/continuous-5gate/rl/evaluation.json
+          if-no-files-found: error
