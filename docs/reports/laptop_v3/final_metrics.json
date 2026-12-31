@@ -1,0 +1,795 @@
+{
+  "base": "3c5c03ba3f05a6e002a17914e4debbbf54e6468c",
+  "track": "RND_PREHARDWARE_UNVERIFIED_D4_NO_RELEASE",
+  "release": false,
+  "physical": "PHYSICAL_GATE_OPEN",
+  "status": "HOLD",
+  "scoreboard": [
+    {
+      "stage": 1,
+      "title": "Architecture C",
+      "status": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)",
+      "detail": "6 reference profiles and the 40 Hz three-frame lock"
+    },
+    {
+      "stage": 2,
+      "title": "Firmware and bench",
+      "status": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)",
+      "detail": "C11 build and three CTest suites, pin map and mock self-test"
+    },
+    {
+      "stage": 3,
+      "title": "CI and IP-011",
+      "status": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)",
+      "detail": "Windows virtual suite, Ruff, mypy and strict firewall"
+    },
+    {
+      "stage": 4,
+      "title": "CAE handoff",
+      "status": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)",
+      "detail": "17/17 saved input hashes and 6,528 mesh cells. Solver evidence remains open."
+    },
+    {
+      "stage": 5,
+      "title": "Vision, RL and export",
+      "status": "HOLD (PHYSICAL_GATE_OPEN)",
+      "detail": "Retention improved. ThirdEye recall and real unmatched predictions miss the limits. Hailo compilation remains open."
+    },
+    {
+      "stage": 6,
+      "title": "Optics and thermal",
+      "status": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)",
+      "detail": "86.62% modeled VLT, zero central pixels and 5.663 ms modeled switch response"
+    },
+    {
+      "stage": 7,
+      "title": "Pod, PCB and radio",
+      "status": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)",
+      "detail": "25 reviewed part codes, 90/90 wet vetoes and native Zephyr regression"
+    },
+    {
+      "stage": 8,
+      "title": "Human factors harness",
+      "status": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)",
+      "detail": "160 simulated reactions in 16 conditions. No participants."
+    },
+    {
+      "stage": 9,
+      "title": "Virtual track",
+      "status": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)",
+      "detail": "148.89 m truck lock with 18.73 m modeled reserve at 80 km/h"
+    },
+    {
+      "stage": 10,
+      "title": "Shadow fleet and replay",
+      "status": "HOLD (PHYSICAL_GATE_OPEN)",
+      "detail": "Packet deadlines met on the completed rerun. No camera output reached fusion within the freshness window."
+    }
+  ],
+  "timing": {
+    "model": "142ab23f94a56bea3aa013d051adcf207981cf16e957fbcb062962cb1d104ae3",
+    "device": "Intel(R) Arc(TM) Graphics (iGPU)",
+    "version": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+    "scope": "640 RGB to boxes, FP16 requested, warmed batch one, alternating order, 64 local images. No RF or camera capture.",
+    "results": {
+      "v3": {
+        "n": 64,
+        "fps": 17.340208689953464,
+        "median_ms": 57.316649999999996,
+        "p95_ms": 63.872185,
+        "max_ms": 65.9353
+      },
+      "revised": {
+        "n": 64,
+        "fps": 20.020006242488197,
+        "median_ms": 49.7892,
+        "p95_ms": 54.063665,
+        "max_ms": 58.9215
+      }
+    }
+  },
+  "reference": {
+    "real": {
+      "map50": 0.16189153082356936,
+      "map50_95": 0.08048936149900011,
+      "recall100": 0.2971341508732813,
+      "ap50": {
+        "vehicle": 0.003282546299742756,
+        "2w_3w": 0.014865270392579533,
+        "pedestrian": 0.1862068115058055,
+        "animal_cattle_dog": 0.5958986939726651,
+        "pothole": 0.00920433194705398,
+        "speed_breaker": null
+      },
+      "hits": 76,
+      "total": 133,
+      "person_hits": 33,
+      "person_total": 36,
+      "by_class": {
+        "2": 33,
+        "0": 5,
+        "1": 10,
+        "3": 27,
+        "4": 1
+      },
+      "recall": 0.5714285714285714,
+      "unmatched_025": 2373
+    },
+    "stress": {
+      "person_ap50": 0.9383844235794299,
+      "person_ap50_95": 0.7632636033865011,
+      "positives": 120,
+      "negatives": 40,
+      "hit_images_at_025": 116,
+      "false_positive_empty_images_at_025": 23,
+      "false_detections": 522,
+      "recall": 0.9666666666666667,
+      "precision": 0.18181818181818182
+    },
+    "third": {
+      "scope": "EVAL_ONLY",
+      "dev": 450,
+      "gt": [
+        1663,
+        502,
+        442,
+        10
+      ],
+      "hits": [
+        1463,
+        278,
+        332,
+        5
+      ],
+      "recall": 0.7940389759266335,
+      "map50": 0.471760909076864,
+      "map50_95": 0.25630158582489754
+    }
+  },
+  "revised": {
+    "real": {
+      "map50": 0.18414625193030862,
+      "map50_95": 0.0907485121130291,
+      "recall100": 0.31294442755312324,
+      "ap50": {
+        "vehicle": 0.003226121698927884,
+        "2w_3w": 0.016044665312764845,
+        "pedestrian": 0.29717068836414345,
+        "animal_cattle_dog": 0.5970937705566879,
+        "pothole": 0.007196013719018959,
+        "speed_breaker": null
+      },
+      "hits": 76,
+      "total": 133,
+      "person_hits": 33,
+      "person_total": 36,
+      "by_class": {
+        "2": 33,
+        "0": 5,
+        "1": 10,
+        "3": 27,
+        "4": 1
+      },
+      "recall": 0.5714285714285714,
+      "unmatched_025": 1700
+    },
+    "stress": {
+      "person_ap50": 0.9514961459947693,
+      "person_ap50_95": 0.7831672547150668,
+      "positives": 120,
+      "negatives": 40,
+      "hit_images_at_025": 116,
+      "false_positive_empty_images_at_025": 4,
+      "false_detections": 30,
+      "recall": 0.9666666666666667,
+      "precision": 0.7945205479452054
+    },
+    "third": {
+      "scope": "EVAL_ONLY",
+      "dev": 450,
+      "gt": [
+        1663,
+        502,
+        442,
+        10
+      ],
+      "hits": [
+        1468,
+        279,
+        248,
+        5
+      ],
+      "recall": 0.7642338555598013,
+      "map50": 0.4640462290471037,
+      "map50_95": 0.2534555920857947
+    }
+  },
+  "local_evaluation": true,
+  "calibration_scope": "Development. Filter selected on the same 64 real and 160 synthetic scenes. No generalization claim.",
+  "evidence_origin": "Prior v3 software simulations on 08fa907 for stages 1, 4 and 6\u20139. Stage 5 rescored from frozen FP32 predictions. The image replay and shadow run used 2be4d0f plus this change. The final CI suite, native Zephyr controls and radio checks ran again after syncing PR #44 at 3c5c03b.",
+  "local_checks": {
+    "pytest": "1201 passed, 4 skipped, 4 deselected in 202.77s (0:03:22)",
+    "ruff": "All checks passed!",
+    "mypy": "Success: no issues found in 246 source files",
+    "windows": "Success: no issues found in 246 source files",
+    "firewall": "Commercial License Firewall: PASS (0 findings)",
+    "release": "4 failed, 1205 deselected in 6.49s",
+    "training_firewall": "Rejected 19 prohibited aliases. Positive controls passed."
+  },
+  "windows_mock_runs": {
+    "default": {
+      "failed": [
+        "link.max_ms",
+        "link.loaded"
+      ],
+      "isolated": {
+        "count": 1000,
+        "mean_ms": 0.34378590000000003,
+        "p95_ms": 0.5168,
+        "p99_ms": 8.3047,
+        "max_ms": 33.9438,
+        "over_10ms": 9,
+        "fifo": false
+      },
+      "loaded": {
+        "count": 250,
+        "mean_ms": 0.348532,
+        "p95_ms": 0.3743,
+        "p99_ms": 3.1944,
+        "max_ms": 18.9046,
+        "over_10ms": 2,
+        "inferences": 403,
+        "dropped": 403,
+        "inference_stalls": 14,
+        "radar_ticks": 399,
+        "nominal": 36,
+        "visible": 5,
+        "event_writes": 174,
+        "event_max_ms": 24.5038,
+        "timer_to_sink_max_ms": 33.8781,
+        "timer_over_10ms": 23,
+        "timer": {
+          "count": 250,
+          "mean_ms": 2.7404996,
+          "p95_ms": 14.1938,
+          "p99_ms": 24.2845,
+          "max_ms": 33.8781,
+          "over_10ms": 23
+        },
+        "wake_lateness": {
+          "count": 250,
+          "mean_ms": 2.0784604,
+          "p95_ms": 12.3822,
+          "p99_ms": 24.1051,
+          "max_ms": 33.4173,
+          "over_10ms": 16
+        },
+        "writer_cpu": {
+          "count": 250,
+          "mean_ms": 0.25,
+          "p95_ms": 0.0,
+          "p99_ms": 15.625,
+          "max_ms": 15.625,
+          "over_10ms": 4
+        },
+        "writer_cpu_id": null,
+        "scheduling_guard_us": 2000.0,
+        "writer_vcpu_steal_ticks": null,
+        "watchdog_us": 150000,
+        "watchdog_expirations": 0,
+        "max_observation_age_ms": 75.21
+      }
+    },
+    "above_normal": {
+      "failed": [],
+      "isolated": {
+        "count": 1000,
+        "mean_ms": 0.045255300000000005,
+        "p95_ms": 0.062,
+        "p99_ms": 0.1306,
+        "max_ms": 0.2325,
+        "over_10ms": 0,
+        "fifo": false
+      },
+      "loaded": {
+        "count": 250,
+        "mean_ms": 0.21532,
+        "p95_ms": 0.2811,
+        "p99_ms": 0.3192,
+        "max_ms": 0.3838,
+        "over_10ms": 0,
+        "inferences": 490,
+        "dropped": 490,
+        "inference_stalls": 17,
+        "radar_ticks": 399,
+        "nominal": 46,
+        "visible": 2,
+        "event_writes": 236,
+        "event_max_ms": 0.4587,
+        "timer_to_sink_max_ms": 0.6735,
+        "timer_over_10ms": 0,
+        "timer": {
+          "count": 250,
+          "mean_ms": 0.4444032,
+          "p95_ms": 0.5681,
+          "p99_ms": 0.6258,
+          "max_ms": 0.6735,
+          "over_10ms": 0
+        },
+        "wake_lateness": {
+          "count": 250,
+          "mean_ms": 0.0038836,
+          "p95_ms": 0.0064,
+          "p99_ms": 0.0288,
+          "max_ms": 0.0671,
+          "over_10ms": 0
+        },
+        "writer_cpu": {
+          "count": 250,
+          "mean_ms": 0.1875,
+          "p95_ms": 0.0,
+          "p99_ms": 15.625,
+          "max_ms": 15.625,
+          "over_10ms": 3
+        },
+        "writer_cpu_id": null,
+        "scheduling_guard_us": 2000.0,
+        "writer_vcpu_steal_ticks": null,
+        "watchdog_us": 150000,
+        "watchdog_expirations": 0,
+        "max_observation_age_ms": 70.345
+      }
+    }
+  },
+  "ctest": [
+    "glasses_safety",
+    "native_cycle_host",
+    "phase2_display_hal"
+  ],
+  "native_g2_checks": {
+    "power": true,
+    "link": true,
+    "wet_veto": true,
+    "extrinsics": true
+  },
+  "rl": {
+    "status": "PHYSICAL_GATE_OPEN",
+    "scope": "SIL_ONLY",
+    "protocol": "2000 training episodes seeds 0..1999. Paired evaluation seeds 10000..10999. 40 Hz.",
+    "v1": {
+      "episodes": 1000,
+      "genuine_in_glare": 2,
+      "foveal_pixels": 0,
+      "max_cutoff_ms": 8.0,
+      "steps": 12000,
+      "reward_per_episode": -32.8061829923496,
+      "glare_false_advisories": 2,
+      "false_advisories": 27,
+      "genuine_advisory_scenes": 157,
+      "genuine_advisories_issued": 35,
+      "closing_scenes": 623,
+      "d1_locked": 516,
+      "timely_locks": 375,
+      "missed_locks": 107,
+      "thermal_cutoff_ticks": 468,
+      "hot_ticks": 2112,
+      "shield_violations": 0
+    },
+    "v2": {
+      "episodes": 1000,
+      "genuine_in_glare": 34,
+      "foveal_pixels": 0,
+      "max_cutoff_ms": 8.0,
+      "steps": 12000,
+      "reward_per_episode": -28.18782765599552,
+      "glare_false_advisories": 43,
+      "false_advisories": 74,
+      "genuine_advisory_scenes": 157,
+      "genuine_advisories_issued": 79,
+      "closing_scenes": 623,
+      "d1_locked": 516,
+      "timely_locks": 375,
+      "missed_locks": 107,
+      "thermal_cutoff_ticks": 468,
+      "hot_ticks": 2113,
+      "shield_violations": 0
+    },
+    "assumptions": "Simulated track continuity, radar bearing errors and clipped ROI fractions. No field calibration.",
+    "notes": [
+      "Thermal cutoff is a modeled upper bound. No display control path.",
+      "Static and learned controllers share the D1 lock. Misses include attenuated or blocked returns.",
+      "Headless CPU latency includes encoding and ORT inference. Mean and p99 required below 0.2 ms.",
+      "Advisory counts are episodes with at least one signal. D1 locks are upstream of optical inhibition."
+    ],
+    "torch": "2.8.0+cpu",
+    "ort": "1.32.0",
+    "wet_ssd_m": 130.1598739314235,
+    "bytes": 4782,
+    "sha256": "df33ecf6f0f1713500b90031fb32cafee09ce11c147314cf0b072c3ba8667437",
+    "static": {
+      "episodes": 1000,
+      "genuine_in_glare": 34,
+      "foveal_pixels": 0,
+      "max_cutoff_ms": 8.0,
+      "steps": 12000,
+      "reward_per_episode": -28.095955144592565,
+      "glare_false_advisories": 43,
+      "false_advisories": 74,
+      "genuine_advisory_scenes": 157,
+      "genuine_advisories_issued": 79,
+      "closing_scenes": 623,
+      "d1_locked": 516,
+      "timely_locks": 375,
+      "missed_locks": 107,
+      "thermal_cutoff_ticks": 468,
+      "hot_ticks": 2113,
+      "shield_violations": 0
+    },
+    "double_dqn": {
+      "episodes": 1000,
+      "genuine_in_glare": 34,
+      "foveal_pixels": 0,
+      "max_cutoff_ms": 8.0,
+      "steps": 12000,
+      "reward_per_episode": -22.39929282706197,
+      "glare_false_advisories": 6,
+      "false_advisories": 37,
+      "genuine_advisory_scenes": 157,
+      "genuine_advisories_issued": 79,
+      "closing_scenes": 623,
+      "d1_locked": 516,
+      "timely_locks": 375,
+      "missed_locks": 107,
+      "thermal_cutoff_ticks": 468,
+      "hot_ticks": 2113,
+      "shield_violations": 0
+    },
+    "onnx_latency": {
+      "calls": 1000,
+      "mean_ms": 0.0185824,
+      "median_ms": 0.0168,
+      "p95_ms": 0.0264,
+      "p99_ms": 0.033412999999999984,
+      "max_ms": 0.0945,
+      "over_0_2_ms": 0
+    },
+    "parity_max_abs": [
+      3.0994415283203125e-06,
+      1.9073486328125e-06,
+      1.6689300537109375e-06,
+      9.5367431640625e-07,
+      4.76837158203125e-07,
+      3.5762786865234375e-06
+    ],
+    "accepted": true
+  },
+  "input_digests": {
+    "mix.json": "242fa2c33fd76acecdf8134b08e8c5c952dde1eeecaf7c170502643042531a83",
+    "held_targets.json": "7290f1ce7def09e6d5728cd54eee2eee7e652956f277203a4f61e4c429c77590",
+    "replay_sources.json": "8722aef211f47c65beaa4a3b9dd6c4e66efc073bffab7762ad1f8075fa6f394a",
+    "r34_mixed_v3.onnx": "142ab23f94a56bea3aa013d051adcf207981cf16e957fbcb062962cb1d104ae3",
+    "native_link.elf": "05c41f5c390ad5f0096c9ce2b6b235a2aa015b709a6ce618322c0496e987b102"
+  },
+  "onnx": {
+    "parity": 6,
+    "input": [
+      1,
+      3,
+      640,
+      640
+    ],
+    "operator_review": [
+      "GridSample",
+      "TopK",
+      "ScatterND",
+      "LayerNormalization"
+    ],
+    "calibration_tensors": 30,
+    "scope": "Frozen graph. Correction implemented outside ONNX."
+  },
+  "native_regression": {
+    "host_equal": true,
+    "matched": 9,
+    "events": [
+      {
+        "name": "valid",
+        "accepted": 1,
+        "state": 0,
+        "enabled": 1,
+        "mask": 1,
+        "expected": [
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "lost_but_fresh",
+        "accepted": 0,
+        "state": 0,
+        "enabled": 1,
+        "mask": 1,
+        "expected": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "expired",
+        "accepted": 0,
+        "state": 3,
+        "enabled": 0,
+        "mask": 0,
+        "expected": [
+          0,
+          3,
+          0
+        ]
+      },
+      {
+        "name": "late",
+        "accepted": 0,
+        "state": 3,
+        "enabled": 0,
+        "mask": 0,
+        "expected": [
+          0,
+          3,
+          0
+        ]
+      },
+      {
+        "name": "new_after_gap",
+        "accepted": 1,
+        "state": 0,
+        "enabled": 1,
+        "mask": 1,
+        "expected": [
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "withdraw",
+        "accepted": 1,
+        "state": 0,
+        "enabled": 0,
+        "mask": 0,
+        "expected": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "late_bearer",
+        "accepted": 0,
+        "state": 0,
+        "enabled": 0,
+        "mask": 0,
+        "expected": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "bad_crc",
+        "accepted": 0,
+        "state": 0,
+        "enabled": 0,
+        "mask": 0,
+        "expected": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "fresh",
+        "accepted": 1,
+        "state": 0,
+        "enabled": 1,
+        "mask": 1,
+        "expected": [
+          1,
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "shadow": {
+    "km": 10000,
+    "seed": 2944,
+    "events": {
+      "glare": 1223,
+      "imu": 135,
+      "monsoon": 1457,
+      "thermal": 72,
+      "tunnel": 240,
+      "shock": 338,
+      "tlv": 296
+    },
+    "outcomes": {
+      "TRUE_NEGATIVE": 9529,
+      "HIT": 377,
+      "SAFETY_VETOED": 80,
+      "TRUE_MISS": 12,
+      "FALSE_FCW": 2
+    },
+    "crashes": 0,
+    "recovery_pct": 100.0,
+    "recall_pct": 96.91516709511568,
+    "all_positive_recall_pct": 80.38379530916845,
+    "false_fcw": 2
+  },
+  "earlier_load_failure": {
+    "isolated_misses": 2,
+    "service_misses_by_trial": [
+      5,
+      18
+    ],
+    "third_trial": "aborted on rejected GATT write"
+  },
+  "replay": {
+    "trials": [
+      {
+        "host": {
+          "count": 250,
+          "mean": 0.2289272,
+          "p95": 0.343005,
+          "p99": 0.41281,
+          "maximum": 0.6115,
+          "over10": 0
+        },
+        "service_with_ble": {
+          "count": 250,
+          "mean": 6.2289272,
+          "p95": 6.343005,
+          "p99": 6.4128099999999995,
+          "maximum": 6.6115,
+          "over10": 0
+        },
+        "schedule_with_ble": {
+          "count": 250,
+          "mean": 6.5630792,
+          "p95": 7.612164999999999,
+          "p99": 7.861816999999999,
+          "maximum": 8.2781,
+          "over10": 0
+        },
+        "accepted": 250,
+        "central": 0,
+        "lit": 0,
+        "states": {
+          "VISION_DEGRADED": 244,
+          "CRITICAL_FAULT": 6
+        },
+        "n_inferred": 180,
+        "detections": 4645,
+        "radar_ticks": 400,
+        "stale": 179,
+        "fresh": 0,
+        "invalid": 0,
+        "cutoff_ms": 8.0,
+        "shadow_sources": {
+          "DOUBLE_DQN": 249,
+          "SAFETY_OFF": 1
+        }
+      },
+      {
+        "host": {
+          "count": 250,
+          "mean": 0.2603844,
+          "p95": 0.5614999999999993,
+          "p99": 0.9978109999999987,
+          "maximum": 1.3552,
+          "over10": 0
+        },
+        "service_with_ble": {
+          "count": 250,
+          "mean": 6.2603843999999995,
+          "p95": 6.5615,
+          "p99": 6.997810999999999,
+          "maximum": 7.3552,
+          "over10": 0
+        },
+        "schedule_with_ble": {
+          "count": 250,
+          "mean": 6.6419736,
+          "p95": 7.87704,
+          "p99": 8.341672,
+          "maximum": 8.8178,
+          "over10": 0
+        },
+        "accepted": 250,
+        "central": 0,
+        "lit": 0,
+        "states": {
+          "VISION_DEGRADED": 244,
+          "CRITICAL_FAULT": 6
+        },
+        "n_inferred": 188,
+        "detections": 4866,
+        "radar_ticks": 400,
+        "stale": 188,
+        "fresh": 0,
+        "invalid": 0,
+        "cutoff_ms": 8.0,
+        "shadow_sources": {
+          "DOUBLE_DQN": 249,
+          "SAFETY_OFF": 1
+        }
+      },
+      {
+        "host": {
+          "count": 250,
+          "mean": 0.2344956,
+          "p95": 0.35989499999999996,
+          "p99": 0.4166939999999999,
+          "maximum": 0.4488,
+          "over10": 0
+        },
+        "service_with_ble": {
+          "count": 250,
+          "mean": 6.2344956,
+          "p95": 6.359895,
+          "p99": 6.416694000000001,
+          "maximum": 6.4488,
+          "over10": 0
+        },
+        "schedule_with_ble": {
+          "count": 250,
+          "mean": 6.5790092,
+          "p95": 7.688624999999999,
+          "p99": 8.079061,
+          "maximum": 8.5368,
+          "over10": 0
+        },
+        "accepted": 250,
+        "central": 0,
+        "lit": 0,
+        "states": {
+          "VISION_DEGRADED": 244,
+          "CRITICAL_FAULT": 6
+        },
+        "n_inferred": 184,
+        "detections": 4630,
+        "radar_ticks": 400,
+        "stale": 183,
+        "fresh": 0,
+        "invalid": 0,
+        "cutoff_ms": 8.0,
+        "shadow_sources": {
+          "DOUBLE_DQN": 249,
+          "SAFETY_OFF": 1
+        }
+      }
+    ],
+    "isolated": {
+      "count": 1000,
+      "mean_ms": 0.0489292,
+      "p95_ms": 0.0618,
+      "p99_ms": 0.0728,
+      "max_ms": 0.2835,
+      "over_10ms": 0,
+      "fifo": false
+    },
+    "crashes": 0,
+    "overwrites": 197,
+    "busy": 1,
+    "images": 250,
+    "mumbai": 50,
+    "simulated_glare": 25,
+    "unified": 200
+  },
+  "release_gates": {
+    "Fluent": "BLOCKED_MISSING_INPUT",
+    "MAPDL": "OPEN_MODEL_SCOPE",
+    "HFSS": "BLOCKED_SOLVER_UNAVAILABLE",
+    "Fusion 360": "BLOCKED_AUTHENTICATION"
+  }
+}

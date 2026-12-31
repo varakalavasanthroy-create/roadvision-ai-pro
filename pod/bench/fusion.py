@@ -37,6 +37,7 @@ class Snapshot:
     holdover: bool = False
     thermal: str = "normal"
     lux: float | None = None
+    vision_available: bool = True
 
 
 @dataclass(frozen=True)
@@ -128,9 +129,15 @@ class Fusion:
             or previous is not None
             and s.at_us - previous < self.tracker.period_us
             or not 0 <= tx_us - s.at_us <= 25000
-            or not 0 <= tx_us - s.image_us <= 35000
-            or abs(s.at_us - s.image_us) > 25000
-            or s.image_us <= self.last_image
+            or (
+                s.vision_available
+                and (
+                    not 0 <= tx_us - s.image_us <= 35000
+                    or abs(s.at_us - s.image_us) > 25000
+                    or s.image_us <= self.last_image
+                )
+            )
+            or (not s.vision_available and (s.image_us != 0 or bool(s.objects)))
             or not 0 <= tx_us - s.fix_us <= 100000
             or (
                 self.last_fix is not None
@@ -151,7 +158,8 @@ class Fusion:
             self.tracker.tracks.clear()
         self.was_isolated = s.failed_imu is not None
         self.last_fix = s.fix_us, s.fix
-        self.last_image = s.image_us
+        if s.vision_available:
+            self.last_image = s.image_us
         try:
             pose = (
                 attitude(s.imu[0], s.imu[1])
@@ -178,7 +186,11 @@ class Fusion:
                 return withdraw(State.RADAR_BLOCKED)
         self.shock = pose.shock
         adverse = (
-            s.light in ("night", "glare") or s.obscured or s.failed_imu is not None or s.holdover
+            not s.vision_available
+            or s.light in ("night", "glare")
+            or s.obscured
+            or s.failed_imu is not None
+            or s.holdover
         )
         if adverse:
             weather |= Weather.OPTICAL_OBSCURATION
@@ -318,7 +330,9 @@ class Fusion:
         # Only fresh ego speed selects the stopping envelope. No GNSS or
         # map match supplies radar measurements or substitutes for confirmation.
         # Date actual observations, never the time of transmission.
-        oldest = min(s.at_us, s.image_us, *(m.edge_us for m in s.imu))
+        oldest = min(
+            s.at_us, s.image_us if s.vision_available else s.at_us, *(m.edge_us for m in s.imu)
+        )
         return HazardPacket(
             self.seq,
             tx_us,
