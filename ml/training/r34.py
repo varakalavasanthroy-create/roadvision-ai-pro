@@ -117,10 +117,12 @@ def predictions_match(reference: list[Any], actual: list[Any]) -> Row:
     # A single assignment for all six probabilities AND all four corners.
     limits = np.array([1e-4] * 6 + [0.5] * 4)
     cost = cdist(a / limits, b / limits, metric="chebyshev")
-    flips = cdist(
-        (a[:, :6] >= 0.25).astype(float), (b[:, :6] >= 0.25).astype(float), metric="hamming"
-    )
-    cost[(flips > 0) | (cost > 1)] = np.inf
+    for threshold in (0.25, 0.50, 0.90):
+        # Check both sides of the runtime's inclusive and strict thresholds.
+        compare = np.greater if threshold == 0.90 else np.greater_equal
+        flips = cdist(compare(a[:, :6], threshold), compare(b[:, :6], threshold), metric="hamming")
+        cost[flips > 0] = np.inf
+    cost[cost > 1] = np.inf
     _, order = linear_sum_assignment(cost)
     delta = np.abs(a - b[order])
     return dict(
@@ -177,6 +179,8 @@ def export_six(model: Any, out: Path) -> Row:
         static_check=checked,
         deployment="PHYSICAL_GATE_OPEN",
         prediction_parity=parity,
+        raw_tensor_parity_frames=sum(int(row["raw_allclose"]) for row in parity),
+        production_approved=False,
     )
     with (out / "export.json").open("x", encoding="utf8") as f:
         json.dump(report, f, indent=2, allow_nan=False)

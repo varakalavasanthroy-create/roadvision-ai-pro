@@ -249,7 +249,9 @@ class PodRuntime:
             observed == prev and bool(p.threats) and p.threats != self.last.threats
         )
 
-    async def heartbeat(self, now_local: Callable[[], int], client: Gatt) -> None:
+    async def heartbeat(
+        self, now_local: Callable[[], int], client: Gatt, *, due_us: int | None = None
+    ) -> None:
         """25 Hz timer on the same writer as event-driven 40 Hz cycle calls.
 
         Never extend the lifetime of a measurement. Missing or expired snapshots
@@ -263,7 +265,8 @@ class PodRuntime:
         self.fusion.seq += 1
         pending = replace(p, seq=self.fusion.seq, tx_us=tx) if p is not None else None
         if (
-            (self.last is not None and tx - self.last.observed_us >= WATCHDOG_US)
+            (due_us is not None and not 0 <= now - due_us < 10_000)
+            or (self.last is not None and tx - self.last.observed_us >= WATCHDOG_US)
             or pending is None
             or p is None
             or not 0 <= tx - p.tx_us <= self.fusion.tracker.period_us

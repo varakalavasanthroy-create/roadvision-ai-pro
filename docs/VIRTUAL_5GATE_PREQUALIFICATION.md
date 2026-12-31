@@ -10,6 +10,37 @@
 | 4V · Closed track | PASS for early acquisition and emergency response | 148.89 m at lock vs 130.16 m required, 0 unconfirmed glare warnings | `VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)` |
 | 5V · Passive shadow trial | PASS for modeled encounters | 10,000 sampled km, 0 software crashes, 3,761/3,761 safe outcomes, 2 false FCWs, 377/389 eligible positives | `VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)` |
 
+## Continuous verification and the 9/10 virtual scoreboard
+
+The 9/10 figure uses the project's ten-stage shorthand. It carries forward four earlier virtual stages and adds the five modeled screens above. The runner independently checks the latter five. It cannot certify nine physical stages. The outstanding Stage 4 College Desktop Run 10E checks are Fluent `BLOCKED_MISSING_INPUT`, full-assembly MAPDL `OPEN_MODEL_SCOPE`, HFSS `BLOCKED_SOLVER_UNAVAILABLE` and Fusion 360 `BLOCKED_AUTHENTICATION`. Hailo-8L HEF compilation remains `BLOCKED_SDK_UNAVAILABLE`. All physical gates remain open.
+
+Install CMake, a C11 compiler and the Python environment once. Use a fresh output directory per invocation.
+
+```sh
+python -m pip install -e ".[dev,continuous]"
+python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+python scripts/ci/run_virtual_5gate_suite.py --out build/continuous-5gate
+```
+
+The CLI builds its own C host bridge, runs CTest, both packet loads, all five virtual screens and a seeded Double-DQN retrain and replay. Use `--native path/to/zephyr.exe` for the extra Zephyr peer comparison. [Architecture C CI](../.github/workflows/ci.yml) publishes the step summary and `architecture-c-virtual` artifact with `scoreboard.json`, gate metrics, 10,000 shadow records and RL metrics. Any failed criterion, absent peer, invalid graph or missed deadline fails the combined result. Check the top-level `passed` before using a run.
+
+### Shielded advisory filter
+
+The [synthetic environment](../sim/rl_fusion_env.py) trains on 4,000 independent three-tick episodes with a uniform behavior policy, online action selection and a separate target network. Miss cost is 5, ordinary false cost 1 and unconfirmed glare false cost 20 above 50,000 lux. A separate 1,000-episode seed (8161) tests the exported ONNX controller. Truth enters rewards and scoring only. These rates depend on the assumed confidence, map and radar distributions.
+
+| Measure | Baseline | With filter |
+|---|---:|---:|
+| Genuine proposals | 567 | 562 (99.12% retained) |
+| False glare proposals | 190 | 7 (96.32% reduction) |
+| Other false proposals | 243 | 65 |
+| Eligible genuine surface advisories on wire | 181 | 181 |
+| False glare advisories on wire | 0 | 0 |
+| Confirmed radar FCWs | 1,000 | 1,000 |
+
+The before column for proposals counts every input candidate. The wire comparison uses two actual fusion instances. The deterministic controller already vetoes all unconfirmed glare warnings. No improvement in displayed false alerts is claimed. There were zero shield violations, zero central pixels and an 8,000 µs modeled cutoff. The 2,946-byte ONNX matched six Q-vector and action probes. The <0.2 ms criterion is P95 for a single CPU policy call. The scoreboard also records the maximum. Timing on a shared host can exceed this percentile.
+
+The filter defaults off. It may only remove an eligible pothole or speed-breaker threat. It never adds an alert or decides FCW eligibility. Failure leaves the deterministic decision intact. For a mock replay run `python -m scripts.hardware.bench_selftest --mock --enable-rl-policy build/continuous-5gate/rl/advisory.onnx --policy-sha256 DIGEST` with the independently checked digest. Keep the policy off on live equipment. [R34VD transfer and D4](R34_MIXED_TRAINING.md) have separate evidence and restrictions.
+
 ## 4V · Stopping margin and late appearances
 
 For speed v in m/s the [physical model](../sim/physics/geometry_ssd.py) computes SSD = v × (2.5 + 0.12) + v² / (2 × 9.80665 × (μ + grade)). The [tracker](../pod/fusion_kalman.py) uses H = max(4 s, (SSD + 15 m) / v + 0.50 s) for positive speed and a four-second floor at rest. The additional half second is a design allowance for confirmation and probability uncertainty. Validate it in instrumented trials. At 80 km/h wet the threshold is 7.032 s. The acquisition range for SSD plus 15 m and 50 ms confirmation is 146.27 m. The qualified measurement ceiling stays 150 m.
@@ -47,7 +78,11 @@ The isolated loop advances 40 ms of virtual time per authenticated 64-byte snaps
 | Linux 3.13 | 0.0154 / 0.0159 / 0.0225 / 0.0660 | 0.0774 / 0.0990 / 0.1072 / 0.1193 | 0.2328 |
 | Windows 3.12 | 0.0107 / 0.0110 / 0.0187 / 0.0571 | 0.0667 / 0.0943 / 0.1148 / 0.5054 | 0.6771 |
 
-**Local scheduling risk remains.** The shared Cloud VM reproduced deadline overruns. At the same revision the unpinned foreground native replay measured 0/1,000 isolated misses, 1/250 loaded write misses and 11/250 timer misses (126.14 ms maximum). A separate run restricted to CPUs 2 and 4 hit 207.23 ms timer-to-sink. Even a sleep-only timer control missed deadlines. The local full suite also observed a 21.61 ms monsoon write. The runner fails on these overruns independently of the five modeled results. Keep timing qualification open. The prolonged pause exceeds the peer watchdog interval. Verify independent fail-silent operation on the target hardware.
+**Follow-up timing changes.** The writer and vision producer run in separate processes with independent interpreters. On Linux they request disjoint CPU affinity and the producer runs at reduced priority. A bounded, non-blocking mailbox transfers only detections with their original timestamp and epoch. No frame is redated. The receiver uses actual elapsed wall time. The replay records wake delay, writer CPU and elapsed time, timer-to-sink delay and the previous observation age at each arrival. A late heartbeat withdraws immediately on resumption and clears track history. External writes have a 10 ms timeout. The independent receiver watchdog stays at 150 ms. A paused VM cannot schedule a software cutoff while suspended.
+
+During development one Linux suite saw 0/1,000 and 0/250 misses with 5.809 ms maximum timer-to-sink and 75.243 ms maximum observation age. A separate replay reached 162.982 ms observation age and tripped the watchdog. A sleep-and-counter control without any detector or packet work also recorded delays above 10 ms. A passing hosted run does not guarantee bounded scheduling on a shared VM. Keep the target watchdog and physical timing gates open.
+
+**Earlier scheduling evidence from PR #42.** The shared Cloud VM reproduced deadline overruns. At the same revision the unpinned foreground native replay measured 0/1,000 isolated misses, 1/250 loaded write misses and 11/250 timer misses (126.14 ms maximum). A separate run restricted to CPUs 2 and 4 hit 207.23 ms timer-to-sink. Even a sleep-only timer control missed deadlines. The local full suite also observed a 21.61 ms monsoon write. The runner fails on these overruns independently of the five modeled results. Keep timing qualification open. The prolonged pause exceeds the peer watchdog interval. Verify independent fail-silent operation on the target hardware.
 
 The earlier laptop report was 7/200 over 10 ms. The original Linux port measured 0/1,000 and a 2.777 ms maximum before this PR. Different hosts and loads prevent attribution to the code alone. Repeat on the target laptop and carrier. These results do not bound physical BLE, display scanout or real detector execution.
 

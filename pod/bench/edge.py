@@ -144,7 +144,8 @@ def synthetic_export(path: Path, sha256: str, model: str) -> str:
         raise ValueError("missing export metadata")
     export = report.get("onnx")
     pair = (
-        report.get("scope") == "SYNTHETIC"
+        model in (YOLO, RT)
+        and report.get("scope") == "SYNTHETIC"
         and report.get("model") == model
         and report.get("source_revision") == SYNTHETIC_REVISION
         and report.get("registry_sha256") == ""

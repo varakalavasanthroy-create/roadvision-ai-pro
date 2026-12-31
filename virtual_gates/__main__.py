@@ -40,9 +40,12 @@ def evaluate(
     ]
     if jitter["over_10ms"] or jitter["max_ms"] >= 10:
         failed.append("link.max_ms")
-    if loaded["watchdog_expirations"] or max(
-        loaded["max_ms"], loaded["event_max_ms"], loaded["timer_to_sink_max_ms"]
-    ) >= 10 or not all(loaded[k] for k in ("inferences", "dropped", "visible", "inference_stalls")):
+    if (
+        loaded["watchdog_expirations"]
+        or loaded["max_observation_age_ms"] >= 150
+        or max(loaded["max_ms"], loaded["event_max_ms"], loaded["timer_to_sink_max_ms"]) >= 10
+        or not all(loaded[k] for k in ("inferences", "dropped", "visible", "inference_stalls"))
+    ):
         failed.append("link.loaded")
     evidence = dict(badge=BADGE, failed=failed, link=jitter, loaded=loaded, gates=gates)
     (out / "metrics.json").write_text(

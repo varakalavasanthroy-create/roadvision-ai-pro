@@ -111,12 +111,14 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
     wake: list[int] = []
     extra: list[int] = []
     late: list[int] = []
+    cpu: list[int] = []
     valid = visible = index = 0
     sample = scenes[0]
     radar_at = EPOCH
     beat_at = EPOCH + 2000
     worker.start()
     original: set[int] | None = None
+    collect = gc.isenabled()
     try:
         if not ready.wait(30):
             raise TimeoutError("vision startup")
@@ -124,11 +126,14 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
             try:
                 cpus = os.sched_getaffinity(0)
                 if len(cpus) > 1:
-                    os.sched_setaffinity(0, cpus - {min(cpus)})
+                    os.sched_setaffinity(0, {max(cpus)})
                     original = cpus
             except OSError:
                 pass
+        # No cyclic collector traversal of the entire test process on this
+        # bounded interval. Refcount release stays active and caller state is restored.
         gc.collect()
+        gc.disable()
         start.value = perf_counter_ns()
         link = WallLink(peer, start.value)
         go.set()
@@ -137,8 +142,9 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
             due = start.value + (at - EPOCH) * 1000
             # Absolute deadlines. Only the writer occupies the final scheduling quantum.
             remaining = due - perf_counter_ns()
-            if remaining > 2_000_000:
-                sleep((remaining - 2_000_000) / 1e9)
+            guard_ns = 2_000_000
+            if remaining > guard_ns:
+                sleep((remaining - guard_ns) / 1e9)
             while perf_counter_ns() < due:
                 pass
             if at == radar_at:
@@ -168,7 +174,7 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
                 continue
             late.append(perf_counter_ns() - due)
             beat_at += HEARTBEAT_US
-            await pod.heartbeat(link.clock, link)
+            await pod.heartbeat(link.clock, link, due_us=at)
             wake.append(perf_counter_ns() - due)
             packet = peer.receiver.packet
             if (
@@ -178,10 +184,14 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
                 or packet.tx_us < at
             ):
                 raise RuntimeError("lost periodic write")
+            assert pod.link_cpu_ns is not None
+            cpu.append(pod.link_cpu_ns)
             times.append(pod.link_ns)
             valid += int(packet.state == State.NOMINAL_FUSION)
             visible += int(peer.visible)
     finally:
+        if collect:
+            gc.enable()
         stop.set()
         if sys.platform == "linux" and original is not None:
             os.sched_setaffinity(0, original)
@@ -205,6 +215,8 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
         timer_over_10ms=sum(ns > 10_000_000 for ns in wake),
         timer=latency_stats(wake),
         wake_lateness=latency_stats(late),
+        writer_cpu=latency_stats(cpu),
+        writer_cpu_id=max(original) if original else None,
         watchdog_us=WATCHDOG_US,
         watchdog_expirations=link.expirations,
         max_observation_age_ms=link.max_gap_us / 1000,

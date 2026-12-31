@@ -2,7 +2,10 @@
 
 import argparse
 import json
+import os
+import subprocess
 import sys
+import traceback
 from pathlib import Path
 from typing import Any
 
@@ -57,16 +60,62 @@ def main() -> int:
     p.add_argument("--native", type=Path)
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
-    evidence = evaluate(args.out / "virtual", args.native)
+    result: dict[str, Any]
     try:
-        rl = run(args.out / "rl")
+        # Build in this invocation's output tree. Never pick up a stale or
+        # missing hil_bridge from a previous job or the caller's environment.
+        host = args.out.resolve() / "host"
+        src = Path(__file__).resolve().parents[2] / "glasses/firmware_c"
+        subprocess.run(
+            ["cmake", "-S", str(src), "-B", str(host), "-DCMAKE_BUILD_TYPE=Release"], check=True
+        )
+        subprocess.run(
+            ["cmake", "--build", str(host), "--config", "Release", "--parallel", "2"], check=True
+        )
+        subprocess.run(
+            ["ctest", "--test-dir", str(host), "-C", "Release", "--output-on-failure"], check=True
+        )
+        if (host / "Release").is_dir():
+            host = host / "Release"
+        os.environ["ROADVISION_C_TEST_EXE"] = str(
+            host / ("test_glasses_safety.exe" if os.name == "nt" else "test_glasses_safety")
+        )
+        evidence = evaluate(args.out / "virtual", args.native)
+        try:
+            rl = run(args.out / "rl")
+        except Exception as exc:
+            traceback.print_exc()
+            rl = dict(passed=False, error=type(exc).__name__, detail=str(exc))
+        result = scoreboard(evidence, rl)
     except Exception as exc:
-        rl = dict(passed=False, error=type(exc).__name__, detail=str(exc))
-    result = scoreboard(evidence, rl)
+        traceback.print_exc()
+        result = dict(
+            badge=BADGE,
+            passed=False,
+            failed=[type(exc).__name__],
+            detail=str(exc),
+            release="PHYSICAL_GATE_OPEN",
+        )
     print(json.dumps(result, allow_nan=False))
     (args.out / "scoreboard.json").write_text(
         json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf8"
     )
+    if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with Path(summary).open("a", encoding="utf8") as f:
+            print("## Architecture C", "PASS" if result["passed"] else "FAIL", file=f)
+            print(BADGE, file=f)
+            for key in GATES:
+                state = result.get("gates", {}).get(key, {}).get("passed")
+                print("-", key, {True: "PASS", False: "FAIL", None: "UNAVAILABLE"}[state], file=f)
+            if "link" in result:
+                print("- Isolated max {:.3f} ms".format(result["link"]["max_ms"]), file=f)
+                print(
+                    "- Loaded timer max {:.3f} ms".format(result["loaded"]["timer_to_sink_max_ms"]),
+                    file=f,
+                )
+                print("- Watchdog expirations", result["loaded"]["watchdog_expirations"], file=f)
+                print("- Shielded policy", "PASS" if result["rl"]["passed"] else "FAIL", file=f)
+            print("- Open for physical validation and Stage 4 solver evidence", file=f)
     return int(not result["passed"])
 
 

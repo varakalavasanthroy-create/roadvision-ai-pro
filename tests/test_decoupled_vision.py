@@ -159,3 +159,16 @@ def test_stalled_external_write_expires_and_invalidates() -> None:
     with pytest.raises(TimeoutError):
         asyncio.run(pod.cycle(raw, partial(int, raw.radar_us), Hung()))
     assert not pod.current and not pod.fusion.tracker.tracks and not pod.slot.busy
+
+
+@pytest.mark.parametrize("lateness", [10000, 15000, 150001])
+def test_writer_never_refreshes_after_overrun(lateness: int) -> None:
+    pod, raw, peer = fixture()
+    at = raw.radar_us
+    publish(pod, LatestFrames(), at - 500)
+    asyncio.run(pod.cycle(raw, partial(int, at), Loopback(peer, at)))
+    assert pod.last and pod.last.state == State.NOMINAL_FUSION
+    now = at + lateness
+    asyncio.run(pod.heartbeat(partial(int, now), Loopback(peer, now), due_us=at))
+    assert not peer.visible and pod.current is None
+    assert peer.receiver.packet and peer.receiver.packet.state == State.CRITICAL_FAULT
