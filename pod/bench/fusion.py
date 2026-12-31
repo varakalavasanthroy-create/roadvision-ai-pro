@@ -9,6 +9,7 @@ import numpy as np
 from pod.bench.edge import Detection
 from pod.bench.radar import MODES
 from pod.bench.recovery import WetLatch
+from pod.bench.rl_policy import Evidence, Proposal, shield
 from pod.bench.sensors import Motion, attitude, level_pose, pair_ok
 from pod.bench.streams import Fix, RadarFrame
 from pod.fusion_kalman import Calibration, KalmanTracker, RadarDetection, alert_allowed
@@ -34,6 +35,7 @@ class Snapshot:
     failed_imu: int | None = None
     holdover: bool = False
     thermal: str = "normal"
+    lux: float | None = None
 
 
 @dataclass(frozen=True)
@@ -50,7 +52,15 @@ class Hazard:
 
 
 class Fusion:
-    def __init__(self, calibration: Calibration, mount: Mount, session_id: int) -> None:
+    def __init__(
+        self,
+        calibration: Calibration,
+        mount: Mount,
+        session_id: int,
+        *,
+        policy: Proposal | None = None,
+    ) -> None:
+        self.policy = policy
         self.tracker = KalmanTracker(mount=mount)
         self.calibration = calibration
         self.session_id = session_id
@@ -249,7 +259,20 @@ class Fusion:
                     flags,
                 )
             )
-            if s.failed_imu is not None or s.thermal == "dim" or (adverse and kind != Kind.FCW):
+            evidence = Evidence(
+                box.score,
+                s.light == "glare" or (s.lux is not None and s.lux > 50000),
+                True,
+                "map" in flags,
+            )
+            if not shield(
+                kind,
+                eligible=s.failed_imu is None
+                and s.thermal == "normal"
+                and not (adverse and kind != Kind.FCW),
+                evidence=evidence,
+                policy=self.policy,
+            ):
                 continue
             threats.append(
                 Threat(

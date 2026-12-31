@@ -78,7 +78,7 @@ async def send(
             client.write_buffer(slot)
         else:
             # External drivers may retain a reference even after cancellation.
-            async with asyncio.timeout(0.15):
+            async with asyncio.timeout(0.010):
                 await client.write_gatt_char(SNAPSHOT, bytes(slot.data), response=True)
     finally:
         slot.busy = False

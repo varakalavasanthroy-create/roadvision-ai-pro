@@ -13,7 +13,7 @@ from pod.bench.sensors import ImuMonitor, LightControl, Motion, ThermalGuard
 from pod.bench.streams import Fix, RadarFrame
 from pod.time_sync import Sensor, TimeSync
 from protocol.hazard_packet import HazardPacket, State
-from protocol.link_transport import PacketBuffer, Session, heartbeat_due
+from protocol.link_transport import WATCHDOG_US, PacketBuffer, Session, heartbeat_due
 
 
 @dataclass(frozen=True)
@@ -76,6 +76,14 @@ class PodRuntime:
         except Exception:
             self.vision.clear()
             raise
+
+    def invalidate(self) -> None:
+        """Require fresh D1 confirmation after a missed deadline or ambiguous send."""
+        self.current = None
+        self.vision.clear()
+        self.fusion.tracker.tracks.clear()
+        self.fusion.request_reacquisition = False
+        self.cached = self.fusion.last_fix = None
 
     def navigation_fix(self, raw: Fix | None, fix_us: int, now_local_us: int) -> tuple[int, Fix]:
         self.navigation = "DENIED"
@@ -151,6 +159,7 @@ class PodRuntime:
                 self.health.failed,
                 raw.fix is None,
                 mode,
+                raw.lux,
             )
         finally:
             if raw.rgb is not None:
@@ -214,6 +223,16 @@ class PodRuntime:
                 observed_us=tx,
             )
             hazards = []
+        if self.last and tx - self.last.observed_us >= WATCHDOG_US:
+            self.invalidate()
+            packet = HazardPacket(
+                self.fusion.seq,
+                tx,
+                State.CRITICAL_FAULT,
+                session_id=self.session.session_id,
+                observed_us=tx,
+            )
+            hazards = []
         self.current = packet
         self.current_generation = self.fusion.tracker.mount.generation
         await self._publish(packet, client)
@@ -244,7 +263,8 @@ class PodRuntime:
         self.fusion.seq += 1
         pending = replace(p, seq=self.fusion.seq, tx_us=tx) if p is not None else None
         if (
-            pending is None
+            (self.last is not None and tx - self.last.observed_us >= WATCHDOG_US)
+            or pending is None
             or p is None
             or not 0 <= tx - p.tx_us <= self.fusion.tracker.period_us
             or not 0 <= tx - p.observed_us <= 35000
@@ -258,9 +278,7 @@ class PodRuntime:
             or self.health.failed is not None
             or self._regresses(pending)
         ):
-            self.current = None
-            self.fusion.request_reacquisition = False
-            self.fusion.tracker.tracks.clear()
+            self.invalidate()
             packet = HazardPacket(
                 self.fusion.seq,
                 tx,
@@ -279,7 +297,14 @@ class PodRuntime:
         if periodic or self.last is None or heartbeat_due(self.last, packet):
             cpu = thread_time_ns()
             started = perf_counter_ns()
-            await send(client, self.session, packet, self.slot)
-            self.link_ns = perf_counter_ns() - started
-            self.link_cpu_ns = thread_time_ns() - cpu
-            self.last = packet
+            try:
+                await send(client, self.session, packet, self.slot)
+                self.last = packet
+            except BaseException:
+                self.invalidate()
+                raise
+            finally:
+                self.link_ns = perf_counter_ns() - started
+                self.link_cpu_ns = thread_time_ns() - cpu
+                if self.link_ns >= 10_000_000:
+                    self.invalidate()

@@ -40,7 +40,7 @@ def evaluate(
     ]
     if jitter["over_10ms"] or jitter["max_ms"] >= 10:
         failed.append("link.max_ms")
-    if max(
+    if loaded["watchdog_expirations"] or max(
         loaded["max_ms"], loaded["event_max_ms"], loaded["timer_to_sink_max_ms"]
     ) >= 10 or not all(loaded[k] for k in ("inferences", "dropped", "visible", "inference_stalls")):
         failed.append("link.loaded")

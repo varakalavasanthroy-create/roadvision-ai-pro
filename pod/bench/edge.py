@@ -25,8 +25,11 @@ Engine = Callable[[Tensor], Sequence[Tensor]]
 SIDE = 640
 YOLO = "yolox-s"
 RT = "rtdetr-r18vd"
+R34 = "rtdetr-r34vd"
 NAMES = {YOLO: ["boxes_objectness_classes"], RT: ["logits", "boxes"]}
 SHAPES = {YOLO: [(1, 8400, 11)], RT: [(1, 300, 6), (1, 300, 4)]}
+NAMES[R34] = NAMES[RT].copy()
+SHAPES[R34] = SHAPES[RT].copy()
 
 
 def ontology() -> dict[str, tuple[str, ...]]:

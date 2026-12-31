@@ -1,8 +1,10 @@
-"""Wall-paced 40 Hz radar and 25 Hz ICD-07 deadlines under concurrent scripted vision."""
+"""Wall-paced radar and 25 Hz ICD-07 deadlines with isolated, stalled vision."""
 
-from concurrent.futures import ThreadPoolExecutor
+import gc
+import multiprocessing as mp
+import os
+import sys
 from dataclasses import replace
-from threading import Event
 from time import perf_counter_ns, sleep
 from typing import Any
 
@@ -11,16 +13,83 @@ import numpy as np
 from pod.bench.companion import Companion
 from pod.bench.edge import YOLO, Tensor
 from pod.bench.loop import latency_stats, mock_head, scenario
+from pod.bench.mailbox import Mailbox
 from pod.bench.recovery import LatestFrames
 from pod.bench.runtime import Capture, PodRuntime
 from pod.bench.sil import Loopback
 from pod.time_sync import TimeSync
 from protocol.hazard_packet import State
-from protocol.link_transport import HEARTBEAT_US, Session
+from protocol.link_transport import HEARTBEAT_US, WATCHDOG_US, PacketBuffer, Session
+
+EPOCH = 1_100_000
+
+
+class WallLink(Loopback):
+    """Sample arrival at the receiver, including elapsed time during a writer stall."""
+
+    def __init__(self, peer: Companion, start: int):
+        super().__init__(peer, EPOCH)
+        self.start = start
+        self.max_gap_us = 0
+        self.expirations = 0
+
+    def clock(self) -> int:
+        return EPOCH + (perf_counter_ns() - self.start) // 1000
+
+    def write_buffer(self, buffer: PacketBuffer) -> None:
+        self.now = self.clock()
+        if self.peer.receiver.packet is not None:
+            self.max_gap_us = max(self.max_gap_us, self.now - self.peer.receiver.packet.observed_us)
+            if self.peer.receiver.stale(self.now):
+                self.expirations += 1
+                self.peer.tick(self.now)
+        super().write_buffer(buffer)
+
+
+def _vision(mailbox: Mailbox, ready: Any, go: Any, stop: Any, start: Any, counts: Any) -> None:
+    """Spawn with a separate interpreter and no writer credentials."""
+    if sys.platform == "linux":
+        try:
+            os.nice(5)
+            cpus = os.sched_getaffinity(0)
+            if len(cpus) > 1:
+                os.sched_setaffinity(0, {min(cpus)})
+        except OSError:
+            pass
+    frames = LatestFrames(1)
+
+    def local() -> int:
+        return EPOCH + (perf_counter_ns() - int(start.value)) // 1000
+
+    def slow_engine(x: Tensor) -> list[Tensor]:
+        counts[0] += 1
+        if counts[0] % 30 == 1:
+            counts[1] += 1
+            sleep(0.060)
+        return mock_head(x)
+
+    pod = PodRuntime(TimeSync(), scenario()[0], YOLO, slow_engine, Session())
+    ready.set()
+    if not go.wait(30):
+        raise TimeoutError("writer startup")
+    while not stop.is_set():
+        began = perf_counter_ns()
+        for _ in range(2):
+            pixels = np.full((640, 640, 3), 255, np.uint8)
+            frames.offer(local(), pixels)
+        try:
+            pod.infer_latest(frames, local)
+        except TimeoutError:
+            continue
+        mailbox.offer(pod.vision.pop())
+        counts[2] += 1
+        counts[3] = frames.dropped
+        stop.wait(max(0, 1 / 60 - (perf_counter_ns() - began) / 1e9))
+    frames.clear()
 
 
 async def loaded_packets(count: int = 250) -> dict[str, Any]:
-    """Measure every authenticated write. Report timer wakeup separately from wire processing."""
+    """Keep every due time, including scheduler lateness. Do not rebase the timer."""
     if count < 1:
         raise ValueError("positive repeat count required")
     fusion, scenes = scenario()
@@ -28,118 +97,105 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
     for clock in timers.clocks.values():
         clock.edge(0, 0)
         clock.edge(1000000, 1000000)
-    stalls = 0
-    calls = 0
-
-    def slow_engine(x: Tensor) -> list[Tensor]:
-        nonlocal calls, stalls
-        calls += 1
-        # Exercise an accelerator stall beyond an entire heartbeat, in
-        # addition to the real 640-square normalization and decoding work.
-        if calls % 30 == 1:
-            stalls += 1
-            sleep(0.060)
-        return mock_head(x)
-
-    pod = PodRuntime(timers, fusion, YOLO, slow_engine, Session(42))
+    pod = PodRuntime(timers, fusion, YOLO, mock_head, Session(42))
     peer = Companion(pod.session, lambda image: None)
-    link = Loopback(peer, 0)
-    frames = LatestFrames(1)
-    stop = Event()
+    ctx = mp.get_context("spawn")
+    mailbox = Mailbox()
+    ready, go, stop = ctx.Event(), ctx.Event(), ctx.Event()
+    start = ctx.RawValue("q", 0)
+    counts = ctx.RawArray("q", 4)
+    worker = ctx.Process(
+        target=_vision, args=(mailbox, ready, go, stop, start, counts), daemon=True
+    )
     times: list[int] = []
     wake: list[int] = []
     extra: list[int] = []
-    valid = visible = 0
-    start = perf_counter_ns()
-    epoch = 1100000
-
-    def local() -> int:
-        return epoch + (perf_counter_ns() - start) // 1000
-
-    def vision() -> int:
-        # Continuous native preprocessing and 640-square inference fixture.
-        # Offer pairs faster than the worker can drain them to exercise eviction.
-        done = 0
-        while not stop.is_set():
-            began = perf_counter_ns()
-            for _ in range(2):
-                pixels = np.full((640, 640, 3), 255, np.uint8)
-                frames.offer(local(), pixels)
-            try:
-                pod.infer_latest(frames, local)
-            except TimeoutError:
-                continue
-            done += 1
-            # Cap the camera producer at 60 Hz instead of spinning without limit.
-            stop.wait(max(0, 1 / 60 - (perf_counter_ns() - began) / 1e9))
-        return done
-
+    late: list[int] = []
+    valid = visible = index = 0
     sample = scenes[0]
-    with ThreadPoolExecutor(max_workers=1) as pool:
-        task = pool.submit(vision)
-        try:
-            radar_at = epoch
-            # Offset the two streams to avoid simultaneous timers.
-            beat_at = epoch + 2000
-            index = 0
-            while len(times) < count:
-                at = min(radar_at, beat_at)
-                due = start + (at - epoch) * 1000
-                remaining = due - perf_counter_ns()
-                # Sleep outside the final millisecond, then use the high-resolution
-                # counter so the last scheduler quantum does not set the deadline.
-                if remaining > 1_000_000:
-                    sleep((remaining - 1_000_000) / 1e9)
-                while perf_counter_ns() < due:
-                    pass
-                link.now = at
-
-                def clock_us(t: int = at) -> int:
-                    return t
-
-                if at == radar_at:
-                    radar_at += fusion.tracker.period_us
-                    if at % 1000000 == 0:
-                        for clock in timers.clocks.values():
-                            clock.edge(at, at)
-                    raw = Capture(
-                        replace(sample.radar, frame_id=index),
-                        at,
-                        None,
-                        0,
-                        (replace(sample.imu[0], edge_us=at), replace(sample.imu[1], edge_us=at)),
-                        sample.fix,
-                        at,
-                        1000,
-                        sample.reference,
-                        sample.profile,
-                        temperatures=(36 + index % 2 / 16, 35 + index % 2 / 16),
-                    )
-                    index += 1
-                    await pod.cycle(raw, clock_us, link)
-                    if pod.link_ns is not None:
-                        extra.append(pod.link_ns)
-                    continue
-                beat_at += HEARTBEAT_US
-                await pod.heartbeat(clock_us, link)
-                wake.append(perf_counter_ns() - due)
-                if (
-                    pod.link_ns is None
-                    or peer.receiver.packet is None
-                    or peer.receiver.packet.tx_us != at
-                ):
-                    raise RuntimeError("lost periodic write")
-                times.append(pod.link_ns)
-                valid += int(peer.receiver.packet.state == State.NOMINAL_FUSION)
-                visible += int(peer.visible)
-        finally:
-            stop.set()
-    frames.clear()
+    radar_at = EPOCH
+    beat_at = EPOCH + 2000
+    worker.start()
+    original: set[int] | None = None
+    try:
+        if not ready.wait(30):
+            raise TimeoutError("vision startup")
+        if sys.platform == "linux":
+            try:
+                cpus = os.sched_getaffinity(0)
+                if len(cpus) > 1:
+                    os.sched_setaffinity(0, cpus - {min(cpus)})
+                    original = cpus
+            except OSError:
+                pass
+        gc.collect()
+        start.value = perf_counter_ns()
+        link = WallLink(peer, start.value)
+        go.set()
+        while len(times) < count:
+            at = min(radar_at, beat_at)
+            due = start.value + (at - EPOCH) * 1000
+            # Absolute deadlines. Only the writer occupies the final scheduling quantum.
+            remaining = due - perf_counter_ns()
+            if remaining > 2_000_000:
+                sleep((remaining - 2_000_000) / 1e9)
+            while perf_counter_ns() < due:
+                pass
+            if at == radar_at:
+                radar_at += fusion.tracker.period_us
+                # The synchronized SIL clocks hold over for this ten-second run.
+                # Actual transmission time always advances even on missed deadlines.
+                ready_frame = mailbox.take()
+                if ready_frame is not None:
+                    pod.vision.append(ready_frame)
+                raw = Capture(
+                    replace(sample.radar, frame_id=index),
+                    at,
+                    None,
+                    0,
+                    (replace(sample.imu[0], edge_us=at), replace(sample.imu[1], edge_us=at)),
+                    sample.fix,
+                    at,
+                    1000,
+                    sample.reference,
+                    sample.profile,
+                    temperatures=(36 + index % 2 / 16, 35 + index % 2 / 16),
+                )
+                index += 1
+                await pod.cycle(raw, link.clock, link)
+                if pod.link_ns is not None:
+                    extra.append(pod.link_ns)
+                continue
+            late.append(perf_counter_ns() - due)
+            beat_at += HEARTBEAT_US
+            await pod.heartbeat(link.clock, link)
+            wake.append(perf_counter_ns() - due)
+            packet = peer.receiver.packet
+            if (
+                pod.link_ns is None
+                or packet is None
+                or packet.seq != fusion.seq
+                or packet.tx_us < at
+            ):
+                raise RuntimeError("lost periodic write")
+            times.append(pod.link_ns)
+            valid += int(packet.state == State.NOMINAL_FUSION)
+            visible += int(peer.visible)
+    finally:
+        stop.set()
+        if sys.platform == "linux" and original is not None:
+            os.sched_setaffinity(0, original)
+        worker.join(3)
+        if worker.is_alive():
+            worker.terminate()
+            worker.join()
+    if worker.exitcode != 0:
+        raise RuntimeError("vision worker failed")
     return dict(
         **latency_stats(times),
-        inferences=task.result(),
-        dropped=frames.dropped,
-        inference_stalls=stalls,
+        inferences=counts[2],
+        dropped=counts[3],
+        inference_stalls=counts[1],
         radar_ticks=index,
         nominal=valid,
         visible=visible,
@@ -148,4 +204,8 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
         timer_to_sink_max_ms=max(wake) / 1e6,
         timer_over_10ms=sum(ns > 10_000_000 for ns in wake),
         timer=latency_stats(wake),
+        wake_lateness=latency_stats(late),
+        watchdog_us=WATCHDOG_US,
+        watchdog_expirations=link.expirations,
+        max_observation_age_ms=link.max_gap_us / 1000,
     )

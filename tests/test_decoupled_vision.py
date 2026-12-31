@@ -111,3 +111,51 @@ def test_heartbeat_checks_fix_age_at_send_time() -> None:
     assert pod.current and pod.current.state == State.NOMINAL_FUSION
     asyncio.run(pod.heartbeat(partial(int, at + 5001), Loopback(peer, at + 5001)))
     assert pod.last and pod.last.state == State.CRITICAL_FAULT and not peer.visible
+
+
+def test_process_mailbox_busy_overwrite_and_consume_once() -> None:
+    from pod.bench.mailbox import Mailbox
+
+    slot = Mailbox()
+    pod, raw, _ = fixture()
+    for t in [raw.radar_us - 6000, raw.radar_us - 1000]:
+        publish(pod, LatestFrames(), t)
+        slot.offer(pod.vision[-1])
+    with slot.lock:
+        assert slot.take() is None
+    assert slot.take() == pod.vision.pop()
+    assert slot.take() is None
+
+
+def test_after_watchdog_no_cached_replay() -> None:
+    pod, raw, peer = fixture()
+    for i in range(3):
+        t = raw.radar_us + i * 25000
+        publish(pod, LatestFrames(), t - 500)
+        assert raw.imu[0] and raw.imu[1]
+        tick = replace(
+            raw,
+            radar=replace(raw.radar, frame_id=i),
+            radar_us=t,
+            fix_us=t,
+            imu=(replace(raw.imu[0], edge_us=t), replace(raw.imu[1], edge_us=t)),
+        )
+        asyncio.run(pod.cycle(tick, partial(int, t), Loopback(peer, t)))
+    assert bool(peer.visible)
+    peer.tick(t + 150001)
+    assert not peer.visible
+    asyncio.run(pod.heartbeat(partial(int, t + 150001), Loopback(peer, t + 150001)))
+    assert not pod.fusion.tracker.tracks and pod.current is None
+    assert peer.receiver.packet and peer.receiver.packet.state == State.CRITICAL_FAULT
+
+
+def test_stalled_external_write_expires_and_invalidates() -> None:
+    class Hung:
+        async def write_gatt_char(self, char: str, data: bytes, *, response: bool) -> None:
+            await asyncio.sleep(1)
+
+    pod, raw, _ = fixture()
+    publish(pod, LatestFrames(), raw.radar_us - 500)
+    with pytest.raises(TimeoutError):
+        asyncio.run(pod.cycle(raw, partial(int, raw.radar_us), Hung()))
+    assert not pod.current and not pod.fusion.tracker.tracks and not pod.slot.busy
