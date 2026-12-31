@@ -26,3 +26,20 @@ jobs:
       - run: ctest --test-dir build/glasses --output-on-failure --verbose
       - name: Virtual suite including C/Python wire verification
         run: python -m pytest -v -m "not release_gate"
+
+  windows-replay:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m mypy --platform win32
+      - run: cmake -S glasses/firmware_c -B build/glasses -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build/glasses --parallel
+      - run: ctest --test-dir build/glasses --output-on-failure
+      - run: python -m pytest -q -m "not release_gate" --tb=short

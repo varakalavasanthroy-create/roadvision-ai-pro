@@ -1,16 +1,18 @@
 """One bench acquisition cycle. Hardware adapters supply event times, never dequeue estimates."""
 
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
+from time import perf_counter_ns
 
 from pod.bench.companion import Gatt, send
 from pod.bench.edge import Engine, Rgb, detect
 from pod.bench.fusion import Fusion, Hazard, Snapshot
-from pod.bench.sensors import Motion, lighting
+from pod.bench.recovery import LatestFrames
+from pod.bench.sensors import ImuMonitor, LightControl, Motion, ThermalGuard
 from pod.bench.streams import Fix, RadarFrame
 from pod.time_sync import Sensor, TimeSync
 from protocol.hazard_packet import HazardPacket, State
-from protocol.link_transport import Session, heartbeat_due
+from protocol.link_transport import PacketBuffer, Session, heartbeat_due
 
 
 @dataclass(frozen=True)
@@ -19,13 +21,16 @@ class Capture:
     radar_us: int
     rgb: Rgb
     exposure_us: int
-    imu: tuple[Motion, Motion]
-    fix: Fix
+    imu: tuple[Motion | None, Motion | None]
+    fix: Fix | None
     fix_us: int
     lux: float
     reference: tuple[float, float] | None
     profile: str
     obscured: bool = False
+    temperatures: tuple[float, float] | None = None
+    imu_fault: int | None = None
+    stationary_verified: bool = False
 
 
 @dataclass
@@ -38,50 +43,108 @@ class PodRuntime:
     previous_lux: float | None = None
     last: HazardPacket | None = None
     epochs: tuple[int, ...] | None = None
+    health: ImuMonitor = field(default_factory=ImuMonitor)
+    light: LightControl = field(default_factory=LightControl)
+    thermal: ThermalGuard = field(default_factory=ThermalGuard)
+    cached: tuple[int, Fix] | None = None
+    navigation: str = "DENIED"
+    slot: PacketBuffer = field(default_factory=PacketBuffer, init=False, repr=False)
+    link_ns: int | None = None
+
+    def navigation_fix(self, raw: Fix | None, fix_us: int, now_local_us: int) -> tuple[int, Fix]:
+        self.navigation = "DENIED"
+        if raw is not None:
+            if not raw.valid:
+                self.cached = None
+                raise ValueError("invalid navigation")
+            self.cached = (fix_us, raw)
+        if not self.cached or not 0 <= now_local_us - self.cached[0] <= 100000:
+            self.cached = None
+            raise ValueError("expired speed holdover")
+        self.navigation = "HOLDOVER" if raw is None else "FIX"
+        return self.cached
 
     def sample(self, raw: Capture, now_local_us: int) -> Snapshot:
         """One local monotonic domain, one PPS reference epoch. Erase input on every path."""
         try:
-            stamps = {
-                Sensor.RADAR: raw.radar_us,
-                Sensor.CAMERA: raw.exposure_us,
-                Sensor.IMU: raw.imu[0].edge_us,
-                Sensor.GNSS: raw.fix_us,
-            }
-            aligned = self.clock.align(stamps, now={s: now_local_us for s in Sensor})
-            other = self.clock.clocks[Sensor.IMU].aligned_us(
-                raw.imu[1].edge_us, now_us=now_local_us
-            )
+            mode = self.thermal.update(now_local_us, raw.temperatures)
+            if mode in ("audio", "off"):
+                raise ValueError("thermal withdrawal")
             epochs = tuple(self.clock.clocks[s].epoch for s in Sensor)
             if epochs != self.epochs:
                 self.fusion.tracker.tracks.clear()
-                self.previous_lux = None
+                self.cached = None
+                self.health = ImuMonitor()
+                self.light = LightControl(previous=self.previous_lux)
                 self.epochs = epochs
-            mode = lighting(raw.lux, self.previous_lux)
-            self.previous_lux = raw.lux
+            fix_at, fix = self.navigation_fix(raw.fix, raw.fix_us, now_local_us)
+            motions = self.health.update(
+                raw.imu, raw.radar_us, raw.imu_fault, stationary_verified=raw.stationary_verified
+            )
+            stamps = {
+                Sensor.RADAR: raw.radar_us,
+                Sensor.CAMERA: raw.exposure_us,
+                Sensor.IMU: motions[0].edge_us,
+                Sensor.GNSS: fix_at,
+            }
+            aligned = self.clock.align(stamps, now={s: now_local_us for s in Sensor})
+            samples = tuple(
+                replace(
+                    m,
+                    edge_us=self.clock.clocks[Sensor.IMU].aligned_us(
+                        m.edge_us, now_us=now_local_us
+                    ),
+                )
+                for m in motions
+            )
+            lighting = self.light.update(raw.lux)
             objects = detect(raw.rgb, self.model, self.engine)
             return Snapshot(
                 aligned[Sensor.RADAR],
                 raw.radar,
                 aligned[Sensor.CAMERA],
                 tuple(objects),
-                (
-                    replace(raw.imu[0], edge_us=aligned[Sensor.IMU]),
-                    replace(raw.imu[1], edge_us=other),
-                ),
+                samples,
                 aligned[Sensor.GNSS],
-                raw.fix,
-                mode,
+                fix,
+                lighting,
                 raw.profile,
                 raw.reference,
-                raw.obscured,
+                raw.obscured or raw.lux > 50000,
+                self.health.failed,
+                raw.fix is None,
+                mode,
             )
         finally:
             raw.rgb.fill(0)
 
-    async def cycle(self, raw: Capture, now_local: Callable[[], int], client: Gatt) -> list[Hazard]:
+    async def latest(
+        self,
+        frames: LatestFrames,
+        inputs: Callable[[int, Rgb], Capture],
+        now_local: Callable[[], int],
+        client: Gatt,
+    ) -> list[Hazard]:
+        """Consume exactly one fresh exposure. Empty or stale queues withdraw immediately."""
+        from contextlib import ExitStack
+
+        with ExitStack() as lease:
+            try:
+                exposure, rgb = lease.enter_context(frames.latest(now_local()))
+                raw = inputs(exposure, rgb)
+                if raw.rgb is not rgb or raw.exposure_us != exposure:
+                    raise ValueError("relabelled camera frame")
+            except (OSError, ValueError, RuntimeError):
+                return await self.cycle(None, now_local, client)
+            return await self.cycle(raw, now_local, client)
+
+    async def cycle(
+        self, raw: Capture | None, now_local: Callable[[], int], client: Gatt
+    ) -> list[Hazard]:
         """Immediately withdraw on invalid data. End a broken session on timebase loss."""
         try:
+            if raw is None:
+                raise ValueError("capture lost")
             snapshot = self.sample(raw, now_local())
             now = now_local()
             # Inference may cross a PPS fault or an expired holdover on any input.
@@ -106,7 +169,10 @@ class PodRuntime:
             hazards = []
         if self.last and packet.tx_us <= self.last.tx_us:
             raise ValueError("lost common epoch")
+        self.link_ns = None
         if self.last is None or heartbeat_due(self.last, packet):
-            await send(client, self.session, packet)
+            started = perf_counter_ns()
+            await send(client, self.session, packet, self.slot)
+            self.link_ns = perf_counter_ns() - started
             self.last = packet
         return hazards

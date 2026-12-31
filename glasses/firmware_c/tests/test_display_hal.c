@@ -91,5 +91,13 @@ int main(void) {
         tick(&d, 38, true);
         assert(!powered);
     }
+    d = (rv_fixture_t){0};
+    for (unsigned i = 0; i <= 10000; ++i) {
+        tick(&d, 38, true);
+        if (i < 10000) assert(powered && pattern == (i >= 5000 ? 0xaa : 0xff));
+    }
+    assert(!powered && d.hotspot.mode == RV_THERMAL_OFF);
+    tick(&d, 37, true);
+    assert(!powered);
     return 0;
 }

@@ -62,7 +62,13 @@ def radar_frame(raw: bytes) -> RadarFrame:
             raise ValueError("invalid TLV")
         fields[tag] = raw[pos : pos + size]
         pos += size
-    if total != pos and (total % 32 or total - pos >= 32):
+    # Only uniform zero/FF padding is supported. A truncated final pad can
+    # otherwise consume the next frame's first magic byte and lose sync.
+    if total != pos and (
+        total % 32
+        or total - pos >= 32
+        or raw[pos:] not in (bytes(total - pos), b"\xff" * (total - pos))
+    ):
         raise ValueError("unexpected padding")
     if len(fields.get(1, b"")) != n * 16 or len(fields.get(7, b"")) != n * 4:
         raise ValueError("missing or inconsistent points and side information")
@@ -102,7 +108,24 @@ class RadarStream:
                 self.rejected += 1
                 continue
             if len(self.buffer) < size:
-                break
+                # A damaged but plausible length must not starve later frames.
+                # Require a fully validated replacement, not just magic bytes.
+                cursor = self.buffer.find(MAGIC, 1)
+                while cursor >= 0 and cursor + HEADER.size <= len(self.buffer):
+                    length = HEADER.unpack_from(self.buffer, cursor)[2]
+                    if HEADER.size <= length <= MAX_PACKET and cursor + length <= len(self.buffer):
+                        try:
+                            radar_frame(bytes(self.buffer[cursor : cursor + length]))
+                        except ValueError:
+                            pass
+                        else:
+                            del self.buffer[:cursor]
+                            self.rejected += 1
+                            break
+                    cursor = self.buffer.find(MAGIC, cursor + 1)
+                else:
+                    break
+                continue
             try:
                 frame = radar_frame(bytes(self.buffer[:size]))
             except ValueError:

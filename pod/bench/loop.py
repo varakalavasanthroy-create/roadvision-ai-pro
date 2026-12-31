@@ -15,7 +15,7 @@ from pod.bench.sil import I2cFixture, Loopback, SpiFixture, nav_bytes
 from pod.bench.streams import HEADER, MAGIC, Landmark, Navigation, RadarStream
 from pod.fusion_kalman import Calibration
 from pod.mount import Mount
-from protocol.link_transport import Session, SimulatedLink
+from protocol.link_transport import PacketBuffer, Session, SimulatedLink
 from validation.hil.hil_replay_harness import bridge
 
 
@@ -88,6 +88,7 @@ async def closed_loop(ble_delay_us: int = 6000) -> dict[str, Any]:
     fusion, frames = scenario()
     session = Session(42)
     link = SimulatedLink(session=session, ble_delay_us=ble_delay_us)
+    slot = PacketBuffer()
     arrivals: list[int] = []
     accepted = []
     images: list[bytes] = []
@@ -106,7 +107,7 @@ async def closed_loop(ble_delay_us: int = 6000) -> dict[str, Any]:
         if delivery:
             arrivals.append(delivery.at_us - packet.tx_us)
             started = perf_counter_ns()
-            await send(Loopback(peer, delivery.at_us), session, packet)
+            await send(Loopback(peer, delivery.at_us), session, packet, slot)
             durations.append((perf_counter_ns() - started) / 1000)
         else:
             peer.tick(now)
@@ -168,3 +169,57 @@ async def closed_loop(ble_delay_us: int = 6000) -> dict[str, Any]:
         thermal_shutdown_latched=True,
         wet_withdrawal=True,
     )
+
+
+async def repeat_packets(count: int = 1000, *, fifo: bool = False) -> dict[str, float | int]:
+    """Time every encode through authenticated synchronous sink return, without sleeps."""
+    from math import ceil
+
+    from protocol.hazard_packet import HazardPacket, Kind, State, Threat
+    from protocol.link_transport import HEARTBEAT_US, fifo_priority
+
+    if count < 1:
+        raise ValueError("positive repeat count required")
+    session = Session(42)
+    peer = Companion(session, lambda image: None)
+    transport = Loopback(peer, 0)
+    slot = PacketBuffer()
+    times = [0] * count
+    threats = (Threat(Kind.FCW, 99, -500, 500, 1200, 3200),)
+    with fifo_priority(fifo) as scheduled:
+        for index in range(count):
+            at = (index + 1) * HEARTBEAT_US
+            transport.now = at
+            packet = HazardPacket(
+                index,
+                at,
+                State.NOMINAL_FUSION,
+                threats=threats,
+                session_id=session.session_id,
+                observed_us=at,
+            )
+            start = perf_counter_ns()
+            await send(transport, session, packet, slot)
+            times[index] = perf_counter_ns() - start
+            if not peer.visible or peer.receiver.packet != packet:
+                raise RuntimeError("missing or stale heartbeat")
+    times.sort()
+    return dict(
+        count=count,
+        mean_ms=sum(times) / count / 1e6,
+        p95_ms=times[ceil(0.95 * count) - 1] / 1e6,
+        p99_ms=times[ceil(0.99 * count) - 1] / 1e6,
+        max_ms=times[-1] / 1e6,
+        over_10ms=sum(v > 10_000_000 for v in times),
+        fifo=scheduled,
+    )
+
+
+if __name__ == "__main__":
+    import argparse
+    import asyncio
+    import json
+
+    parser = argparse.ArgumentParser(description="Time 1,000 authenticated ICD-07 loopback writes")
+    parser.add_argument("--fifo", action="store_true", help="Dedicated Linux bench thread only")
+    print(json.dumps(asyncio.run(repeat_packets(fifo=parser.parse_args().fifo))))

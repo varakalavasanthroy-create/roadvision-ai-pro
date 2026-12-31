@@ -4,10 +4,11 @@ import asyncio
 import struct
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from functools import lru_cache
 from typing import Protocol
 
 from protocol.hazard_packet import PACKET_SIZE, HazardPacket, Kind, State, Weather
-from protocol.link_transport import Bearer, Delivery, Receiver, Session
+from protocol.link_transport import PacketBuffer, Receiver, Session
 
 # Private RoadVision bench service, never address these characteristics to the Z100.
 SERVICE = "329cec83-4664-4f97-b130-cf008cedce62"
@@ -27,11 +28,20 @@ def peripheral(packet: HazardPacket) -> bytes:
     ):
         return BLANK
     # The bench tests only an FCW chevron. No text, navigation or model output.
-    frame = bytearray(BLANK)
+    directions = 0
     for threat in packet.threats:
-        if threat.kind != Kind.FCW or threat.confidence_pct <= 90 or threat.closing_cms <= 0:
+        if threat.kind == Kind.FCW and threat.confidence_pct > 90 and threat.closing_cms > 0:
+            directions |= 1 if threat.azimuth_cdeg < 0 else 2
+    return _chevrons(directions) if directions else BLANK
+
+
+@lru_cache(maxsize=3)
+def _chevrons(directions: int) -> bytes:
+    """Cache only the three static icon masks. Eligibility is recomputed per packet."""
+    frame = bytearray(BLANK)
+    for bit, direction in ((1, -1), (2, 1)):
+        if not directions & bit:
             continue
-        direction = -1 if threat.azimuth_cdeg < 0 else 1
         for dy in range(-14, 15):
             for offset in (0, 1):
                 dx = direction * (round(8 * PX_PER_DEG) + 9 - abs(dy) - offset)
@@ -46,14 +56,30 @@ class Gatt(Protocol):
     async def write_gatt_char(self, char: str, data: bytes, *, response: bool) -> None: ...
 
 
-async def send(client: Gatt, session: Session, packet: HazardPacket) -> None:
+class BufferedGatt:
+    """In-process transport with synchronous borrowed-buffer consumption."""
+
+    def write_buffer(self, buffer: PacketBuffer) -> None:
+        raise NotImplementedError
+
+
+async def send(
+    client: Gatt, session: Session, packet: HazardPacket, buffer: PacketBuffer | None = None
+) -> None:
     if packet.session_id != session.session_id:
         raise ValueError("unpaired session")
-    wire = packet.encode()
-    # One acknowledged write. Refuse fragmentation by the application.
-    await asyncio.wait_for(
-        client.write_gatt_char(SNAPSHOT, wire + session.tag(wire), response=True), 0.15
-    )
+    slot = buffer if buffer is not None else PacketBuffer()
+    slot.pack(packet, session)
+    slot.busy = True
+    try:
+        if isinstance(client, BufferedGatt):
+            client.write_buffer(slot)
+        else:
+            # External drivers may retain a reference even after cancellation.
+            async with asyncio.timeout(0.15):
+                await client.write_gatt_char(SNAPSHOT, bytes(slot.data), response=True)
+    finally:
+        slot.busy = False
 
 
 @dataclass
@@ -65,6 +91,7 @@ class Companion:
     receiver: Receiver = field(init=False)
     visible: bool = False
     accepted: bool = False
+    disconnected: bool = False
 
     def __post_init__(self) -> None:
         self.receiver = Receiver(self.session)
@@ -76,8 +103,16 @@ class Companion:
         self.sink(BLANK)
 
     def write(self, payload: bytes, now: int) -> bool:
-        delivery = Delivery(Bearer.BLE, now, payload[:PACKET_SIZE], payload[PACKET_SIZE:])
-        if len(payload) != 96 or not self.receiver.accept(delivery, now):
+        return self.consume(payload[:PACKET_SIZE], payload[PACKET_SIZE:], now)
+
+    def consume(self, wire: bytes | memoryview, tag: bytes | memoryview, now: int) -> bool:
+        if self.disconnected:
+            return False
+        if (
+            len(wire) != PACKET_SIZE
+            or len(tag) != 32
+            or not self.receiver.accept_parts(wire, tag, now)
+        ):
             self.blank()
             return False
         packet = self.receiver.packet
@@ -114,10 +149,24 @@ class Companion:
                 self.tick(clock())
                 await asyncio.sleep(0.001)
         finally:
-            self.blank()
+            self.tick(clock(), False)
+
+    def reconnect(self, session: Session) -> None:
+        self.blank()
+        if (
+            not self.disconnected
+            or session.session_id == self.session.session_id
+            or session.key == self.session.key
+        ):
+            raise ValueError("new provisioned session required")
+        self.session = session
+        self.receiver = Receiver(session)
+        self.disconnected = False
 
     def tick(self, now: int, connected: bool = True) -> None:
-        if not connected or self.receiver.stale(now):
+        if not connected:
+            self.disconnected = True
+        if self.disconnected or self.receiver.stale(now):
             self.blank()
 
 

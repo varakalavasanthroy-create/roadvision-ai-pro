@@ -35,6 +35,14 @@ void rv_fixture_tick(rv_fixture_t *d, const rv_fixture_io_t *io, rv_tmp_t contac
         return;
     }
     const uint64_t previous = d->ticked ? d->last_tick : now;
+    /* Constant codes can also mean a stable fixture. Conservatively inhibit
+     * a long plateau rather than silently clearing possible sensor failure. */
+    if (!d->ticked || d->last_c != contact.c) d->unchanged_since = now;
+    d->last_c = contact.c;
+    if (now - d->unchanged_since >= 10000000u) {
+        off(d, io, true);
+        return;
+    }
     d->ticked = true;
     d->last_tick = now;
     d->last_contact = contact.at_us;
@@ -43,6 +51,7 @@ void rv_fixture_tick(rv_fixture_t *d, const rv_fixture_io_t *io, rv_tmp_t contac
         off(d, io, false);
         return;
     }
+    if (now - d->unchanged_since >= 5000000u) mode = RV_THERMAL_DIM;
     uint8_t tile[RV_TILE_BYTES];
     /* Halve the lit bit count once for the dim state. This is not a nits calibration. */
     memset(tile, mode == RV_THERMAL_DIM ? 0xaa : 0xff, sizeof tile);

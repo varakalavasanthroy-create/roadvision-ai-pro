@@ -21,7 +21,12 @@ static bool recover(unsigned event, uint8_t hardware) {
     return rv_ota_recover(&ota) && ota.active == 0 && ota.floor == 1 && !ota.pending;
 }
 
+#ifdef __ZEPHYR__
+int rv_native_replay(int argc, char **argv);
+int rv_native_replay(int argc, char **argv) {
+#else
 int main(int argc, char **argv) {
+#endif
     const bool hud = argc == 2 && strcmp(argv[1], "--hud") == 0;
     /* --snr adds dry and observed dB after each legacy frame. */
     const bool snr = argc == 2 && strcmp(argv[1], "--snr") == 0;

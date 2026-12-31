@@ -7,7 +7,8 @@
 #define RV_TILE_BYTES 128u
 typedef struct {
     rv_thermal_t hotspot;
-    uint64_t last_tick, last_contact;
+    uint64_t last_tick, last_contact, unchanged_since;
+    double last_c;
     bool active, ticked, pulse;
 } rv_fixture_t;
 typedef struct {

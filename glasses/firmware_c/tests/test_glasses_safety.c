@@ -124,6 +124,16 @@ static void test_hud(const uint8_t wire[RV_PACKET_SIZE]) {
     assert(rv_als_update(&als, 10000, 20000000) == 1500);
     assert(rv_als_update(&als, 92, 20001000) <= 15);
     assert(rv_als_update(&als, 0, 40001000) == 5);
+    als = (rv_als_t){.day=true};
+    const double initial = rv_als_update(&als, 500, 0);
+    assert(rv_als_update(&als, 55000, 25000) == initial);
+    assert(rv_als_update(&als, 500, 50000) == initial);
+    assert(rv_als_update(&als, 55000, 75000) == initial);
+    assert(rv_als_update(&als, 55000, 100000) == initial);
+    assert(rv_als_update(&als, 55000, 125000) == 1500 && als.high_beam);
+    assert(rv_als_update(&als, 45000, 150000) == 1500 && als.high_beam);
+    assert(rv_als_update(&als, 0, 175000) == 5);
+    assert(rv_als_update(&als, 0, 225000) == 5 && !als.high_beam);
 }
 
 static void check_envelope(const rv_vector_glyph_t *glyph) {
@@ -489,6 +499,18 @@ int main(int argc, char **argv) {
     test_progress();
     test_local_overrides();
     test_thermal_inputs();
+    for (unsigned side = 0; side < 2; ++side) {
+        rv_thermal_t guard = {0};
+        rv_tmp_t a = {37, 0, RV_TMP_OK}, b = a;
+        rv_thermal_sample(&guard, 0, a, b, 30);
+        a.at_us = b.at_us = UINT64_C(5000000);
+        rv_thermal_sample(&guard, a.at_us, a, b, 30);
+        assert(guard.mode == RV_THERMAL_DIM);
+        a.at_us = b.at_us = UINT64_C(10000000);
+        if (side) a.c += 0.0625; else b.c += 0.0625;
+        rv_thermal_sample(&guard, a.at_us, a, b, 30);
+        assert(guard.mode == RV_THERMAL_OFF && guard.power_limit_w == 0);
+    }
     test_ota();
     test_local_sos();
     test_session_expiry_and_withdrawal();

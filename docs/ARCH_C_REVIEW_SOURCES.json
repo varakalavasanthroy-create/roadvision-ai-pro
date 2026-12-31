@@ -1,0 +1,85 @@
+{
+  "scope": "Review evidence only. No license or approval transfer.",
+  "hardware": "PHYSICAL_GATE_OPEN",
+  "vendor_documents": {
+    "scope": "FACTS_ONLY",
+    "license": "Vendor publication",
+    "evidence": [
+      {
+        "url": "https://www.st.com/resource/en/datasheet/ldp01-35ay.pdf",
+        "bytes": 462593,
+        "sha256": "7c700397afe023888bb0ae0f37ceb023fa085aa034a4946b3d2e134658493f65"
+      },
+      {
+        "url": "https://www.ti.com/product/LM70880-Q1",
+        "bytes": 331176,
+        "sha256": "743da4792ac873cdb4227ad26c99c367d67c618bd263c2558068e66e904d719b"
+      },
+      {
+        "url": "https://www.ti.com/product/TPS62160-Q1",
+        "bytes": 369042,
+        "sha256": "be9b8829fe764dc041a4c500a87c0a742e1feec3294590ea3fbbcc409303776e"
+      },
+      {
+        "url": "https://www.ti.com/product/LM74700-Q1",
+        "bytes": 382612,
+        "sha256": "e3bce596a8f5e90d866206750332ce9ecd30e4e62fb899fbca9bcac63966a067"
+      },
+      {
+        "url": "https://www.ti.com/product/CSD19536KTT",
+        "bytes": 338276,
+        "sha256": "8f4cb846d720b6f32e82b2b25cbe5af384c0269f3997603425a0a3afe37f7f56"
+      },
+      {
+        "url": "https://www.ti.com/product/TMP112-Q1",
+        "bytes": 427829,
+        "sha256": "ae387b2c2bd2f984a02c0417418edf437b43177a7e18b4baacd4365e2d8c299a"
+      },
+      {
+        "url": "https://www.ti.com/product/TPD4E05U06-Q1",
+        "bytes": 318930,
+        "sha256": "db4c772aefcc04ded07fe83b6f61d707ff08683d6792b36b993e0c88b0edb215"
+      },
+      {
+        "url": "https://www.ti.com/product/TPD2E2U06-Q1",
+        "bytes": 329582,
+        "sha256": "c1a1e1743ed4312bb3c6d749c1e7c5e6d5b8019b86174fe7347b85b48815f4b1"
+      },
+      {
+        "url": "https://www.ti.com/product/ESD2CAN24-Q1",
+        "bytes": 309606,
+        "sha256": "06f58aee0bdf74541fa68508e5673d3bfa90177ac9f31f709412e9608e837f2b"
+      },
+      {
+        "url": "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf",
+        "bytes": 175724,
+        "sha256": "9426b136902f11900825077535e5c65032b7fbc31ffb59c5e9e1f463bb20fb90"
+      },
+      {
+        "url": "https://www.jst-mfg.com/product/pdf/eng/eVH.pdf",
+        "bytes": 122881,
+        "sha256": "d51e669c597988b20c0963daf5bef7356cbd2104c1f867e9107c6fa6cd2b899c"
+      },
+      {
+        "url": "https://www.we-online.com/components/products/datasheet/692112030100.pdf",
+        "bytes": 628752,
+        "sha256": "fc4ec57762c08f28ef3a25dfbf1b515e921ae2c1aebd6cd35c0b6c810774275c"
+      },
+      {
+        "url": "https://www.we-online.com/components/products/datasheet/692122030100.pdf",
+        "bytes": 737801,
+        "sha256": "df28a01bf0fb46ac7b1c53ac0eb441b0eacc0ec015a1a1ed93e776d1bf8f5f2c"
+      },
+      {
+        "url": "https://www.coilcraft.com/en-us/products/power/shielded-inductors/molded-inductor/xal/xal1010/xal1010-103/",
+        "bytes": 216013,
+        "sha256": "f4f41f0606941c3726219bc1b083500ed11f414cdeb051f6110c18068aafd6ee"
+      },
+      {
+        "url": "https://www.samtec.com/products/esq-120-03-g-d",
+        "bytes": 57228,
+        "sha256": "e2025cc6d9c8d804315dedba29d0ef75db0d6ebad6857abfd7297c1e446a678b"
+      }
+    ]
+  }
+}

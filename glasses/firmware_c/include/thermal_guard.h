@@ -12,6 +12,7 @@ typedef struct {
     rv_thermal_mode_t mode;
     bool soaked;
     double power_limit_w;
+    struct { double c; uint64_t changed, last; bool seen; } probe[2];
 } rv_thermal_t;
 #define RV_TMP_MAX_AGE_US 100000u
 void rv_thermal_sample(rv_thermal_t *guard, uint64_t now, rv_tmp_t left, rv_tmp_t right,
