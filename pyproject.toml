@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "roadvision-ai-pro"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["numpy>=2", "scipy>=1.14", "PyYAML>=6"]
+dependencies = ["numpy>=2", "scipy>=1.14", "PyYAML>=6", "cryptography>=48.0.1,<49"]
 
 [project.optional-dependencies]
 bench = ["pyserial==3.5", "spidev==3.8; sys_platform == 'linux'", "smbus2==0.5.0", "bleak==1.1.1"]

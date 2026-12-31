@@ -11,6 +11,7 @@ from pod.bench.fusion import Fusion, Hazard, Snapshot
 from pod.bench.recovery import LatestFrames
 from pod.bench.sensors import ImuMonitor, LightControl, Motion, ThermalGuard
 from pod.bench.streams import Fix, RadarFrame
+from pod.calibration.status import notify
 from pod.time_sync import Sensor, TimeSync
 from protocol.hazard_packet import HazardPacket, State
 from protocol.link_transport import WATCHDOG_US, PacketBuffer, Session, heartbeat_due
@@ -307,6 +308,15 @@ class PodRuntime:
             try:
                 await send(client, self.session, packet, self.slot)
                 self.last = packet
+                alignment = self.fusion.alignment
+                if (
+                    alignment
+                    and not packet.threats
+                    and alignment.status != "ALIGNED"
+                    and self.fusion.wet.wet is False
+                    and packet.state == State.RADAR_BLOCKED
+                ):
+                    await notify(client, self.session, packet.tx_us, alignment.status)
             except BaseException:
                 self.invalidate()
                 raise

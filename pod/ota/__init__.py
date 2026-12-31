@@ -1,0 +1,1 @@
+"""Offline signed update staging."""

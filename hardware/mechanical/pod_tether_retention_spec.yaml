@@ -1,0 +1,13 @@
+status: PHYSICAL_GATE_OPEN
+architecture: D5_keyed_removable
+mass_limit_kg: 0.340
+design_shock_g: 15
+proof_factor: 5
+minimum_assembly_rating_N: 251
+lanyard: "Braided 316 stainless with swaged thimbles and abrasion sleeve"
+anchor: "Separate structural hard point, independent of suction or magnet and cable"
+lock: "Keyed anti-theft latch with normally closed tamper contact. Breakaway electrical plug only. No breakaway in secondary load path."
+verification:
+  - "Weigh pod, proof-test entire restraint including both anchors in all directions after heat, salt and vibration exposure"
+  - "Verify slack cannot reach glazing, sightline, occupants or traffic and test secondary catch at 120 km/h equivalent"
+  - "Open contact or detect inertial separation, revoke D5, require new keyed attachment and new alignment"
