@@ -20,6 +20,7 @@ typedef struct {
     rv_vector_glyph_t glyphs[RV_MAX_THREATS + 1];
     unsigned count;
     double green_nits;
+    bool surface_soft; /* Low-priority cue. Never encode as a directional FCW. */
 } rv_hud_frame_t;
 
 typedef struct {

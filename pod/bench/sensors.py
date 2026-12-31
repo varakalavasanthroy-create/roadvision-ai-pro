@@ -41,6 +41,7 @@ class Icm42688:
     def __init__(self, bus: Spi, *, shock_range: bool = False):
         self.shock_range = shock_range
         self.bus = bus
+        self.previous_ticks: int | None = None
         self.last = -1
 
     def _read(self, reg: int, count: int = 1) -> bytes:
@@ -66,6 +67,26 @@ class Icm42688:
         self._set(0x64, self._read(0x64)[0] & ~0x10)
         self._set(0x65, 0x08)
         self._set(0x4E, 0x0F)
+
+    def fifo_sample(self, edge_us: int, *, measured_khz: float) -> Motion:
+        """Preconfigured external CLKIN fixture, byte-count mode and big endian."""
+        from pod.dual_imu_decoupler import clocked_rate_hz, fifo20, rtc_interval_us
+
+        clocked_rate_hz(measured_khz)
+        if edge_us <= self.last or int.from_bytes(self._read(0x2E, 2), "big") != 20:
+            raise ValueError("missing or stale FIFO packet")
+        sample = fifo20(self._read(0x30, 20))
+        if self.previous_ticks is not None:
+            elapsed = rtc_interval_us(self.previous_ticks, sample.ticks, measured_khz)
+            if abs(edge_us - self.last - elapsed) >= 1000:
+                raise ValueError("drifting IMU clock")
+        self.last = edge_us
+        self.previous_ticks = sample.ticks
+        return Motion(
+            edge_us,
+            tuple(x * 9.80665 for x in sample.accel_g),
+            tuple(math.radians(x) for x in sample.gyro_dps),
+        )
 
     def sample(self, edge_us: int) -> Motion:
         if edge_us < 0 or edge_us <= self.last or not self._read(0x2D)[0] & 8:

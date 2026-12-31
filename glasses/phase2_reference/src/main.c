@@ -1,3 +1,4 @@
+#include "field_guard.h"
 /* PHASE2_REFERENCE_BOARD_PENDING_CUSTOM_PCB. No production optical output. */
 #include <zephyr/kernel.h>
 #include <zephyr/drivers/pwm.h>
@@ -149,6 +150,7 @@ int main(void) {
     int channel=wdt_install_timeout(wdt,&limit);
     if (channel<0 || wdt_setup(wdt,0)) return 1;
     bool released = false;
+    rv_power_t power={0};
     for (;;) {
         reading_t next;
         if (!k_msgq_get(&samples, &next, K_NO_WAIT)) sample = next;
@@ -158,7 +160,7 @@ int main(void) {
         rv_fixture_tick(&fixture, &io, sample.contact,
                         sample.rail_uw > 0 ? sample.rail_uw + RV_AUDIO_RESERVE_UW : 0,
                         IS_ENABLED(CONFIG_RV_DUMMY_LOAD) && released && pressed == 1 && rv_link_mask());
-        if (fixture.hotspot.mode == RV_THERMAL_OFF) {
+        if (!rv_power_step(&power, sample.rail_uw > 0, fixture.hotspot.mode == RV_THERMAL_OFF, false)) {
             printk("RV power, thermal or service fault latched, load off\n");
             return 1;
         }

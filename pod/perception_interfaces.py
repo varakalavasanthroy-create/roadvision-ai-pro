@@ -78,3 +78,89 @@ class HailoRunner:
         self.model.validate(image)
         outputs = self.pipeline.infer({self.model.input_name: image})
         return tuple(outputs[name] for name in self.output_names)
+
+
+# Annotation semantics only. They do not change IN-1 weights, labels or data rights.
+SURFACE = {
+    "D40": "pothole",
+    "D20": "alligator_crack",
+    "alligator_crack": "alligator_crack",
+    "speed_breaker": "speed_breaker",
+    "pothole": "pothole",
+}
+
+
+@dataclass(frozen=True)
+class ThermalCamera:
+    width: int
+    height: int
+    hfov_deg: float
+    rate_hz: float
+
+    def validate(self, speed_kmh: float) -> None:
+        if not 0 <= speed_kmh <= 540 or not (
+            0 < self.hfov_deg < 180
+            and 0 < self.rate_hz <= 60
+            and self.width > 0
+            and self.height > 0
+        ):
+            raise ValueError("invalid thermal camera")
+        if speed_kmh > 40 and not (
+            (self.width, self.height) == (640, 512)
+            and 24 <= self.hfov_deg <= 32
+            and self.rate_hz >= 30
+        ):
+            raise ValueError("outside highway thermal observation envelope")
+
+
+def wet_depth_advisory(
+    model: ReviewedModel, inverse_depth: float, *, blocked: bool, metric_scale_m: float | None
+) -> float | None:
+    """Offline estimate only. Relative depth has no metric scale or FCW authority."""
+    if model.family != "Depth-Anything-V2-Small":
+        raise ValueError("unsupported relative depth")
+    if not blocked or metric_scale_m is None:
+        return None
+    if not (
+        np.isfinite(metric_scale_m)
+        and metric_scale_m > 0
+        and np.isfinite(inverse_depth)
+        and inverse_depth > 0
+    ):
+        raise ValueError("invalid independent scale or depth")
+    return metric_scale_m / inverse_depth
+
+
+def uncertainty_score(
+    correct: NDArray[np.bool_], uncertain: NDArray[np.bool_], abstained: NDArray[np.bool_]
+) -> float:
+    """Pixel agreement on synthetic fixtures. Uncertain pixels require abstention."""
+    if (
+        not correct.size
+        or correct.ndim != 2
+        or any(
+            a.shape != correct.shape or a.dtype != np.bool_ for a in (correct, uncertain, abstained)
+        )
+    ):
+        raise ValueError("aligned binary masks required")
+    return float(np.mean(np.where(uncertain, abstained, correct & ~abstained)))
+
+
+@dataclass(frozen=True)
+class WindshieldTrial:
+    glare_lux: float
+    jitter_ms: float
+    positives: int
+    matched: int
+
+    def recall(self) -> float:
+        if (
+            not np.isfinite([self.glare_lux, self.jitter_ms]).all()
+            or min(self.glare_lux, self.jitter_ms) < 0
+            or type(self.positives) is not int
+            or type(self.matched) is not int
+            or self.positives <= 0
+            or not 0 <= self.matched <= self.positives
+        ):
+            raise ValueError("invalid glare trial")
+        return self.matched / self.positives

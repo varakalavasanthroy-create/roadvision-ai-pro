@@ -11,10 +11,12 @@ from typing import Any
 import numpy as np
 import yaml
 
+from glasses.optics.night import Pupil, psf_radius_mm, transmission_map, validate_lens
 from mechanical.ansys.thermal_cfd.prepost import ROOT
 from pod.bench.companion import HEIGHT, PX_PER_DEG, WIDTH, peripheral
 from pod.bench.sensors import ThermalGuard
 from protocol.hazard_packet import HazardPacket, Kind, State, Threat
+from sim.physics.temple_network import steady_ears, study_rise_reductions
 from virtual_gates import result
 
 
@@ -68,6 +70,7 @@ def cutoff() -> dict[str, Any]:
     rc_ms = 1000 * (10000 * 47e-9 * math.log(3.3 / 0.9) + 100 * 4.7e-6 * math.log(100))
     spice = shutil.which("ngspice")
     measured = None
+    rail_ms = 1000 * 100 * 4.7e-6 * math.log(100)
     if spice:
         proc = subprocess.run(
             [spice, "-n", "-b", str(Path(__file__).with_name("cutoff.cir"))],
@@ -77,12 +80,21 @@ def cutoff() -> dict[str, Any]:
             timeout=15,
         )
         match = re.search(r"^cutoff\s*=\s*([.0-9eE+-]+)", proc.stdout, re.M)
+        rail = re.search(r"^rail_trip\s*=\s*([.0-9eE+-]+)", proc.stdout, re.M)
+        if not rail or not math.isclose(float(rail[1]) * 1000, rail_ms, rel_tol=0.01):
+            raise ValueError("rail-fault blanking differs from circuit estimate")
+        rail_ms = float(rail[1]) * 1000
         if not match:
             raise ValueError("missing ngspice turn-off measurement")
         measured = float(match[1]) * 1000
         if not math.isclose(measured, rc_ms, rel_tol=0.01):
             raise ValueError("turn-off circuit differs from RC estimate")
-    return dict(rc_ms=rc_ms, spice_ms=measured, worst_ms=max(rc_ms * 1.1 * 1.2, measured or 0) + 2)
+    return dict(
+        rail_trip_ms=rail_ms,
+        rc_ms=rc_ms,
+        spice_ms=measured,
+        worst_ms=max(rc_ms * 1.1 * 1.2, measured or 0) + 2,
+    )
 
 
 def radii(bitmap: bytes) -> np.ndarray[Any, np.dtype[np.float64]]:
@@ -132,18 +144,40 @@ def run() -> dict[str, Any]:
     guard = ThermalGuard()
     modes = [guard.update(i, (v, v)) for i, v in enumerate((41.49, 41.5, 42.3, 43, 36))]
     circuit, light = cutoff(), optics()
+    cfg = ROOT / "thermal_boundary_conditions.yaml"
+    dual = max(steady_ears(cfg, 38, 1000))
+    unilateral = max(steady_ears(cfg, 38, 1000, left_fraction=1))
+    metal = max(steady_ears(cfg, 38, 1000, conductive_temple=True))
+    reference = study_rise_reductions()
+    validate_lens(light["vlt"], "clear_waveguide", "neutral")
+    hotspot = np.zeros((65, 65))
+    hotspot[32, 32] = 1
+    minimum = float(transmission_map(hotspot).min())
+    blur = psf_radius_mm(3.8, 20, 100000)
+    contrast = [Pupil(0, d, 1).acr(0, 15, 1, light["vlt"]) for d in (3.8, 5, 6.5)]
     return result(
         dict(
+            resistance=dual < min(unilateral, metal)
+            and dual <= 41
+            and tuple(round(x, 1) for x in reference) == (51.4, 65.3),
+            night=minimum >= 0.85
+            and 1.89 < blur <= 1.9
+            and contrast[0] > contrast[1] > contrast[2] > 0,
             nominal=upper <= 41.1,
             ambient_inhibit=all(case["final_w"] == 0 for case in governed if case["cabin_c"] > 38),
             d2=modes == ["normal", "dim", "audio", "off", "off"]
             and "off" in full[-1]["transitions_s"],
-            cutoff=0 < circuit["worst_ms"] <= 8,
+            cutoff=0 < circuit["worst_ms"] <= 8 and 0 < circuit["rail_trip_ms"] <= 8,
             vlt=light["vlt"] >= 0.85,
             glyphs=6 <= light["inner_deg"] <= light["outer_deg"] <= 10
             and light["min_weber"] >= 1
             and light["foveal_px"] == 0,
         ),
+        steady_c=dict(dual=dual, unilateral=unilateral, metal=metal),
+        published_rise_reductions_pct=reference,
+        psf_radius_mm=blur,
+        min_transmission=minimum,
+        scan_acr=contrast,
         nominal_upper_c=upper,
         regulated=governed,
         full_power_stress=full,

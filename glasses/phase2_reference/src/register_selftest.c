@@ -1,6 +1,17 @@
+#include "field_guard.h"
 #include "display_hal.h"
 
 int rv_register_checks(void) {
+    rv_power_t power={0};
+    rv_fifo_t v;
+    uint8_t fifo[20]={0x78,[1]=0xff,[2]=0xff,[17]=0xc2};
+    if (!rv_fifo20(fifo,20,&v) || v.accel[0]!=-1 || v.gyro[0]!=1) return 21;
+    fifo[17]=1;
+    if (rv_fifo20(fifo,20,&v) || !rv_power_step(&power,true,false,false) ||
+        rv_power_step(&power,false,false,false) || rv_power_step(&power,true,false,false)) return 22;
+    uint8_t empty[40]={2,1,4,3,6,5,8,7,[8]=1,[12]=40,[16]=1};
+    rv_points_t view;
+    if (!rv_parse_oob(empty,40,&view) || rv_channel(5900,80,false)) return 23;
     double t;
     if (!rv_tmp_code(0xfff0,&t) || t!=-0.0625 || rv_tmp_code(0xffff,&t) ||
         !rv_tmp_code(0x2b00,&t) || t!=43) return 1;

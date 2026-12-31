@@ -93,6 +93,7 @@ void rv_supervise(rv_glasses_t *g, uint64_t now, rv_safety_inputs_t in) {
     g->render_pending = true;
     g->gate.enabled = false;
     g->chime = RV_SILENT;
+    g->frame.surface_soft = false;
     if (g->thermal.mode == RV_THERMAL_AUDIO) {
         g->frame = (rv_hud_frame_t){0};
         g->gate.enabled = false;
@@ -152,6 +153,10 @@ void rv_render_task(rv_glasses_t *glasses, uint64_t now_us) {
             }
             if (draw && rv_hud_place(&glasses->frame, (rv_glyph_t)threat->kind,
                                      signed_az < 0 ? -8 : 8, 0)) {
+                /* A soft cue only when the surface glyph actually won a slot. */
+                if (threat->kind == RV_POTHOLE && glasses->chime == RV_SILENT &&
+                    thermal == RV_THERMAL_NORMAL && glasses->state == RV_NOMINAL_FUSION)
+                    glasses->frame.surface_soft = true;
                 glasses->frame.accent[glasses->frame.count-1] =
                     threat->kind == RV_FCW &&
                     rv_get_le(threat->ttc_ms_le, 2) <= RV_URGENT_TTC_MS &&

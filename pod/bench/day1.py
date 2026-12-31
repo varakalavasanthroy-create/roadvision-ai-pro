@@ -20,8 +20,9 @@ from pod.bench.recovery import extrinsics
 from pod.bench.rl_policy import load
 from pod.bench.runtime import Capture, PodRuntime, VisionResult
 from pod.bench.sensors import Icm42688, Motion, contact_c, light_lux, start_light
-from pod.bench.streams import Fix, Navigation, RadarStream
+from pod.bench.streams import Fix, InterferenceField, Navigation, RadarStream
 from pod.mount import Mount
+from pod.radar_fmcw import DATA_BAUD, data_baud
 from pod.time_sync import TimeSync
 from protocol.link_transport import HEARTBEAT_US
 from scripts.hardware.bench_selftest import provision
@@ -62,11 +63,15 @@ class Inputs:
 
     def __init__(self, cfg: dict[str, Any], stack: ExitStack):
         self.cfg = cfg
-        self.radar = RadarStream()
+        abi = cfg.get("interference_tlv")
+        self.radar = RadarStream(diagnostic=InterferenceField(**abi) if abi is not None else None)
         self.nav = Navigation()
         self.data = stack.enter_context(
             linux_driver("serial").Serial(
-                "/dev/roadvision_radar_data", 921600, timeout=0, exclusive=True
+                "/dev/roadvision_radar_data",
+                data_baud(cfg.get("data_baud", DATA_BAUD)),
+                timeout=0,
+                exclusive=True,
             )
         )
         self.gps = stack.enter_context(
@@ -161,11 +166,18 @@ class Inputs:
             light_lux(self.i2c),
             ref,
             self.cfg["weather"],
+            pressure_psi=self.cfg.get("pressure_psi"),
+            noise_rise_db=refs[0].noise_db - self.cfg["dry_noise_db"]
+            if ref and "dry_noise_db" in self.cfg
+            else 0.0,
             temperatures=(contact_c(self.i2c, 0x48), contact_c(self.i2c, 0x49)),
         )
 
 
 def check(cfg: dict[str, Any]) -> None:
+    data_baud(cfg.get("data_baud", DATA_BAUD))
+    if not math.isfinite(cfg.get("dry_noise_db", 0.0)):
+        raise ValueError("bad noise baseline")
     if cfg["use"] != "STATIONARY_DUMMY_LOAD" or cfg["weather"] not in ("highway", "monsoon", "fog"):
         raise ValueError("bench only")
     for name, limit in (("max_radar_age_us", 25000), ("max_gnss_age_us", 100000)):
@@ -191,8 +203,14 @@ async def pump(inputs: Inputs, pod: PodRuntime, slot: ProcessSlot, link: Gatt) -
     while True:
         now = clock()
         if sync and now - sync > 1100000:
-            pod.invalidate()
-            raise TimeoutError("PPS lost")
+            # The runtime suppresses extended horizons while coasting. Expiry
+            # or discontinuity invalidates the session, never forge a new epoch.
+            try:
+                for clock_state in pod.clock.clocks.values():
+                    clock_state.holdover(now)
+            except ValueError:
+                pod.invalidate()
+                raise TimeoutError("PPS holdover exhausted") from None
         if now >= deadline:
             if sync:
                 await pod.heartbeat(clock, link, due_us=deadline)

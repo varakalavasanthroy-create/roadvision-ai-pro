@@ -61,6 +61,7 @@ if sys.platform == "linux":
     def reserve_writer(cpus: set[int], preferred: int) -> tuple[int, int]:
         """Probe wake jitter before starting either clock. Restore affinity on failed setup."""
         probes = {}
+        before = _cpu_ticks()
         # Bound setup even on many-core hosts. Keep the camera CPU free.
         try:
             for cpu in [preferred, *sorted(cpus - {min(cpus), preferred})[:3]]:
@@ -71,11 +72,21 @@ if sys.platform == "linux":
                     sleep(0.001)
                     worst = max(worst, perf_counter_ns() - due)
                 probes[cpu] = worst
-            chosen = min(probes, key=lambda c: probes[c])
+            after = _cpu_ticks()
+            # Prefer a core that can actually run while deadlines are pending.
+            # Measure recent host contention, not lifetime steal accumulated at boot.
+            def rank(cpu: int) -> tuple[int, int]:
+                lost = after.get(cpu, (0, 0))[1] - before.get(cpu, (0, 0))[1]
+                return max(0, lost), probes[cpu]
+
+            chosen = min(probes, key=rank)
             os.sched_setaffinity(0, {chosen})
-            # Avoid burning the virtual CPU for milliseconds on every 25/40 Hz
-            # tick. Reserve at most 1 ms for the final spin on a probed core.
-            return chosen, min(1_000_000, max(100_000, 2 * probes[chosen]))
+            # Keep one fixed wake reserve across the run. A short idle probe can
+            # badly underestimate VM sleep tails under inference. Budget extra
+            # scheduling time on a virtual CPU with recorded steal, before due.
+            stolen = after.get(chosen, (0, 0))[1]
+            floor = 3_000_000 if stolen else 200_000
+            return chosen, min(4_000_000, max(floor, 2 * probes[chosen]))
         except BaseException:
             os.sched_setaffinity(0, cpus)
             raise
@@ -84,14 +95,25 @@ if sys.platform == "linux":
 class WallLink(Loopback):
     """Sample arrival at the receiver, including elapsed time during a writer stall."""
 
-    def __init__(self, peer: Companion, start: int):
+    def __init__(self, peer: Companion, start: int, timers: TimeSync):
         super().__init__(peer, EPOCH)
         self.start = start
+        self.timers = timers
+        self.pulses = 0
+        self.next_pps = (EPOCH // 1_000_000 + 1) * 1_000_000
         self.max_gap_us = 0
         self.expirations = 0
 
     def clock(self) -> int:
-        return EPOCH + (perf_counter_ns() - self.start) // 1000
+        now = EPOCH + (perf_counter_ns() - self.start) // 1000
+        # Independent simulated PPS edges. Deliver before any clock use even
+        # when the writer wakes late across the boundary. Never rebase a write.
+        while now >= self.next_pps:
+            for clock in self.timers.clocks.values():
+                clock.edge(self.next_pps, self.next_pps)
+            self.pulses += 1
+            self.next_pps += 1_000_000
+        return now
 
     def write_buffer(self, buffer: PacketBuffer) -> None:
         self.now = self.clock()
@@ -197,7 +219,7 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
         gc.collect()
         gc.disable()
         start.value = perf_counter_ns()
-        link = WallLink(peer, start.value)
+        link = WallLink(peer, start.value, timers)
         go.set()
         while len(times) < count:
             at = min(radar_at, beat_at)
@@ -210,8 +232,6 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
                 pass
             if at == radar_at:
                 radar_at += fusion.tracker.period_us
-                # The synchronized SIL clocks hold over for this ten-second run.
-                # Actual transmission time always advances even on missed deadlines.
                 ready_frame = mailbox.take()
                 if ready_frame is not None:
                     pod.vision.append(ready_frame)
@@ -269,6 +289,7 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
         dropped=counts[3],
         inference_stalls=counts[1],
         radar_ticks=index,
+        pps_edges=link.pulses,
         nominal=valid,
         visible=visible,
         event_writes=len(extra),

@@ -42,3 +42,15 @@ Inhibit head-dependent functions on stale samples, invalid alignment or excessiv
 - A 4 GHz sweep provides 3.75 cm theoretical range-bin separation. Hardware ramp, chirp ambiguity, Doppler resolution, measured occupied spectrum and margins require EVM evidence. Nominal fog replay posits a detectable target in the ego path. Retained propagation power alone cannot establish detectability.
 - [ICD-06](icd/ICD-06_fusion_to_safety_supervisor.md) uses 4 s as the floor for a speed, friction and grade dependent horizon. The imminent threshold is 2 s. Inhibit FCW when required SSD exceeds qualified radar range. The 20 Hz reference and D1 40 Hz candidate span 100 and 50 ms respectively from first through third observation. [ICD-07](icd/ICD-07_pod_to_glasses_transport.md) specifies a 25 Hz heartbeat plus immediate changes including withdrawals. Four additional events per second give 14.848 kbps application payload. Count authentication, retransmissions and bearer overhead separately.
 - Packet time assumes an already aligned monotonic timebase. The byte CRC addresses accidental corruption. Authenticate all bearers using reviewed platform security, bind the authenticated session to a clock and sequence reset, and isolate the MCU receiver from untrusted peers for deployment.
+
+## Field controls from the December 2026 audit
+
+The [source inventory](RUN_8_SOURCE_AUDIT.md), [India dossier](compliance/india_regulatory_dossier_2026.md) and [engineering notes](compliance/research_controls.md) define the evidence boundaries. All five software screens use **VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)**. Preserve D1–D6, the four desktop release vetoes, D4 and IP-011.
+
+| Requirement | Additional acceptance condition |
+|---|---|
+| C-02, C-03, C-09, C-10 | Require neutral optics with ≥85% VLT. Inhibit Z100 visuals at twilight, night or lost day permit. Test the independent audio path. Preserve D2 under every presentation mode |
+| C-04, C-05, C-08 | Treat a rail fault as a latched inhibit. Preserve pending trial state across shutdown. RV-23 exposure testing remains open |
+| C-06, C-07, C-14 | Reject invalid sweeps and diagnostic mismatches before use. Invalidate synchronization at ≥1 ms skew. Recheck bearer limits after a change |
+| C-11, C-12 | Keep D1 confirmation and the 2 dB veto. Extend the early warning window only with wet evidence. Give FCW and vulnerable road users priority over D20 and D40 |
+| C-13 | Only authorized encrypted incident metadata can enter local review. Keep maps and pupil samples out of incident records |

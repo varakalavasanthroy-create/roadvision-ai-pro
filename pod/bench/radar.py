@@ -11,7 +11,7 @@ from typing import Protocol
 
 from pod.bench.platform_io import linux_driver as import_module
 from pod.bench.streams import MAX_PACKET, RadarFrame, RadarStream, radar_frame
-from pod.radar_fmcw import ChirpProfile
+from pod.radar_fmcw import CFG_BAUD, ChirpProfile
 
 
 @dataclass(frozen=True)
@@ -26,6 +26,16 @@ MODES = {
     "fog": Mode(ChirpProfile(start_ghz=77.1, bandwidth_ghz=1.6), False, 12),
     "monsoon": Mode(ChirpProfile(start_ghz=77.1, bandwidth_ghz=1.6), True, 14),
 }
+
+
+def validate_sweep(fields: list[str]) -> None:
+    """Apply RF-001 before rewriting a profile and again at the serial boundary."""
+    if len(fields) != 15 or fields[1] != "0":
+        raise ValueError("expected one reviewed TDM profile")
+    ramp = float(fields[5])
+    ChirpProfile(
+        start_ghz=float(fields[2]), bandwidth_ghz=ramp * float(fields[8]) / 1000, ramp_us=ramp
+    )
 
 
 def commands(name: str, base: bytes, digest: str) -> list[str]:
@@ -92,6 +102,7 @@ def commands(name: str, base: bytes, digest: str) -> list[str]:
         ):
             raise ValueError("invalid reviewed ethernet destination")
         if key == "profileCfg":
+            validate_sweep(fields)
             if (
                 len(fields) != 15
                 or fields[1] != "0"
@@ -172,6 +183,16 @@ def write_commands(port: Cli, rows: list[str]) -> None:
     if any(not cmd.split() or cmd.split()[0] == "sensorStart" or len(cmd.splitlines()) != 1
            for cmd in rows):
         raise ValueError("configuration only")
+    profiles = 0
+    for row in rows:
+        fields = row.split()
+        if fields[0] == "profileCfg":
+            validate_sweep(fields)
+            profiles += 1
+        if fields[0] == "chirpCfg" and (len(fields) != 9 or fields[3:8] != ["0"] * 5):
+            raise ValueError("unreviewed frequency override")
+    if profiles != 1:
+        raise ValueError("single profile required")
     for cmd in rows:
         wire = cmd.encode("ascii") + b"\n"
         if port.write(wire) != len(wire):
@@ -188,7 +209,7 @@ def write_commands(port: Cli, rows: list[str]) -> None:
 
 def uart_configure(path: str, name: str, base: Path, digest: str) -> None:
     with import_module("serial").Serial(
-        path, 115200, timeout=0.2, write_timeout=0.5, exclusive=True
+        path, CFG_BAUD, timeout=0.2, write_timeout=0.5, exclusive=True
     ) as port:
         port.reset_input_buffer()
         configure(port, name, base.read_bytes(), digest)

@@ -12,7 +12,7 @@ from pod.bench.recovery import LatestFrames
 from pod.bench.sensors import ImuMonitor, LightControl, Motion, ThermalGuard
 from pod.bench.streams import Fix, RadarFrame
 from pod.calibration.status import notify
-from pod.time_sync import Sensor, TimeSync
+from pod.time_sync import WINDOW_US, Sensor, TimeSync
 from protocol.hazard_packet import HazardPacket, State
 from protocol.link_transport import WATCHDOG_US, PacketBuffer, Session, heartbeat_due
 
@@ -33,6 +33,8 @@ class Capture:
     temperatures: tuple[float, float] | None = None
     imu_fault: int | None = None
     stationary_verified: bool = False
+    noise_rise_db: float = 0.0
+    pressure_psi: float | None = None
 
 
 @dataclass(frozen=True)
@@ -158,9 +160,12 @@ class PodRuntime:
                 raw.reference,
                 raw.obscured or raw.lux > 50000,
                 self.health.failed,
-                raw.fix is None,
+                raw.fix is None
+                or any(c.holdover(now_local_us) for c in self.clock.clocks.values()),
                 mode,
                 raw.lux,
+                noise_rise_db=raw.noise_rise_db,
+                pressure_psi=raw.pressure_psi,
             )
         finally:
             if raw.rgb is not None:
@@ -197,6 +202,8 @@ class PodRuntime:
             now = now_local()
             # Inference may cross a PPS fault or an expired holdover on any input.
             times = self.clock.align({s: now for s in Sensor}, now={s: now for s in Sensor})
+            if max(times.values()) - min(times.values()) >= WINDOW_US:
+                raise ValueError("RV-08 skew")
             if self.epochs != tuple(self.clock.clocks[s].epoch for s in Sensor):
                 raise ValueError("capture epoch changed during inference")
             tx = times[Sensor.RADAR]
@@ -266,7 +273,9 @@ class PodRuntime:
         self.fusion.seq += 1
         pending = replace(p, seq=self.fusion.seq, tx_us=tx) if p is not None else None
         if (
-            (due_us is not None and not 0 <= now - due_us < 10_000)
+            max(times.values()) - min(times.values()) >= WINDOW_US
+            or any(c.holdover(now) for c in self.clock.clocks.values())
+            or (due_us is not None and not 0 <= now - due_us < 10_000)
             or (self.last is not None and tx - self.last.observed_us >= WATCHDOG_US)
             or pending is None
             or p is None

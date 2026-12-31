@@ -141,3 +141,34 @@ class IncidentRing:
             )
             result.append(Event(at, v, g, tuple(tuple(t) for t in tracks), status, fcw, glare))
         return result
+
+    def envelope(self, snapshot: bytes) -> bytes:
+        """Internal eDAR/iRAD staging. No plaintext fields or network publication."""
+        events = self.read(snapshot)
+        if not events or len(events) > 3000:
+            raise ValueError("invalid event count")
+        for event in events:
+            event.encode()
+        return json.dumps(
+            {"schema": "RV-incident-1", "alg": "AES-256-GCM", "snapshot_hex": snapshot.hex()},
+            separators=(",", ":"),
+        ).encode()
+
+    def report(self, envelope: bytes) -> dict[str, float | int | bool]:
+        """Authorized local prefill only. A stop is not proof of a collision."""
+        if len(envelope) > 4_000_000:
+            raise ValueError("incident envelope size")
+        data = json.loads(envelope)
+        if not isinstance(data, dict) or type(data.get("snapshot_hex")) is not str:
+            raise ValueError("missing encrypted snapshot")
+        snapshot = bytes.fromhex(data["snapshot_hex"])
+        if self.envelope(snapshot) != envelope:
+            raise ValueError("unknown incident fields or noncanonical envelope")
+        rows = self.read(snapshot)
+        return {
+            "duration_ms": (rows[-1].at_us - rows[0].at_us) / 1000,
+            "vehicle_speed_kmh": rows[-1].speed_mps * 3.6,
+            "minimum_longitudinal_g": min(e.longitudinal_g for e in rows),
+            "fcw": rows[-1].fcw,
+            "glare": rows[-1].glare,
+        }
