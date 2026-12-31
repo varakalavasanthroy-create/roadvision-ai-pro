@@ -126,6 +126,7 @@ def run(
     *,
     stall: int = -1,
     hot: int = -1,
+    stuck_left: bool = False,
     radar_off: int = -1,
     udp: bool = False,
     carla: MotionSource | None = None,
@@ -283,12 +284,16 @@ def run(
             now_us = delivery.at_us if delivery else at + 5000
             auth = 42 if delivery and receiver.accept(delivery, now_us) else 0
             wire = delivery.wire if delivery else bytes(64)
-            temp = 41.5 if 0 <= hot <= i else 38.0
+            # Two quantized TMP112 channels. Normal SIL traces move by one
+            # ADC step per second. Fault traces hold a single code indefinitely.
+            base_c = 41.5 if 0 <= hot <= i else 38.0
+            left_c = 38.0 if stuck_left else base_c + ((i // 40) % 2) / 16
+            right_c = base_c + (((i + 20) // 40) % 2) / 16
             flags = int(bad) + 2 * int(blocked) + 4 * int(not mount.enabled or link.inhibited)
             flags += 8 * int(radio == Bearer.BLE) + 16 * int(heavy) + 64 * int(i == stall)
             lux = lighting.lux if lighting else 60.0
             c.stdin.write(
-                f"{now_us} {auth} 3 {flags} 1 1 0 {speed} {temp} {temp} {lux} {wire.hex()}\n"
+                f"{now_us} {auth} 3 {flags} 1 1 0 {speed} {left_c} {right_c} {lux} {wire.hex()}\n"
             )
             values = c.stdout.readline().split()
             if len(values) < 10 or int(values[6]) != bool(auth):

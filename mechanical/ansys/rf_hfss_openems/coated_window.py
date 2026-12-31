@@ -71,16 +71,20 @@ def run(geometry: Geometry = TUNED) -> None:
 
 
 def oblique(
-    tilt: float, polarization: str, coat: float, geometry: Geometry = TUNED, film: float = 0.0
+    tilt: float, polarization: str, coat: float, geometry: Geometry = TUNED, film: float = 0.0,
+    *, deposit: str = "none",
 ) -> Any:
     """Air/liner/ASA/coating/film/air plane-wave screen with tangential admittances."""
+    # Screening assumptions only. Thickness in mm, real permittivity and tan(delta).
+    deposits = {"none": (0.0,1.0,0.0), "dust": (0.1,3.0,0.03), "mud": (0.2,8.0,0.25)}
     if (
-        polarization not in ("TE", "TM")
+        deposit not in deposits or polarization not in ("TE", "TM")
         or not 0 <= tilt < 90
         or not 0 <= coat <= 0.006
-        or not 0 <= film <= 0.2
+        or not 0 <= film <= 0.5
     ):
         raise ValueError("incidence or coating")
+    depth, er, loss = deposits[deposit]
     f = np.asarray(BAND)
     s = np.sin(np.deg2rad(tilt))
     cos = np.sqrt(1 - s * s)
@@ -91,7 +95,10 @@ def oblique(
         (CFG["asa"], geometry[0]),
         (CFG["coating"], coat),
         (CFG["water"], film),
+        ({"epsilon_r": er, "loss_tangent": loss}, depth),
     ]:
+        if mm == 0:
+            continue
         eps = mat["epsilon_r"] * (1 - 1j * mat["loss_tangent"] * 79 / f)
         kz = np.sqrt(eps - s * s)
         y = (kz if polarization == "TE" else eps / kz) / y0

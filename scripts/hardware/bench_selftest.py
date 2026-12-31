@@ -13,6 +13,7 @@ from pod.bench import linux, sil
 from pod.bench.companion import blank_latency
 from pod.bench.edge import RT, YOLO, detect, hef, onnx, synthetic_export, uvc
 from pod.bench.loop import closed_loop
+from pod.bench.platform_io import linux_host
 from pod.bench.radar import ethernet_frames
 from protocol.link_transport import Session
 from scripts.hardware.validate_pinmux import load, serial_paths
@@ -44,6 +45,7 @@ async def live(a: argparse.Namespace) -> dict[str, Any]:
             and all(190 <= hz <= 210 for hz in sensors["imu_hz"])
             and sensors["timing_pairs"] >= 190 * a.seconds
             and not sensors["imu_disagreements"]
+            and not sensors["single_imu_samples"]
             and not sensors["missed"],
         )
         record(
@@ -52,7 +54,10 @@ async def live(a: argparse.Namespace) -> dict[str, Any]:
             and all(abs(x - 1000000) <= 500 for x in sensors["pps_intervals_us"]),
         )
         temps = max(sensors["core_c"], sensors["housing_c"])
-        record("thermal", not sensors["tmp112_alert"] and temps < 41.5)
+        record(
+            "thermal",
+            not sensors["tmp112_alert"] and sensors["thermal_state"] == "normal" and temps < 41.5,
+        )
     except Exception as exc:
         failures.append("auxiliary:" + type(exc).__name__)
     tcp = getattr(a, "tcp_source", None)
@@ -155,6 +160,8 @@ def main() -> None:
     p.add_argument("--sdr", action="store_true")
     p.add_argument("--exposure", choices=["day", "dusk", "night", "glare"], default="glare")
     a = p.parse_args()
+    if a.live and not linux_host():
+        p.error("Live probes require Linux. Use the mock bench.")
     if a.live and (not a.test_chart or not math.isfinite(a.seconds) or not 2 <= a.seconds <= 60):
         p.error("live requires isolated --test-chart and 2 to 60 seconds")
     if a.live:

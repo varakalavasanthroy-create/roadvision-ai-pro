@@ -1,0 +1,6 @@
+frame: leveled_right_down_forward_to_rectified_rgb640
+mount: SIL
+rotation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+translation_m: [0, 0, 0]
+camera_matrix: [[480, 0, 320], [0, 480, 320], [0, 0, 1]]
+status: PHYSICAL_GATE_OPEN

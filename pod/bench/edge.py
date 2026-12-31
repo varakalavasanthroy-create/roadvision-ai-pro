@@ -17,6 +17,7 @@ from numpy.typing import NDArray
 
 from datasets.commercial.public_detection import _fields, _screen, exclusions
 from ml.training.synthetic import CLASSES, ROOT
+from pod.bench.platform_io import linux_driver
 
 Rgb = NDArray[np.uint8]
 Tensor = NDArray[np.float32]
@@ -239,7 +240,7 @@ def hef(path: Path, sha256: str, model: str, heads: list[str]) -> Iterator[Engin
 
 def exposure(path: str, mode: str, hdr: bool) -> None:
     """Use standard V4L2 controls only. Reject clamped values or unsupported WDR."""
-    from fcntl import ioctl
+    ioctl = linux_driver("fcntl").ioctl
 
     absolute = {"night": 160, "glare": 5, "dusk": 80, "day": 20}[mode]
     with open(path, "r+b", buffering=0) as camera:
@@ -272,7 +273,7 @@ def capture(camera: Any, cv: Any) -> tuple[int, Rgb]:
 
 @contextmanager
 def uvc(path: str, mode: str, hdr: bool = True) -> Iterator[Callable[[], tuple[int, Rgb]]]:
-    cv = import_module("cv2")
+    cv = linux_driver("cv2")
     camera = cv.VideoCapture(path, cv.CAP_V4L2)
     try:
         if not camera.isOpened():

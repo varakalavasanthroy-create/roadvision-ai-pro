@@ -7,6 +7,7 @@ import math
 from typing import Any
 
 from pod.bench import linux, sil
+from pod.bench.platform_io import linux_host
 from pod.bench.sensors import PHASE1_BENCH_PINMAP
 
 
@@ -24,6 +25,8 @@ def main() -> None:
     parser.add_argument("--video", default="/dev/video0")
     parser.add_argument("--test-chart", action="store_true")
     args = parser.parse_args()
+    if args.probe != "sil" and not linux_host():
+        parser.error("Live probes require Linux. Use the mock bench.")
     if not math.isfinite(args.seconds) or not 0.1 <= args.seconds <= 60:
         parser.error("choose a bounded acquisition interval")
     result: dict[str, Any]

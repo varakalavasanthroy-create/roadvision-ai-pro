@@ -5,11 +5,11 @@ import math
 import socket
 from collections.abc import Iterator
 from dataclasses import dataclass
-from importlib import import_module
 from pathlib import Path
 from time import monotonic
 from typing import Protocol
 
+from pod.bench.platform_io import linux_driver as import_module
 from pod.bench.streams import MAX_PACKET, RadarFrame, RadarStream, radar_frame
 from pod.radar_fmcw import ChirpProfile
 
@@ -197,11 +197,11 @@ def receive_udp(sock: socket.socket, source: str, stream: RadarStream) -> list[R
 
 
 def ethernet_frames(
-    listener: socket.socket, source: str, seconds: float, *, udp: bool = False
+    listener: socket.socket, source: str, seconds: float | None, *, udp: bool = False
 ) -> Iterator[RadarFrame]:
     """Bounded capture from a single source. Do not retain a whole live run in memory."""
-    end = monotonic() + seconds
-    listener.settimeout(seconds)
+    end = monotonic() + seconds if seconds is not None else None
+    listener.settimeout(seconds if seconds is not None else 1.0)
     stream = RadarStream()
     if not udp:
         conn, peer = listener.accept()
@@ -211,7 +211,7 @@ def ethernet_frames(
     else:
         conn = listener
     try:
-        while (remaining := end - monotonic()) > 0:
+        while (remaining := end - monotonic() if end is not None else 0.1) > 0:
             conn.settimeout(remaining)
             try:
                 if udp:

@@ -4,6 +4,15 @@ project(roadvision_native)
 set(core ${CMAKE_CURRENT_SOURCE_DIR}/../firmware_c)
 set(proto ${CMAKE_CURRENT_SOURCE_DIR}/../../protocol)
 target_include_directories(app PRIVATE ${core}/include ${proto})
-target_sources(app PRIVATE src/main.c ${proto}/hazard_packet.c
+option(RV_NATIVE_LINK "Live virtual ICD-07 stdin/stdout bridge" OFF)
+if(RV_NATIVE_LINK)
+  if(NOT CONFIG_NATIVE_SIM_TIMER OR NOT CONFIG_NATIVE_LIBC)
+    message(FATAL_ERROR "The virtual replay bridge requires native_sim with host libc")
+  endif()
+  target_sources(app PRIVATE src/native_link.c ${core}/tests/hil_bridge.c)
+else()
+  target_sources(app PRIVATE src/main.c)
+endif()
+target_sources(app PRIVATE ${proto}/hazard_packet.c
   ${core}/src/hud_renderer.c ${core}/src/thermal_guard.c ${core}/src/als_dimmer.c
   ${core}/src/sotif_fsm.c ${core}/src/watchdog.c ${core}/src/ota.c ${core}/src/crash_sos.c)
