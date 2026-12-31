@@ -100,3 +100,14 @@ def test_heartbeat_does_not_redate_stale_snapshots() -> None:
     asyncio.run(pod.heartbeat(partial(int, at + 40000), Loopback(peer, at + 40000)))
     assert pod.current is None and pod.last.state == State.CRITICAL_FAULT
     assert not peer.visible
+
+
+def test_heartbeat_checks_fix_age_at_send_time() -> None:
+    pod, raw, peer = fixture()
+    at = raw.radar_us
+    publish(pod, LatestFrames(), at)
+    raw = replace(raw, fix_us=at - 95000)
+    asyncio.run(pod.cycle(raw, partial(int, at), Loopback(peer, at)))
+    assert pod.current and pod.current.state == State.NOMINAL_FUSION
+    asyncio.run(pod.heartbeat(partial(int, at + 5001), Loopback(peer, at + 5001)))
+    assert pod.last and pod.last.state == State.CRITICAL_FAULT and not peer.visible

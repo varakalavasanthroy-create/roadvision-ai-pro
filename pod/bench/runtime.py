@@ -248,6 +248,8 @@ class PodRuntime:
             or p is None
             or not 0 <= tx - p.tx_us <= self.fusion.tracker.period_us
             or not 0 <= tx - p.observed_us <= 35000
+            or self.fusion.last_fix is None
+            or not 0 <= tx - self.fusion.last_fix[0] <= 100000
             or self.epochs != tuple(self.clock.clocks[s].epoch for s in Sensor)
             or not mount.enabled
             or mount.generation != self.current_generation
@@ -257,6 +259,7 @@ class PodRuntime:
             or self._regresses(pending)
         ):
             self.current = None
+            self.fusion.request_reacquisition = False
             self.fusion.tracker.tracks.clear()
             packet = HazardPacket(
                 self.fusion.seq,

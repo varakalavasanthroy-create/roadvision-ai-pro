@@ -148,8 +148,22 @@ def test_pilot_logger_and_veto(evidence: dict[str, Any]) -> None:
 
 
 def test_loaded_replay(evidence: dict[str, Any], capsys: pytest.CaptureFixture[str]) -> None:
+    # Preserve actual per-platform measurements in Actions logs.
+    gates = evidence["gates"]
     with capsys.disabled():
-        print(json.dumps({k: evidence[k] for k in ("badge", "link", "loaded", "failed")}))
+        print(
+            json.dumps(
+                dict(
+                    badge=BADGE,
+                    link=evidence["link"],
+                    loaded=evidence["loaded"],
+                    failed=evidence["failed"],
+                    gates={k: g["passed"] for k, g in gates.items()},
+                    truck_margin_m=gates["4V"]["metrics"]["margin_m"],
+                    fleet=gates["5V"]["metrics"],
+                )
+            )
+        )
     assert evidence["failed"] == []
     m = evidence["loaded"]
     assert m["count"] == 250 and m["over_10ms"] == m["timer_over_10ms"] == 0

@@ -257,7 +257,9 @@ def run(native: Path | None = None) -> dict[str, Any]:
         dict(
             power=carrier["screen_passed"],
             link=all(s["passed"] for s in streams) and streams[-1]["ticks"] == streams[0]["ticks"],
-            wet_veto=all(row["withdraw"] for row in sweep["cases"]),
+            wet_veto=len(sweep["cases"]) == 90
+            and sweep["points"] == 7290
+            and all(row["withdraw"] for row in sweep["cases"]),
             extrinsics=pixel == (368, 320),
         ),
         carrier=carrier,

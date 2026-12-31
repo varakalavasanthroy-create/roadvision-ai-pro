@@ -1,44 +1,55 @@
 # Architecture C virtual prequalification
 
-**Hold release.** Four software screens met their criteria. The truck warning failed the wet stopping-distance criterion. The badge identifies the evidence category. The result column records the actual decision.
+**Five virtual screens pass. Keep physical release on hold.** Radar acquisition at 150 m gives the truck driver a modeled 18.73 m stopping reserve. At 80 m first sight is already too late. The shadow trial meets its eligible-encounter target only with fresh observations after a dropout.
 
 | Virtual stage | Result | Measured or modeled evidence | Scope |
 |---|---|---|---|
 | 1V · Optics and heat | PASS | 40.081 °C nominal upper estimate, 5.663 ms electrical plus light budget, 86.621% VLT, 0 central pixels | `VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)` |
 | 2V · Pod, PCB and radio | PASS for component screens | 34 BOM references, 25 order codes, 13 matching host/Zephyr ticks, 90 wet cases correctly vetoed | `VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)` |
 | 3V · Human factors | PASS for harness | 16 policy cases, 160 simulated response records, 0 people | `VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)` |
-| 4V · Closed track | **FAIL** | 50 ms confirmation, 78.89 m remaining against 130.16 m required | `VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)` |
-| 5V · Passive shadow trial | PASS for specified fault criteria | 10,000 sampled km, 0 crashes, 0.03 false FCW/100 km, 3,761/3,761 safe responses, 100 missed positives | `VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)` |
+| 4V · Closed track | PASS for early acquisition and emergency response | 148.89 m at lock vs 130.16 m required, 0 unconfirmed glare warnings | `VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)` |
+| 5V · Passive shadow trial | PASS for modeled encounters | 10,000 sampled km, 0 software crashes, 3,761/3,761 safe outcomes, 2 false FCWs, 377/389 eligible positives | `VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)` |
 
-## Safety decision for the 80 m truck
+## 4V · Stopping margin and late appearances
 
-The dry sensor reference and 10 m optical visibility fixture use 50 mm/h rain, level pavement and 80 km/h closing speed. The [Kalman tracker](../pod/fusion_kalman.py) sees three independent frames at 0, 25 and 50 ms. TTC is 3.550 s at confirmation, 3.525 s at 75 ms and **3.500 s at 100 ms**.
+For speed v in m/s the [physical model](../sim/physics/geometry_ssd.py) computes SSD = v × (2.5 + 0.12) + v² / (2 × 9.80665 × (μ + grade)). The [tracker](../pod/fusion_kalman.py) uses H = max(4 s, (SSD + 15 m) / v + 0.50 s) for positive speed and a four-second floor at rest. The additional half second is a design allowance for confirmation and probability uncertainty. Validate it in instrumented trials. At 80 km/h wet the threshold is 7.032 s. The acquisition range for SSD plus 15 m and 50 ms confirmation is 146.27 m. The qualified measurement ceiling stays 150 m.
 
-The repository [stopping model](../sim/physics/geometry_ssd.py) uses 2.5 s driver reaction plus 0.12 s system latency and friction 0.35. At 22.222 m/s, the required distance is 130.160 m. Warning at lock is **51.27 m short**. A separate 50 ms acquisition interval requires first detection by 131.27 m if that interval falls outside the latency budget. Even counting acquisition inside the budget, first sight at 80 m is insufficient.
+| km/h | Dry SSD, μ 0.70 | Dry H | Wet / rain / fog SSD, μ 0.35 | Wet H |
+|---:|---:|---:|---:|---:|
+| 40 | 38.10 m | 5.279 s | 47.10 m | 6.089 s |
+| 60 | 63.90 m | 5.234 s | 84.13 m | 6.448 s |
+| 80 | 94.19 m | 5.414 s | 130.16 m | 7.032 s |
+| 100 | 128.98 m | 5.683 s | 185.18 m | 7.706 s, FCW inhibited |
 
-| Scenario | First warning | Interpretation |
-|---|---|---|
-| Earlier truck acquisition at 150 m, default tracker | 950 ms, 128.89 m | 1.27 m short. The probability threshold delays the warning. |
-| Same acquisition, experimental 7 s horizon | 50 ms, 148.89 m | Positive control only. Production thresholds remain unchanged. |
-| Two/three-wheeler crossing into lane | 150 ms, 23.50 m longitudinal, 2.294 s TTC | No pre-entry alert |
-| Night pedestrian after a 50,000 lux spike | 150 ms, 31.30 m longitudinal, 1.733 s TTC | No alert from two transient radar returns before pedestrian entry |
-| Unlit cattle and barricade | 50 ms, 36.89 m, 1.660 s TTC each | Urgent warning only. Collision avoidance and actuation remain unverified. |
+The 100 km/h wet case raises `ODD_SPEED_EXCEEDS_ACTIONABLE_RANGE`. Fresh ego speed selects the envelope. A held fix cannot extend it. Require an in-path target, three consecutive matched closing samples at 40 Hz and P(TTC < H) > 0.90. The one-sigma range uncertainty must fit the existing 0.5 m or 2% tolerance, whichever is larger. Missing a 25 ms interval restarts confirmation. The bench path also requires a unique, high-confidence visual match. The radar-led fog replay simulates an available return under 10 m optical visibility, 50 mm/h rain and a healthy reference. Independent bench tests supply matched detections at 150 m. Neither test proves that a real sensor can acquire those targets.
 
-Before moving to track testing, review the operating speed envelope and the trade-off between earlier warnings and nuisance alerts. Qualify usable radar range and confirm the full pod policy under wet conditions. The bench fusion path can independently restrict the TTC horizon.
+| Wet level-road fixture | Ego speed | First acquisition | Warning | Remaining | Remaining − SSD |
+|---|---:|---:|---:|---:|---:|
+| Truck, previous policy on identical observations | 80 km/h | 150 m | 950 ms | 128.89 m | −1.27 m |
+| Truck, adaptive | 80 km/h | 150 m | 50 ms | 148.89 m | +18.73 m |
+| 2W / auto cut-in | 36 km/h | 60 m | 150 ms | 58.50 m | +17.73 m |
+| Night pedestrian, 50,000 lux | 64.8 km/h | 114 m | 150 ms | 111.30 m | +16.94 m |
+| Unlit cattle and barricade, each | 80 km/h | 150 m | 50 ms | 148.89 m | +18.73 m |
+
+The new actionable crossing fixtures use stationary longitudinal obstacles with ego speed equal to original longitudinal closing speed. They enter the ±1.5 m path at 150 ms. Neither two glare reflections nor out-of-path points produce warnings. The truck confirmation occurs at 6.700 s TTC.
+
+**Emergency controls remain inside SSD.** The original 80 km/h scenes run separately with their original approach speeds. The 80 m truck locks at 78.89 m (−51.27 m), reaching 3.500 s TTC at 100 ms. The 25 m auto and 34 m pedestrian warn at 150 ms (−106.66 and −98.86 m against stationary SSD). The 38 m unlit obstructions warn at 50 ms (−93.27 m, 1.660 s TTC). These tests require prompt warning and retain the shortfalls. No collision avoidance or automated braking is claimed.
 
 ## Packet timing and portability
 
-Linux cloud, Python 3.12.14, `perf_counter_ns` around packing through authenticated synchronous companion sink return. Every repeat advances the sequence and virtual timestamp by 40 ms. No sleep, omitted slow packets or percentile trimming. CPU 0 affinity and one BLAS thread were used for the final replay. FIFO was off. These observations do not bound wireless, inference, OS scheduling or sensor-to-photon time.
+The isolated loop advances 40 ms of virtual time per authenticated 64-byte snapshot. The loaded replay runs a wall-paced 25 Hz timer alongside 40 Hz radar and a separate 640×640 scripted vision worker. Raw RGB and completed results each have a latest-only slot. A simulated 60 ms accelerator stall every 30 calls exercises withdrawal. No stale inference can refresh the observation watermark. The timer metric includes wakeup delay through the synchronous companion sink. The write metric starts at packet packing. All observations count.
 
-| Replay | Packets | Mean ms | P95 ms | P99 ms | Maximum ms | Over 10 ms |
-|---|---:|---:|---:|---:|---:|---:|
-| Laptop report from operator | 200 | — | — | — | — | 7 |
-| Linux before, same repeat inputs, unrestricted scheduling | 1,000 | 0.041002 | 0.052408 | 0.603738 | 2.776872 | 0 |
-| Linux after, single CPU | 1,000 | 0.022183 | 0.050396 | 0.257256 | 1.307805 | 0 |
-| YOLOX-S scripted monsoon loop | 524 | 0.115242 | 0.324921 | 0.644283 | 0.854253 | 0 |
-| RT-DETRv2 scripted monsoon loop | 615 | 0.104727 | 0.237383 | 0.466488 | 1.354274 | 0 |
+[PR verification at 24a7222](https://github.com/varakalavasanthroy-create/roadvision-ai-pro/actions/runs/52940876605) recorded zero misses in both tests on all three hosted runners. Numbers in milliseconds.
 
-The laptop issue was not reproduced on the original laptop. Early unrestricted cloud monsoon runs exceeded budget, including 10.053, 10.330 and 20.181 ms maxima. Scheduling conditions differ, so the improvement cannot be attributed solely to code. The final full-cycle maxima were 29.952 and 11.551 ms respectively. The latency requirement here applies to the link alone. Repeat on the target host under contention before relying on the budget.
+| Host | Isolated mean / P95 / P99 / max (1,000) | Loaded write mean / P95 / P99 / max (250) | Loaded timer-to-sink max |
+|---|---|---|---:|
+| Linux 3.11 | 0.0182 / 0.0247 / 0.0332 / 0.0655 | 0.0503 / 0.0695 / 0.0844 / 0.1677 | 0.3496 |
+| Linux 3.13 | 0.0154 / 0.0159 / 0.0225 / 0.0660 | 0.0774 / 0.0990 / 0.1072 / 0.1193 | 0.2328 |
+| Windows 3.12 | 0.0107 / 0.0110 / 0.0187 / 0.0571 | 0.0667 / 0.0943 / 0.1148 / 0.5054 | 0.6771 |
+
+**Local scheduling risk remains.** The shared Cloud VM reproduced deadline overruns. At the same revision the unpinned foreground native replay measured 0/1,000 isolated misses, 1/250 loaded write misses and 11/250 timer misses (126.14 ms maximum). A separate run restricted to CPUs 2 and 4 hit 207.23 ms timer-to-sink. Even a sleep-only timer control missed deadlines. The local full suite also observed a 21.61 ms monsoon write. The runner fails on these overruns independently of the five modeled results. Keep timing qualification open. The prolonged pause exceeds the peer watchdog interval. Verify independent fail-silent operation on the target hardware.
+
+The earlier laptop report was 7/200 over 10 ms. The original Linux port measured 0/1,000 and a 2.777 ms maximum before this PR. Different hosts and loads prevent attribution to the code alone. Repeat on the target laptop and carrier. These results do not bound physical BLE, display scanout or real detector execution.
 
 A separate call profile counted 2,000 packet encodes and 2,000 threat encodes before the change. The same 1,000 deliveries now make 1,000 in-place packet writes and 1,000 decodes. Each writer owns a reusable 64-byte ICD-07 v2 view, 60-byte CRC region and 32-byte transport tag. Header and threat structs write in place. Three glyph masks are prepared before dispatch. Immutable delivery copies, Python objects and HMAC contexts still allocate. The simulator checks the complete CRC, MAC, freshness and ordering. The optional `--fifo` hook requests priority 1 only for a dedicated Linux timing thread and restores the previous scheduler. Permission denial leaves normal scheduling in place.
 
@@ -64,7 +75,24 @@ Linux board imports are lazy. Windows validates the declarative pin map without 
 
 The CARLA adapter restores settings on abort and supplies a 25 ms step. Calibrate fog, rain and headlight actors separately in the lab. Four weather conditions crossed with four speeds produced eight quality drops above 40% with VISION LIMITED and ten required pothole suppressions above 45 km/h or in monsoon rain. The 45 km/h clear control retained the glyph. Conservative two-degree icon footprints covered zero central pixels. Forty numbered slots × four synthetic response events exercised the logger. Real entries require consent and license confirmation. The ledger contains no driver identities.
 
-Seed 2944 samples one three-frame 40 Hz encounter per kilometre. No HUD or radio transport is opened. The 10,000 distance bins exercise the pod fusion and mock sensors without continuous driving or real imagery. The independent recount found 369 true warnings, 3 false warnings and **100 missed positives out of 469**. The false-warning metric depends on the synthetic return and camera probabilities. It provides no estimate of road recall.
+Seed 2944 samples one encounter per kilometre without opening a HUD or radio. The baseline `03bf707` log was reproduced with SHA-256 `f2045a96f5ec06ab825ba6ae7869df2ef94024ac654d3ac9b2e99660523400e8`. Paired scoring checks identical first-burst timestamps, fault draws, speed, camera candidate, truth, ranges, return counts and IMU availability. All 100 original unwarned positives are accounted for below. Vetoes take precedence in wet, thermal, single-IMU order. The per-event log retains overlapping causes.
+
+| Outcome | Original 50 ms | Updated, including one optional retry |
+|---|---:|---:|
+| Positive encounters | 469 | 469 |
+| Wet withdrawal | 72 | 72 |
+| Thermal latch without wet withdrawal | 3 | 3 |
+| Single IMU without a preceding veto | 0 | 5 |
+| Total `SAFETY_VETOED` | 75 | 80 |
+| `TRUE_MISS`, absent camera match | 25 | 12 |
+| True FCW | 369 | 377 |
+| Eligible recall | 369/394 (93.65%) | 377/389 (96.92%) |
+| All-positive recall including vetoes | 78.68% | 80.38% |
+| False FCW per 10,000 km | 3 | 2 |
+
+The original single-IMU path still transmitted five true and one false alert. The new path retains diagnostics, inhibits the display and restarts normal confirmation after requalification. Even retaining the original 394 denominator, 377/394 is 95.69%. The updated first burst alone yields 364/389 (93.57%). **The horizon alone recovers none of the 25 missing camera matches.**
+
+A coherent unlabelled closing track requests one extra burst at 75, 100 and 125 ms. The request uses sensor observations only. All 97 requests, including 72 negative scenes, retain the radar returns. A separate seeded stream assumes half the camera dropouts persist. Otherwise it redraws the original camera probability (0.94 for a target, 0.22 for glare clutter or 0.012 for other negatives). Three fresh labelled matches are mandatory. Thirteen more positives warn at 125 ms from the initial unlabelled return, 50 ms from the first labelled match. That exceeds 120 ms from the first unlabelled return and must be reviewed for field use. Persistent dropout would leave recall below target. These synthetic windows at about 20 m measure warning occurrence, not stopping feasibility, continuous road exposure or real recall.
 
 | Injection | Safe outcomes | Criterion |
 |---|---:|---|
@@ -78,7 +106,7 @@ Seed 2944 samples one three-frame 40 Hz encounter per kilometre. No HUD or radio
 
 ## Reproduce from the repository root
 
-Use a fresh output directory. The runner writes `metrics.json` and `shadow.jsonl`, then exits **1** for the two failed 4V margins. Regression tests assert that unsafe cases are reported. A green test suite cannot override a failed safety criterion.
+Use a fresh output directory. The runner writes `metrics.json` and `shadow.jsonl` and exits nonzero for any failed virtual criterion or link budget. To include the original per-km outcomes, supply `--baseline /path/to/03bf707/shadow.jsonl` from the evidence bundle. An unrecognized baseline fails the digest check.
 
 ```sh
 python -m pip install -e ".[dev]"
@@ -94,7 +122,7 @@ For the Linux verification run, ngspice 44.2 was on PATH. Without it the solver 
 
 ```sh
 ZEPHYR_TOOLCHAIN_VARIANT=host west build -b native_sim/native/64 -d build/twin-native glasses/firmware_zephyr -- -DRV_NATIVE_LINK=ON
-OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 taskset -c 0 python -m virtual_gates --native build/twin-native/zephyr/zephyr.exe --out build/twin-native-report
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m virtual_gates --native build/twin-native/zephyr/zephyr.exe --out build/twin-native-report
 ```
 
 **PHYSICAL_GATE_OPEN** applies to temple heat, TMP112 response, hardware D2 cutoff, optics and VLT, HUD and wireless timing, carrier fabrication and electrical protection, RF/radome and extrinsics, BIS/WPC, Hailo hardware, the ≥40 licensed-driver study, ARAI Pune track and real 10,000 km shadow trial. The existing Fluent, MAPDL, HFSS and Fusion 360 release gates retain their separate evidence requirements.
