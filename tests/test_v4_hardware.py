@@ -139,3 +139,33 @@ def test_chime_with_visual_inhibited_and_watchdog(ttc_ms: int, hz: int, on_us: i
     assert tones[-1] == 0
     peer.tick(140000 + WATCHDOG_US + 1)
     assert not peer.accepted and tones[-1] == 0 and all(frame == BLANK for frame in images)
+
+
+def test_board_inventory_without_kicad(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The source parser and audit cross-check must run even on headless CI."""
+    import json
+    import shutil
+
+    from scripts.hardware import kicad_audit_v4 as audit
+
+    monkeypatch.setattr(shutil, "which", lambda _: None)
+    with pytest.raises(SystemExit, match="KiCad CLI required"):
+        audit.main()
+    report = json.loads((audit.ROOT / "docs/reports/twin_v4/kicad.json").read_bytes())
+    assert report["fabrication_authorized"] is False
+    assert report["physical_gate"] == "PHYSICAL_GATE_OPEN"
+    for board in audit.BOARDS:
+        path = audit.ROOT / "hardware/kicad" / board / f"{board}.kicad_pcb"
+        counts, names = audit.pcb_inventory(path)
+        assert counts == report["boards"][board]["pcb"]
+        assert len(names) == counts["named_nets"]
+
+
+def test_kicad_missing_exclusions_are_unknown() -> None:
+    from scripts.hardware.kicad_audit_v4 import ignored_checks
+
+    assert ignored_checks({"kicad_version": "9.0.2"}) is None
+    assert ignored_checks({"ignored_checks": []}) == []
+    assert ignored_checks({"ignored_checks": [{"key": "footprint_filter"}]}) == [
+        "footprint_filter"
+    ]

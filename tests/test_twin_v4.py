@@ -104,6 +104,11 @@ def test_sil_replay_against_host() -> None:
         assert case["process_startup_ms"] > 0
         assert case["radar_ticks"] == 40
         assert case["negative_fcws"] in (0, None)
+        if case["id"] == 10:
+            packets = case["packets"]
+            assert [p["seq"] for p in packets] == list(range(1, 26))
+            assert [p["seq"] for p in packets if p["link"] == "ble"] == list(range(7, 21))
+            assert all(p["model_us"] == 9000 for p in packets[6:20])
 
 
 def test_bench_restores_collection_on_failure() -> None:
@@ -114,6 +119,10 @@ def test_bench_restores_collection_on_failure() -> None:
     initial = gc.isenabled()
     with pytest.raises(RuntimeError, match="interrupted"):
         with bench_writer():
+            assert not gc.isenabled()
+            with bench_writer():
+                assert not gc.isenabled()
+            assert not gc.isenabled()
             raise RuntimeError("interrupted")
     assert gc.isenabled() is initial
 

@@ -62,6 +62,13 @@ def summarize(issues: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def ignored_checks(report: dict[str, Any]) -> list[str] | None:
+    """KiCad 9 omits this list. Unknown exclusions require review."""
+    if "ignored_checks" not in report:
+        return None
+    return sorted(entry["key"] for entry in report["ignored_checks"])
+
+
 def run_checks(board: str) -> dict[str, dict[str, Any]]:
     src = ROOT / "hardware/kicad" / board
     out = BUILD / board
@@ -122,6 +129,7 @@ def audit(board: str, reports: dict[str, dict[str, Any]]) -> dict[str, Any]:
     classes = {r["pattern"]: r["netclass"] for r in class_map["netclass_patterns"]}
     erc = [item for sheet in reports["erc"]["sheets"] for item in sheet["violations"]]
     drc = reports["drc"]
+    ignored = ignored_checks(reports["erc"])
     return {
         "components": len(parts),
         "pins": sum(len(n) for n in nets.values()),
@@ -145,13 +153,17 @@ def audit(board: str, reports: dict[str, dict[str, Any]]) -> dict[str, Any]:
         ),
         "erc": {
             "exit_code": reports["erc"]["exit_code"],
-            "status": PASS if not erc and reports["erc"]["exit_code"] == 0 else "REVIEW_REQUIRED",
-            "ignored": sorted(v["key"] for v in reports["erc"]["ignored_checks"]),
+            "status": (
+                PASS
+                if not erc and reports["erc"]["exit_code"] == 0 and ignored is not None
+                else "REVIEW_REQUIRED"
+            ),
+            "ignored": ignored,
             **summarize(erc),
         },
         "drc": {
             "exit_code": drc["exit_code"],
-            "ignored": sorted(v["key"] for v in drc["ignored_checks"]),
+            "ignored": ignored_checks(drc),
             "geometry": summarize(drc["violations"]),
             "unconnected": summarize(drc["unconnected_items"]),
             "parity": summarize(drc["schematic_parity"]),
@@ -160,6 +172,8 @@ def audit(board: str, reports: dict[str, dict[str, Any]]) -> dict[str, Any]:
 
 
 def main() -> None:
+    if shutil.which("kicad-cli") is None:
+        raise SystemExit("KiCad CLI required for a fresh audit. Fabrication remains on hold.")
     (BUILD / "settings").mkdir(parents=True, exist_ok=True)
     report = {
         "tool": "kicad-cli " + subprocess.check_output(["kicad-cli", "version"], text=True).strip(),
@@ -169,7 +183,8 @@ def main() -> None:
         "review": "docs/KICAD_DATASHEET_AUDIT.md",
         "boards": {board: audit(board, run_checks(board)) for board in BOARDS},
     }
-    output = ROOT / "docs/reports/twin_v4/kicad.json"
+    # A lab rerun must never overwrite the reviewed laptop evidence.
+    output = BUILD / "kicad.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(output)
