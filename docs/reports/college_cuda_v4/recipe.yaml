@@ -1,0 +1,31 @@
+model: PekingU/rtdetr_v2_r34vd
+revision: 5d60d8fb5eb2a3ee5575bf200ecbce4e2cfa420c
+status: BLOCKED_D4_INPUT_REVIEW
+training_targets:
+  epochs: 40
+  precision: CUDA_AMP
+  batch_size_initial: 1
+  small_target_finetune_epochs: 10
+  loss: varifocal
+  scheduler: cosine
+  ema: true
+  gradient_clip_norm: 1.0
+  heavy_mosaic_mixup_in_final_epochs: false
+  weather:
+    - sun_glare
+    - low_lux_headlight_bloom
+    - monsoon_streak_and_blur
+    - radiation_fog_13_to_150_m
+  stress_fp_previous_rejected: 522
+  paired_stress_fp_and_vru_recall_baseline_required: true
+export_targets:
+  dtype: float32
+  opset: 17
+  input_shape: [1, 3, 640, 640]
+  quantize_dequantize_nodes: false
+  raw_parity_samples: 6
+  strict_max_abs_difference: 1.0e-4
+calibration_targets:
+  distinct_reviewed_indian_images: [1024, 1500]
+  confidence_comparisons: [0.20, 0.25]
+  strata: [day, night_glare, monsoon, dense_fog, rural_highway, pothole]

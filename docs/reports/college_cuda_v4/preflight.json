@@ -1,0 +1,56 @@
+{
+  "source_commit": "e7845592c06b9d36eb0582844d2f8085e64263bd",
+  "device": {
+    "nvidia_inventory_csv": "NVIDIA RTX A400, 4094, 2639, 596.71",
+    "pytorch": "2.11.0+cu128",
+    "cuda_runtime": "12.8",
+    "cuda_available": true,
+    "device_count": 1,
+    "amp_finite_matmul_and_gradient": {
+      "fp16": true,
+      "bf16": true
+    },
+    "device": "NVIDIA RTX A400",
+    "compute_capability": [
+      8,
+      6
+    ],
+    "vram_bytes": 4292345856,
+    "bf16_native": true
+  },
+  "policy_sha256": "d1ae268a30bcad259d75a2fc5a1ddd0557b7da5ed11320be97e8e8cc66b39537",
+  "fleet_registry_pins": 0,
+  "public_registry_pins": 0,
+  "detector_ontology": [
+    "vehicle",
+    "2w_3w",
+    "pedestrian",
+    "animal_cattle_dog",
+    "pothole",
+    "speed_breaker"
+  ],
+  "checkpoint": {
+    "source": "PekingU/rtdetr_v2_r34vd",
+    "revision": "5d60d8fb5eb2a3ee5575bf200ecbce4e2cfa420c",
+    "declared_license": "Apache-2.0",
+    "card": "https://huggingface.co/PekingU/rtdetr_v2_r34vd/blob/5d60d8fb5eb2a3ee5575bf200ecbce4e2cfa420c/README.md",
+    "expected_weight_sha256": "d67528a6c4bbaece03d65feefbba94052894aa6520aa1f65c083cd0f7b92d612",
+    "downloaded": false,
+    "authorized_for_this_candidate": false
+  },
+  "training": {
+    "status": "BLOCKED_D4_INPUT_REVIEW",
+    "epochs_completed": 0,
+    "reason": "No approved, independently pinned local split and checkpoint grant was supplied",
+    "metrics": null
+  },
+  "export": {
+    "status": "BLOCKED_NO_TRAINED_CANDIDATE",
+    "parity_passed": null
+  },
+  "calibration": {
+    "status": "BLOCKED_D4_INPUT_REVIEW",
+    "selected_frames": 0
+  },
+  "release": "PHYSICAL_GATE_OPEN"
+}
