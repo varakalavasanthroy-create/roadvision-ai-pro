@@ -4,7 +4,8 @@
   "physical_gate": "PHYSICAL_GATE_OPEN",
   "references": {
     "AE1": {
-      "status": "UNASSIGNED"
+      "status": "KEEPOUT_ONLY",
+      "zone": "AE1 Wi-Fi 6 + BLE 5.4"
     },
     "BT1": {
       "status": "UNASSIGNED"

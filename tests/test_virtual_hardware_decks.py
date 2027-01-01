@@ -73,7 +73,7 @@ def test_kicad_projects(name: str, tmp_path: Path) -> None:
     assert "(keepout " in board and "Edge.Cuts" in board
     with (directory / "BOM.csv").open() as f:
         refs = {item["reference"] for item in csv.DictReader(f)}
-    assert len(refs) == (13 if name == "pod_awr2944_ro4350b" else 12)
+    assert len(refs) == (19 if name == "pod_awr2944_ro4350b" else 12)
     # Logical PPS resistor ID is retained in the BOM. KiCad requires a numeric suffix.
     cad_refs = {ref: "R1" if ref == "R_PPS_1K" else ref for ref in refs}
     assert set(cad_refs.values()) == set(re.findall(r'\(reference "(\w+)"\)', sheet))
@@ -120,14 +120,11 @@ def test_kicad_projects(name: str, tmp_path: Path) -> None:
             if sub == "sch":
                 result.check_returncode()
                 continue
-            # RV-22 has a review placement, with the open ratsnest recorded explicitly.
-            # Fail on any physical rule violation, tool error or change in routing debt.
+            # Standalone DRC must be clean. Schematic parity is checked separately
+            # against the explicit list of vendor-dependent interfaces.
+            result.check_returncode()
             report = json.loads((tmp_path / sub).read_bytes())
-            assert report["violations"] == []
-            connections = report["unconnected_items"]
-            assert len(connections) == (9 if name.startswith("pod") else 14)
-            assert all(item["type"] == "unconnected_items" for item in connections)
-            assert result.returncode == 5
+            assert report["violations"] == report["unconnected_items"] == []
         xml = tmp_path / "nets.xml"
         subprocess.run(
             [

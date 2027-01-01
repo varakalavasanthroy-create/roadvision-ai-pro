@@ -7,10 +7,48 @@
       "status": "UNASSIGNED"
     },
     "AE2": {
-      "status": "UNASSIGNED"
+      "status": "KEEPOUT_ONLY",
+      "zone": "AE2 Wi-Fi 6 + BLE 5.4"
+    },
+    "C1": {
+      "footprint": "RV:C_0603_1608Metric",
+      "library_sha256": "4de12f23f97fdf67cd167eebd79a06bb7765e35315d29e4e452fb8b489bb3610",
+      "mpn": "CGA3E3X7R1H224K080AB",
+      "nets_by_pad": {
+        "1": "/CHARGE_PUMP",
+        "2": "/VIN"
+      },
+      "status": "CANDIDATE"
+    },
+    "C2": {
+      "footprint": "RV:C_1206_3216Metric",
+      "library_sha256": "3218b8b8d31d5e38e58899afb757d44af303b381b8f1c4aad02adf2b573981f7",
+      "mpn": "CGA5L2X7R2A105K160AA",
+      "nets_by_pad": {
+        "1": "/GND",
+        "2": "/VIN"
+      },
+      "status": "CANDIDATE"
+    },
+    "C3": {
+      "footprint": "RV:C_1206_3216Metric",
+      "library_sha256": "3218b8b8d31d5e38e58899afb757d44af303b381b8f1c4aad02adf2b573981f7",
+      "mpn": "CGA5L2X7R2A105K160AA",
+      "nets_by_pad": {
+        "1": "/VPROT",
+        "2": "/GND"
+      },
+      "status": "CANDIDATE"
     },
     "D1": {
-      "status": "UNASSIGNED"
+      "footprint": "RV:ST_SM15T39CAY_SMC",
+      "library_sha256": "ae7dd1d0462d56cd39fd6733e1f00fbb48a76cee3b3d92b788b763e5dee931c3",
+      "mpn": "SM15T39CAY",
+      "nets_by_pad": {
+        "1": "/VIN",
+        "2": "/GND"
+      },
+      "status": "CANDIDATE"
     },
     "J1": {
       "footprint": "RV:JST_B4P-VH_Vertical",
@@ -27,6 +65,17 @@
     "J2": {
       "status": "UNASSIGNED"
     },
+    "Q1": {
+      "footprint": "RV:ST_STD105N10F7AG_DPAK_A2",
+      "library_sha256": "8e8fe883ee902300fcf16c80aa88f7a28783c775d068445b299b87a1db79af82",
+      "mpn": "STD105N10F7AG",
+      "nets_by_pad": {
+        "1": "/REV_GATE",
+        "2": "/VPROT",
+        "3": "/VIN"
+      },
+      "status": "CANDIDATE"
+    },
     "R1": {
       "footprint": "RV:R_0603_1608Metric",
       "library_sha256": "706cad233c3c1b4d36eb509f465b850f55441e120447306870d78b58f9372afd",
@@ -34,6 +83,15 @@
       "nets_by_pad": {
         "1": "/TIMEPULSE_RAW",
         "2": "/PPS"
+      },
+      "status": "CANDIDATE"
+    },
+    "TP1": {
+      "footprint": "RV:Keystone_5015",
+      "library_sha256": "b9858a1c86641d9c265d4074b726a76b6ba30783f25be126bb94545f444ddd68",
+      "mpn": "5015",
+      "nets_by_pad": {
+        "1": "/SHIELD"
       },
       "status": "CANDIDATE"
     },
@@ -99,6 +157,20 @@
     },
     "U7": {
       "status": "UNASSIGNED"
+    },
+    "U8": {
+      "footprint": "RV:TI_LM74700Q1_DBV",
+      "library_sha256": "2a970500a0d3f4d22e7859e628ea9edf6a2361281f4917aa4a0538dc2f976758",
+      "mpn": "LM74700QDBVRQ1",
+      "nets_by_pad": {
+        "1": "/CHARGE_PUMP",
+        "2": "/GND",
+        "3": "/VIN",
+        "4": "/VPROT",
+        "5": "/REV_GATE",
+        "6": "/VIN"
+      },
+      "status": "CANDIDATE"
     }
   }
 }

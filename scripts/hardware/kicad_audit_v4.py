@@ -168,7 +168,39 @@ def placement_review(
             mpn = component.findtext("fields/field[@name='MPN']", "")
             if (fp, mpn) != (r["footprint"], r["candidate_mpn"]) or bool(fp) != (ref in candidates):
                 raise ValueError(f"{board} {ref}: BOM and symbol disagree")
+            if r["footprint_status"] == "KEEPOUT_ONLY":
+                # RF boundaries remain in XML as logical ports. Never discount a
+                # purchasable item or an arbitrary symbol with a blank footprint.
+                expected = "AE2" if board.startswith("pod_") else "AE1"
+                name = f"{ref} Wi-Fi 6 + BLE 5.4"
+                pcb = (out / (board + ".kicad_pcb")).read_text(encoding="utf-8")
+                zones = [
+                    z
+                    for z in pcb.split("\n  (zone ")[1:]
+                    if f'(name "{name}")' in z.split("\n", 1)[0]
+                ]
+                if (
+                    ref != expected
+                    or r["qty"] != "0"
+                    or fp
+                    or mpn
+                    or component.find("property[@name='exclude_from_board']") is None
+                    or component.find("property[@name='exclude_from_bom']") is None
+                    or len(zones) != 1
+                    or '(layers "*.Cu")' not in zones[0].split("\n", 1)[0]
+                    or "(keepout (tracks not_allowed) (vias not_allowed) (pads not_allowed) "
+                    "(copperpour not_allowed) (footprints not_allowed))"
+                    not in zones[0].split("(polygon", 1)[0]
+                ):
+                    raise ValueError(f"{board} {ref}: invalid antenna keepout")
+                inventory[ref] = {"status": "KEEPOUT_ONLY", "zone": name}
+                continue
             if ref not in candidates:
+                if (
+                    r["footprint_status"] != "UNASSIGNED"
+                    or component.find("property[@name='exclude_from_board']") is not None
+                ):
+                    raise ValueError(f"{board} {ref}: unresolved component must remain visible")
                 inventory[ref] = {"status": "UNASSIGNED"}
                 continue
             pos = entries[ref]

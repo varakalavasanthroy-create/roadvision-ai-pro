@@ -26,22 +26,37 @@ def test_review_inventory(board: str) -> None:
     with (source / "review_cpl.csv").open() as f:
         placed = list(csv.DictReader(f))
     assert items.keys() == bom.keys()
-    assert len(placed) == 4
+    assert len(placed) == len({row["reference"] for row in placed})
     refs = {row["reference"] for row in placed}
     pod = board.startswith("pod")
-    assert refs == ({"J1", "U5", "U6", "R1"} if pod else {"U5", "U6", "U7", "U8"})
+    assert refs == (
+        {"J1", "U5", "U6", "R1", "Q1", "D1", "TP1", "U8", "C1", "C2", "C3"}
+        if pod
+        else {"U5", "U6", "U7", "U8"}
+    )
+    zone = "AE2" if pod else "AE1"
+    missing = (
+        {"U1", "U2", "U3", "U4", "U7", "AE1", "J2"}
+        if pod
+        else {"BT1", "U1", "U2", "U3", "U4", "Q1", "U9"}
+    )
+    assert bom.keys() - refs == missing | {zone}
+    assert bom[zone]["qty"] == "0"
+    assert bom[zone]["footprint_status"] == "KEEPOUT_ONLY"
+    assert not bom[zone]["candidate_mpn"] and not bom[zone]["footprint"]
+    assert items[zone] == {"status": "KEEPOUT_ONLY", "zone": f"{zone} Wi-Fi 6 + BLE 5.4"}
     snapshot = json.loads((ROOT / "docs/reports/twin_v4/kicad.json").read_bytes())["boards"][board]
     files = snapshot["inputs_sha256_lf"]
     assert {board + ".kicad_sch", board + ".kicad_pcb"} <= files.keys()
     for name, digest in files.items():
         data = (source / name).read_bytes().replace(b"\r\n", b"\n")
         assert hashlib.sha256(data).hexdigest() == digest
-    assert snapshot["unassigned_footprints"] == len(bom) - len(refs)
-    assert snapshot["drc"]["parity"]["types"] == {"missing_footprint": len(bom) - len(refs)}
+    assert snapshot["unassigned_footprints"] == len(missing)
+    assert snapshot["drc"]["parity"]["types"] == {"missing_footprint": len(missing)}
     assert snapshot["erc"]["count"] == snapshot["drc"]["geometry"]["count"] == 0
-    assert snapshot["drc"]["unconnected"]["count"] == (9 if pod else 14)
+    assert snapshot["drc"]["unconnected"]["count"] == 0
     assert snapshot["class_mismatches_in_xml"] == snapshot["constraints_endpoint_mismatches"] == []
-    for ref in bom.keys() - refs:
+    for ref in missing:
         assert items[ref] == {"status": "UNASSIGNED"}
         assert bom[ref]["footprint_status"] == "UNASSIGNED"
         assert not bom[ref]["candidate_mpn"] and not bom[ref]["footprint"]
@@ -122,3 +137,51 @@ def test_unplaced_pmic_and_clock() -> None:
         assert set(re.findall(r'\(pad "(\d+)"', lib)) == {str(i) for i in range(1, count + 1)}
         for board in BOARDS:
             assert part not in (CAD / board / f"{board}.kicad_pcb").read_text()
+
+
+def test_protection_circuit() -> None:
+    board = "pod_awr2944_ro4350b"
+    parts = json.loads((CAD / board / "footprint_manifest.json").read_bytes())["references"]
+    expected = {
+        "D1": ("SM15T39CAY", ["VIN", "GND"]),
+        "Q1": ("STD105N10F7AG", ["REV_GATE", "VPROT", "VIN"]),
+        "U8": ("LM74700QDBVRQ1", ["CHARGE_PUMP", "GND", "VIN", "VPROT", "REV_GATE", "VIN"]),
+        "C1": ("CGA3E3X7R1H224K080AB", ["CHARGE_PUMP", "VIN"]),
+        "C2": ("CGA5L2X7R2A105K160AA", ["GND", "VIN"]),
+        "C3": ("CGA5L2X7R2A105K160AA", ["VPROT", "GND"]),
+        "TP1": ("5015", ["SHIELD"]),
+    }
+    for ref, (mpn, nets) in expected.items():
+        assert parts[ref]["mpn"] == mpn
+        assert parts[ref]["nets_by_pad"] == {str(i): "/" + net for i, net in enumerate(nets, 1)}
+    # ST type A2 Fig. 20, drain tab only. No third lead land.
+    dpak = (LIB / "ST_STD105N10F7AG_DPAK_A2.kicad_mod").read_text()
+    assert '(pad "1" smd rect (at -4.15 -2.286) (size 2.9 1.5)' in dpak
+    assert '(pad "2" smd rect (at 2.35 0) (size 6.5 6.3)' in dpak
+    assert '(pad "3" smd rect (at -4.15 2.286) (size 2.9 1.5)' in dpak
+    smc = (LIB / "ST_SM15T39CAY_SMC.kicad_mod").read_text()
+    for x in ("-3.325", "3.325"):
+        assert f"(at {x} 0) (size 1.54 3.14)" in smc
+
+
+@pytest.mark.parametrize("board", BOARDS)
+def test_antenna_zone_preserves_logical_ports(board: str) -> None:
+    pod = board.startswith("pod")
+    ref, lo, hi = ("AE2", 143, 155) if pod else ("AE1", 177, 189)
+    pcb = (CAD / board / (board + ".kicad_pcb")).read_text()
+    sheet = (CAD / board / (board + ".kicad_sch")).read_text()
+    assert sheet.count("(in_bom no) (on_board no)") == 2
+    (symbol,) = (s for s in sheet.split("\n  (symbol (lib_id ")[1:] if f'(reference "{ref}")' in s)
+    assert "(in_bom no) (on_board no)" in symbol
+    assert '(label "ANT_RF"' in symbol
+    if pod:
+        assert '(label "GNSS_RF"' in symbol
+    (area,) = (
+        z.split("(polygon", 1)
+        for z in pcb.split("\n  (zone ")[1:]
+        if f'(name "{ref} Wi-Fi 6 + BLE 5.4")' in z
+    )
+    assert '(layers "*.Cu")' in area[0]
+    for feature in ("tracks", "vias", "pads", "copperpour", "footprints"):
+        assert f"({feature} not_allowed)" in area[0]
+    assert f"(xy {lo} 50) (xy {hi} 50) (xy {hi} 60) (xy {lo} 60)" in area[1]
