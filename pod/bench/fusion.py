@@ -17,7 +17,7 @@ from pod.fusion_kalman import Calibration, KalmanTracker, RadarDetection, alert_
 from pod.mount import Mount
 from pod.perception_interfaces import SURFACE
 from pod.radar_fmcw import BlockageMonitor, radar_health, reject_near_field_clutter
-from protocol.hazard_packet import HazardPacket, Kind, State, Threat, Weather
+from protocol.hazard_packet import HazardPacket, Kind, State, Threat, Weather, surface_kind
 from sim.physics.geometry_ssd import wet_lead_s
 
 
@@ -348,7 +348,7 @@ class Fusion:
                 continue
             threats.append(
                 Threat(
-                    kind,
+                    surface_kind(box.label) if kind == Kind.POTHOLE else kind,
                     round(100 * confidence),
                     t.azimuth_cdeg,
                     t.distance_dm,

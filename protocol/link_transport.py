@@ -149,6 +149,46 @@ class TrafficMeter:
 
 
 @dataclass
+class BleCentral:
+    """Pod-side hot standby. Inputs are authenticated, deadline-qualified opportunities.
+
+    A transport adapter must maintain the paired GATT connection and probe
+    Wi-Fi while on BLE. One observation per due frame, never per retry.
+    """
+
+    losses: int = 0
+    recovery: int = 0
+    on_ble: bool = False
+
+    def route(
+        self, center_mhz: int, *, wifi_ok: bool, ble_ready: bool, ble_only: bool = False
+    ) -> Bearer | None:
+        validate_wifi(center_mhz)
+        if ble_only:
+            self.recovery = 0
+            return Bearer.BLE if ble_ready else None
+        if not ble_ready:
+            self.on_ble = False
+            self.losses = self.recovery = 0
+            return Bearer.WIFI if wifi_ok else None
+        if not wifi_ok:
+            self.recovery = 0
+            self.losses = min(2, self.losses + 1)
+            if self.losses == 2:
+                self.on_ble = True
+            # Rescue even the first loss, before latching the new primary.
+            return Bearer.BLE
+        self.losses = 0
+        if self.on_ble:
+            self.recovery += 1
+            if self.recovery < 3:
+                return Bearer.BLE
+            self.on_ble = False
+            self.recovery = 0
+        return Bearer.WIFI
+
+
+@dataclass
 class SimulatedLink:
     wifi_center_mhz: int = 5745
     wifi_delay_us: int = 4_000
@@ -167,6 +207,7 @@ class SimulatedLink:
     outdoor_vlp: bool = False
     eirp_dbm: float | None = None
     psd_dbm_mhz: float | None = None
+    central: BleCentral = field(default_factory=BleCentral, init=False)
     wifi_authenticated: bool = field(default=True, init=False)
     inhibited: bool = field(default=True, init=False)
     _blocked_until_us: int = field(default=0, init=False)
@@ -254,26 +295,35 @@ class SimulatedLink:
             (Bearer.BLE, ble, self.ble_delay_us, 12_000),
             (Bearer.USB, usb and not ble_only, self.usb_delay_us, 8_000),
         )
-        for bearer, available, base, limit in profiles:
+        ready: dict[Bearer, int] = {}
+        for candidate, available, base, limit in profiles:
             delay = base + retry_delay_us * retries
             if (
                 available
                 and 0 <= delay < limit
-                and self.capacity_bps.get(bearer, 0) >= demand
+                and self.capacity_bps.get(candidate, 0) >= demand
                 and packet.age_ms * 1000 + delay <= WATCHDOG_US
             ):
-                break
-        else:
-            self.inhibited = True
-            return None
-
+                ready[candidate] = delay
         previous = self.last
         if previous is not None:
             if packet.tx_us <= previous.tx_us or packet.seq <= previous.seq:
                 raise ValueError("start a fresh session before counter reset")
             # Changes in safety state, hazard membership or direction bypass coalescing.
-            if not self.inhibited and not heartbeat_due(previous, packet):
+            if ready and not self.inhibited and not heartbeat_due(previous, packet):
                 return None
+        bearer = self.central.route(
+            self.wifi_center_mhz,
+            wifi_ok=Bearer.WIFI in ready,
+            ble_ready=Bearer.BLE in ready,
+            ble_only=ble_only,
+        )
+        if bearer is None:
+            if Bearer.USB not in ready:
+                self.inhibited = True
+                return None
+            bearer = Bearer.USB
+        delay = ready[bearer]
         self.inhibited = False
         self.last = packet
         # Deliveries may outlive this tick, so freeze exactly once at the ownership boundary.

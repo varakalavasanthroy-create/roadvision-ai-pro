@@ -1,5 +1,6 @@
 /* Identical supervisor exercise for Zephyr and the explicitly separate CTest host. */
 #include "hud_renderer.h"
+#include "field_guard.h"
 #include <math.h>
 #ifdef __ZEPHYR__
 #include <zephyr/kernel.h>
@@ -15,9 +16,59 @@ _Static_assert(RV_PACKET_SIZE == 64 && RV_PROTOCOL_VERSION == 2, "ICD-07 v2");
 _Static_assert(RV_PROGRESS_LIMIT_US + RV_ENABLE_DELAY_US + RV_LIGHT_DECAY_US <= 8000,
                "D2 model exceeds budget");
 
+static bool exercise_handover(void) {
+    rv_central_t central = {0};
+    rv_glasses_t g = {0};
+    if (!rv_bind_session(&g.receiver, 42)) return false;
+    const unsigned surface[] = {GLYPH_POTHOLE_D40, GLYPH_SPEED_BREAKER, GLYPH_SURFACE_CRACK_D20};
+    for (unsigned i=0; i<9; ++i) {
+        const bool urgent = i >= 3;
+        const bool outage = i == 4 || i == 5;
+        const rv_route_t route = rv_central_route(&central, 5745, !outage, true, false);
+        if (route != ((i >= 4 && i < 8) ? RV_USE_BLE : RV_USE_WIFI)) return false;
+        const uint64_t at = (i+1)*40000u;
+        const uint64_t now = at + (route == RV_USE_BLE ? 9000u : 4000u);
+        roadvision_hazard_packet_t p = {
+            .session_le={42}, .version=RV_PROTOCOL_VERSION, .control=RV_CONTROL(0,urgent ? 2 : 1)
+        };
+        rv_put_le(p.seq_le,4,i+1);
+        rv_put_le(p.tx_us_le,8,at);
+        p.threats[0].kind = (uint8_t)surface[i%3];
+        p.threats[0].confidence_pct = 92;
+        if (urgent) {
+            p.threats[1].kind = RV_FCW;
+            p.threats[1].confidence_pct = 99;
+            rv_put_le(p.threats[1].azimuth_cdeg_le,2,65535);
+            rv_put_le(p.threats[1].ttc_ms_le,2,1200);
+        }
+        uint8_t wire[64];
+        if (!rv_packet_encode(wire,&p) || !rv_receive(&g.receiver,wire,sizeof wire,now,42))
+            return false;
+        rv_safety_inputs_t in = {
+            .left={38,now,RV_TMP_OK}, .right={38,now,RV_TMP_OK}, .ambient_c=38,
+            .speed_kmh=35, .speed_valid=true, .self_test_ok=true,
+            .ble_link=route==RV_USE_BLE, .lux=60
+        };
+        rv_supervise(&g,now,in);
+        rv_render_task(&g,now);
+        if (!g.gate.enabled || g.frame.count != 1 || g.frame.surface_soft == urgent ||
+            g.chime != (urgent ? RV_CHIME_LEFT : RV_SILENT) ||
+            (unsigned)g.frame.glyphs[0].kind != (urgent ? RV_CHEVRON : surface[i%3])) return false;
+        rv_hud_stroke_t strokes[4];
+        const size_t n = rv_frame_strokes(&g.frame,0,strokes,4);
+        if (!n) return false;
+        for (size_t j=0; j<n; ++j)
+            if (fabs(strokes[j].x0)<6 || fabs(strokes[j].x1)<6 ||
+                strokes[j].x0*strokes[j].x1<=0) return false;
+    }
+    return rv_central_route(&central,5745,true,false,true)==RV_NO_ROUTE &&
+           rv_central_route(&central,0,true,true,false)==RV_NO_ROUTE;
+}
+
 int rv_register_checks(void);
 static int exercise(void) {
     if (rv_register_checks()) return 80;
+    if (!exercise_handover()) return 81;
     rv_glasses_t g = {0};
     if (!rv_bind_session(&g.receiver, 42)) return 1;
     rv_gate_poll(&g, 0, false);

@@ -5,7 +5,8 @@
 #include "thermal_guard.h"
 
 typedef enum {
-    RV_CHEVRON = 1, RV_LANE_GLYPH, RV_POTHOLE_GLYPH, RV_SIGN_GLYPH, RV_VISION_LIMITED
+    RV_CHEVRON = 1, RV_LANE_GLYPH, RV_POTHOLE_GLYPH, RV_SIGN_GLYPH, RV_VISION_LIMITED,
+    RV_BUMP_GLYPH = GLYPH_SPEED_BREAKER, RV_CRACK_GLYPH = GLYPH_SURFACE_CRACK_D20
 } rv_glyph_t;
 typedef enum { RV_SILENT, RV_CHIME_LEFT, RV_CHIME_RIGHT, RV_CHIME_CENTER } rv_chime_t;
 typedef struct { rv_glyph_t kind; double x_deg; double y_deg; } rv_vector_glyph_t;

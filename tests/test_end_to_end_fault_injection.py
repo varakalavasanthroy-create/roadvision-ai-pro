@@ -29,7 +29,9 @@ def test_dense_fog_truck_confirmation_and_rendering() -> None:
 def test_thermal_ble_only_and_glyph_priority() -> None:
     link = SimulatedLink(wifi_delay_us=0)
     hud = DesktopHud(Receiver(link.session))
-    threats = tuple(Threat(k, 90, 100, 120, 10, 1500) for k in reversed(Kind))
+    threats = tuple(
+        Threat(k, 90, 100, 120, 10, 1500) for k in (Kind.SIGN, Kind.POTHOLE, Kind.LANE, Kind.FCW)
+    )
     packet = HazardPacket(1, 0, State.NOMINAL_FUSION, threats=threats,
                           session_id=link.session.session_id, observed_us=0)
     delivery = link.transmit(packet)
