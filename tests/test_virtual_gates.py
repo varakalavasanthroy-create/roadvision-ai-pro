@@ -166,6 +166,7 @@ def test_loaded_replay(evidence: dict[str, Any], capsys: pytest.CaptureFixture[s
         )
     assert evidence["failed"] == []
     m = evidence["loaded"]
+    assert m["pps_edges"] == 10
     assert m["count"] == 250 and m["over_10ms"] == m["timer_over_10ms"] == 0
     assert 0 < m["visible"] <= m["nominal"] < m["count"]
     assert m["event_writes"] and m["inference_stalls"] and m["dropped"]

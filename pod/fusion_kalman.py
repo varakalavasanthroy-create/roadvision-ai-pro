@@ -6,9 +6,10 @@ import numpy as np
 from numpy.typing import NDArray
 
 from pod.mount import Mount
+from pod.perception_interfaces import SURFACE
 from protocol.hazard_packet import Kind, Threat
 from sim.physics.atmosphere import nonnegative
-from sim.physics.geometry_ssd import warning_envelope
+from sim.physics.geometry_ssd import warning_envelope, wet_lead_s
 
 Matrix = NDArray[np.float64]
 
@@ -151,10 +152,19 @@ class WarningPolicy:
     ssd_m: float
     horizon_s: float
     advisory: str | None
+    wet_lead_s: float = 0.0
 
 
-def warning_policy(speed_kmh: float, friction: float, grade: float = 0, *,
-                   qualified_m: float = 150, floor_s: float = 4) -> WarningPolicy:
+def warning_policy(
+    speed_kmh: float,
+    friction: float,
+    grade: float = 0,
+    *,
+    qualified_m: float = 150,
+    floor_s: float = 4,
+    rain_or_film: bool = False,
+    pressure_psi: float | None = None,
+) -> WarningPolicy:
     if not 5 <= qualified_m <= 150 or not isfinite(floor_s) or floor_s <= 0:
         raise ValueError("invalid qualification envelope")
     distance = warning_envelope(speed_kmh, friction, grade).ssd_m
@@ -162,7 +172,10 @@ def warning_policy(speed_kmh: float, friction: float, grade: float = 0, *,
     horizon = floor_s
     if speed_mps:
         horizon = max(floor_s, (distance + MIN_RESERVE_M) / speed_mps + WARNING_LEAD_S)
-    return WarningPolicy(distance, horizon, ODD_RANGE if distance > qualified_m else None)
+    lead = wet_lead_s(speed_kmh, rain_or_film, pressure_psi)
+    return WarningPolicy(
+        distance, horizon + lead, ODD_RANGE if distance > qualified_m else None, lead
+    )
 
 
 def range_qualified(reference_m: float, measured_m: float) -> bool:
@@ -266,14 +279,31 @@ class KalmanTracker:
                 )
                 self.next_id += 1
 
-    def alerts(self, speed_kmh: float, *, friction: float = 0.70, grade: float = 0,
-               qualified_m: float = 150, radar_horizon_only: bool = False) -> tuple[Threat, ...]:
-        policy = warning_policy(speed_kmh, friction, grade, qualified_m=qualified_m,
-                                floor_s=self.critical_ttc_s)
+    def alerts(
+        self,
+        speed_kmh: float,
+        *,
+        friction: float = 0.70,
+        grade: float = 0,
+        qualified_m: float = 150,
+        radar_horizon_only: bool = False,
+        rain_or_film: bool = False,
+        pressure_psi: float | None = None,
+    ) -> tuple[Threat, ...]:
+        policy = warning_policy(
+            speed_kmh,
+            friction,
+            grade,
+            qualified_m=qualified_m,
+            floor_s=self.critical_ttc_s,
+            rain_or_film=rain_or_film,
+            pressure_psi=pressure_psi,
+        )
         self.advisory = policy.advisory
         if self.advisory or not self.mount.enabled or self.generation != self.mount.generation:
             return ()
         alerts: list[Threat] = []
+        surface: list[Threat] = []
         for track in self.tracks.values():
             probability = track.probability(self.critical_ttc_s if radar_horizon_only else policy.horizon_s)
             if not (track.in_ego_path and track.closing_frames >= 3 and probability > 0.90):
@@ -286,10 +316,19 @@ class KalmanTracker:
             ):
                 continue
             ttc = distance / closing
-            if alert_allowed(Kind.FCW, speed_kmh, imminent=ttc <= 2):
-                alerts.append(Threat(
-                    Kind.FCW, round(probability * 100), round(track.azimuth_deg * 100),
-                    min(65535, round(distance * 10)), min(32767, round(closing * 100)),
-                    min(65535, round(ttc * 1000)),
-                ))
-        return tuple(sorted(alerts, key=lambda alert: alert.ttc_ms)[:4])
+            is_surface = track.label is not None and track.label in SURFACE
+            kind = Kind.POTHOLE if is_surface else Kind.FCW
+            if alert_allowed(kind, speed_kmh, imminent=ttc <= 2, heavy_rain=rain_or_film):
+                target = surface if is_surface else alerts
+                target.append(
+                    Threat(
+                        kind,
+                        round(probability * 100),
+                        round(track.azimuth_deg * 100),
+                        min(65535, round(distance * 10)),
+                        min(32767, round(closing * 100)),
+                        min(65535, round(ttc * 1000)),
+                    )
+                )
+        ordered = sorted(alerts, key=lambda t: t.ttc_ms) + sorted(surface, key=lambda t: t.ttc_ms)
+        return tuple(ordered[:4])

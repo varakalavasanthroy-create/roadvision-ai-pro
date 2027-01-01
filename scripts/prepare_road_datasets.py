@@ -30,8 +30,42 @@ from datasets.commercial.road_annotations import (
 )
 from datasets.pipelines.split_validator import validate_splits
 from ml.training.synthetic import CLASSES, digest, encode
+from pod.perception_interfaces import SURFACE
+from protocol.hazard_packet import Kind, surface_kind
 from scripts.acquire_public_detection import pixel_hash
 from scripts.check_license_firewall import public_registry_pins
+
+
+def validate_surface_labels(counts: dict[str, int]) -> dict[str, tuple[Kind, int]]:
+    """Audit a label inventory only. Does not authorize a source or produce training rows.
+
+    D20 is an advisory outside the six-class detector head. Never convert it
+    to a pothole, a negative example, or an extra training class.
+    """
+    if not counts or set(counts) - {"D20", "D40"}:
+        raise ValueError("expected only D20 and D40 surface counts")
+    if any(type(n) is not int or n < 0 for n in counts.values()):
+        raise ValueError("invalid surface count")
+    return {SURFACE[key]: (surface_kind(key), count) for key, count in counts.items()}
+
+
+def validate_surface_annotation(code: str, xywh: object, width: int, height: int) -> Row:
+    """Validate an isolated zero-origin pixel proposal, with no image access.
+
+    Deliberately omit trainable category IDs. Dataset ingestion still needs
+    the existing source, rights, review and six-class coverage checks.
+    """
+    if any(type(n) is not int or not 1 <= n <= 16384 for n in (width, height)):
+        raise ValueError("invalid image dimensions")
+    (label,) = validate_surface_labels({code: 1})
+    return {
+        "label": label,
+        "bbox": box(xywh, width, height),
+        "glyph_id": int(surface_kind(label)),
+        "advisory_only": code == "D20",
+        "included_in_corpus": False,
+    }
+
 
 GROUPS = ("route_id", "vehicle_id", "capture_session_id")
 AUTH_FLAGS = tuple(k for k in gate.FLAGS if k != "all_six_exhaustively_checked") + (

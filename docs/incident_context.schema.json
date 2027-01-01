@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RoadVision local incident context, eDAR concept crosswalk only",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "weather", "near_nh_blackspot"],
+  "properties": {
+    "schema": {"const": "rv.road_context.v1"},
+    "weather": {"enum": ["clear", "rain", "fog", "unknown"]},
+    "near_nh_blackspot": {"type": ["boolean", "null"]}
+  }
+}

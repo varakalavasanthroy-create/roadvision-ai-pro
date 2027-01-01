@@ -26,6 +26,7 @@ SIDE = 640
 YOLO = "yolox-s"
 RT = "rtdetr-r18vd"
 R34 = "rtdetr-r34vd"
+R34_ORT = "1.23.2"
 NAMES = {YOLO: ["boxes_objectness_classes"], RT: ["logits", "boxes"]}
 SHAPES = {YOLO: [(1, 8400, 11)], RT: [(1, 300, 6), (1, 300, 4)]}
 NAMES[R34] = NAMES[RT].copy()
@@ -112,11 +113,26 @@ def decode(model: str, outputs: Sequence[Tensor], threshold: float = 0.25) -> li
     return result
 
 
-def detect(rgb: Rgb, model: str, engine: Engine) -> list[Detection]:
+def detect(
+    rgb: Rgb, model: str, engine: Engine, *, scratch: Tensor | None = None
+) -> list[Detection]:
+    """A synchronous worker may lend its private tensor until this call returns."""
     if rgb.shape != (SIDE, SIDE, 3) or rgb.dtype != np.uint8:
         raise ValueError("calibrated 640 square RGB required")
-    pixels = np.ascontiguousarray(rgb.transpose(2, 0, 1)[None], dtype=np.float32) / np.float32(255)
+    shape = (1, 3, SIDE, SIDE)
+    pixels = np.empty(shape, np.float32) if scratch is None else scratch
+    if (
+        pixels.shape != shape
+        or pixels.dtype != np.float32
+        or not pixels.flags.c_contiguous
+        or not pixels.flags.writeable
+        or not pixels.flags.owndata
+        or np.shares_memory(rgb, pixels)
+    ):
+        raise ValueError("dedicated inference tensor required")
     try:
+        np.copyto(pixels[0], rgb.transpose(2, 0, 1))
+        pixels /= np.float32(255)
         return decode(model, engine(pixels))
     finally:
         pixels.fill(0)
@@ -187,9 +203,24 @@ def checked(path: Path, sha256: str) -> bytes:
     return raw
 
 
+def r34_session(graph: str | bytes) -> Any:
+    """Keep the tested FP32 reduction boundaries in export, audit and fallback."""
+    ort = import_module("onnxruntime")
+    if ort.__version__ != R34_ORT:
+        raise ValueError(f"R34 requires ONNX Runtime {R34_ORT}. Requalify other CPU kernels.")
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = 2
+    options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
+    return ort.InferenceSession(graph, sess_options=options, providers=["CPUExecutionProvider"])
+
+
 def onnx(path: Path, sha256: str, model: str) -> Engine:
     ort = import_module("onnxruntime")
-    session = ort.InferenceSession(checked(path, sha256), providers=["CPUExecutionProvider"])
+    graph = checked(path, sha256)
+    session = (
+        r34_session(graph) if model == R34
+        else ort.InferenceSession(graph, providers=["CPUExecutionProvider"])
+    )
     (entry,) = session.get_inputs()
     if (
         entry.shape != [1, 3, SIDE, SIDE]

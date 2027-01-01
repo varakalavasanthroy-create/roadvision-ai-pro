@@ -12,7 +12,7 @@ from PIL import Image
 
 from ml.training.detector import export_graph
 from ml.training.synthetic import CLASSES, REVIEW, ROOT, Row, digest, generate, review
-from pod.bench.edge import R34, SHAPES, SIDE, ontology
+from pod.bench.edge import R34, SHAPES, SIDE, ontology, r34_session
 
 PRIMARY = "PekingU/rtdetr_v2_r34vd"
 REV = "5d60d8fb5eb2a3ee5575bf200ecbce4e2cfa420c"
@@ -117,7 +117,7 @@ def predictions_match(reference: list[Any], actual: list[Any]) -> Row:
     # A single assignment for all six probabilities AND all four corners.
     limits = np.array([1e-4] * 6 + [0.5] * 4)
     cost = cdist(a / limits, b / limits, metric="chebyshev")
-    for threshold in (0.25, 0.50, 0.90):
+    for threshold in (0.20, 0.25, 0.50, 0.90):
         # Check both sides of the runtime's inclusive and strict thresholds.
         compare = np.greater if threshold == 0.90 else np.greater_equal
         flips = cdist(compare(a[:, :6], threshold), compare(b[:, :6], threshold), metric="hamming")
@@ -125,15 +125,99 @@ def predictions_match(reference: list[Any], actual: list[Any]) -> Row:
     cost[cost > 1] = np.inf
     _, order = linear_sum_assignment(cost)
     delta = np.abs(a - b[order])
+    # Also check the inclusive deployment decisions using FP32 sigmoid, before top-k.
+    deployed = [1 / (1 + np.exp(-pair[0][0].clip(-80, 80))) for pair in (reference, actual)]
+    counts = {}
+    for threshold in (0.25, 0.20):
+        accepted = deployed[0] >= threshold
+        if not np.array_equal(accepted, deployed[1][order] >= threshold):
+            raise ValueError("device confidence decision drift")
+        counts[f"{threshold:.2f}"] = int(accepted.sum())
+    pairs = [(x, y[:, order]) for x, y in zip(reference, actual, strict=True)]
+    maxima = [float(np.abs(x - y).max()) for x, y in pairs]
     return dict(
         reordered=int(np.count_nonzero(order != np.arange(300))),
         probability_max=float(delta[:, :6].max()),
         corner_max_px=float(delta[:, 6:].max()),
-        raw_allclose=all(
-            np.allclose(x, y[:, order], rtol=1e-4, atol=1e-4)
-            for x, y in zip(reference, actual, strict=True)
-        ),
+        accepted_scores=counts,
+        max_abs_diff=max(maxima),
+        logits_max_abs_diff=maxima[0],
+        boxes_max_abs_diff=maxima[1],
+        raw_allclose=all(np.allclose(x, y, rtol=1e-4, atol=1e-4) for x, y in pairs),
     )
+
+
+def _folded_copy(original: Any, torch: Any) -> Any:
+    from copy import deepcopy
+
+    m = deepcopy(original)
+    for module in list(m.modules()):
+        layers = list(module.named_children())
+        for (n1, l1), (n2, l2) in zip(layers, layers[1:], strict=False):
+            if isinstance(l1, torch.nn.Conv2d) and hasattr(l2, "running_mean"):
+                if not hasattr(l2, "eps"):
+                    l2.eps = 1e-5
+                setattr(module, n1, torch.nn.utils.fusion.fuse_conv_bn_eval(l1, l2))
+                setattr(module, n2, torch.nn.Identity())
+    return m
+
+
+def _split_fp32(x: Any, bits: int, axes: tuple[int, ...] | None) -> tuple[Any, Any]:
+    """Split a finite FP32 tensor into leading and residual terms on a common grid.
+
+    Adding then removing a scaled maximum uses binary32 rounding to isolate
+    leading bits. Keep the residual, including for small or negative values.
+    Reassociation of these two operations would invalidate compensation.
+    """
+    scale = x.detach().abs().amax(dim=axes, keepdim=True) * float(2 ** (24 - bits))
+    lead = (x + scale) - scale
+    return lead, x - lead
+
+
+def fp32_candidate(original: Any, torch: Any) -> Any:
+    """Compensate reduction-order drift without FP64, Q/DQ or head transformations.
+
+    Reserve ceil(log2(K)) significand bits for growth over K products.
+    Compute the leading dot separately so the two small residual dots are
+    summed together before they can be lost to a much larger partial sum.
+    xW = x_hi W_hi + (x_lo W + x_hi W_lo). Bias is added exactly once.
+    """
+    model = _folded_copy(original, torch)
+
+    class Compensated(torch.nn.Module):  # type: ignore[misc]
+        def __init__(self, layer: Any) -> None:
+            super().__init__()
+            self.layer = layer
+            self.conv = isinstance(layer, torch.nn.Conv2d)
+            if self.conv and (layer.groups != 1 or layer.padding_mode != "zeros"):
+                raise ValueError("unsupported R34 convolution")
+            terms = int(layer.weight[0].numel())
+            bits = 24 - (terms - 1).bit_length()
+            if bits < 2 or layer.weight.dtype != torch.float32:
+                raise ValueError("expected FP32 R34 weights and bounded reduction")
+            self.input_bits = bits // 2
+            self.weight_bits = bits - self.input_bits
+
+        def dot(self, x: Any, weight: Any) -> Any:
+            if self.conv:
+                c = self.layer
+                return torch.nn.functional.conv2d(x, weight, None, c.stride, c.padding, c.dilation)
+            return torch.nn.functional.linear(x, weight)
+
+        def forward(self, x: Any) -> Any:
+            weight, bias = self.layer.weight, self.layer.bias
+            high, low = _split_fp32(x, self.input_bits, None if self.conv else (-1,))
+            main, residual = _split_fp32(weight, self.weight_bits, (1, 2, 3) if self.conv else (1,))
+            y = self.dot(high, main) + (self.dot(low, weight) + self.dot(high, residual))
+            if bias is not None:
+                y = y + (bias.view(1, -1, 1, 1) if self.conv else bias)
+            return y
+
+    for module in list(model.modules()):
+        for name, layer in module.named_children():
+            if isinstance(layer, (torch.nn.Conv2d, torch.nn.Linear)):
+                setattr(module, name, Compensated(layer))
+    return model.eval()
 
 
 def reference_model(original: Any, torch: Any) -> Any:
@@ -142,9 +226,7 @@ def reference_model(original: Any, torch: Any) -> Any:
     Use a copy so neither checkpoint parameters nor the accelerator graph are rewritten.
     Extracting patches explicitly avoids provider-specific fused Conv kernels.
     """
-    from copy import deepcopy
-
-    m = deepcopy(original)
+    m = _folded_copy(original, torch)
 
     class Accurate(torch.nn.Module):  # type: ignore[misc]
         def __init__(self, c: Any) -> None:
@@ -188,14 +270,6 @@ def reference_model(original: Any, torch: Any) -> Any:
             return self.lin(x.double()).float()
 
     for module in list(m.modules()):
-        layers = list(module.named_children())
-        for (n1, l1), (n2, l2) in zip(layers, layers[1:], strict=False):
-            if isinstance(l1, torch.nn.Conv2d) and hasattr(l2, "running_mean"):
-                if not hasattr(l2, "eps"):
-                    l2.eps = 1e-5
-                setattr(module, n1, torch.nn.utils.fusion.fuse_conv_bn_eval(l1, l2))
-                setattr(module, n2, torch.nn.Identity())
-    for module in list(m.modules()):
         for name, layer in module.named_children():
             if isinstance(layer, torch.nn.Conv2d):
                 setattr(module, name, Accurate(layer))
@@ -216,10 +290,9 @@ def reference_model(original: Any, torch: Any) -> Any:
     return Fixed().eval()
 
 
-def export_six(model: Any, out: Path, *, reference: bool = False) -> Row:
-    """Six reviewed synthetic evaluation scenes, one per class. No gradients."""
+def evaluation_inputs() -> list[Any]:
+    """Six reviewed synthetic evaluation scenes in ontology order."""
     torch = import_module("torch")
-    ort = import_module("onnxruntime")
     rows, images = generate()
     review(rows, images, json.loads(REVIEW.read_bytes())["training"])
     batches: list[Any] = []
@@ -234,26 +307,50 @@ def export_six(model: Any, out: Path, *, reference: bool = False) -> Row:
         )
     if len(batches) != 6:
         raise ValueError("missing fixture")
+    return batches
+
+
+def export_six(model: Any, out: Path, *, reference: bool = False) -> Row:
+    """Verify raw heads on CPU, including an independent oracle for the candidate."""
+    torch = import_module("torch")
+    batches = evaluation_inputs()
     path = out / "r34.onnx"
     if path.exists() or path.is_symlink():
         raise FileExistsError(path)
     model = model.cpu().float().eval()
-    if reference:
-        model = reference_model(model, torch)
-    wrapper = export_graph(model, False, batches[0], torch, path)
-    checked = static_check(path)
-    options = ort.SessionOptions()
-    options.intra_op_num_threads = 2
-    if reference:
-        options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
-    session = ort.InferenceSession(
-        str(path), sess_options=options, providers=["CPUExecutionProvider"]
-    )
-    parity = []
-    with torch.no_grad():
-        for batch in batches:
-            native = [x.numpy() for x in wrapper(batch)]
-            parity.append(predictions_match(native, session.run(None, {"pixels": batch.numpy()})))
+    # Standalone offline export only. Do not change global CPU settings in the pod.
+    threads = torch.get_num_threads()
+    try:
+        torch.set_num_threads(2)
+        with torch.no_grad():
+            # Preserve the independent two-thread CPU oracle. Serialize eager
+            # FP32 reductions so the host core count cannot change the baseline.
+            native = reference_model(model, torch)
+            anchors = []
+            if not reference:
+                for batch in batches:
+                    output = native(batch)
+                    anchors.append([output.logits.numpy(), output.pred_boxes.numpy()])
+                native = fp32_candidate(model, torch)
+                torch.set_num_threads(1)
+            wrapper = export_graph(native, False, batches[0], torch, path)
+            checked = static_check(path)
+            if not reference:
+                from pod.perception.quantization_eval import validate_fp32_onnx
+
+                if validate_fp32_onnx(path) != checked["sha256"]:
+                    raise ValueError("FP32 graph changed during validation")
+            session = r34_session(str(path))
+            parity = []
+            oracle_parity = []
+            for index, batch in enumerate(batches):
+                expected = [x.numpy() for x in wrapper(batch)]
+                actual = session.run(["logits", "boxes"], {"pixels": batch.numpy()})
+                parity.append(predictions_match(expected, actual))
+                if not reference:
+                    oracle_parity.append(predictions_match(anchors[index], actual))
+    finally:
+        torch.set_num_threads(threads)
     report: Row = dict(
         mode="REFERENCE_ONLY" if reference else "ACCELERATOR_CANDIDATE",
         primary=PRIMARY,
@@ -265,11 +362,17 @@ def export_six(model: Any, out: Path, *, reference: bool = False) -> Row:
         static_check=checked,
         deployment="PHYSICAL_GATE_OPEN",
         prediction_parity=parity,
-        raw_tensor_parity_frames=sum(int(row["raw_allclose"]) for row in parity),
+        ort_optimizations="ORT_DISABLE_ALL",
+        native_cpu_threads=2 if reference else 1,
+        cpu_oracle_parity=oracle_parity,
+        raw_tensor_parity_frames=sum(
+            int(row["raw_allclose"] and (reference or oracle_parity[i]["raw_allclose"]))
+            for i, row in enumerate(parity)
+        ),
         production_approved=False,
     )
     with (out / "export.json").open("x", encoding="utf8") as f:
         json.dump(report, f, indent=2, allow_nan=False)
-    if reference and report["raw_tensor_parity_frames"] != 6:
-        raise ValueError("raw reference parity failed")
+    if report["raw_tensor_parity_frames"] != 6:
+        raise ValueError(f"{report['mode']} raw tensor parity failed")
     return report

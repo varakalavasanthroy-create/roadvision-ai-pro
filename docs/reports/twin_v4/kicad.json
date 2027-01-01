@@ -1,0 +1,189 @@
+{
+  "tool": "kicad-cli 10.0.9",
+  "status": "REVIEW_REQUIRED",
+  "physical_gate": "PHYSICAL_GATE_OPEN",
+  "fabrication_authorized": false,
+  "review": "docs/KICAD_DATASHEET_AUDIT.md",
+  "boards": {
+    "pod_awr2944_ro4350b": {
+      "inputs_sha256_lf": {
+        "BOM.csv": "1e66b8d58671ca99cd90e874b6ef2ac3d0ef21585c3af15ede1c68d5df316536",
+        "fp-lib-table": "b91fb25ec8f8052852dbec18b505d1c44537e67b08410553bab0f3dcb9aeefd8",
+        "netlist_constraints.csv": "0f8874c1b3207cea489879fd11d414eb45161b4b54f9081c5dcdfed61839552f",
+        "pod_awr2944_ro4350b.kicad_dru": "b525d292ad0880bdb9c3fd096f8dd2ec448b9ebda8c42298afe55077d05ae53a",
+        "pod_awr2944_ro4350b.kicad_pcb": "c94fb9ce1af30f924f53e840af27b07cdc916fd68b22e9f1472e125f2ba488c5",
+        "pod_awr2944_ro4350b.kicad_pro": "0dd2142eaceab7295d7534516881b8c1567c144acd282c0859916a58e64bd876",
+        "pod_awr2944_ro4350b.kicad_sch": "31191a7491fa1b766763bdfc7fd32faaf3319d5bf3a14546ddca8a48d2717773",
+        "RV.kicad_sym": "d07223e81efe06d310c8ade899265d03ba57b9874a60be3592eafa92dd33f17c",
+        "sym-lib-table": "92232551997e8ad9f5e7d9a434c10593e9b279e0d7bc18aceab0d8557adc9097"
+      },
+      "components": 19,
+      "pins": 123,
+      "passive_pins": 112,
+      "schematic_nets": 37,
+      "xml_net_records": 54,
+      "no_connect": [
+        "unconnected-(J1-CAN_NC-Pad3)",
+        "unconnected-(U5-INT1-Pad4)",
+        "unconnected-(U5-RESV2-Pad2)",
+        "unconnected-(U5-RESV3-Pad3)",
+        "unconnected-(U5-RESV10-Pad10)",
+        "unconnected-(U5-RESV11-Pad11)",
+        "unconnected-(U6-EXTINT-Pad5)",
+        "unconnected-(U6-LNA_EN-Pad13)",
+        "unconnected-(U6-RESET_N-Pad9)",
+        "unconnected-(U6-RXD-Pad3)",
+        "unconnected-(U6-SAFEBOOT_N-Pad18)",
+        "unconnected-(U6-SCL-Pad17)",
+        "unconnected-(U6-SDA-Pad16)",
+        "unconnected-(U6-TXD-Pad2)",
+        "unconnected-(U6-VCC_RF-Pad14)",
+        "unconnected-(U6-VIO_SEL-Pad15)",
+        "unconnected-(U6-V_BCKP-Pad6)"
+      ],
+      "pcb": {
+        "net_records": 55,
+        "named_nets": 54,
+        "zones": 2,
+        "footprints": 11,
+        "tracks": 59,
+        "vias": 10
+      },
+      "pcb_only_after_removing_sheet_prefix": [],
+      "schematic_only_after_removing_sheet_prefix": [],
+      "bom_rows": 19,
+      "unassigned_footprints": 7,
+      "bom_only_references": [],
+      "schematic_only_references": [],
+      "constraints_endpoint_mismatches": [],
+      "constraints_outside_named_nets": [],
+      "class_mismatches_in_xml": [],
+      "erc": {
+        "exit_code": 0,
+        "status": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)",
+        "ignored": [
+          "footprint_filter",
+          "four_way_junction",
+          "simulation_model_issue",
+          "single_global_label"
+        ],
+        "severity": {},
+        "types": {},
+        "count": 0
+      },
+      "drc": {
+        "exit_code": 5,
+        "ignored": [
+          "footprint_filters_mismatch",
+          "footprint_type_mismatch",
+          "missing_courtyard",
+          "track_not_centered_on_via",
+          "tuning_profile_track_geometries"
+        ],
+        "geometry": {
+          "severity": {},
+          "types": {},
+          "count": 0
+        },
+        "unconnected": {
+          "severity": {},
+          "types": {},
+          "count": 0
+        },
+        "parity": {
+          "severity": {
+            "warning": 7
+          },
+          "types": {
+            "missing_footprint": 7
+          },
+          "count": 7
+        }
+      }
+    },
+    "glasses_rigid_flex": {
+      "inputs_sha256_lf": {
+        "BOM.csv": "ec46c8e97c164dd1d11fb7bb090e1f66b5cb088da24715c47e7d6387ce3cc548",
+        "fp-lib-table": "b91fb25ec8f8052852dbec18b505d1c44537e67b08410553bab0f3dcb9aeefd8",
+        "glasses_rigid_flex.kicad_dru": "c93a8cf5b3e9f03ec0a554d09c798910ea0e59966ff20aec1c9ffb0664e74cde",
+        "glasses_rigid_flex.kicad_pcb": "dec8fc9a966be0549d414e9731e4d7c23f6230c2240c1f1dfa00b1a8039d92f9",
+        "glasses_rigid_flex.kicad_pro": "c1aaa43490d27dec98763f26242b098d5d672aaf99ce48d5a076ab8681b0b72c",
+        "glasses_rigid_flex.kicad_sch": "772912d4c5ff9ff12405e6365e47ad678aeac45a77dea8e730f17234ae1dbd62",
+        "netlist_constraints.csv": "2e2d3585175a918042a912f3e8c17010cd3c536d85cf8e1a099b05fae96c94a0",
+        "RV.kicad_sym": "55031c177524ee5c905fad2f4f3a4d31d630434ad64ad5d40b0c18df144117af",
+        "sym-lib-table": "92232551997e8ad9f5e7d9a434c10593e9b279e0d7bc18aceab0d8557adc9097"
+      },
+      "components": 12,
+      "pins": 78,
+      "passive_pins": 74,
+      "schematic_nets": 21,
+      "xml_net_records": 26,
+      "no_connect": [
+        "unconnected-(U8-INT1-Pad4)",
+        "unconnected-(U8-RESV2-Pad2)",
+        "unconnected-(U8-RESV3-Pad3)",
+        "unconnected-(U8-RESV10-Pad10)",
+        "unconnected-(U8-RESV11-Pad11)"
+      ],
+      "pcb": {
+        "net_records": 27,
+        "named_nets": 26,
+        "zones": 3,
+        "footprints": 4,
+        "tracks": 46,
+        "vias": 8
+      },
+      "pcb_only_after_removing_sheet_prefix": [],
+      "schematic_only_after_removing_sheet_prefix": [],
+      "bom_rows": 12,
+      "unassigned_footprints": 7,
+      "bom_only_references": [],
+      "schematic_only_references": [],
+      "constraints_endpoint_mismatches": [],
+      "constraints_outside_named_nets": [],
+      "class_mismatches_in_xml": [],
+      "erc": {
+        "exit_code": 0,
+        "status": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)",
+        "ignored": [
+          "footprint_filter",
+          "four_way_junction",
+          "simulation_model_issue",
+          "single_global_label"
+        ],
+        "severity": {},
+        "types": {},
+        "count": 0
+      },
+      "drc": {
+        "exit_code": 5,
+        "ignored": [
+          "footprint_filters_mismatch",
+          "footprint_type_mismatch",
+          "missing_courtyard",
+          "track_not_centered_on_via",
+          "tuning_profile_track_geometries"
+        ],
+        "geometry": {
+          "severity": {},
+          "types": {},
+          "count": 0
+        },
+        "unconnected": {
+          "severity": {},
+          "types": {},
+          "count": 0
+        },
+        "parity": {
+          "severity": {
+            "warning": 7
+          },
+          "types": {
+            "missing_footprint": 7
+          },
+          "count": 7
+        }
+      }
+    }
+  }
+}

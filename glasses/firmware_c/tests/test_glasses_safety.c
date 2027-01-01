@@ -302,6 +302,8 @@ static void test_local_overrides(void) {
         cycle(&g, 1000, in);
         assert(g.gate.enabled == cases[i].draw);
         if (!cases[i].draw) assert(g.chime == RV_SILENT);
+        assert(g.frame.surface_soft == (cases[i].kind == RV_POTHOLE && cases[i].draw));
+        if (g.frame.surface_soft) assert(g.chime == RV_SILENT);
     }
     rv_glasses_t g = {0};
     send_test_packet(&g, 1000, 1, RV_NOMINAL_FUSION, RV_FCW, 1000, 0);

@@ -194,3 +194,40 @@ def test_writer_prefers_idle_core_and_respects_parent_affinity() -> None:
     after = {0: (0, 0), 1: (99, 80), 2: (7, 2), 3: (7, 4), 4: (1, 1)}
     assert _writer_cpu({0, 1, 2, 3}, before, after) == 2
     assert _writer_cpu({1, 5}, before, {}) == 5
+
+
+def test_wake_guard_is_bounded_and_robust_to_a_single_stall() -> None:
+    from pod.bench.loaded import _wake_guard_ns
+
+    assert _wake_guard_ns([40_000] * 32) == 100_000
+    assert _wake_guard_ns([100_000] * 31 + [150_000_000]) == 200_000
+    assert _wake_guard_ns([15_000_000] * 32) == 500_000
+
+
+def test_wall_link_charges_stall_and_requires_new_lock(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pod.bench import loaded
+    from protocol.link_transport import WATCHDOG_US
+
+    pod, raw, peer = fixture()
+    elapsed = 0
+    monkeypatch.setattr(loaded, "perf_counter_ns", lambda: elapsed * 1000)
+    link = loaded.WallLink(peer, 0, pod.clock)
+    for i in range(3):
+        elapsed = 25000 * i
+        now = link.clock()
+        publish(pod, LatestFrames(), now - 500)
+        assert raw.imu[0] and raw.imu[1]
+        current = replace(
+            raw,
+            radar=replace(raw.radar, frame_id=i),
+            radar_us=now,
+            fix_us=now,
+            imu=(replace(raw.imu[0], edge_us=now), replace(raw.imu[1], edge_us=now)),
+        )
+        asyncio.run(pod.cycle(current, link.clock, link))
+    assert bool(peer.visible)
+    elapsed += WATCHDOG_US + 1
+    asyncio.run(pod.heartbeat(link.clock, link, due_us=now + 40000))
+    assert link.expirations == 1 and link.max_gap_us > WATCHDOG_US
+    assert not peer.visible and not pod.fusion.tracker.tracks and pod.current is None
+    assert peer.receiver.packet and peer.receiver.packet.state == State.CRITICAL_FAULT

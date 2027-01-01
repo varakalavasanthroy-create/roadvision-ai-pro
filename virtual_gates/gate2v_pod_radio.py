@@ -19,10 +19,20 @@ from ml.training.synthetic import ROOT
 from pod.bench.companion import Companion, send
 from pod.bench.recovery import WetLatch, extrinsics
 from pod.bench.sil import Loopback
+from pod.power.automotive_transient_guard import (
+    LOAD_W,
+    OFF_SECONDS,
+    POLL_S,
+    SHUTDOWN_SECONDS,
+    Reserve,
+    Sequencer,
+    crank,
+)
 from protocol.hazard_packet import HazardPacket, Kind, State, Threat
 from protocol.link_transport import HEARTBEAT_US, PacketBuffer, Session
 from scripts.hardware.export_hailo_calib_set import SDK
 from scripts.hardware.validate_pinmux import load
+from validation.hardware_v4 import chirp_screen, uart_screen, vehicle_radio
 from validation.hil.hil_replay_harness import bridge
 from virtual_gates import result
 
@@ -145,9 +155,13 @@ def rf() -> dict[str, Any]:
     )
 
 
-async def live(native: Path | None = None) -> dict[str, Any]:
+async def live(native: Path | tuple[str, ...] | None = None) -> dict[str, Any]:
     """Wait for the compiled supervisor after each packet. Timestamps use a virtual clock."""
-    command = [str(native)] if native else [str(bridge()), "--hud"]
+    command = (
+        list(native)
+        if isinstance(native, tuple)
+        else ([str(native)] if native else [str(bridge()), "--hud"])
+    )
     proc = await asyncio.create_subprocess_exec(
         *command, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE
     )
@@ -243,8 +257,25 @@ async def live(native: Path | None = None) -> dict[str, Any]:
     return dict(target="Zephyr 4.5.1" if native else "host C11", ticks=ticks, passed=valid)
 
 
-def run(native: Path | None = None) -> dict[str, Any]:
+def run(native: Path | tuple[str, ...] | None = None) -> dict[str, Any]:
     carrier = power()
+    reserve = Reserve().usable_j() / LOAD_W
+    radar = chirp_screen()
+    radio = vehicle_radio()
+    uart = uart_screen()
+    sequence = Sequencer()
+    actions = []
+    for ok, fault in ((True, False), (False, True), (True, False)):
+        sequence.sample(
+            rails_good=ok,
+            fault=fault,
+            stopping=False,
+            inhibit=lambda: actions.append("inhibit"),
+            persist_pending=lambda: actions.append("preserve"),
+        )
+    remaining = min(
+        crank(bus, cold=True, dip_ms=ms, low_v=2.8) for bus, ms in product((12, 24), (15, 50))
+    )
     streams = [asyncio.run(live())]
     if native is not None:
         streams.append(asyncio.run(live(native)))
@@ -255,6 +286,12 @@ def run(native: Path | None = None) -> dict[str, Any]:
     sweep = rf()
     return result(
         dict(
+            reserve=remaining > 0 and reserve > OFF_SECONDS + POLL_S + SHUTDOWN_SECONDS,
+            sequencer=actions == ["inhibit", "preserve"] and not sequence.running,
+            chirp_77_81_ghz=radar["passed"],
+            no_6ghz=radio["no_6ghz"],
+            fallback=radio["fallback"],
+            ti_uart=uart["passed"],
             power=carrier["screen_passed"],
             link=all(s["passed"] for s in streams) and streams[-1]["ticks"] == streams[0]["ticks"],
             wet_veto=len(sweep["cases"]) == 90
@@ -262,7 +299,12 @@ def run(native: Path | None = None) -> dict[str, Any]:
             and all(row["withdraw"] for row in sweep["cases"]),
             extrinsics=pixel == (368, 320),
         ),
+        hold_up_s=reserve,
+        worst_crank_remaining_j=remaining,
         carrier=carrier,
+        radar=radar,
+        radio=radio,
+        uart=uart,
         firmware=streams,
         wet=sweep,
         hef=SDK,

@@ -35,6 +35,27 @@ class Kind(IntEnum):
     LANE = 2
     POTHOLE = 3
     SIGN = 4
+    # 5 is reserved for the local VISION LIMITED symbol.
+    GLYPH_POTHOLE_D40 = POTHOLE
+    GLYPH_SPEED_BREAKER = 6
+    GLYPH_SURFACE_CRACK_D20 = 7
+
+
+GLYPH_POTHOLE_D40 = Kind.POTHOLE
+GLYPH_SPEED_BREAKER = Kind.GLYPH_SPEED_BREAKER
+GLYPH_SURFACE_CRACK_D20 = Kind.GLYPH_SURFACE_CRACK_D20
+SURFACE_KINDS = (GLYPH_POTHOLE_D40, GLYPH_SPEED_BREAKER, GLYPH_SURFACE_CRACK_D20)
+
+
+def surface_kind(label: str) -> Kind:
+    """Encode a surface class only after the pod's common surface safety gates."""
+    if label in ("D40", "pothole"):
+        return GLYPH_POTHOLE_D40
+    if label in ("D20", "alligator_crack"):
+        return GLYPH_SURFACE_CRACK_D20
+    if label == "speed_breaker":
+        return GLYPH_SPEED_BREAKER
+    raise ValueError("unknown road surface")
 
 
 def bounded(value: int, low: int, high: int) -> None:
@@ -52,7 +73,9 @@ class Threat:
     ttc_ms: int
 
     def validate(self) -> None:
-        bounded(self.kind, 1, 4)
+        bounded(self.kind, 1, 7)
+        if self.kind == 5:
+            raise ValueError("reserved local glyph")
         bounded(self.confidence_pct, 0, 100)
         bounded(self.azimuth_cdeg, -18_000, 18_000)
         bounded(self.distance_dm, 0, 65_535)

@@ -1,3 +1,4 @@
+#include "field_guard.h"
 #include <zephyr/kernel.h>
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/gatt.h>
@@ -122,6 +123,7 @@ unsigned rv_link_mask(void) {
     return mask;
 }
 int rv_link_start(bool (*cut)(void)) {
+    if (!rv_channel(0,0,true)) return -EACCES;
     uint8_t key[32] = {0};
     uint32_t id = 0;
     withdraw = cut;

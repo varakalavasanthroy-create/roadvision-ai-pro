@@ -37,7 +37,7 @@ static bool payload_valid(const roadvision_hazard_packet_t *packet) {
             if (memcmp(t, &empty, sizeof empty)) return false;
         } else {
             const uint64_t az = rv_get_le(t->azimuth_cdeg_le, 2);
-            if (t->kind < RV_FCW || t->kind > RV_SIGN || t->confidence_pct > 100 ||
+            if (!rv_valid_kind(t->kind) || t->confidence_pct > 100 ||
                 (az > 18000 && az < 65536 - 18000)) return false;
         }
     }

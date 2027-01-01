@@ -41,6 +41,9 @@ class Icm42688:
     def __init__(self, bus: Spi, *, shock_range: bool = False):
         self.shock_range = shock_range
         self.bus = bus
+        self.previous_ticks: int | None = None
+        self.clkin_khz: float | None = None
+        self.streaming = False
         self.last = -1
 
     def _read(self, reg: int, count: int = 1) -> bytes:
@@ -56,18 +59,68 @@ class Icm42688:
         if self._read(reg)[0] != v:
             raise OSError("IMU register readback mismatch")
 
-    def configure(self) -> None:
+    def configure(self, *, clkin_khz: float | None = None) -> None:
+        """Optional, board-verified pin 9 CLKIN on both sensors. Keep FIFO off during pairing."""
+        from pod.dual_imu_decoupler import clocked_rate_hz
+
+        if clkin_khz is not None:
+            clocked_rate_hz(clkin_khz)
         if self._read(0x75) != b"\x47":
             raise OSError("ICM-42688-P identity mismatch")
+        if self.streaming or self.clkin_khz is not None or self.last >= 0:
+            raise ValueError("cannot reconfigure live IMU")
         self._set(0x4E, 0)  # Only run on a cold, dedicated bench sensor
-        self._set(0x4F, 0x47)
-        self._set(0x50, 0x07 if self.shock_range else 0x47)
+        if clkin_khz is not None:
+            # DS-000347 v1.6 §§12.7, 14.4, 14.34–35, 14.42, 14.45 and 15.18.
+            self._set(0x16, 0)  # bypass, do not fill during BLE negotiation
+            self._set(0x76, 1)
+            try:
+                self._set(0x7B, (self._read(0x7B)[0] & ~6) | 4)  # CLKIN rather than INT2
+            finally:
+                self._set(0x76, 0)
+            self._set(0x4D, self._read(0x4D)[0] | 4)  # RTC_MODE
+            self._set(0x4C, (self._read(0x4C)[0] & 15) | 0x30)  # sentinel, bytes, BE
+            self._set(0x54, (self._read(0x54)[0] & ~15) | 1)  # absolute µs, no FSYNC
+            self._set(0x5F, 0x17)  # high resolution, temperature, gyro, accel
+        self._set(0x4F, 0x07 if clkin_khz is not None else 0x47)
+        self._set(0x50, 0x07 if self.shock_range or clkin_khz is not None else 0x47)
         self._set(0x14, 0x03)  # INT1 active high, push-pull, pulsed
         self._set(0x64, self._read(0x64)[0] & ~0x10)
         self._set(0x65, 0x08)
         self._set(0x4E, 0x0F)
+        self.clkin_khz = clkin_khz
+
+    def start_fifo(self) -> None:
+        if self.clkin_khz is None or self.streaming or self._read(0x2E, 2) != bytes(2):
+            raise ValueError("require empty, configured FIFO")
+        self._set(0x16, 0x40)  # stream to FIFO
+        self.streaming = True
+
+    def fifo_sample(self, edge_us: int, *, measured_khz: float) -> Motion:
+        """Preconfigured external CLKIN fixture, byte-count mode and big endian."""
+        from pod.dual_imu_decoupler import clocked_rate_hz, fifo20, rtc_interval_us
+
+        clocked_rate_hz(measured_khz)
+        if edge_us <= self.last or int.from_bytes(self._read(0x2E, 2), "big") != 20:
+            raise ValueError("missing or stale FIFO packet")
+        sample = fifo20(self._read(0x30, 20))
+        if self.previous_ticks is not None:
+            elapsed = rtc_interval_us(self.previous_ticks, sample.ticks, measured_khz)
+            if abs(edge_us - self.last - elapsed) >= 1000:
+                raise ValueError("drifting IMU clock")
+        self.last = edge_us
+        self.previous_ticks = sample.ticks
+        return Motion(
+            edge_us,
+            tuple(x * 9.80665 for x in sample.accel_g),
+            tuple(math.radians(x) for x in sample.gyro_dps),
+        )
 
     def sample(self, edge_us: int) -> Motion:
+        if self.clkin_khz is not None:
+            if not self.streaming:
+                raise ValueError("FIFO not armed")
+            return self.fifo_sample(edge_us, measured_khz=self.clkin_khz)
         if edge_us < 0 or edge_us <= self.last or not self._read(0x2D)[0] & 8:
             raise ValueError("stale or missing IMU interrupt")
         raw = struct.unpack(">6h", self._read(0x1F, 12))

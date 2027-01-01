@@ -120,6 +120,35 @@ def protection(bus: int, *, suppressed: bool, reverse: bool = False) -> float:
     return max(surge(bus, peak, r, ms, t)["clamp_v"] for t in (25, 125))
 
 
+@dataclass
+class Sequencer:
+    """LP87745-Q1 board abstraction. Interpret the OTP-specific pins in the adapter."""
+
+    running: bool = False
+    tripped: bool = False
+    flushed: bool = False
+
+    def sample(
+        self,
+        *,
+        rails_good: bool,
+        fault: bool,
+        stopping: bool,
+        inhibit: Callable[[], None],
+        persist_pending: Callable[[], None],
+    ) -> bool:
+        # A partial sequence at boot is distinct from a rail collapsing in operation.
+        if fault is not False or stopping is not False or (self.running and rails_good is not True):
+            self.tripped = True
+        self.running = rails_good is True and not self.tripped
+        if self.tripped and not self.flushed:
+            inhibit()
+            # Must preserve the pending trial and counter. Never mark the image good.
+            persist_pending()
+            self.flushed = True
+        return self.running
+
+
 def shutdown(flush: Callable[[], None], sync: Callable[[], None], halt: Callable[[], None]) -> None:
     # A failed log drain must not consume the remaining supply.
     try:

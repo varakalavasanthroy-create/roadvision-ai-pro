@@ -28,15 +28,47 @@ class Point:
 
 
 @dataclass(frozen=True)
+class InterferenceField:
+    """Optional, firmware-specific little-endian 32-bit diagnostic TLV.
+    The TI silicon sheet does not assign a universal OOB tag. Require an exact ABI.
+    """
+
+    platform: int
+    version: int
+    tag: int
+    mask: int
+
+    def __post_init__(self) -> None:
+        if any(
+            type(x) is not int or not 0 < x < 2**32
+            for x in (self.tag, self.platform, self.version, self.mask)
+        ) or self.tag in (1, 7):
+            raise ValueError("invalid interference field")
+
+    def decode(self, platform: int, version: int, fields: dict[int, bytes]) -> bool:
+        raw = fields.get(self.tag, b"")
+        if (
+            platform != self.platform
+            or version != self.version
+            or self.tag in (1, 7)
+            or len(raw) != 4
+            or not 0 < self.mask < 2**32
+        ):
+            raise ValueError("missing or incompatible interference diagnostic")
+        return bool(int.from_bytes(raw, "little") & self.mask)
+
+
+@dataclass(frozen=True)
 class RadarFrame:
     version: int
     platform: int
     frame_id: int
     cycles: int
     points: tuple[Point, ...]
+    interference: bool | None = None
 
 
-def radar_frame(raw: bytes) -> RadarFrame:
+def radar_frame(raw: bytes, diagnostic: InterferenceField | None = None) -> RadarFrame:
     """TI OOB 40-byte little endian header, payload-only TLV lengths, single subframe."""
     if not HEADER.size <= len(raw) <= MAX_PACKET:
         raise ValueError("packet length")
@@ -79,7 +111,8 @@ def radar_frame(raw: bytes) -> RadarFrame:
         if not all(math.isfinite(a) for a in (x, y, z, v)) or not math.hypot(x, y, z):
             raise ValueError("invalid radar vector")
         points.append(Point(x, y, z, -v, snr / 10, noise / 10))
-    return RadarFrame(version, platform, number, cycles, tuple(points))
+    status = diagnostic.decode(platform, version, fields) if diagnostic else None
+    return RadarFrame(version, platform, number, cycles, tuple(points), status)
 
 
 @dataclass
@@ -88,6 +121,7 @@ class RadarStream:
     rejected: int = 0
     last: RadarFrame | None = None
     gaps: int = 0
+    diagnostic: InterferenceField | None = None
 
     def feed(self, data: bytes) -> list[RadarFrame]:
         if len(data) > MAX_PACKET:
@@ -115,7 +149,9 @@ class RadarStream:
                     length = HEADER.unpack_from(self.buffer, cursor)[2]
                     if HEADER.size <= length <= MAX_PACKET and cursor + length <= len(self.buffer):
                         try:
-                            radar_frame(bytes(self.buffer[cursor : cursor + length]))
+                            radar_frame(
+                                bytes(self.buffer[cursor : cursor + length]), self.diagnostic
+                            )
                         except ValueError:
                             pass
                         else:
@@ -127,7 +163,7 @@ class RadarStream:
                     break
                 continue
             try:
-                frame = radar_frame(bytes(self.buffer[:size]))
+                frame = radar_frame(bytes(self.buffer[:size]), self.diagnostic)
             except ValueError:
                 del self.buffer[0]
                 self.rejected += 1
@@ -175,7 +211,7 @@ class Landmark:
         if (
             not -90 <= self.latitude <= 90
             or not -180 <= self.longitude <= 180
-            or self.hazard not in ("pothole", "speed_breaker")
+            or self.hazard not in ("pothole", "speed_breaker", "nh_blackspot")
         ):
             raise ValueError("invalid offline hazard map")
         x = math.sin(math.radians(self.latitude - lat) / 2) ** 2

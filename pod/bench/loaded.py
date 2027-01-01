@@ -1,6 +1,5 @@
 """Wall-paced radar and 25 Hz ICD-07 deadlines with isolated, stalled vision."""
 
-import gc
 import multiprocessing as mp
 import os
 import sys
@@ -56,26 +55,40 @@ def _writer_cpu(
     )
 
 
+def _wake_guard_ns(probes: list[int]) -> int:
+    """Bound busy waiting on a shared vCPU. Never move the absolute deadline."""
+    # A single deschedule cannot be recovered by spinning for milliseconds on
+    # every subsequent radar and heartbeat tick. Use the local P95 sleep tail.
+    tail = sorted(probes)[(95 * len(probes) - 1) // 100]
+    return min(500_000, max(100_000, 2 * tail))
+
+
 if sys.platform == "linux":
 
     def reserve_writer(cpus: set[int], preferred: int) -> tuple[int, int]:
-        """Probe wake jitter before starting either clock. Restore affinity on failed setup."""
-        probes = {}
-        # Bound setup even on many-core hosts. Keep the camera CPU free.
+        """Sample wake jitter across cores before either clock starts."""
+        candidates = [preferred, *sorted(cpus - {min(cpus), preferred})[:3]]
+        probes: dict[int, list[int]] = {cpu: [] for cpu in candidates}
+        before = _cpu_ticks()
         try:
-            for cpu in [preferred, *sorted(cpus - {min(cpus), preferred})[:3]]:
-                os.sched_setaffinity(0, {cpu})
-                worst = 0
-                for _ in range(24):
-                    due = perf_counter_ns() + 1_000_000
-                    sleep(0.001)
-                    worst = max(worst, perf_counter_ns() - due)
-                probes[cpu] = worst
-            chosen = min(probes, key=lambda c: probes[c])
+            # Interleave probes so a brief steal burst does not bias every
+            # sample on a single core. Never share the camera's reserved CPU.
+            for _ in range(4):
+                for cpu in candidates:
+                    os.sched_setaffinity(0, {cpu})
+                    for _ in range(8):
+                        due = perf_counter_ns() + 2_000_000
+                        sleep(0.002)
+                        probes[cpu].append(perf_counter_ns() - due)
+            after = _cpu_ticks()
+
+            def rank(cpu: int) -> tuple[int, int]:
+                lost = after.get(cpu, (0, 0))[1] - before.get(cpu, (0, 0))[1]
+                return max(probes[cpu]), max(0, lost)
+
+            chosen = min(candidates, key=rank)
             os.sched_setaffinity(0, {chosen})
-            # Avoid burning the virtual CPU for milliseconds on every 25/40 Hz
-            # tick. Reserve at most 1 ms for the final spin on a probed core.
-            return chosen, min(1_000_000, max(100_000, 2 * probes[chosen]))
+            return chosen, _wake_guard_ns(probes[chosen])
         except BaseException:
             os.sched_setaffinity(0, cpus)
             raise
@@ -84,14 +97,25 @@ if sys.platform == "linux":
 class WallLink(Loopback):
     """Sample arrival at the receiver, including elapsed time during a writer stall."""
 
-    def __init__(self, peer: Companion, start: int):
+    def __init__(self, peer: Companion, start: int, timers: TimeSync):
         super().__init__(peer, EPOCH)
         self.start = start
+        self.timers = timers
+        self.pulses = 0
+        self.next_pps = (EPOCH // 1_000_000 + 1) * 1_000_000
         self.max_gap_us = 0
         self.expirations = 0
 
     def clock(self) -> int:
-        return EPOCH + (perf_counter_ns() - self.start) // 1000
+        now = EPOCH + (perf_counter_ns() - self.start) // 1000
+        # Independent simulated PPS edges. Deliver before any clock use even
+        # when the writer wakes late across the boundary. Never rebase a write.
+        while now >= self.next_pps:
+            for clock in self.timers.clocks.values():
+                clock.edge(self.next_pps, self.next_pps)
+            self.pulses += 1
+            self.next_pps += 1_000_000
+        return now
 
     def write_buffer(self, buffer: PacketBuffer) -> None:
         self.now = self.clock()
@@ -126,27 +150,45 @@ def _vision(mailbox: Mailbox, ready: Any, go: Any, stop: Any, start: Any, counts
         return mock_head(x)
 
     pod = PodRuntime(TimeSync(), scenario()[0], YOLO, slow_engine, Session())
+    # One synchronous consumer releases both captures before the next pair.
+    # Fault in private pages before the start signal, keeping every timed copy.
+    captures = [np.full((640, 640, 3), 255, np.uint8) for _ in range(2)]
+    scratch = np.empty((1, 3, 640, 640), np.float32)
+    scratch.fill(0)
     ready.set()
     if not go.wait(30):
         raise TimeoutError("writer startup")
     while not stop.is_set():
         began = perf_counter_ns()
-        for _ in range(2):
-            pixels = np.full((640, 640, 3), 255, np.uint8)
+        for pixels in captures:
+            pixels.fill(255)
             frames.offer(local(), pixels)
         try:
-            pod.infer_latest(frames, local)
+            pod.infer_latest(frames, local, scratch=scratch)
         except TimeoutError:
             continue
         mailbox.offer(pod.vision.pop())
         counts[2] += 1
         counts[3] = frames.dropped
-        stop.wait(max(0, 1 / 60 - (perf_counter_ns() - began) / 1e9))
+        delay = max(0, 1 / 60 - (perf_counter_ns() - began) / 1e9)
+        if sys.platform == "win32":
+            # Event.wait can round a camera period to two Windows timer ticks.
+            # Use Python's high-resolution sleep and check stop at the loop head.
+            sleep(delay)
+        else:
+            stop.wait(delay)
     frames.clear()
 
 
 async def loaded_packets(count: int = 250) -> dict[str, Any]:
     """Keep every due time, including scheduler lateness. Do not rebase the timer."""
+    from pod.bench.scheduling import bench_writer
+
+    with bench_writer():
+        return await _loaded_packets(count)
+
+
+async def _loaded_packets(count: int) -> dict[str, Any]:
     if count < 1:
         raise ValueError("positive repeat count required")
     fusion, scenes = scenario()
@@ -178,7 +220,6 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
     guard_ns = 2_000_000
     worker.start()
     original: set[int] | None = None
-    collect = gc.isenabled()
     try:
         if not ready.wait(30):
             raise TimeoutError("vision startup")
@@ -192,12 +233,8 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
                     original = cpus
             except OSError:
                 pass
-        # No cyclic collector traversal of the entire test process on this
-        # bounded interval. Refcount release stays active and caller state is restored.
-        gc.collect()
-        gc.disable()
         start.value = perf_counter_ns()
-        link = WallLink(peer, start.value)
+        link = WallLink(peer, start.value, timers)
         go.set()
         while len(times) < count:
             at = min(radar_at, beat_at)
@@ -210,8 +247,6 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
                 pass
             if at == radar_at:
                 radar_at += fusion.tracker.period_us
-                # The synchronized SIL clocks hold over for this ten-second run.
-                # Actual transmission time always advances even on missed deadlines.
                 ready_frame = mailbox.take()
                 if ready_frame is not None:
                     pod.vision.append(ready_frame)
@@ -252,8 +287,6 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
             visible += int(peer.visible)
     finally:
         finished = _cpu_ticks()
-        if collect:
-            gc.enable()
         stop.set()
         if sys.platform == "linux" and original is not None:
             os.sched_setaffinity(0, original)
@@ -269,6 +302,7 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
         dropped=counts[3],
         inference_stalls=counts[1],
         radar_ticks=index,
+        pps_edges=link.pulses,
         nominal=valid,
         visible=visible,
         event_writes=len(extra),

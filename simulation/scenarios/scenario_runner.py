@@ -44,9 +44,9 @@ def hydroplaning_speed_kmh(tire_psi: float) -> float:
 
 def nasa_reference_kmh(tire_psi: float) -> float:
     """TN D-2056, eq. (5), statute mph to km/h under the stated test assumptions."""
-    if not isfinite(tire_psi) or tire_psi <= 0:
-        raise ValueError("positive finite tire pressure required")
-    return 10.35 * sqrt(tire_psi) * 1.609344
+    from sim.physics.geometry_ssd import hydroplaning_reference_kmh
+
+    return hydroplaning_reference_kmh(tire_psi)
 
 
 def braking_friction(case: dict[str, Any], speed: float, *, heavy_rain: bool = False) -> float:

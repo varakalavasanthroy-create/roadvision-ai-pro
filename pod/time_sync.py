@@ -15,6 +15,18 @@ SENSOR_RATE_HZ = {Sensor.RADAR: 40, Sensor.CAMERA: 30, Sensor.IMU: 200, Sensor.G
 WINDOW_US = 1_000
 
 
+def imu_rtc_interval_us(ticks: int, *, clkin_hz: float = 32_768) -> float:
+    """ICM-42688-P external RTC mode only (TMST_RES=1), unwrapped interval.
+
+    DS-000347, CLKIN timing and FIFO timestamp scaling, pp. 18, 59.
+    https://invensense.tdk.com/wp-content/uploads/2022/12/DS-000347-ICM-42688-P-v1.7.pdf
+    A clock rate by itself does not establish synchronization between devices.
+    """
+    if type(ticks) is not int or ticks < 0 or not 31_000 <= clkin_hz <= 50_000:
+        raise ValueError("invalid external IMU clock or tick count")
+    return ticks * 1_000_000 / clkin_hz
+
+
 def holdover_error_ms(e0_ms: float, drift_ppm: float, elapsed_s: float) -> float:
     """Combined relative uncertainty after correcting the measured clock slope."""
     if not all(isfinite(x) and x >= 0 for x in (e0_ms, drift_ppm, elapsed_s)) or not drift_ppm:
@@ -49,6 +61,12 @@ class PpsClock:
                 self.current = (local_us, reference_us)
                 raise ValueError("PPS discontinuity, clock lock lost")
         self.previous, self.current = self.current, (local_us, reference_us)
+
+    def holdover(self, now_us: int) -> bool:
+        """Only coast on a previously disciplined oscillator inside RV-08."""
+        self.aligned_us(now_us, now_us=now_us)
+        assert self.current is not None
+        return now_us - self.current[0] > 1_100_000
 
     def aligned_us(self, local_us: int, *, now_us: int | None = None) -> int:
         """For queued data provide the local time of use, not just the capture."""

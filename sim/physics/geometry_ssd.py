@@ -61,6 +61,27 @@ def horne_hydroplaning_kmh(pressure_psi: float) -> float:
     return 9 * sqrt(pressure_psi) * 1.852
 
 
+def hydroplaning_reference_kmh(pressure_psi: float) -> float:
+    """NASA TN D-2056 eq. 5, https://ntrs.nasa.gov/citations/19640000612.
+
+    Statute mph converted to km/h. Do not treat this lift screen as a safe speed.
+    """
+    nonnegative(pressure_psi)
+    if pressure_psi == 0:
+        raise ValueError("positive tyre pressure required")
+    return 10.35 * sqrt(pressure_psi) * 1.609344
+
+
+def wet_lead_s(speed_kmh: float, wet: bool, pressure_psi: float | None) -> float:
+    """NASA TN D-2056 eq. 5 in statute mph. Only the extra warning lead is project policy."""
+    nonnegative(speed_kmh)
+    if pressure_psi is None:
+        # Missing TPMS is not evidence for a high lift threshold.
+        return 1.0 if wet and speed_kmh else 0.0
+    critical = hydroplaning_reference_kmh(pressure_psi)
+    return 0.8 if wet and speed_kmh > 0.8 * critical else 0.0
+
+
 @dataclass(frozen=True)
 class WarningEnvelope:
     speed_kmh: float

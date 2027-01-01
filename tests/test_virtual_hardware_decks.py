@@ -73,7 +73,7 @@ def test_kicad_projects(name: str, tmp_path: Path) -> None:
     assert "(keepout " in board and "Edge.Cuts" in board
     with (directory / "BOM.csv").open() as f:
         refs = {item["reference"] for item in csv.DictReader(f)}
-    assert len(refs) == (13 if name == "pod_awr2944_ro4350b" else 12)
+    assert len(refs) == (19 if name == "pod_awr2944_ro4350b" else 12)
     # Logical PPS resistor ID is retained in the BOM. KiCad requires a numeric suffix.
     cad_refs = {ref: "R1" if ref == "R_PPS_1K" else ref for ref in refs}
     assert set(cad_refs.values()) == set(re.findall(r'\(reference "(\w+)"\)', sheet))
@@ -84,14 +84,17 @@ def test_kicad_projects(name: str, tmp_path: Path) -> None:
             if row["net"] == "CAN_NC":
                 assert '(name "CAN_NC"' in sheet and "(no_connect (at 31.75 31.75)" in sheet
                 continue
-            assert f'(label "{row["net"]}"' in sheet and f'"{row["net"]}"' in board
+            assert f'(label "{row["net"]}"' in sheet and f'"/{row["net"]}"' in board
             expected[row["net"]] = {cad_refs[ref] for ref in row["endpoints"].split("|")}
     cli = shutil.which("kicad-cli")
     if cli:
         # Keep tool settings, project locks and generated files out of the working tree.
+        shutil.copytree(directory.parent / "footprints", tmp_path / "footprints")
+        tmp_path = tmp_path / name
+        tmp_path.mkdir()
         for suffix in (".kicad_pro", ".kicad_sch", ".kicad_pcb", ".kicad_dru"):
             shutil.copy2(project.with_suffix(suffix), tmp_path)
-        for file in ("RV.kicad_sym", "sym-lib-table"):
+        for file in ("RV.kicad_sym", "sym-lib-table", "fp-lib-table"):
             shutil.copy2(directory / file, tmp_path)
         env = {
             **os.environ,
@@ -99,7 +102,7 @@ def test_kicad_projects(name: str, tmp_path: Path) -> None:
             "KICAD_DISABLE_UPDATE_CHECK": "1",
         }
         for sub, action, ext in [("sch", "erc", "sch"), ("pcb", "drc", "pcb")]:
-            subprocess.run(
+            result = subprocess.run(
                 [
                     cli,
                     sub,
@@ -107,11 +110,21 @@ def test_kicad_projects(name: str, tmp_path: Path) -> None:
                     "-o",
                     str(tmp_path / sub),
                     "--exit-code-violations",
+                    "--format",
+                    "json",
                     str((tmp_path / name).with_suffix(".kicad_" + ext)),
                 ],
                 env=env,
-                check=True,
+                check=False,
             )
+            if sub == "sch":
+                result.check_returncode()
+                continue
+            # Standalone DRC must be clean. Schematic parity is checked separately
+            # against the explicit list of vendor-dependent interfaces.
+            result.check_returncode()
+            report = json.loads((tmp_path / sub).read_bytes())
+            assert report["violations"] == report["unconnected_items"] == []
         xml = tmp_path / "nets.xml"
         subprocess.run(
             [

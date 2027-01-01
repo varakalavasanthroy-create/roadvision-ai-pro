@@ -99,3 +99,21 @@ def radar_power_retention(loss_db: float) -> float:
 def rayleigh_phase(angle_rad: float) -> float:
     """Normalized differential scattering phase function per steradian."""
     return 3 * (1 + cos(angle_rad)**2) / (16 * pi)
+
+
+def radiation_fog(
+    mor_m: float, mode: str, distance_m: float, temperature_k: float = 293.15
+) -> tuple[float, float]:
+    """Visible transmission and two-way 77 GHz loss for the SAME visible MOR.
+
+    Small and medium diameter bins in micrometres per Duthon. MD equal projected
+    area fractions are a sensitivity case, not measured droplet concentrations.
+    """
+    if not 10 <= mor_m <= 1000 or mode not in ("small", "medium"):
+        raise ValueError("unknown radiation fog or MOR")
+    diameters = (1.0,) if mode == "small" else (1.0, 8.0)
+    water = sum(fog_water_content(mor_m, d / 2) for d in diameters) / len(diameters)
+    return (
+        transmittance(extinction_from_mor(mor_m), distance_m),
+        fog_loss_db(77, temperature_k, water, distance_m),
+    )

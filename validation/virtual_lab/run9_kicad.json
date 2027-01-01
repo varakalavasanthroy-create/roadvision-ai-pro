@@ -1,25 +1,25 @@
 {
   "status": "NATIVE_SOLVER_PASS",
-  "scope": "Board templates, configured checks only",
+  "scope": "Historical bare templates at eebf2af. For current placements see docs/KICAD_DATASHEET_AUDIT.md.",
   "version": "10.0.9",
   "physical": "PHYSICAL_GATE_OPEN",
   "boards": {
     "glasses_rigid_flex": {
       "erc": 0,
-      "erc_source": "hardware/kicad/glasses_rigid_flex/glasses_rigid_flex.kicad_sch",
+      "erc_source": "validation/virtual_lab/run9_inputs/glasses_rigid_flex.kicad_sch",
       "erc_sha256_lf": "a70ce136b7c9db7c508dc68fa20e7d9254ac28f6e369005bd93164c2d9db449d",
       "unconnected": 0,
       "drc": 0,
-      "drc_source": "hardware/kicad/glasses_rigid_flex/glasses_rigid_flex.kicad_pcb",
+      "drc_source": "validation/virtual_lab/run9_inputs/glasses_rigid_flex.kicad_pcb",
       "drc_sha256_lf": "4263993694196ea6e1f9678dd743da1839f41ccc4530c5063cd5421738186a04"
     },
     "pod_awr2944_ro4350b": {
       "erc": 0,
-      "erc_source": "hardware/kicad/pod_awr2944_ro4350b/pod_awr2944_ro4350b.kicad_sch",
+      "erc_source": "validation/virtual_lab/run9_inputs/pod_awr2944_ro4350b.kicad_sch",
       "erc_sha256_lf": "18522514522df75d7d016dab7d9d1445fd6f7e814cf1bd49f88d1fc997992332",
       "unconnected": 0,
       "drc": 0,
-      "drc_source": "hardware/kicad/pod_awr2944_ro4350b/pod_awr2944_ro4350b.kicad_pcb",
+      "drc_source": "validation/virtual_lab/run9_inputs/pod_awr2944_ro4350b.kicad_pcb",
       "drc_sha256_lf": "99b677ab96feef8eac1633e2539a903c1408adccc1ea5df1f0e15bb84e886698"
     }
   }

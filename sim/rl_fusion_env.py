@@ -3,7 +3,9 @@
 import argparse
 import asyncio
 import json
+import multiprocessing as mp
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 from copy import deepcopy
 from dataclasses import replace
 from hashlib import sha256
@@ -167,13 +169,14 @@ def verify_episodes(propose: Proposal) -> dict[str, Any]:
     )
 
 
-def run(out: Path) -> dict[str, Any]:
-    """Train from a fixed seed and evaluate the exported graph on a different seed."""
+def _parity_cases() -> list[Evidence]:
+    return [Evidence(0.55 + 0.08 * i, bool(i % 2), i >= 3, bool(i % 3)) for i in range(6)]
+
+
+def _train_export(path: Path) -> tuple[str, list[list[list[float]]]]:
+    """Keep the trainer's thread pools, allocator and RNG out of the pod process."""
     torch = import_module("torch")
-    ort = import_module("onnxruntime")
     torch.set_num_threads(1)
-    out.mkdir(parents=True, exist_ok=False)
-    path = out / "advisory.onnx"
     model = train(torch)
     torch.onnx.export(
         model,
@@ -185,21 +188,41 @@ def run(out: Path) -> dict[str, Any]:
         dynamo=False,
         external_data=False,
     )
+    with torch.no_grad():
+        scores = [
+            model(torch.tensor([e.vector()], dtype=torch.float32)).tolist()
+            for e in _parity_cases()
+        ]
+    return sha256(path.read_bytes()).hexdigest(), scores
+
+
+def run(out: Path) -> dict[str, Any]:
+    """Join the offline trainer before measuring the same exported CPU policy."""
+    out.mkdir(parents=True, exist_ok=False)
+    path = out / "advisory.onnx"
+    with ProcessPoolExecutor(max_workers=1, mp_context=mp.get_context("spawn")) as pool:
+        digest, scores = pool.submit(_train_export, path).result()
+    ort = import_module("onnxruntime")
     raw = path.read_bytes()
-    digest = sha256(raw).hexdigest()
+    if sha256(raw).hexdigest() != digest:
+        raise ValueError("policy changed after export")
     policy = load(path, digest)
     options = ort.SessionOptions()
     options.intra_op_num_threads = options.inter_op_num_threads = 1
     session = ort.InferenceSession(raw, sess_options=options, providers=["CPUExecutionProvider"])
     parity = 0
-    for i in range(6):
-        e = Evidence(0.55 + 0.08 * i, bool(i % 2), i >= 3, bool(i % 3))
-        x = torch.tensor([e.vector()], dtype=torch.float32)
-        q = model(x).detach().numpy()
-        (actual,) = session.run(None, {"state": x.numpy()})
+    for e, expected in zip(_parity_cases(), scores, strict=True):
+        x = np.asarray([e.vector()], dtype=np.float32)
+        q = np.asarray(expected, dtype=np.float32)
+        (actual,) = session.run(None, {"state": x})
         np.testing.assert_allclose(actual, q, atol=1e-5, rtol=1e-5)
         parity += int(policy(e) == bool(q.argmax()))
-    result = verify_episodes(policy)
+    # Use the same temporary Windows scheduling hint as the SIL packet writer.
+    # The wall-clock samples still include preemption and all policy calls.
+    from pod.bench.scheduling import bench_writer
+
+    with bench_writer():
+        result = verify_episodes(policy)
     c = result["counts"]
     passed = bool(
         result["genuine_retention"] >= 0.95

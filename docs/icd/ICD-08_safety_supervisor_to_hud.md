@@ -11,6 +11,19 @@
 | Version/compatibility policy | 1.0 frozen. Reject unknown major versions and undeclared semantics. Review additive changes against the vectors before enabling them. |
 | Traceability | C-02, C-06, C-08, C-09 · D2 · [RTM](../RTM_V2.csv) |
 
+### Surface priority
+
+Use the [NHTSA DOT HS 812 360 human factors guidance, PAPER-021](../RUN_8_SOURCE_AUDIT.md)
+as the design rationale. This project gives confirmed FCW (including critical
+VRU) precedence across both sides and modalities. Process it before road
+surface cues regardless of slot order. Suppress all surface strokes and soft
+audio during FCW. D40 uses a depression, speed breaker a raised bump, D20 a
+zigzag. Centre strokes at ±8°. Allow a soft cue only for a visible surface
+in nominal thermal and fusion state. Pod and C supervisor inhibit surfaces
+above 45 km/h or in heavy rain. The supervisor also inhibits standing water.
+The desktop expects pod-qualified inputs. D2 and the watchdog always win.
+Companion and Phase 2 FCW-only endpoints remain restricted.
+
 ### Executable golden vectors
 
 Measured or simulated trigger-to-extinction µs → timing pass. Only measured evidence qualifies hardware. Run `python -m pytest tests/test_icd_contracts.py -k ICD-08`. These are interface acceptance examples.

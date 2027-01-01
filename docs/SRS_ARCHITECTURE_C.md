@@ -42,3 +42,30 @@ Inhibit head-dependent functions on stale samples, invalid alignment or excessiv
 - A 4 GHz sweep provides 3.75 cm theoretical range-bin separation. Hardware ramp, chirp ambiguity, Doppler resolution, measured occupied spectrum and margins require EVM evidence. Nominal fog replay posits a detectable target in the ego path. Retained propagation power alone cannot establish detectability.
 - [ICD-06](icd/ICD-06_fusion_to_safety_supervisor.md) uses 4 s as the floor for a speed, friction and grade dependent horizon. The imminent threshold is 2 s. Inhibit FCW when required SSD exceeds qualified radar range. The 20 Hz reference and D1 40 Hz candidate span 100 and 50 ms respectively from first through third observation. [ICD-07](icd/ICD-07_pod_to_glasses_transport.md) specifies a 25 Hz heartbeat plus immediate changes including withdrawals. Four additional events per second give 14.848 kbps application payload. Count authentication, retransmissions and bearer overhead separately.
 - Packet time assumes an already aligned monotonic timebase. The byte CRC addresses accidental corruption. Authenticate all bearers using reviewed platform security, bind the authenticated session to a clock and sequence reset, and isolate the MCU receiver from untrusted peers for deployment.
+
+## Field controls from the December 2026 audit
+
+The [source inventory](RUN_8_SOURCE_AUDIT.md), [India dossier](compliance/india_regulatory_dossier_2026.md) and [engineering notes](compliance/research_controls.md) define the evidence boundaries. All five software screens use **VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)**. Preserve D1–D6, the four desktop release vetoes, D4 and IP-011.
+
+| Requirement | Additional acceptance condition |
+|---|---|
+| C-02, C-03, C-09, C-10 | Require neutral optics with ≥85% VLT. Inhibit Z100 visuals at twilight, night or lost day permit. Test the independent audio path. Preserve D2 under every presentation mode |
+| C-04, C-05, C-08 | Treat a rail fault as a latched inhibit. Preserve pending trial state across shutdown. RV-23 exposure testing remains open |
+| C-06, C-07, C-14 | Reject invalid sweeps and diagnostic mismatches before use. Invalidate synchronization at ≥1 ms skew. Recheck bearer limits after a change |
+| C-11, C-12 | Keep D1 confirmation and the 2 dB veto. Extend the early warning window only with wet evidence. Give FCW and vulnerable road users priority over D20 and D40 |
+| C-13 | Only authorized encrypted incident metadata can enter local review. Keep maps and pupil samples out of incident records |
+
+## v4 variant and interface requirements
+
+These requirements refine the existing C identifiers. They leave D1–D6 unchanged. See the [research synthesis](RESEARCH_SYNTHESIS_35_PAPERS.md) §§01–07 and §§15–19. **PHYSICAL_GATE_OPEN** applies to every variant.
+
+* **C-02, C-09, C-10 · S01/S04.** Preserve a passive clear path on power loss and zero intentional yellow tint. Measure the complete Rx stack. Reject 10% or 21% LCD transmission and any 75% screening result below 85%. Check mask leakage with measured magnification, pupil size and offset. No active mask may obscure a pedestrian. The 525 nm waveguide needs its own photometry. A retinal-scan contrast calculation at 521 nm cannot qualify it. Exclude the [Model 515](https://vuzix-website.s3.amazonaws.com/files/Content/developer-resources/User+Manuals/UltraliteUserManual--Z100.pdf#page=6) from twilight and night driving. Test audio separately without wearing that fixture.
+* **C-02, C-10 · BIS.** File the overlay under Extended Reality Products → AR Glasses → AR Glasses. A separate qualifying Audio Glasses product needs a separate licence. Thermal audio fallback leaves the AR product classification unchanged. Bind product name, variant, production site, host, cell and pack evidence to the [dossier](compliance/india_regulatory_dossier_2026.md).
+* **C-07, C-14 · S10/S11.** Reject operation outside the qualified 77–81 GHz envelope, including a 76.5 GHz start. Compare the installed antenna, radome and all profiles to the G.S.R. 468(E) limits and document Rule 4(3) coverage. Under G.S.R. 47(E) Rule 5(2) and the stricter project exclusion, reject any 5925–6425 MHz overlap on both devices, including recovery and updates. Require authenticated, fresh traffic after fallback. Expired or withdrawn hazards stay suppressed.
+* **C-11–C-13 · S05/S09/S12.** Keep the system advisory. No brake, steering, driver-monitoring or certified blind-zone claims. Record the host vehicle category and applicable CMVR provision separately from device capability. Coarse context cannot create a hazard, grant storage permission or trigger a filing. See [fleet custody](DAY1_FLEET.md).
+
+### Gen-2 pupil interface for C-09
+
+The [volatile Pupil fixture](../glasses/optics/night.py) models laser feedback interferometry (LFI) with monotonic `timestamp_us`, `diameter_mm` and `confidence`. It accepts age from 0 to <40,000 µs, diameter 2.5–6.5 mm and confidence 0.90–1.00. Reject nonfinite values and unavailable contrast. Treat diameters above 4 mm as extrapolation from the [retinal-scan comparison](https://arxiv.org/abs/2412.00831v1). No physical emitter is controlled by this calculation.
+
+Before connecting a [Meyer et al.](https://doi.org/10.1145/3530881) style sensor, require eye side, uncertainty in mm, validity, occlusion status and matching calibration epoch in the adapter. These fields remain proposed. Invalidate on refit, remount, wrong eye, stale or future samples, loss of confidence, occlusion or an unqualified range. Disable adaptation, use only a separately qualified fixed output or blank, and preserve the central 5° exclusion, D2 and thermal overrides. Never infer gaze or attention from D6. Keep pupil data volatile and outside the hazard packet, fleet records and incident storage. Require independent exposure, alignment, dropout and Rx testing before human use.
