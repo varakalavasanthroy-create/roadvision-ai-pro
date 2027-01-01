@@ -20,6 +20,8 @@ python -m experiments.laptop_v3.check_zephyr wsl.exe -d RoadVisionLab -u roadvis
 
 The policy trainer additionally needs CPU PyTorch, ONNX and ONNX Runtime. It generates the small policy and benchmark in the ignored `build/full_virtual_prehardware_v3/rl/` folder. Preserve any existing outputs before reproducing a run. The safety shield checks the local policy hash and acceptance record. The policy runs in shadow during the image replay. The IP-009 binary restriction applies even to small exports.
 
+`run_safety` defaults to a 40 Hz source with distinct exposure indices, 400 offers for 250 heartbeats. The archived replay passes `camera_hz=25` explicitly for its 250 original frames. A 25 Hz source can leave gaps in the three-frame confirmation window. Never repeat a detection, lower the confirmation count or claim a successful alert from a packet receipt alone.
+
 The laptop physics scenarios live in `sim.virtual_world.laptop`. The day-one deployment simulator and PR #43 training path remain independent.
 
 ## Historical inputs and current boundaries

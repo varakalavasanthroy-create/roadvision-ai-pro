@@ -114,17 +114,30 @@ async def run_safety(
     acquire: Callable[[int, int], Snapshot],
     send: Callable[[HazardPacket, int], Awaitable[None]],
     camera: Callable[[int, int], None],
+    *,
+    camera_hz: int = 40,
 ) -> None:
-    """Never wait for inference. Service and scheduler delay are measured separately."""
-    start = perf_counter_ns() // 1000
-    for offset, radar, packet in deadlines(count):
-        due = start + offset
-        while (left := due - perf_counter_ns() // 1000) > 0:
-            if left > 1700:
-                sleep((left - 1500) / 1e6)
-        if radar:
-            sample = acquire(offset // 25000, due)
-            runtime.radar_tick(sample, perf_counter_ns() // 1000)
-        if packet:
-            await send(runtime.packet_tick(perf_counter_ns() // 1000), due)
-            camera(offset // HEARTBEAT_US, due)
+    """Pace capture independently of the 25 Hz transmitter.
+
+    Offer the next real exposure after the current poll and any due write.
+    At 40 Hz this allows three successive radar ticks to get distinct images.
+    Historical 25 Hz sources must opt into their native cadence. Never duplicate
+    a frame to fill a missing observation or rebase the schedule after a stall.
+    """
+    if camera_hz not in (25, 40) or count <= 0:
+        raise ValueError("expected a positive packet count and a 25 or 40 Hz source")
+    camera_period = 25_000 if camera_hz == 40 else HEARTBEAT_US
+    with bench_window():
+        start = perf_counter_ns() // 1000
+        for offset, radar, packet in deadlines(count):
+            due = start + offset
+            while (left := due - perf_counter_ns() // 1000) > 0:
+                if left > 1700:
+                    sleep((left - 1500) / 1e6)
+            if radar:
+                sample = acquire(offset // 25000, due)
+                runtime.radar_tick(sample, perf_counter_ns() // 1000)
+            if packet:
+                await send(runtime.packet_tick(perf_counter_ns() // 1000), due)
+            if (camera_hz == 40 and radar) or (camera_hz == 25 and packet):
+                camera(offset // camera_period, due)
