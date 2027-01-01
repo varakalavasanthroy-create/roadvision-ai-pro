@@ -1,24 +1,24 @@
 {
   "scope": "Paced Windows C and WSL Zephyr CPU replay of MATLAB plant outputs. No physical sensors or radio. One-second windows. FPR is per negative scenario, not a detector benchmark.",
   "plant_sha256": "33c40c6146fa08c12b0c75ef2afe3852819ccf734d23c6eefce59641ffddec36",
-  "native_elf_sha256": "937d8636bcebdd6fdccf375f3c20f8f8b7953c3fc4746e5d25d71bc7bace3f81",
+  "native_elf_sha256": "b21de935412202c1823e8409e4ca9290620a2c9a306994b168595b93dae91be9",
   "backend": {
     "host C": {
       "frames": 300,
       "host_round_trip": {
-        "mean_ms": 0.45149,
-        "p95_ms": 0.7104,
-        "max_ms": 3.5522,
-        "over_10ms": 0
+        "mean_ms": 0.61821,
+        "p95_ms": 0.8146,
+        "max_ms": 13.9697,
+        "over_10ms": 1
       },
       "scheduled_to_reply": {
-        "mean_ms": 0.90802,
-        "p95_ms": 1.7138,
-        "max_ms": 7.2558,
-        "over_10ms": 0
+        "mean_ms": 1.09645,
+        "p95_ms": 2.0522,
+        "max_ms": 14.2279,
+        "over_10ms": 1
       },
       "model_radio": {
-        "mean_ms": 4.2,
+        "mean_ms": 4.23333,
         "p95_ms": 4.0,
         "max_ms": 9.0,
         "over_10ms": 0
@@ -28,19 +28,19 @@
     "Zephyr native_sim": {
       "frames": 300,
       "host_round_trip": {
-        "mean_ms": 1.53128,
-        "p95_ms": 2.1439,
-        "max_ms": 7.6169,
+        "mean_ms": 1.72017,
+        "p95_ms": 2.3261,
+        "max_ms": 2.5843,
         "over_10ms": 0
       },
       "scheduled_to_reply": {
-        "mean_ms": 2.04772,
-        "p95_ms": 2.9689,
-        "max_ms": 7.9292,
+        "mean_ms": 2.30009,
+        "p95_ms": 3.4276,
+        "max_ms": 5.5521,
         "over_10ms": 0
       },
       "model_radio": {
-        "mean_ms": 4.2,
+        "mean_ms": 4.23333,
         "p95_ms": 4.0,
         "max_ms": 9.0,
         "over_10ms": 0
@@ -68,8 +68,8 @@
       "psf_leak": 0.658224852071006,
       "negative_fcws": null,
       "radar_ticks": 40,
-      "process_startup_ms": 101.6724,
-      "native_max_service_ms": 6.6414,
+      "process_startup_ms": 38.1476,
+      "native_max_service_ms": 2.5843,
       "model_bearers": [
         "wifi-udp"
       ],
@@ -95,8 +95,8 @@
       "psf_leak": 0,
       "negative_fcws": null,
       "radar_ticks": 40,
-      "process_startup_ms": 32.883,
-      "native_max_service_ms": 1.1694,
+      "process_startup_ms": 45.5225,
+      "native_max_service_ms": 2.5792,
       "model_bearers": [
         "wifi-udp"
       ],
@@ -122,8 +122,8 @@
       "psf_leak": 0,
       "negative_fcws": 0,
       "radar_ticks": 40,
-      "process_startup_ms": 157.8343,
-      "native_max_service_ms": 2.3226,
+      "process_startup_ms": 48.9357,
+      "native_max_service_ms": 2.4332,
       "model_bearers": [
         "wifi-udp"
       ],
@@ -148,8 +148,8 @@
       "psf_leak": 0,
       "negative_fcws": 0,
       "radar_ticks": 40,
-      "process_startup_ms": 49.7675,
-      "native_max_service_ms": 2.1006,
+      "process_startup_ms": 310.3363,
+      "native_max_service_ms": 1.8372,
       "model_bearers": [
         "wifi-udp"
       ],
@@ -174,8 +174,8 @@
       "psf_leak": 0,
       "negative_fcws": null,
       "radar_ticks": 40,
-      "process_startup_ms": 12.319,
-      "native_max_service_ms": 7.6169,
+      "process_startup_ms": 239.7725,
+      "native_max_service_ms": 2.5023,
       "model_bearers": [
         "wifi-udp"
       ],
@@ -206,8 +206,8 @@
         null,
         null
       ],
-      "process_startup_ms": 11.7619,
-      "native_max_service_ms": 2.3323,
+      "process_startup_ms": 117.5072,
+      "native_max_service_ms": 2.0325,
       "model_bearers": [
         "wifi-udp"
       ],
@@ -233,8 +233,8 @@
       "psf_leak": 0,
       "negative_fcws": 0,
       "radar_ticks": 40,
-      "process_startup_ms": 14.7689,
-      "native_max_service_ms": 2.3157,
+      "process_startup_ms": 78.4378,
+      "native_max_service_ms": 1.749,
       "model_bearers": [
         "wifi-udp"
       ],
@@ -262,8 +262,8 @@
       "radar_ticks": 40,
       "reserve_s": 53.59987699974605,
       "remaining_j": 1194.8716174938472,
-      "process_startup_ms": 13.6685,
-      "native_max_service_ms": 2.8093,
+      "process_startup_ms": 271.5334,
+      "native_max_service_ms": 2.2719,
       "model_bearers": [
         "wifi-udp"
       ],
@@ -290,8 +290,8 @@
       "negative_fcws": 0,
       "radar_ticks": 40,
       "relock_s": 11.0,
-      "process_startup_ms": 12.5543,
-      "native_max_service_ms": 2.3754,
+      "process_startup_ms": 309.5091,
+      "native_max_service_ms": 2.3026,
       "model_bearers": [
         "wifi-udp"
       ],
@@ -317,8 +317,8 @@
       "psf_leak": 0,
       "negative_fcws": null,
       "radar_ticks": 40,
-      "process_startup_ms": 12.1737,
-      "native_max_service_ms": 2.2161,
+      "process_startup_ms": 62.515,
+      "native_max_service_ms": 2.4044,
       "model_bearers": [
         "ble",
         "wifi-udp"
@@ -345,8 +345,8 @@
       "psf_leak": 0,
       "negative_fcws": 0,
       "radar_ticks": 40,
-      "process_startup_ms": 10.8676,
-      "native_max_service_ms": 2.0598,
+      "process_startup_ms": 86.4696,
+      "native_max_service_ms": 2.2433,
       "model_bearers": [
         "wifi-udp"
       ],
@@ -372,8 +372,8 @@
       "psf_leak": 0,
       "negative_fcws": 0,
       "radar_ticks": 40,
-      "process_startup_ms": 11.1737,
-      "native_max_service_ms": 1.8582,
+      "process_startup_ms": 47.1962,
+      "native_max_service_ms": 1.7616,
       "model_bearers": [
         "wifi-udp"
       ],

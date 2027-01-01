@@ -19,9 +19,34 @@ This register compares the local prototype on `main` at `cb5b8e9` with the [appr
 
 See the [Stage 2.5 review](STAGE_2_5_FEASIBILITY_REVIEW.md) for numerical limits and remaining bench work. All ten engineering discrepancies are closed in software scope. [Run 5 evidence](RUN_5_SIL_VERIFICATION.md) is SIL / MOCKED VERIFICATION.
 
+### DISC-08 · Artifact disposition
+
+The Run 1 decision resolved role selection. It did not approve every checkpoint.
+The [human-controlled stack](../config/approved_commercial_stack.yaml) still
+names YOLOX as the D3 baseline. The preserved 109/120 experiment is untouched.
+Megvii `yolox_s.pth` stays evaluation-only. Use the
+[R34VD transfer record](R34_MIXED_TRAINING.md) for the primary transfer experiment.
+
+| Artifact | Identity and disposition |
+|---|---|
+| [PekingU/rtdetr_v2_r34vd](https://huggingface.co/PekingU/rtdetr_v2_r34vd/blob/5d60d8fb5eb2a3ee5575bf200ecbce4e2cfa420c/README.md) | Apache-2.0 source revision `5d60d8fb5eb2a3ee5575bf200ecbce4e2cfa420c`. Require all four pins in [r34.py](../ml/training/r34.py), including model.safetensors SHA-256 `d67528a6c4bbaece03d65feefbba94052894aa6520aa1f65c083cd0f7b92d612`. No dataset or production approval follows. |
+| Seed 42 FP32 transfer | SHA-256 `9f0ed9f7ec3ccbcfa16b8202bc191a7e9b8d9a953b692ba10a86d63705ab57e9`. Clean static input and prediction agreement 6/6. Raw parity failed on this graph. Keep promotion blocked. |
+| Numerical oracle | SHA-256 `4e8f550977fef781b968e70538afa57395c8ca2ac6cd63cbc666b72d94ad1fa4`. CPU raw parity 6/6 with FP64 accumulation. Reference only, ineligible for FP32 DFC intake. |
+| MobileNetV2 and MobileNetV3 | HOLD both. BSD-3-Clause and Apache-2.0 are candidates. For each artifact separately require implementation URL and revision, checkpoint SHA-256, weight-specific terms, upstream data rights, redistribution terms, notices and independent licensing sign-off before Stage 4 release. |
+
+[Quantization evaluation](../pod/perception/quantization_eval.py) implements
+project intake checks for Hailo-8L and DFC 3.34.0. The image count and
+confidence adjustment are project criteria pending device evidence.
+Use the same candidate hash at every stage.
+
+1. Run `validate_fp32_onnx(path)` on the self-contained static RGB 1×3×640×640 graph. Reject prequantization, including Q/DQ inside functions and control flow.
+2. Run `verify_r34_cpu_parity(path, cases)` against the six reviewed native inputs and logits/boxes from the matching export. Match proposals before checking raw tensors at rtol and atol 0.0001. A passing CPU oracle cannot qualify the accelerator candidate.
+3. Join approved calibration pack rows to independently reviewed metadata by `input_sha256` and PNG `sha256`. Pass the real-only rows to `validate_calibration_manifest`. Require 1,024 distinct Indian frames, split `calibration`, source `indian`, `edge_redacted=true` and a `strata` list per row covering day, night_glare, rain, fog and D40 across the index. Verify bytes, group isolation, consent and D4 pins independently. Synthetic replay cannot fill the minimum.
+4. Use `confidence_sweep` on identical labeled scores at 0.25 and 0.20 (−0.05). Review false positives and misses alongside the six-class mAP, recall and latency gates. Never change the deployed cutoff from a sweep alone. Real calibration is pending. HEF compilation remains BLOCKED_SDK_UNAVAILABLE and device performance PHYSICAL_GATE_OPEN.
+
 ## Governance
 
-**GOV-01 — OPEN.** The owner confirmed a solo repository. Keep `@varakalavasanthroy-create` as the sole active [.github/CODEOWNERS](../.github/CODEOWNERS) entry. Before Stage 11.5 or release freeze, whichever comes first, assign independent write-access reviewers for Safety Assessor, Embedded Safety Reviewer, Cybersecurity Reviewer and Licensing Reviewer. Verify non-author review enforcement and branch protections separately. Local ownership routing cannot establish those settings.
+**GOV-01 — OPEN.** Use the [review checklist and inactive owner slots](GOVERNANCE_REVIEW_CHECKLIST.md). The owner confirmed a solo repository. Keep `@varakalavasanthroy-create` as the sole active [.github/CODEOWNERS](../.github/CODEOWNERS) entry. Before Stage 11.5 or release freeze, whichever comes first, assign independent write-access reviewers for Safety Assessor, Embedded Safety Reviewer, Cybersecurity Reviewer and Licensing Reviewer. Verify non-author review enforcement and branch protections separately. Local ownership routing cannot establish those settings.
 
 The [main workflow](../.github/workflows/ci.yml) checks lint, types and the strict firewall, builds the firmware and runs CTest before the full Python suite uses the C executable. The [standalone firewall job](../.github/workflows/license-firewall.yml) has no cross-job dependency. Neither waits for later-stage training, HIL or fleet jobs. This is a local workflow inspection. No remote settings or jobs were accessed.
 

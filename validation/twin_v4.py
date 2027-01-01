@@ -318,9 +318,10 @@ def run_case(r: Row, proc: subprocess.Popen[bytes], paced: bool) -> Row:
         extra["relock_s"] = alignment()
         checks["remount"] = extra["relock_s"] <= 11 and not alarms
     if case == 10:
-        checks["failover"] = [p["link"] for p in packets] == [Bearer.WIFI] * 6 + [
-            Bearer.BLE
-        ] * 12 + [Bearer.WIFI] * 7
+        # Paired BLE rescues all 12 outages. Wi-Fi must then qualify on
+        # three consecutive probes, so the first two still deliver via BLE.
+        expected = [Bearer.WIFI] * 6 + [Bearer.BLE] * (12 + 2) + [Bearer.WIFI] * 5
+        checks["failover"] = [p["link"] for p in packets] == expected
     if case == 11:
         checks["rf_floor"] = blocked and not r["rf_allowed"]
     if case == 12:

@@ -49,7 +49,7 @@ rv_state_t rv_receiver_state(const rv_receiver_t *receiver, uint64_t now_us) {
 }
 
 bool rv_threat_allowed(rv_state_t state, rv_threat_kind_t kind) {
-    if (kind < RV_FCW || kind > RV_SIGN) return false;
+    if (!rv_valid_kind(kind)) return false;
     switch (state) {
     case RV_NOMINAL_FUSION: return true;
     case RV_VISION_DEGRADED: return kind == RV_FCW;

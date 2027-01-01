@@ -11,8 +11,18 @@
 #define RV_WEATHER_MASK 0x0fu
 
 typedef enum {
-    RV_FCW = 1, RV_LANE = 2, RV_POTHOLE = 3, RV_SIGN = 4
+    RV_FCW = 1, RV_LANE = 2, RV_POTHOLE = 3, RV_SIGN = 4,
+    GLYPH_POTHOLE_D40 = RV_POTHOLE, GLYPH_SPEED_BREAKER = 6, GLYPH_SURFACE_CRACK_D20 = 7
 } rv_threat_kind_t;
+
+static inline bool rv_surface_kind(unsigned kind) {
+    return kind == GLYPH_POTHOLE_D40 || kind == GLYPH_SPEED_BREAKER ||
+           kind == GLYPH_SURFACE_CRACK_D20;
+}
+
+static inline bool rv_valid_kind(unsigned kind) {
+    return kind == RV_FCW || kind == RV_LANE || kind == RV_SIGN || rv_surface_kind(kind);
+}
 
 #pragma pack(push, 1)
 typedef struct {

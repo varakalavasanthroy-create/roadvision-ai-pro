@@ -6,6 +6,14 @@ three exact command sequences and design inputs. Release remains disabled.
 Record the applicant, manufacturer, model, firmware, test configuration, lab,
 report number, certificate, validity and independent reviewer before release.
 
+### Submission files
+
+Use [RV-28 WPC](../filings/WPC_ETA_77_81GHZ_GSR468E_CHECKLIST.md),
+[RV-27 BIS](../filings/BIS_CRS_WEARABLE_BATTERY_CHECKLIST.md),
+[RV-23 ICAT](../filings/ICAT_MANESAR_CTL_TEST_PLAN.md) and
+[RV-02 PRAYAS](../filings/NIDHI_PRAYAS_2_0_GRANT_DOSSIER.md).
+Applicant signatures, test evidence and decisions remain outstanding.
+
 ## DoT WPC · 77–81 GHz
 
 [11 June 2026, G.S.R. 468(E), rules 3–5 and Schedule, pp. 6–9](https://www.dot.gov.in/static/uploads/2026/06/d44ff2aec0505d538d9f3d51eba88936.pdf#page=6)
@@ -117,7 +125,7 @@ Each row below remains **PHYSICAL_GATE_OPEN**. The [software tests](../../tests/
 
 * [DoT G.S.R. 47(E), 20 January 2026, Rule 5(2)](https://www.dot.gov.in/static/uploads/2026/02/88f0ac8c74eb6f6907934d17d0015ab5.pdf#page=7) prohibits indoor use on land vehicles including cars and trains. Rule 4 sets the outdoor VLP caps at 14 dBm EIRP and 1 dBm/MHz. RF-002 blocks the entire 5925–6425 MHz range including exterior equipment, recovery and updates. The additional VLP power check never enables a lower-6-GHz channel.
 * [G.S.R. 468(E), 11 June 2026](https://www.dot.gov.in/static/uploads/2026/06/d44ff2aec0505d538d9f3d51eba88936.pdf#page=6) supplies the mask above. Compile-time MHz and tenths-of-dB checks supplement Python validation of the original and outgoing sweeps. Keep RF transmission inhibited on the bench. Obtain signed antenna gain, installed spectrum and regional power evidence. Nominal CLI values cannot prove EIRP.
-* Primary transport uses approved 20 MHz channels in the 5 GHz band. The fallback target is BLE 5.4. The reference board builds the BLE peripheral role only. Verify the controller, central, coexistence and authenticated delivery in hardware. The ICD payload remains 64 bytes plus a separate 32-byte tag. The simulation checks both bearers.
+* Primary transport uses approved 20 MHz channels in the 5 GHz band. The fallback target is BLE 5.4. The reference board builds the BLE peripheral role only. [ICD-07](../icd/ICD-07_pod_to_glasses_transport.md) adds the pod Central handoff contract and paired standby fault injection in Python and native C. Verify the controller, central, coexistence and authenticated delivery in hardware. The ICD payload remains 64 bytes plus a separate 32-byte tag. The simulation checks both bearers.
 
 ### BIS categories and vehicle applicability
 
@@ -154,6 +162,10 @@ The [source inventory](../../research/analysis/corpus_coverage_report.json) reco
 | [MoRTH, Rajya Sabha question 2008, 17 December 2025](https://sansad.in/getFile/annex/269/AU2008_xBnoNR.pdf?source=pqars#page=1) | **13,795 NH blackspots** identified, with short-term work completed at 12,289. The inventory count supplies no coordinates, directions or current hazard status. |
 
 For a reviewed route, the 50 m match is advisory only. Require map currency, direction, location confidence, visibility and priority checks. Keep live outputs suppressed in G5. Never record coordinates or use proximity to confirm FCW. The [S12 context schema](../incident_context.schema.json) covers weather and coarse proximity only. Keep it separate from the [encrypted incident envelope](../../pod/telemetry/incident.schema.json). Follow the [fleet procedure](../DAY1_FLEET.md#local-incident-review) for human review against [iRAD/eDAR terminology](https://edardemo.parivahan.gov.in/downloads/iRAD_MANUAL_May_2024.pdf#page=13). A braking sample alone cannot establish an accident. No automatic filing, enforcement evidence or transfer is authorized. Review [G.S.R. 575(E) on electronic monitoring](https://morth.gov.in/sites/default/files/notifications_document/GSR%20575%20Electronic%20Monitoring.pdf#page=7) and any AIS-100/140/145 applicability separately with the authority before expanding the product scope.
+
+**NH inventory as reported in FY 2024–25.** Annual Report §2.16 and printed p. 74 record 13,795 identified, 9,525 with short-term measures and 4,777 with permanent rectification. These measures may overlap. The inventory is separate from the CY 2022 and CY 2024 crash totals. No coordinates or counts were seeded into the software.
+
+A reviewed local landmark can raise an advisory within the existing 50 m map radius when the fix is fresh, visibility is adequate and no higher-priority warning is present. Never record coordinates or use the geofence to confirm FCW. The [encrypted JSON schema](../../pod/telemetry/incident.schema.json) carries only an authenticated frozen record. Authorized local review can prefill duration, speed, braking, FCW level and glare for eDAR/iRAD reconciliation. Require human verification of actual event, time, place, case identity and lawful disclosure in the authorized system. The project has no verified government submission API or automatic reporting. A braking sample alone cannot establish an accident.
 
 ### Deployment context and programme review
 

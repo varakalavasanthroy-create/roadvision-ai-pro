@@ -11,11 +11,13 @@ from typing import Any
 import numpy as np
 import yaml
 
+from glasses.hud_desktop_sim import SURFACE_STROKES, DesktopHud
 from glasses.optics.night import Pupil, psf_radius_mm, transmission_map, validate_lens
 from mechanical.ansys.thermal_cfd.prepost import ROOT
 from pod.bench.companion import HEIGHT, PX_PER_DEG, WIDTH, peripheral
 from pod.bench.sensors import ThermalGuard
-from protocol.hazard_packet import HazardPacket, Kind, State, Threat
+from protocol.hazard_packet import SURFACE_KINDS, HazardPacket, Kind, State, Threat
+from protocol.link_transport import Receiver, SimulatedLink
 from sim.physics.temple_network import steady_ears, study_rise_reductions
 from virtual_gates import result
 
@@ -160,7 +162,32 @@ def optics() -> dict[str, Any]:
             if len(ring) != 58 * len(set(signs)):
                 raise ValueError("missing peripheral glyph")
             rings.append(ring)
-    all_pixels = np.concatenate(rings)
+    # The desktop receiver uses the C stroke geometry, separate from the
+    # FCW-only companion. Rasterize each real layout at the same resolution.
+    surface_rings = []
+    for kind, sign in product(SURFACE_KINDS, (-1, 1)):
+        link = SimulatedLink()
+        hud = DesktopHud(Receiver(link.session))
+        packet = HazardPacket(
+            1,
+            0,
+            State.NOMINAL_FUSION,
+            threats=(Threat(kind, 99, sign * 500, 100, 0, 0),),
+            session_id=link.session.session_id,
+            observed_us=0,
+        )
+        rx = link.transmit(packet)
+        if rx is None or not hud.receiver.accept(rx, rx.at_us):
+            raise ValueError("missing surface packet")
+        (glyph,) = hud.tick(rx.at_us, 37, 37, 200).glyphs
+        points = SURFACE_STROKES[glyph.name]
+        mask = np.zeros((HEIGHT, WIDTH), dtype=np.uint8)
+        for a, b in zip(points[:-1], points[1:], strict=True):
+            offsets = np.linspace(a, b, 64) + [glyph.x_deg, glyph.y_deg]
+            x, y = np.rint(offsets * PX_PER_DEG).astype(int).T
+            mask[HEIGHT // 2 + y, WIDTH // 2 + x] = 1
+        surface_rings.append(radii(np.packbits(mask).tobytes()))
+    all_pixels = np.concatenate(rings + surface_rings)
     vlt = 0.97 * 0.94 * 0.95
     # Weber contrast of a 15 nit glyph. Scatter coefficient is assumed, not measured.
     contrast = [
@@ -178,6 +205,7 @@ def optics() -> dict[str, Any]:
         tint_rejected=not visual_permitted(
             display="gen2-sil", light="night", vlt=vlt, yellow_tint=True
         ),
+        surface_layouts=len(surface_rings),
         vlt=vlt,
         min_weber=min(contrast),
         foveal_px=int(np.sum(all_pixels <= 5)),

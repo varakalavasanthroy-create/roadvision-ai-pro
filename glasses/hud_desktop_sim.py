@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from math import hypot, isfinite
 from typing import Any
 
-from protocol.hazard_packet import Kind, State
+from protocol.hazard_packet import SURFACE_KINDS, Kind, State
 from protocol.link_transport import Receiver
 
 
@@ -61,7 +61,21 @@ class Frame:
         return f"{self.state.name} | {glyphs or 'BLANK'} | {self.green_nits:g} nits"
 
 
-GLYPHS = {Kind.FCW: "❯", Kind.LANE: "LANE", Kind.POTHOLE: "POTHOLE", Kind.SIGN: "SIGN"}
+GLYPHS = {
+    Kind.FCW: "❯",
+    Kind.LANE: "LANE",
+    Kind.POTHOLE: "POTHOLE",
+    Kind.SIGN: "SIGN",
+    Kind.GLYPH_SPEED_BREAKER: "SPEED BREAKER",
+    Kind.GLYPH_SURFACE_CRACK_D20: "CRACK D20",
+}
+
+# Angular vertices, mirrored in the C stroke templates.
+SURFACE_STROKES = {
+    "POTHOLE": ((-0.6, 0.35), (-0.3, -0.45), (0.3, -0.45), (0.6, 0.35)),
+    "SPEED BREAKER": ((-0.6, -0.35), (-0.3, 0.45), (0.3, 0.45), (0.6, -0.35)),
+    "CRACK D20": ((-0.45, 0.6), (0.2, 0.2), (-0.2, -0.2), (0.45, -0.6)),
+}
 ALLOWED = {
     State.NOMINAL_FUSION: frozenset(Kind),
     State.VISION_DEGRADED: frozenset({Kind.FCW}),
@@ -122,10 +136,12 @@ class DesktopHud:
         if draw and packet.state == State.VISION_DEGRADED:
             glyphs.append(Glyph("VISION LIMITED", 0, 8))
         chime = None
-        priority = (Kind.FCW, Kind.LANE, Kind.POTHOLE, Kind.SIGN)
+        priority = (Kind.FCW, Kind.LANE, *SURFACE_KINDS, Kind.SIGN)
         occupied: set[int] = set()
         for threat in sorted(packet.threats, key=lambda t: priority.index(t.kind)):
             if threat.kind not in ALLOWED[packet.state]:
+                continue
+            if chime is not None and threat.kind in SURFACE_KINDS:
                 continue
             left = threat.azimuth_cdeg < 0
             if threat.kind == Kind.FCW and chime is None:
@@ -139,7 +155,7 @@ class DesktopHud:
             and draw
             and self.thermal == 0
             and packet.state == State.NOMINAL_FUSION
-            and any(g.name == GLYPHS[Kind.POTHOLE] for g in glyphs)
+            and any(g.name in SURFACE_STROKES for g in glyphs)
         ):
             chime = "surface-soft"
         return Frame(packet.state, tuple(glyphs), nits if glyphs else 0.0, chime, ble_only)

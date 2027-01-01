@@ -147,8 +147,15 @@ def test_z100_day_permit_and_independent_sound_timeout() -> None:
     assert not other.consume(raw, session.tag(raw), 202000) and hz[-1:] == [0]
 
 
-@pytest.mark.parametrize("code", ["D20", "D40"])
-def test_surface_uses_existing_low_priority_slot(code: str) -> None:
+@pytest.mark.parametrize(
+    ("code", "expected", "glyph"),
+    [
+        ("D20", Kind.GLYPH_SURFACE_CRACK_D20, "CRACK D20"),
+        ("D40", Kind.POTHOLE, "POTHOLE"),
+        ("speed_breaker", Kind.GLYPH_SPEED_BREAKER, "SPEED BREAKER"),
+    ],
+)
+def test_surface_uses_existing_low_priority_slot(code: str, expected: Kind, glyph: str) -> None:
     fusion, frames = scenario()
     for s in frames[:3]:
         mapped = tuple(replace(b, label=code) for b in s.objects)
@@ -156,7 +163,7 @@ def test_surface_uses_existing_low_priority_slot(code: str) -> None:
             s, objects=mapped, profile="highway", light="day", fix=replace(s.fix, speed_mps=8)
         )
         packet, _ = fusion.step(data, s.at_us + 100)
-    assert packet.threats and all(t.kind == Kind.POTHOLE for t in packet.threats)
+    assert packet.threats and all(t.kind == expected for t in packet.threats)
     surface = packet.threats[0]
     for alerts in [(surface,), (surface, replace(surface, kind=Kind.FCW))]:
         link = SimulatedLink()
@@ -166,7 +173,7 @@ def test_surface_uses_existing_low_priority_slot(code: str) -> None:
         frame = hud.tick(rx.at_us, 37, 37, 200)
         assert (frame.chime == "surface-soft") == (len(alerts) == 1)
         assert len(frame.glyphs) == 1
-        assert (frame.glyphs[0].name == "POTHOLE") == (len(alerts) == 1)
+        assert (frame.glyphs[0].name == glyph) == (len(alerts) == 1)
 
 
 def test_no_flat_image_or_wet_radar_weight() -> None:

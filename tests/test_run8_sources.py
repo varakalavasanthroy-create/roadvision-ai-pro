@@ -125,5 +125,19 @@ def test_delivery_inventory() -> None:
     assert locks["PAPER-009"] == delivery["duplicate_sha256"]
     archive = delivery["dataset_archive"]
     assert archive["included_in_corpus"] is False and archive["drive_sha256"] not in locks.values()
+    manifest = json.loads((ROOT / "docs/DATA_PROVENANCE_MANIFEST.json").read_bytes())
+    metadata = manifest["quarantine_metadata"]
+    assert metadata["archive"] == archive["name"]
+    assert metadata["drive_bytes"] == archive["bytes"] == 13_267_425_313
+    assert metadata["included_in_corpus"] is False
+    for key, value in archive["external_record"].items():
+        assert metadata[key] == value
+    assert metadata["file"]["bytes"] == 13_264_172_619
+    assert metadata["file"]["local_sha256"] is None
+    assert metadata["datacite_license"] == "CC-BY-4.0"
+    assert metadata["disposition"] == "QUARANTINE" and metadata["rule"] == "IP-011"
+    india = metadata["india"]
+    assert india["train"] + india["test"] == india["images"] == 9665
+    assert sum(india["train_labels"].values()) == 6831
     assert "/datasets/rnd_sandbox/" in (ROOT / ".gitignore").read_text().splitlines()
     assert "/datasets/rnd_sandbox/" not in (ROOT / "docs/RTM_V2.csv").read_text("utf8")

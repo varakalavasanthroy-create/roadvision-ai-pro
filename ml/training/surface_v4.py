@@ -56,7 +56,8 @@ def sample(seed: int, side: int) -> tuple[RGB, int, list[float]]:
                     width=max(1, w // 80),
                 )
     if seed % 5 == 0:
-        for xx, yy in rng.integers(0, side, size=(side, 2)):
+        for x_drop, y_drop in rng.integers(0, side, size=(side, 2)):
+            xx, yy = int(x_drop), int(y_drop)
             draw.line([(xx, yy), (xx - 2, yy + side // 24)], fill=156)
     rgb = np.asarray(image.convert("RGB"))
     return (sun_glare(rgb, seed=seed) if seed % 4 == 0 else rgb), label, box

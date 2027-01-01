@@ -125,5 +125,5 @@
   "hef": "BLOCKED_SDK_UNAVAILABLE",
   "release": "PHYSICAL_GATE_OPEN",
   "world_passed": true,
-  "scope": "Windows CPU SIL, final run. Individual gate badges do not override the aggregate failures."
+  "scope": "Windows CPU SIL before PR #50, last run against e784559. Individual gate badges do not override the aggregate failures."
 }
