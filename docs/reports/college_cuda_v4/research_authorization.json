@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "decision": "D4",
+  "approved_by": "varakalavasanthroy-create",
+  "approved_date": "2027-01-01",
+  "authorization_source": "Human owner instruction for the College Desktop research run",
+  "candidate_id": "rtdetrv2_r34vd_thirdeye_rdd2022_realphysics_v4",
+  "provenance_tag": "RESEARCH_SANDBOX_CANDIDATE",
+  "approved_use": "Local isolated research training and evaluation",
+  "commercial_corpus_inclusion": false,
+  "commercial_checkpoint_promotion": false,
+  "authors_and_upstream_terms": "Human project authorization does not change publisher terms, third-party imagery rights, or existing commercial quarantine decisions.",
+  "sources": [
+    {
+      "dataset": "RDD2022-India",
+      "doi": "10.6084/m9.figshare.21431547.v1",
+      "scope": "India-only research inventory and candidate training",
+      "outer_sha256": "7eafb33e15f02b3c8ee616bf165021d113fe4a1310fc6e772b02ec3c5df8a2fe",
+      "deposit_license": "CC-BY-4.0",
+      "repository_rights_record": "CC-BY-SA-4.0, IP-011 quarantine maintained",
+      "commercial_inclusion": false
+    },
+    {
+      "dataset": "ThirdEye local Indian driving corpus",
+      "scope": "Research training only if the authorized local corpus is available, with independent clip-level holdout",
+      "local_corpus_found": false,
+      "publisher_card": "https://huggingface.co/datasets/thirdeyelabs/indian-road-dataset",
+      "publisher_declared_license": "CC-BY-4.0",
+      "notes": "The publisher gates access and describes machine-generated labels. The separate Indian Road Detection Benchmark stays evaluation only."
+    }
+  ],
+  "physical_acceptance": "PHYSICAL_GATE_OPEN"
+}

@@ -1,0 +1,52 @@
+{
+  "captured_utc": "2027-01-01T12:03:52.298464+00:00",
+  "candidate_id": "rtdetrv2_r34vd_thirdeye_rdd2022_realphysics_v4",
+  "status": "RESEARCH_DIAGNOSTIC_IN_PROGRESS",
+  "full_mixed_corpus_status": "BLOCKED_MISSING_LOCAL_DATA",
+  "provenance_tag": "RESEARCH_SANDBOX_CANDIDATE",
+  "gpu": {
+    "name": "NVIDIA RTX A400",
+    "driver": "596.71",
+    "memory_mib": 4094,
+    "pytorch": "2.11.0+cu128"
+  },
+  "probe": {
+    "physical_batch": 4,
+    "grad_accumulation": 8,
+    "effective_batch": 32,
+    "amp": "torch.bfloat16",
+    "probe_loss": 1392.892578125,
+    "peak_vram_bytes": 1301591040,
+    "training_images": 6362,
+    "validation_images": 1344,
+    "scope": "INDIA_ONLY_RESEARCH_DIAGNOSTIC"
+  },
+  "epochs_requested": 40,
+  "epochs_completed": 0,
+  "progress": {
+    "epochs_completed": 0,
+    "active_epoch": 1,
+    "batches_completed": 301,
+    "batches_in_epoch": 1591,
+    "loss": 442.46673583984375,
+    "scope": "INDIA_ONLY_RESEARCH_DIAGNOSTIC"
+  },
+  "per_epoch_metrics": [],
+  "initial_pre_migration_progress": {
+    "epochs_completed": 0,
+    "active_epoch": 1,
+    "batches_completed": 151,
+    "batches_in_epoch": 1591,
+    "loss": 1328.4053955078125,
+    "scope": "INDIA_ONLY_RESEARCH_DIAGNOSTIC"
+  },
+  "local_progress_path": "D:/roadvision-college-research/college_cuda_v4/india_only_40ep_external/progress.json",
+  "local_stdout": "D:/roadvision-college-research/college_cuda_v4/external-training.log",
+  "local_stderr": "D:/roadvision-college-research/college_cuda_v4/external-training.stderr.log",
+  "training_process_id_at_launch": 23068,
+  "checkpoint_hashes": {},
+  "stress_false_positives": null,
+  "vru_recall": null,
+  "pytorch_cuda_inference_latency_ms": null,
+  "candidate_closed_loop_replay_completed": false
+}

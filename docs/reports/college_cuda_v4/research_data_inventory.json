@@ -1,0 +1,24 @@
+{
+  "outer_sha256": "7eafb33e15f02b3c8ee616bf165021d113fe4a1310fc6e772b02ec3c5df8a2fe",
+  "publisher_inventory_check": "MATCHED",
+  "india_archive_sha256": "28eab0aa85638855e1907e63b175be2305a0accd018c54603037d3fb8cab963a",
+  "india_files_by_split_type": {
+    "test:.jpg": 1959,
+    "train:.xml": 7706,
+    "train:.jpg": 7706
+  },
+  "bytes_extracted": 655717341,
+  "scope": "RESEARCH_SANDBOX_CANDIDATE",
+  "commercial_corpus_inclusion": false,
+  "publisher_inventory_md5": "b62bd51d2ffcfaa76c60f234f0cc2bb3",
+  "publisher_archive_sha256": "5d230a2941e8f2ac5fbca1a0faddee393314368dd17f9304effc11ec532845b6",
+  "training_images": 6362,
+  "validation_images": 1344,
+  "exact_image_digest_overlap": 0,
+  "excluded_invalid_target_annotations": 0,
+  "local_split_sha256": "be6a90a0ae0d18f67f78e1b716ea904e9a201ecd6ec198455bc9a5085e075432",
+  "official_test_has_annotations": false,
+  "clip_metadata_exists": false,
+  "thirdeye": "BLOCKED_MISSING_LOCAL_DATA",
+  "approved_actor_splits": "BLOCKED_MISSING_LOCAL_DATA"
+}

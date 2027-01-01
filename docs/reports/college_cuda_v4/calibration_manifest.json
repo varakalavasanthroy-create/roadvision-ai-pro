@@ -1,0 +1,21 @@
+{
+  "status": "BLOCKED_MISSING_REVIEWED_STRATIFIED_CORPUS",
+  "count": 0,
+  "required_count": [
+    1024,
+    1500
+  ],
+  "required_strata": [
+    "day",
+    "night_glare",
+    "monsoon_rain",
+    "dense_fog",
+    "rural_highway",
+    "potholes"
+  ],
+  "thresholds": [
+    0.2,
+    0.25
+  ],
+  "measured_int8_deltas": null
+}
