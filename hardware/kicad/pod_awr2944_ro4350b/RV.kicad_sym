@@ -11,7 +11,7 @@
       ))
     (symbol "ST_SM15T39CAY_SMC" (in_bom yes) (on_board yes)
       (property "Reference" "D" (at 0 10.16 0) (effects (font (size 1 1))))
-      (property "Value" "SM15T39CAY" (at 0 7.62 0) (effects (font (size 1 1))))
+      (property "Value" "SM15T39CAY [SURGE HOLD]" (at 0 7.62 0) (effects (font (size 1 1))))
       (property "Footprint" "RV:ST_SM15T39CAY_SMC" (at 0 0 0) (effects (font (size 1 1)) hide))
       (property "Datasheet" "https://www.st.com/resource/en/datasheet/sm15t39cay.pdf" (at 0 0 0) (effects (font (size 1 1)) hide))
       (property "MPN" "SM15T39CAY" (at 0 0 0) (effects (font (size 1 1)) hide))

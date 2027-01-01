@@ -9,10 +9,16 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
 from typing import Any
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from scripts.hardware import rv22_tvs
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILD = ROOT / "build/twin_v4/pcb"
@@ -143,7 +149,9 @@ def placement_review(
     components = {c.attrib["ref"]: c for c in netlist.findall("components/comp")}
     placements = rows(raw)
     entries = {r["Ref"]: r for r in placements}
-    candidates = {cad_ref(r["reference"]) for r in bom if r["footprint_status"] == "CANDIDATE"}
+    candidates = {
+        cad_ref(r["reference"]) for r in bom if r["footprint_status"] in {"CANDIDATE", "SURGE_HOLD"}
+    }
     if len(entries) != len(placements) or candidates != entries.keys():
         raise ValueError(f"{board}: candidate and placement sets differ")
     inventory: dict[str, Any] = {}
@@ -203,11 +211,31 @@ def placement_review(
                     raise ValueError(f"{board} {ref}: unresolved component must remain visible")
                 inventory[ref] = {"status": "UNASSIGNED"}
                 continue
+            hold = board.startswith("pod_") and ref == "D1"
+            if (r["footprint_status"] == "SURGE_HOLD") != hold:
+                raise ValueError(f"{board} {ref}: unexpected surge disposition")
+            if hold and (
+                mpn not in rv22_tvs.FAMILY
+                or component.findtext("value") != f"{mpn} [SURGE HOLD]"
+                or components["J1"].findtext("value")
+                != f"Protected 9-{rv22_tvs.RAIL_MAX_V} V input"
+                or components["U8"].findtext("fields/field[@name='MPN']") != rv22_tvs.CONTROLLER
+            ):
+                raise ValueError("Recheck D1 surge limits against the input rail and U8")
             pos = entries[ref]
             if fp != "RV:" + pos["Package"] or not mpn:
                 raise ValueError(f"{board} {ref}: check footprint and MPN")
             writer.writerow(
-                [ref, mpn, fp, pos["PosX"], pos["PosY"], pos["Rot"], pos["Side"], "REVIEW_ONLY"]
+                [
+                    ref,
+                    mpn,
+                    fp,
+                    pos["PosX"],
+                    pos["PosY"],
+                    pos["Rot"],
+                    pos["Side"],
+                    "SURGE_HOLD" if hold else "REVIEW_ONLY",
+                ]
             )
             footprint = (
                 ROOT / "hardware/kicad/footprints/RV.pretty" / (pos["Package"] + ".kicad_mod")
@@ -222,7 +250,7 @@ def placement_review(
             if not pads or len(pads) != len(mapping) or set(pads) != mapping.keys():
                 raise ValueError(f"{board} {ref}: physical and logical pin sets differ")
             inventory[ref] = {
-                "status": "CANDIDATE",
+                "status": r["footprint_status"],
                 "mpn": mpn,
                 "footprint": fp,
                 "library_sha256": hashlib.sha256(
@@ -230,6 +258,16 @@ def placement_review(
                 ).hexdigest(),
                 "nets_by_pad": mapping,
             }
+    if board.startswith("pod_"):
+        d1 = inventory["D1"]
+        pins = inventory["U8"]["nets_by_pad"]
+        if (
+            d1["nets_by_pad"] != {"1": "/VIN", "2": "/GND"}
+            or pins["3"] != pins["6"]
+            or pins["6"] != "/VIN"
+        ):
+            raise ValueError("D1 must shunt the shared ANODE/EN input to ground for this screen")
+        d1["surge_screen"] = rv22_tvs.screen(d1["mpn"])
     manifest = {
         "board": board,
         "physical_gate": "PHYSICAL_GATE_OPEN",
