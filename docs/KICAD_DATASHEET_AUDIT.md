@@ -4,6 +4,8 @@
 
 The [historical Run 9 inputs](../validation/virtual_lab/run9_inputs/) retain their original SHA-256 values for reproducibility. The [Run 9 evidence](../validation/virtual_lab/run9_kicad.json) applies only to the original empty boards. The current KiCad evidence below binds the new input files separately.
 
+**Pod D1 is on SURGE_HOLD.** [PR #55](https://github.com/varakalavasanthroy-create/roadvision-ai-pro/pull/55) supplied the routed review geometry. The [voltage screen](#pod-d1-surge-hold) excludes every bidirectional variant in ST DS6928 on this rail. No substitute was selected. The 14 Bucket B references below still require released interfaces. D1 is an additional electrical blocker on a placed part.
+
 ## Reproduce the review
 
 Run `python scripts/hardware/kicad_audit_v4.py` with KiCad CLI 10.0.9 on PATH. It copies the projects and local footprint library to `build/twin_v4/pcb/`, exports XML and KiCad positions, checks all severities and includes schematic parity in DRC. Compare the [reviewed summary](reports/twin_v4/kicad.json) and the two manifests against the generated files. The command records KiCad's nonzero DRC exit codes. A completed audit can still block fabrication.
@@ -59,7 +61,25 @@ The two keepout records have quantity zero and no MPN. Neither is counted as an 
 | C2, C3 | [TDK CGA5L2X7R2A105K160AA](https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=CGA5L2X7R2A105K160AA) | 1 µF 100 V X7R each, 1206. C2 pins 1/2 GND/VIN and C3 pins 1/2 VPROT/GND. Reflow PA/PB/PC = 2.2/1.1/1.5. |
 | TP1 | [Keystone 5015](https://www.keyelco.com/product.cfm/Micro-Miniature/5015/product_id/1353) | One SHIELD probe contact, KiCad 5015 micro-mini 3.4 × 1.8 land. J1.4 remains isolated from signal ground pending a chassis bonding decision. |
 
-**Surge hold.** The [ST pulse table](https://www.st.com/resource/en/datasheet/sm15t39cay.pdf#page=3) gives 33.3 V stand-off on a 32 V maximum input. The 53.9 V clamp at 28 A (10/1000 µs) exceeds the 40 V buck screen. The 69.7 V clamp at 143 A (8/20 µs) exceeds even U8's 65 V absolute ANODE limit. Reverse protection does not impose an upper output clamp. Require a coordinated transient front end, pulse-energy, inrush, MOSFET SOA and thermal checks before energizing this design. Confirm effective capacitance under bias and temperature against TI's 22 nF input, 100 nF output and 100 nF minimum charge pump requirements. The review does not establish transient compliance.
+### Pod D1 surge hold
+
+**Do not assemble or energize the pod from these files.** J1 in the [schematic](../hardware/kicad/pod_awr2944_ro4350b/pod_awr2944_ro4350b.kicad_sch) and BOM specifies 9–32 V continuous. Neither a 12 V nor a 24 V nominal battery label changes the 32 V design point. D1 shunts VIN to ground. U8 pins 3 (EN) and 6 (ANODE) both connect directly to VIN. Reverse protection through Q1 does not clamp positive VIN.
+
+The [TI LM74700-Q1 Rev G limits, §§6.1 and 6.3](https://www.ti.com/lit/ds/symlink/lm74700-q1.pdf#page=5) are ±60 V recommended and ±65 V absolute on ANODE. EN has a conditional absolute range. For positive ANODE, EN must be between −0.3 V and +65 V. For nonpositive ANODE, EN must be between ANODE and ANODE + 65 V. With EN tied to ANODE the project requires both pulse magnitudes strictly below 65 V. A separate 40 V positive buck screen remains in force pending the U1 design.
+
+[ST DS6928 Rev 6, Table 2, notes 1–4 and Fig. 3](https://www.st.com/resource/en/datasheet/sm15t39cay.pdf#page=3) gives different rated peak currents for each waveform and part. Each clamp column reads **25 °C maximum → calculated 125 °C voltage at the listed current**. Voltages are in V, currents in A, and αT is in 10⁻⁴/°C.
+
+| SMC bidirectional MPN | VRM | VBR min–max at 25 °C | αT | 10/1000 µs | 8/20 µs | Decision |
+|---|---:|---:|---:|---:|---:|---|
+| SM15T27CAY | 23.1 | 25.7–28.4 | 9.6 | 37.5 → 41.1000 at 40 | 48.3 → 52.9368 at 207 | Insufficient stand-off |
+| SM15T30CAY | 25.6 | 28.5–31.5 | 9.7 | 41.5 → 45.5255 at 36 | 53.5 → 58.6895 at 187 | Normal input can exceed breakdown |
+| SM15T33CAY | 28.2 | 31.4–34.7 | 9.8 | 45.7 → 50.1786 at 33 | 59.0 → 64.7820 at 169 | Insufficient stand-off |
+| SM15T36CAY | 30.8 | 34.2–37.8 | 9.9 | 49.9 → 54.8401 at 30 | 64.3 → 70.6657 at 156 | Stand-off and hot clamp fail |
+| **SM15T39CAY** | **33.3** | **37.1–41.0** | **10.0** | **53.9 → 59.2900 at 28** | **69.7 → 76.6700 at 143** | **Footprint retained for review only** |
+
+The [executable screen](../scripts/hardware/rv22_tvs.py) applies ST’s temperature factor `1 + αT × (Tj − 25)` to VBR and VCL, with αT converted to per °C. At 125 °C D1 has calculated VBR 40.81–45.10 V. Its short-pulse clamp exceeds the absolute ceiling by 11.67 V. Its long-pulse clamp exceeds the buck screen by 19.29 V. All 12 lower-stand-off entries fail the continuous rail requirement. All six with sufficient stand-off exceed 65 V at their listed short-pulse current even at 25 °C. The KiCad audit regenerates the D1 margins and empty candidate list in the pod manifest. Run `python -m pytest tests/test_rv22_tvs.py` to check these results.
+
+This calculation compares voltage limits. The hot values do not authorize applying the 25 °C peak current at 125 °C. ST derates allowable pulse power as initial junction temperature rises. The actual clamp depends on the source impedance, pulse, layout and current. Neither waveform establishes load-dump survival. Keep the BOM, CPL and assembly on hold pending a coordinated front end that limits voltage **ahead of U8** and protects U1. Verify both polarities, hot pulse energy, fuse coordination, ringing, inrush, Q1 safe operating area and the controller’s differential limits. Confirm effective input, output and charge pump capacitances under bias and temperature against TI’s 22 nF, 100 nF and 100 nF minima.
 
 **Watchdog hold.** [The firmware budget](../glasses/firmware_c/include/hud_renderer.h) reserves 5 ms for progress detection, 1 ms for enable and 2 ms for optical decay. [TI TPS3435 §6.7](https://www.ti.com/lit/ds/symlink/tps3435.pdf#page=10) lists 4–6 ms for its nominal 5 ms option. The upper limit would consume 9 ms with the remaining delays. A faster part also requires verified progress cadence on both inputs before selection.
 
@@ -74,7 +94,7 @@ ERC reports the sheet result. **Placed** means the footprint, fields and net map
 | Board | RefDes | Part number or block | Datasheet package | Assigned KiCad footprint | ERC | DRC | Remaining work |
 |---|---|---|---|---|---|---|---|
 | Pod | J1 | B4P-VH | JST VH, 4 poles, 3.96 mm pitch | RV:JST_B4P-VH_Vertical | Clear | Placed | Confirm mating harness, current and enclosure. Keep pin 3 isolated. |
-| Pod | D1 | SM15T39CAY | SMC | RV:ST_SM15T39CAY_SMC | Clear | Placed | Coordinate transient protection. |
+| Pod | D1 | SM15T39CAY | SMC | RV:ST_SM15T39CAY_SMC | Clear | Placed | SURGE_HOLD. No approved drop-in. |
 | Pod | Q1 | STD105N10F7AG | DPAK A2 | RV:ST_STD105N10F7AG_DPAK_A2 | Clear | Placed | Check SOA and tab heat spreading. |
 | Pod | U8 | LM74700QDBVRQ1 | DBV | RV:TI_LM74700Q1_DBV | Clear | Placed | Verify reverse events and absolute ratings. |
 | Pod | C1 | CGA3E3X7R1H224K080AB | 0603 | RV:C_0603_1608Metric | Clear | Placed | Check charge pump bias. |

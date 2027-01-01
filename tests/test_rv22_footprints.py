@@ -67,8 +67,13 @@ def test_review_inventory(board: str) -> None:
     for row in placed:
         ref = row["reference"]
         item = items[ref]
-        assert item["status"] == bom[ref]["footprint_status"] == "CANDIDATE"
-        assert row["status"] == "REVIEW_ONLY"
+        hold = pod and ref == "D1"
+        assert (
+            item["status"]
+            == bom[ref]["footprint_status"]
+            == ("SURGE_HOLD" if hold else "CANDIDATE")
+        )
+        assert row["status"] == ("SURGE_HOLD" if hold else "REVIEW_ONLY")
         assert row["candidate_mpn"] == item["mpn"] == bom[ref]["candidate_mpn"]
         fp = item["footprint"]
         assert row["footprint"] == fp == bom[ref]["footprint"]

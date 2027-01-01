@@ -190,7 +190,7 @@
   )
   (footprint "RV:ST_SM15T39CAY_SMC" (layer "F.Cu") (uuid "310bd757-778b-526a-93de-3f68e713e2f4") (at 75.385 86)
     (property "Reference" "D1" (at 0 -4.3) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))
-    (property "Value" "SM15T39CAY" (at 0 0) (layer "F.Fab") hide (effects (font (size 0.7 0.7) (thickness 0.1))))
+    (property "Value" "SM15T39CAY [SURGE HOLD]" (at 0 0) (layer "F.Fab") hide (effects (font (size 0.7 0.7) (thickness 0.1))))
     (property "Datasheet" "https://www.st.com/resource/en/datasheet/sm15t39cay.pdf" (at 0 0) (layer "F.Fab") hide (effects (font (size 0.7 0.7) (thickness 0.1))))
     (property "MPN" "SM15T39CAY" (at 0 0) (layer "F.Fab") hide (effects (font (size 0.7 0.7) (thickness 0.1))))
     (path "/5df153e5-f458-57f2-b8c0-fa104d0796a5")
