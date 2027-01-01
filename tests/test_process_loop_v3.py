@@ -178,3 +178,62 @@ def test_private_mix_denied_before_cuda_or_inputs() -> None:
         check=False,
     )
     assert result.returncode and "D4 blocked" in result.stderr
+
+
+@pytest.mark.parametrize("hz", [25, 40])
+def test_distinct_exposures_independent_of_tx(hz: int, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verify schedule and D1 with a controlled clock, never used as a latency result."""
+    import asyncio
+
+    from pod.bench import process_loop
+    from pod.bench.fusion import Snapshot
+
+    fusion, samples = scenario()
+    s = samples[0]
+    clock_us = 1_000_000
+    offers: list[tuple[int, int]] = []
+    writes: list[tuple[int, HazardPacket]] = []
+
+    def now() -> int:
+        nonlocal clock_us
+        clock_us += 10
+        return clock_us * 1000
+
+    def advance(seconds: float) -> None:
+        nonlocal clock_us
+        clock_us += int(1e6 * seconds)
+
+    class Latest:
+        pending: Prediction | None = None
+
+        def capture(self, index: int, at: int) -> None:
+            offers.append((index, at))
+            self.pending = Prediction(at, at + 1000, s.objects[:1])
+
+        def poll(self) -> Prediction | None:
+            value, self.pending = self.pending, None
+            return value
+
+    def acquire(index: int, at: int) -> Snapshot:
+        point = replace(s.radar.points[0], forward_m=20 - 0.25 * index)
+        imu = (replace(s.imu[0], edge_us=at), replace(s.imu[1], edge_us=at))
+        return replace(
+            s, at_us=at, radar=replace(s.radar, frame_id=index, points=(point,)), imu=imu, fix_us=at
+        )
+
+    async def send(packet: HazardPacket, due: int) -> None:
+        writes.append((due, packet))
+
+    monkeypatch.setattr(process_loop, "perf_counter_ns", now)
+    monkeypatch.setattr(process_loop, "sleep", advance)
+    source = Latest()
+    runtime = SafetyRuntime(fusion, cast(VisionWorker, source))
+    asyncio.run(process_loop.run_safety(runtime, 10, acquire, send, source.capture, camera_hz=hz))
+    start = writes[0][0]
+    assert [due - start for due, _ in writes] == list(range(0, 400_000, 40_000))
+    assert offers == list(enumerate(range(start, start + 400_000, 1_000_000 // hz)))
+    assert not runtime.invalid
+    assert all(not p.threats for due, p in writes if due - start < 75_000)
+    if hz == 40:
+        assert runtime.fresh == 15
+        assert any(p.threats for _, p in writes)

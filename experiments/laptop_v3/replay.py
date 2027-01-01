@@ -200,11 +200,8 @@ async def trial(worker):
         )
         return policy.decide(obs, fcw_locked=locked)
 
-    from pod.bench.process_loop import bench_window
-
     before = list(worker.stats)
-    with bench_window():
-        await run_safety(safety, 250, acquire, tx, camera)
+    await run_safety(safety, 250, acquire, tx, camera, camera_hz=25)
     if len(ticks) != 400 or len(times) != 250 or not worker.process.is_alive():
         raise RuntimeError("incomplete replay")
     # Run shadow inference outside the safety writer's deadline window.
