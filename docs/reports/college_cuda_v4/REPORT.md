@@ -2,6 +2,8 @@
 
 The RTX A400 is running a two-class RDD2022-India research diagnostic. ThirdEye and approved local road-actor images and annotations are still missing, so the requested mixed-corpus candidate is blocked. The completed-epoch count and latest observed batch are recorded in the run snapshot. [CUDA progress and epoch metrics](metrics.json)
 
+Epoch 1 completed training and validation and saved local `best.pt` and `last.pt` checkpoints. It measured mAP@50 of 0.0000466 and mAP@50:95 of 0.00000826 on the internal India validation split. D40 recall was 0% and D20 recall was 2.95% at confidence 0.25 and IoU 0.50. These early metrics do not satisfy any detector acceptance gate. The 522 stress false-positive comparator remains unmeasured on its paired evaluation set.
+
 | Check | Result |
 |---|---|
 | GPU and driver | NVIDIA RTX A400, 4,094 MiB, driver 596.71 |

@@ -1,5 +1,5 @@
 {
-  "captured_utc": "2027-01-01T12:03:52.298464+00:00",
+  "captured_utc": "2027-01-01T12:25:14.813098+00:00",
   "candidate_id": "rtdetrv2_r34vd_thirdeye_rdd2022_realphysics_v4",
   "status": "RESEARCH_DIAGNOSTIC_IN_PROGRESS",
   "full_mixed_corpus_status": "BLOCKED_MISSING_LOCAL_DATA",
@@ -22,16 +22,56 @@
     "scope": "INDIA_ONLY_RESEARCH_DIAGNOSTIC"
   },
   "epochs_requested": 40,
-  "epochs_completed": 0,
+  "epochs_completed": 1,
   "progress": {
-    "epochs_completed": 0,
-    "active_epoch": 1,
-    "batches_completed": 301,
+    "epochs_completed": 1,
+    "active_epoch": 2,
+    "batches_completed": 1,
     "batches_in_epoch": 1591,
-    "loss": 442.46673583984375,
+    "loss": 87.47721099853516,
     "scope": "INDIA_ONLY_RESEARCH_DIAGNOSTIC"
   },
-  "per_epoch_metrics": [],
+  "per_epoch_metrics": [
+    {
+      "epoch": 1,
+      "train_loss": 404.64927437888383,
+      "peak_vram_bytes": 1933199872,
+      "duration_s": 1519.5929999999935,
+      "validation_loss": 618.1237787292117,
+      "map50": 4.6582214471650735e-05,
+      "map50_95": 8.292520721070888e-06,
+      "recall_at_025_iou50": {
+        "D40": 0.0,
+        "D20": 0.02949061617255211
+      },
+      "mixed_precision_validation_threshold_sweep_iou50": {
+        "0.20": {
+          "D40": {
+            "precision": 6.993006993006993e-05,
+            "recall": 0.0017271157167530224,
+            "false_positives": 14299
+          },
+          "D20": {
+            "precision": 0.0002914782362916902,
+            "recall": 0.08847184986595175,
+            "false_positives": 113183
+          }
+        },
+        "0.25": {
+          "D40": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "false_positives": 6137
+          },
+          "D20": {
+            "precision": 0.00031556601067186875,
+            "recall": 0.029490616621983913,
+            "false_positives": 34847
+          }
+        }
+      }
+    }
+  ],
   "initial_pre_migration_progress": {
     "epochs_completed": 0,
     "active_epoch": 1,
@@ -44,7 +84,10 @@
   "local_stdout": "D:/roadvision-college-research/college_cuda_v4/external-training.log",
   "local_stderr": "D:/roadvision-college-research/college_cuda_v4/external-training.stderr.log",
   "training_process_id_at_launch": 23068,
-  "checkpoint_hashes": {},
+  "checkpoint_hashes": {
+    "last.pt": "1cc9783280bae7d320b0ddcbc90ab6919817b5349ead095e082c9dcc06b79699",
+    "best.pt": "539ef8e496a5381cbff924f435ca4dbf396e7d53f82d47f5463de87d4bad7c98"
+  },
   "stress_false_positives": null,
   "vru_recall": null,
   "pytorch_cuda_inference_latency_ms": null,
