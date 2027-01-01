@@ -1,0 +1,131 @@
+{
+  "source": "User-shared Google Drive folder",
+  "folder_item_count": 8,
+  "candidate_zip_count": 6,
+  "zip_directories_reviewed": 6,
+  "archived_image_entries": 17856,
+  "archived_video_entries": 21,
+  "candidate_archives": [
+    {
+      "status": "ZIP_DIRECTORY_REVIEWED",
+      "bytes": 2006703572,
+      "entries": 20057,
+      "files": 20057,
+      "file_types": {
+        ".yaml": 1,
+        ".jpg": 9231,
+        ".png": 797,
+        ".txt": 10028
+      },
+      "metadata_name_matches": {},
+      "directory_sha256": "13449d2565b937f6c2b9f557388a78732d8478cfbfaa48fb6e10898083d9e334"
+    },
+    {
+      "status": "ZIP_DIRECTORY_REVIEWED",
+      "bytes": 23338744,
+      "entries": 1329,
+      "files": 1329,
+      "file_types": {
+        ".txt": 665,
+        ".yaml": 1,
+        ".jpg": 663
+      },
+      "metadata_name_matches": {
+        "documentation": 2
+      },
+      "directory_sha256": "be30971ca8093eb9042518f7c9acda196115553bbb1c17919956d7dce911e075"
+    },
+    {
+      "status": "ZIP_DIRECTORY_REVIEWED",
+      "bytes": 460677377,
+      "entries": 2090,
+      "files": 2078,
+      "file_types": {
+        "[none]": 1,
+        ".md": 4,
+        ".txt": 1038,
+        ".jpeg": 26,
+        ".jpg": 479,
+        ".png": 529,
+        ".csv": 1
+      },
+      "metadata_name_matches": {
+        "documentation": 2
+      },
+      "directory_sha256": "c53bc6540f5a91bd6fe376939f80244aaee730019d570b7b622c1d29073d20a0"
+    },
+    {
+      "status": "ZIP_DIRECTORY_REVIEWED",
+      "bytes": 160719116,
+      "entries": 41,
+      "files": 37,
+      "file_types": {
+        "[none]": 1,
+        ".md": 1,
+        ".png": 1,
+        ".xml": 17,
+        ".mp4": 17
+      },
+      "metadata_name_matches": {
+        "documentation": 2
+      },
+      "directory_sha256": "551e7c719904b2c1ddd13cc53218bcf39b654ed0edd67242f4102c5afebe3402"
+    },
+    {
+      "status": "ZIP_DIRECTORY_REVIEWED",
+      "bytes": 968599073,
+      "entries": 5955,
+      "files": 5955,
+      "file_types": {
+        ".mp4": 4,
+        ".jpg": 5951
+      },
+      "metadata_name_matches": {},
+      "directory_sha256": "d0d5a7556a8f9f7e0e64eb18f71c95ff0965a733bb475899af7e6a1841a60dff"
+    },
+    {
+      "status": "ZIP_DIRECTORY_REVIEWED",
+      "bytes": 9699955,
+      "entries": 358,
+      "files": 358,
+      "file_types": {
+        ".png": 179,
+        ".xml": 179
+      },
+      "metadata_name_matches": {},
+      "directory_sha256": "6e4e4a425aa29bab02b2265d5c269ec5baa06e04989263b403372cfb7e5064f8"
+    }
+  ],
+  "road_analysis_status": "BLOCKED_NO_QUALIFIED_SYNCHRONIZED_STREAM",
+  "screen_scope": "ZIP directory metadata only. Individual media, annotations and model payloads were not opened or executed.",
+  "native_fluent_last_100_iterations": {
+    "sample_count": 6,
+    "sample_iterations": [
+      800,
+      820,
+      840,
+      860,
+      880,
+      900
+    ],
+    "metric_min_max": {
+      "continuity": [
+        0.001438504174859809,
+        0.001926727637196178
+      ],
+      "energy": [
+        3.679332968361959e-09,
+        4.701869415856014e-09
+      ],
+      "net_mass_imbalance_pct": [
+        5.400565452794153e-06,
+        6.196522658530958e-05
+      ],
+      "net_energy_imbalance_pct": [
+        0.1266138105263158,
+        0.9056637263157895
+      ]
+    }
+  },
+  "summary": "The supplied Drive folder contained eight items. The catalog review read the ZIP indexes of 6 of 6 candidate archives and counted 17,856 image entries and 21 video entries, before deduplication. The supplied evidence did not establish an approved, synchronized road stream or compatible model provenance for a real-time benchmark. The archived native Fluent monitor windows document solver convergence."
+}

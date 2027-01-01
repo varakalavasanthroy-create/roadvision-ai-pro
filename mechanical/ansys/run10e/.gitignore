@@ -6,6 +6,7 @@ outputs/*
 !outputs/verification.json
 !outputs/r3_verification.json
 !outputs/r4_verification.json
+!outputs/r5_verification.json
 !outputs/r4_mapdl_key_cases.csv
 !outputs/gate_status.json
 !outputs/fluent_residuals.csv
@@ -23,6 +24,7 @@ outputs/publication/*
 *.dat*
 *.rst
 *.db
+*.wbpj
 *.rdsp
 *.mode
 *.full

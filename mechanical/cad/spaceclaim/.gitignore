@@ -7,5 +7,6 @@ outputs/*
 !outputs/run10e_r3_*.step
 !outputs/run10e_r4_pod_d5_candidate.step
 !outputs/run10e_r4_pod_d5_mouth_candidate.step
+!outputs/run10e_r5_pod_d5_metal_key.step
 *.scdoc*
 *.scbak

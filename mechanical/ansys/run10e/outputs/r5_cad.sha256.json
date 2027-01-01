@@ -1,0 +1,1746 @@
+{
+  "schema_version": 1,
+  "status": "NATIVE_SOLVER_PASS",
+  "requirements_status": "PASS",
+  "native_run_attempted": true,
+  "acceptance_scope": "Native B-rep geometry, named body groups, nominal envelope and conservative mass estimate only",
+  "software_version": "ANSYS SpaceClaim 2026.1.0.0 / file 2026.1.53248.53377 / API V261",
+  "executable_metadata": {
+    "installed": true,
+    "executable": "C:\\Program Files\\ANSYS Inc\\v261\\scdm\\SpaceClaim.exe",
+    "executable_sha256": "de983e9beefa95e9780c2eebc43efb1c13e1c89eb9a1c75720fe380ad965b9c1",
+    "FileName": "C:\\Program Files\\ANSYS Inc\\v261\\scdm\\SpaceClaim.exe",
+    "ProductName": "SpaceClaim",
+    "ProductVersion": "2026.1.0.0",
+    "FileVersion": "2026.1.53248.53377"
+  },
+  "exit_code": 0,
+  "products": {
+    "pod": {
+      "interference_check_errors": [],
+      "optional_render_errors": [],
+      "parts": [
+        {
+          "centroid_mm": [
+            58.3044540714115,
+            35.19907820361677,
+            16.10496995868541
+          ],
+          "maximum_mm": [
+            115.0,
+            62.0,
+            28.0
+          ],
+          "mass_g": 34.04762546114907,
+          "density_g_cm3": 1.2,
+          "is_manifold": true,
+          "minimum_mm": [
+            0.0,
+            2.0,
+            4.0
+          ],
+          "fillets": {
+            "native_round_face_count": 4,
+            "requests": [
+              {
+                "radius_mm": 2.0,
+                "center_mm": [
+                  46,
+                  30,
+                  5.5
+                ]
+              },
+              {
+                "radius_mm": 2.0,
+                "center_mm": [
+                  71,
+                  30,
+                  5.5
+                ]
+              },
+              {
+                "radius_mm": 2.0,
+                "center_mm": [
+                  46,
+                  43,
+                  5.5
+                ]
+              },
+              {
+                "radius_mm": 2.0,
+                "center_mm": [
+                  71,
+                  43,
+                  5.5
+                ]
+              }
+            ]
+          },
+          "name": "IP67_HOUSING_PROPOSAL",
+          "naked_edge_count": 0,
+          "volume_mm3": 28373.02121762422,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            43.0,
+            5.309066559943615,
+            17.38906195998359
+          ],
+          "maximum_mm": [
+            82.0,
+            7.814285542593861,
+            25.23293714059227
+          ],
+          "mass_g": 1.201824000000001,
+          "density_g_cm3": 1.07,
+          "is_manifold": true,
+          "minimum_mm": [
+            4.0,
+            2.803847577293368,
+            9.545186779374907
+          ],
+          "fillets": null,
+          "name": "ASA_RADOME_0P900MM_15DEG",
+          "naked_edge_count": 0,
+          "volume_mm3": 1123.200000000001,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            43.00000000000001,
+            5.912770201374281,
+            17.55082386317267
+          ],
+          "maximum_mm": [
+            82.0,
+            8.152359581795034,
+            25.32352380637815
+          ],
+          "mass_g": 0.9609599999999987,
+          "density_g_cm3": 2.2,
+          "is_manifold": true,
+          "minimum_mm": [
+            4.0,
+            3.6731808209535295,
+            9.778123919967177
+          ],
+          "fillets": null,
+          "name": "PTFE_LINER_0P350MM",
+          "naked_edge_count": 0,
+          "volume_mm3": 436.7999999999994,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            43.000000000000284,
+            5.550548016515867,
+            17.453766721259196
+          ],
+          "maximum_mm": [
+            82.2,
+            8.349012264758901,
+            25.55553182840134
+          ],
+          "mass_g": 0.0607935999999991,
+          "density_g_cm3": 1.15,
+          "is_manifold": true,
+          "minimum_mm": [
+            3.8,
+            2.752083768272864,
+            9.352001614117093
+          ],
+          "fillets": null,
+          "name": "RADOME_PERIMETER_GASKET",
+          "naked_edge_count": 0,
+          "volume_mm3": 52.86399999999922,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            43.00000000000001,
+            8.03973887086281,
+            18.12074340048842
+          ],
+          "maximum_mm": [
+            82.0,
+            10.232963811621687,
+            25.88102002952898
+          ],
+          "mass_g": 0.6022847999999996,
+          "density_g_cm3": 1.9,
+          "is_manifold": true,
+          "minimum_mm": [
+            4.0,
+            5.846513930103933,
+            10.360466771447848
+          ],
+          "fillets": null,
+          "name": "RADAR_PATCH_REFERENCE_BOARD_AIRGAP_1P900MM",
+          "naked_edge_count": 0,
+          "volume_mm3": 316.99199999999985,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            43.00000000000001,
+            6.968069083640704,
+            8.171012662621976
+          ],
+          "maximum_mm": [
+            82.0,
+            7.462590389138741,
+            8.57926095308584
+          ],
+          "mass_g": 0.041730000000000024,
+          "density_g_cm3": 1.07,
+          "is_manifold": true,
+          "minimum_mm": [
+            4.0,
+            6.237845517747152,
+            7.613335126796771
+          ],
+          "fillets": null,
+          "name": "PERIMETER_1MM_45DEG_DRIP_EDGE",
+          "naked_edge_count": 0,
+          "volume_mm3": 39.00000000000002,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            43.0,
+            2.1367802417269846,
+            26.20162808668459
+          ],
+          "maximum_mm": [
+            82.0,
+            2.5450285321908472,
+            26.93185165257814
+          ],
+          "mass_g": 0.04173000000000011,
+          "density_g_cm3": 1.07,
+          "is_manifold": true,
+          "minimum_mm": [
+            4.0000000000000036,
+            1.579102705901779,
+            25.70710678118655
+          ],
+          "fillets": null,
+          "name": "TOP_PERIMETER_1MM_45DEG_DRIP_EDGE",
+          "naked_edge_count": 0,
+          "volume_mm3": 39.0000000000001,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            2.6666666666666665,
+            4.552424662683844,
+            17.18632037465328
+          ],
+          "maximum_mm": [
+            3.0,
+            7.203771344036219,
+            25.96592582628907
+          ],
+          "mass_g": 0.00962999999999999,
+          "density_g_cm3": 1.07,
+          "is_manifold": true,
+          "minimum_mm": [
+            2.0,
+            1.579102705901779,
+            8.320441907983325
+          ],
+          "fillets": null,
+          "name": "LEFT_PERIMETER_1MM_45DEG_DRIP_EDGE",
+          "naked_edge_count": 0,
+          "volume_mm3": 8.99999999999999,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            83.33333333333333,
+            4.552424662683845,
+            17.186320374653278
+          ],
+          "maximum_mm": [
+            84.0,
+            7.2037713440362205,
+            25.965925826289066
+          ],
+          "mass_g": 0.009630000000000008,
+          "density_g_cm3": 1.07,
+          "is_manifold": true,
+          "minimum_mm": [
+            83.0,
+            1.5791027059017795,
+            8.32044190798332
+          ],
+          "fillets": null,
+          "name": "RIGHT_PERIMETER_1MM_45DEG_DRIP_EDGE",
+          "naked_edge_count": 0,
+          "volume_mm3": 9.000000000000007,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            98.99999999999999,
+            10.260033161332224,
+            18.423504748063866
+          ],
+          "maximum_mm": [
+            105.00000000000001,
+            16.64257656339269,
+            25.51315493131088
+          ],
+          "mass_g": 1.6277534016044797,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            93.0,
+            3.8774897592717603,
+            11.33385456481685
+          ],
+          "fillets": null,
+          "name": "RECESSED_HDR_CAMERA_BARREL",
+          "naked_edge_count": 0,
+          "volume_mm3": 602.8716302238814,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            99.0,
+            6.879292769320499,
+            17.51763809020507
+          ],
+          "maximum_mm": [
+            105.2,
+            9.932859588389718,
+            23.89460678085105
+          ],
+          "mass_g": 0.026445926957918864,
+          "density_g_cm3": 1.15,
+          "is_manifold": true,
+          "minimum_mm": [
+            92.80000000000001,
+            3.8257259502512566,
+            11.140669399559037
+          ],
+          "fillets": null,
+          "name": "CAMERA_BARREL_TO_HOUSING_SEAL",
+          "naked_edge_count": 0,
+          "volume_mm3": 22.996458224277326,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            99.0,
+            6.106552108289232,
+            17.310582854123023
+          ],
+          "maximum_mm": [
+            103.00000000000001,
+            7.6247912018438475,
+            21.303695681830554
+          ],
+          "mass_g": 0.12315043202072001,
+          "density_g_cm3": 2.45,
+          "is_manifold": true,
+          "minimum_mm": [
+            95.0,
+            4.588313014734615,
+            13.31747002641549
+          ],
+          "fillets": null,
+          "name": "HDR_CAMERA_LENS_ENVELOPE",
+          "naked_edge_count": 0,
+          "volume_mm3": 50.26548245743674,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            99.0,
+            6.106552108289196,
+            17.310582854123012
+          ],
+          "maximum_mm": [
+            103.1,
+            7.6506731063541,
+            21.400288264459466
+          ],
+          "mass_g": 0.0029263935568188825,
+          "density_g_cm3": 1.15,
+          "is_manifold": true,
+          "minimum_mm": [
+            94.9,
+            4.562431110224362,
+            13.220877443786584
+          ],
+          "fillets": null,
+          "name": "CAMERA_RADIAL_SEALING_RING",
+          "naked_edge_count": 0,
+          "volume_mm3": 2.5446900494077243,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            57.5,
+            40.0,
+            28.6
+          ],
+          "maximum_mm": [
+            105.0,
+            60.0,
+            29.2
+          ],
+          "mass_g": 12.311999999999996,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            10.0,
+            20.0,
+            28.0
+          ],
+          "fillets": null,
+          "name": "CNC_ALUMINUM_TOP_HEATSINK",
+          "naked_edge_count": 0,
+          "volume_mm3": 4559.999999999998,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            12.499999999999998,
+            40.0,
+            35.2
+          ],
+          "maximum_mm": [
+            13.0,
+            60.0,
+            41.2
+          ],
+          "mass_g": 1.295999999999999,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            12.0,
+            20.0,
+            29.2
+          ],
+          "fillets": null,
+          "name": "ALUMINUM_FIN_00",
+          "naked_edge_count": 0,
+          "volume_mm3": 479.99999999999955,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            17.0,
+            40.0,
+            35.2
+          ],
+          "maximum_mm": [
+            17.5,
+            60.0,
+            41.2
+          ],
+          "mass_g": 1.2960000000000012,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            16.5,
+            20.0,
+            29.2
+          ],
+          "fillets": null,
+          "name": "ALUMINUM_FIN_01",
+          "naked_edge_count": 0,
+          "volume_mm3": 480.0000000000004,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            21.5,
+            40.0,
+            35.2
+          ],
+          "maximum_mm": [
+            22.0,
+            60.0,
+            41.2
+          ],
+          "mass_g": 1.295999999999997,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            21.0,
+            20.0,
+            29.2
+          ],
+          "fillets": null,
+          "name": "ALUMINUM_FIN_02",
+          "naked_edge_count": 0,
+          "volume_mm3": 479.9999999999987,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            26.0,
+            40.0,
+            35.2
+          ],
+          "maximum_mm": [
+            26.5,
+            60.0,
+            41.2
+          ],
+          "mass_g": 1.2960000000000012,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            25.5,
+            20.0,
+            29.2
+          ],
+          "fillets": null,
+          "name": "ALUMINUM_FIN_03",
+          "naked_edge_count": 0,
+          "volume_mm3": 480.0000000000004,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            30.5,
+            40.0,
+            35.2
+          ],
+          "maximum_mm": [
+            31.0,
+            60.0,
+            41.2
+          ],
+          "mass_g": 1.2960000000000012,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            30.0,
+            20.0,
+            29.2
+          ],
+          "fillets": null,
+          "name": "ALUMINUM_FIN_04",
+          "naked_edge_count": 0,
+          "volume_mm3": 480.0000000000004,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            34.99999999999999,
+            40.0,
+            35.2
+          ],
+          "maximum_mm": [
+            35.5,
+            60.0,
+            41.2
+          ],
+          "mass_g": 1.2959999999999923,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            34.5,
+            20.0,
+            29.2
+          ],
+          "fillets": null,
+          "name": "ALUMINUM_FIN_05",
+          "naked_edge_count": 0,
+          "volume_mm3": 479.9999999999971,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            39.5,
+            40.0,
+            35.2
+          ],
+          "maximum_mm": [
+            40.0,
+            60.0,
+            41.2
+          ],
+          "mass_g": 1.2960000000000012,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            39.0,
+            20.0,
+            29.2
+          ],
+          "fillets": null,
+          "name": "ALUMINUM_FIN_06",
+          "naked_edge_count": 0,
+          "volume_mm3": 480.0000000000004,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            44.0,
+            40.0,
+            35.2
+          ],
+          "maximum_mm": [
+            44.5,
+            60.0,
+            41.2
+          ],
+          "mass_g": 1.2960000000000012,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            43.5,
+            20.0,
+            29.2
+          ],
+          "fillets": null,
+          "name": "ALUMINUM_FIN_07",
+          "naked_edge_count": 0,
+          "volume_mm3": 480.0000000000004,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            48.5,
+            40.0,
+            35.2
+          ],
+          "maximum_mm": [
+            49.0,
+            60.0,
+            41.2
+          ],
+          "mass_g": 1.2960000000000012,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            48.0,
+            20.0,
+            29.2
+          ],
+          "fillets": null,
+          "name": "ALUMINUM_FIN_08",
+          "naked_edge_count": 0,
+          "volume_mm3": 480.0000000000004,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            53.0,
+            40.0,
+            35.2
+          ],
+          "maximum_mm": [
+            53.5,
+            60.0,
+            41.2
+          ],
+          "mass_g": 1.2960000000000012,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            52.5,
+            20.0,
+            29.2
+          ],
+          "fillets": null,
+          "name": "ALUMINUM_FIN_09",
+          "naked_edge_count": 0,
+          "volume_mm3": 480.0000000000004,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            57.5,
+            40.0,
+            35.2
+          ],
+          "maximum_mm": [
+            58.0,
+            60.0,
+            41.2
+          ],
+          "mass_g": 1.2960000000000012,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            57.0,
+            20.0,
+            29.2
+          ],
+          "fillets": null,
+          "name": "ALUMINUM_FIN_10",
+          "naked_edge_count": 0,
+          "volume_mm3": 480.0000000000004,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            62.0,
+            40.0,
+            35.2
+          ],
+          "maximum_mm": [
+            62.5,
+            60.0,
+            41.2
+          ],
+          "mass_g": 1.2960000000000012,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            61.5,
+            20.0,
+            29.2
+          ],
+          "fillets": null,
+          "name": "ALUMINUM_FIN_11",
+          "naked_edge_count": 0,
+          "volume_mm3": 480.0000000000004,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            66.5,
+            40.0,
+            35.2
+          ],
+          "maximum_mm": [
+            67.0,
+            60.0,
+            41.2
+          ],
+          "mass_g": 1.2960000000000012,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            66.0,
+            20.0,
+            29.2
+          ],
+          "fillets": null,
+          "name": "ALUMINUM_FIN_12",
+          "naked_edge_count": 0,
+          "volume_mm3": 480.0000000000004,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            71.0,
+            40.0,
+            35.2
+          ],
+          "maximum_mm": [
+            71.5,
+            60.0,
+            41.2
+          ],
+          "mass_g": 1.2960000000000012,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            70.5,
+            20.0,
+            29.2
+          ],
+          "fillets": null,
+          "name": "ALUMINUM_FIN_13",
+          "naked_edge_count": 0,
+          "volume_mm3": 480.0000000000004,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            75.5,
+            40.0,
+            35.2
+          ],
+          "maximum_mm": [
+            76.0,
+            60.0,
+            41.2
+          ],
+          "mass_g": 1.2960000000000012,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            75.0,
+            20.0,
+            29.2
+          ],
+          "fillets": null,
+          "name": "ALUMINUM_FIN_14",
+          "naked_edge_count": 0,
+          "volume_mm3": 480.0000000000004,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            80.0,
+            40.0,
+            35.2
+          ],
+          "maximum_mm": [
+            80.5,
+            60.0,
+            41.2
+          ],
+          "mass_g": 1.2960000000000014,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            79.5,
+            20.0,
+            29.2
+          ],
+          "fillets": null,
+          "name": "ALUMINUM_FIN_15",
+          "naked_edge_count": 0,
+          "volume_mm3": 480.0000000000004,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            84.5,
+            40.0,
+            35.2
+          ],
+          "maximum_mm": [
+            85.0,
+            60.0,
+            41.2
+          ],
+          "mass_g": 1.2960000000000012,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            84.0,
+            20.0,
+            29.2
+          ],
+          "fillets": null,
+          "name": "ALUMINUM_FIN_16",
+          "naked_edge_count": 0,
+          "volume_mm3": 480.0000000000004,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            89.0,
+            40.0,
+            35.2
+          ],
+          "maximum_mm": [
+            89.5,
+            60.0,
+            41.2
+          ],
+          "mass_g": 1.2960000000000012,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            88.5,
+            20.0,
+            29.2
+          ],
+          "fillets": null,
+          "name": "ALUMINUM_FIN_17",
+          "naked_edge_count": 0,
+          "volume_mm3": 480.0000000000004,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            93.5,
+            40.0,
+            35.2
+          ],
+          "maximum_mm": [
+            94.0,
+            60.0,
+            41.2
+          ],
+          "mass_g": 1.2960000000000012,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            93.0,
+            20.0,
+            29.2
+          ],
+          "fillets": null,
+          "name": "ALUMINUM_FIN_18",
+          "naked_edge_count": 0,
+          "volume_mm3": 480.0000000000004,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            98.0,
+            40.0,
+            35.2
+          ],
+          "maximum_mm": [
+            98.5,
+            60.0,
+            41.2
+          ],
+          "mass_g": 1.2960000000000012,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            97.5,
+            20.0,
+            29.2
+          ],
+          "fillets": null,
+          "name": "ALUMINUM_FIN_19",
+          "naked_edge_count": 0,
+          "volume_mm3": 480.0000000000004,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            58.18682171174567,
+            36.03032283971264,
+            2.704539713894599
+          ],
+          "maximum_mm": [
+            80.0,
+            50.0,
+            4.0
+          ],
+          "mass_g": 7.84094491485154,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            35.0,
+            20.0,
+            0.0
+          ],
+          "fillets": {
+            "native_round_face_count": 11,
+            "requests": [
+              {
+                "radius_mm": 2.0,
+                "center_mm": [
+                  46,
+                  30,
+                  2.2
+                ]
+              },
+              {
+                "radius_mm": 2.0,
+                "center_mm": [
+                  71,
+                  30,
+                  2.2
+                ]
+              },
+              {
+                "radius_mm": 2.0,
+                "center_mm": [
+                  46,
+                  43,
+                  2.2
+                ]
+              },
+              {
+                "radius_mm": 2.0,
+                "center_mm": [
+                  71,
+                  43,
+                  2.2
+                ]
+              },
+              {
+                "radius_mm": 2.5,
+                "center_mm": [
+                  80,
+                  50,
+                  3.1
+                ]
+              },
+              {
+                "radius_mm": 2.5,
+                "center_mm": [
+                  80,
+                  20,
+                  3.1
+                ]
+              },
+              {
+                "radius_mm": 2.75,
+                "center_mm": [
+                  35,
+                  50,
+                  2.35
+                ]
+              },
+              {
+                "radius_mm": 0.5,
+                "center_mm": [
+                  43,
+                  24.5,
+                  4
+                ]
+              },
+              {
+                "radius_mm": 0.5,
+                "center_mm": [
+                  39,
+                  29,
+                  4
+                ]
+              },
+              {
+                "radius_mm": 2.75,
+                "center_mm": [
+                  35,
+                  29,
+                  3.1
+                ]
+              },
+              {
+                "radius_mm": 2.75,
+                "center_mm": [
+                  43,
+                  20,
+                  3.1
+                ]
+              }
+            ]
+          },
+          "name": "D5_KEYED_QUICK_RELEASE",
+          "naked_edge_count": 0,
+          "volume_mm3": 2904.0536721672383,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            18.0,
+            42.0,
+            1.7668408563734772
+          ],
+          "maximum_mm": [
+            27.999999999999996,
+            52.00000000000001,
+            4.0
+          ],
+          "mass_g": 1.0840517840553703,
+          "density_g_cm3": 1.15,
+          "is_manifold": true,
+          "minimum_mm": [
+            7.999999999999998,
+            32.0,
+            0.0
+          ],
+          "fillets": null,
+          "name": "SUCTION_PAD_18",
+          "naked_edge_count": 0,
+          "volume_mm3": 942.6537252655394,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            18.0,
+            42.0,
+            2.5
+          ],
+          "maximum_mm": [
+            24.0,
+            48.0,
+            3.5
+          ],
+          "mass_g": 1.6964600329384882,
+          "density_g_cm3": 7.5,
+          "is_manifold": true,
+          "minimum_mm": [
+            11.999999999999998,
+            36.00000000000001,
+            1.5
+          ],
+          "fillets": null,
+          "name": "MAGNET_18",
+          "naked_edge_count": 0,
+          "volume_mm3": 226.1946710584651,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            97.0,
+            42.0,
+            1.7668408563734772
+          ],
+          "maximum_mm": [
+            107.0,
+            52.00000000000001,
+            4.0
+          ],
+          "mass_g": 1.0840517840553703,
+          "density_g_cm3": 1.15,
+          "is_manifold": true,
+          "minimum_mm": [
+            87.00000000000001,
+            32.0,
+            0.0
+          ],
+          "fillets": null,
+          "name": "SUCTION_PAD_97",
+          "naked_edge_count": 0,
+          "volume_mm3": 942.6537252655394,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            97.00000000000001,
+            42.0,
+            2.5
+          ],
+          "maximum_mm": [
+            103.00000000000001,
+            48.0,
+            3.5
+          ],
+          "mass_g": 1.6964600329384882,
+          "density_g_cm3": 7.5,
+          "is_manifold": true,
+          "minimum_mm": [
+            91.0,
+            36.00000000000001,
+            1.5
+          ],
+          "fillets": null,
+          "name": "MAGNET_97",
+          "naked_edge_count": 0,
+          "volume_mm3": 226.1946710584651,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            106.00000000000003,
+            63.5,
+            2.0
+          ],
+          "maximum_mm": [
+            113.0,
+            67.0,
+            4.0
+          ],
+          "mass_g": 2.560000000000002,
+          "density_g_cm3": 8.0,
+          "is_manifold": true,
+          "minimum_mm": [
+            99.0,
+            60.0,
+            0.0
+          ],
+          "fillets": null,
+          "name": "REAR_316SS_SAFETY_TETHER_LUG",
+          "naked_edge_count": 0,
+          "volume_mm3": 320.00000000000017,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            96.0,
+            62.0,
+            16.0
+          ],
+          "maximum_mm": [
+            100.0,
+            68.0,
+            20.0
+          ],
+          "mass_g": 0.5881061447520094,
+          "density_g_cm3": 1.3,
+          "is_manifold": true,
+          "minimum_mm": [
+            92.0,
+            56.0,
+            12.0
+          ],
+          "fillets": null,
+          "name": "IP68_M8_GLAND_ENVELOPE",
+          "naked_edge_count": 0,
+          "volume_mm3": 452.3893421169303,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            96.0,
+            62.0,
+            16.0
+          ],
+          "maximum_mm": [
+            98.0,
+            68.0,
+            18.000000000000004
+          ],
+          "mass_g": 0.19603538158400316,
+          "density_g_cm3": 1.3,
+          "is_manifold": true,
+          "minimum_mm": [
+            94.0,
+            56.0,
+            14.0
+          ],
+          "fillets": null,
+          "name": "GLAND_CABLE_4MM_SEALING_ENVELOPE",
+          "naked_edge_count": 0,
+          "volume_mm3": 150.79644737231013,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            96.0,
+            60.5,
+            16.0
+          ],
+          "maximum_mm": [
+            100.2,
+            62.0,
+            20.200000000000003
+          ],
+          "mass_g": 0.01777513123401111,
+          "density_g_cm3": 1.15,
+          "is_manifold": true,
+          "minimum_mm": [
+            91.80000000000001,
+            59.0,
+            11.799999999999999
+          ],
+          "fillets": null,
+          "name": "GLAND_TO_HOUSING_RADIAL_SEAL",
+          "naked_edge_count": 0,
+          "volume_mm3": 15.456635855661833,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            54.0,
+            37.5,
+            8.8
+          ],
+          "maximum_mm": [
+            93.0,
+            55.00000000000001,
+            9.600000000000001
+          ],
+          "mass_g": 8.22957728024821,
+          "density_g_cm3": 1.9,
+          "is_manifold": true,
+          "minimum_mm": [
+            15.0,
+            20.0,
+            8.0
+          ],
+          "fillets": null,
+          "name": "MAIN_PCB_ENVELOPE",
+          "naked_edge_count": 0,
+          "volume_mm3": 4331.356463288532,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            20.0,
+            25.0,
+            6.75
+          ],
+          "maximum_mm": [
+            23.200000000000003,
+            28.200000000000003,
+            8.0
+          ],
+          "mass_g": 0.19148792621793193,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            16.8,
+            21.8,
+            5.5
+          ],
+          "fillets": null,
+          "name": "M2P5_STANDOFF_20_25",
+          "naked_edge_count": 0,
+          "volume_mm3": 70.92145415478959,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            20.0,
+            50.0,
+            6.75
+          ],
+          "maximum_mm": [
+            23.200000000000003,
+            53.2,
+            8.0
+          ],
+          "mass_g": 0.19148792621793193,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            16.8,
+            46.800000000000004,
+            5.5
+          ],
+          "fillets": null,
+          "name": "M2P5_STANDOFF_20_50",
+          "naked_edge_count": 0,
+          "volume_mm3": 70.92145415478959,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            88.0,
+            25.0,
+            6.75
+          ],
+          "maximum_mm": [
+            91.19999999999999,
+            28.200000000000003,
+            8.0
+          ],
+          "mass_g": 0.19148792621793193,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            84.8,
+            21.8,
+            5.5
+          ],
+          "fillets": null,
+          "name": "M2P5_STANDOFF_88_25",
+          "naked_edge_count": 0,
+          "volume_mm3": 70.92145415478959,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            88.0,
+            50.0,
+            6.75
+          ],
+          "maximum_mm": [
+            91.19999999999999,
+            53.2,
+            8.0
+          ],
+          "mass_g": 0.19148792621793193,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            84.8,
+            46.800000000000004,
+            5.5
+          ],
+          "fillets": null,
+          "name": "M2P5_STANDOFF_88_50",
+          "naked_edge_count": 0,
+          "volume_mm3": 70.92145415478959,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            32.0,
+            37.0,
+            10.599999999999998
+          ],
+          "maximum_mm": [
+            39.0,
+            44.0,
+            11.6
+          ],
+          "mass_g": 0.7839999999999999,
+          "density_g_cm3": 2.0,
+          "is_manifold": true,
+          "minimum_mm": [
+            25.0,
+            30.0,
+            9.6
+          ],
+          "fillets": null,
+          "name": "IMX8MP_3P5W",
+          "naked_edge_count": 0,
+          "volume_mm3": 391.99999999999994,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            48.99999999999999,
+            36.0,
+            10.6
+          ],
+          "maximum_mm": [
+            55.0,
+            42.0,
+            11.6
+          ],
+          "mass_g": 0.5760000000000004,
+          "density_g_cm3": 2.0,
+          "is_manifold": true,
+          "minimum_mm": [
+            43.0,
+            30.0,
+            9.6
+          ],
+          "fillets": null,
+          "name": "AWR2944_2P2W_BGA_ENVELOPE",
+          "naked_edge_count": 0,
+          "volume_mm3": 288.00000000000017,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            71.0,
+            39.0,
+            10.6
+          ],
+          "maximum_mm": [
+            80.0,
+            48.0,
+            11.6
+          ],
+          "mass_g": 1.2960000000000005,
+          "density_g_cm3": 2.0,
+          "is_manifold": true,
+          "minimum_mm": [
+            62.0,
+            30.0,
+            9.6
+          ],
+          "fillets": null,
+          "name": "HAILO8L_2P0W_ENVELOPE",
+          "naked_edge_count": 0,
+          "volume_mm3": 648.0000000000002,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            83.5,
+            33.5,
+            10.1
+          ],
+          "maximum_mm": [
+            85.0,
+            35.0,
+            10.599999999999998
+          ],
+          "mass_g": 0.018000000000000016,
+          "density_g_cm3": 2.0,
+          "is_manifold": true,
+          "minimum_mm": [
+            82.0,
+            32.0,
+            9.6
+          ],
+          "fillets": null,
+          "name": "D6_CHASSIS_IMU",
+          "naked_edge_count": 0,
+          "volume_mm3": 9.000000000000007,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            32.0,
+            37.0,
+            11.749999999999998
+          ],
+          "maximum_mm": [
+            36.0,
+            41.0,
+            11.899999999999999
+          ],
+          "mass_g": 0.04415999999999996,
+          "density_g_cm3": 2.3,
+          "is_manifold": true,
+          "minimum_mm": [
+            28.0,
+            33.0,
+            11.6
+          ],
+          "fillets": null,
+          "name": "IMX8MP_TIM_PAD",
+          "naked_edge_count": 0,
+          "volume_mm3": 19.199999999999985,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            32.0,
+            37.0,
+            19.95
+          ],
+          "maximum_mm": [
+            36.0,
+            41.0,
+            28.0
+          ],
+          "mass_g": 2.7820799999999988,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            28.0,
+            33.0,
+            11.9
+          ],
+          "fillets": null,
+          "name": "IMX8MP_AL_HEAT_PEDESTAL",
+          "naked_edge_count": 0,
+          "volume_mm3": 1030.3999999999994,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            49.0,
+            36.0,
+            11.749999999999998
+          ],
+          "maximum_mm": [
+            53.0,
+            40.0,
+            11.899999999999999
+          ],
+          "mass_g": 0.044159999999999984,
+          "density_g_cm3": 2.3,
+          "is_manifold": true,
+          "minimum_mm": [
+            45.0,
+            32.0,
+            11.6
+          ],
+          "fillets": null,
+          "name": "AWR2944_TIM_PAD",
+          "naked_edge_count": 0,
+          "volume_mm3": 19.199999999999992,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            48.99999999999999,
+            36.0,
+            19.95
+          ],
+          "maximum_mm": [
+            53.0,
+            40.0,
+            28.0
+          ],
+          "mass_g": 2.7820800000000006,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            45.0,
+            32.0,
+            11.9
+          ],
+          "fillets": null,
+          "name": "AWR2944_AL_HEAT_PEDESTAL",
+          "naked_edge_count": 0,
+          "volume_mm3": 1030.3999999999999,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            69.99999999999999,
+            38.0,
+            11.749999999999998
+          ],
+          "maximum_mm": [
+            74.0,
+            42.0,
+            11.899999999999999
+          ],
+          "mass_g": 0.044159999999999956,
+          "density_g_cm3": 2.3,
+          "is_manifold": true,
+          "minimum_mm": [
+            66.0,
+            34.0,
+            11.6
+          ],
+          "fillets": null,
+          "name": "HAILO8L_TIM_PAD",
+          "naked_edge_count": 0,
+          "volume_mm3": 19.19999999999998,
+          "is_closed": true
+        },
+        {
+          "centroid_mm": [
+            69.99999999999999,
+            38.0,
+            19.95
+          ],
+          "maximum_mm": [
+            74.0,
+            42.0,
+            28.0
+          ],
+          "mass_g": 2.782079999999998,
+          "density_g_cm3": 2.7,
+          "is_manifold": true,
+          "minimum_mm": [
+            66.0,
+            34.0,
+            11.9
+          ],
+          "fillets": null,
+          "name": "HAILO8L_AL_HEAT_PEDESTAL",
+          "naked_edge_count": 0,
+          "volume_mm3": 1030.399999999999,
+          "is_closed": true
+        }
+      ],
+      "computational_air_regions": [
+        {
+          "volume_mm3": 87.78866511191309,
+          "manifold": true,
+          "name": "AIR_REGION_0",
+          "closed": true
+        },
+        {
+          "volume_mm3": 87.78866511191312,
+          "manifold": true,
+          "name": "AIR_REGION_1",
+          "closed": true
+        },
+        {
+          "volume_mm3": 102823050.49775805,
+          "manifold": true,
+          "name": "AIR_REGION_2",
+          "closed": true
+        },
+        {
+          "volume_mm3": 116255.13201229065,
+          "manifold": true,
+          "name": "AIR_REGION_3",
+          "closed": true
+        }
+      ],
+      "named_groups": 58,
+      "computational_repair": [
+        {
+          "operation": "FixSplitEdges",
+          "option_values": "<SpaceClaim.Api.V261.Scripting.Commands.CommandOptions.FixSplitEdgesOptions object at 0x0000000000000139 [SpaceClaim.Api.V261.Scripting.Commands.CommandOptions.FixSplitEdgesOptions]>",
+          "result": "True",
+          "success": true
+        },
+        {
+          "error": "FixExtraEdgesOptions",
+          "operation": "FixExtraEdges",
+          "success": false
+        },
+        {
+          "operation": "FixSmallFaces",
+          "option_values": "<SpaceClaim.Api.V261.Scripting.Commands.CommandOptions.FixSmallFacesOptions object at 0x000000000000013A [SpaceClaim.Api.V261.Scripting.Commands.CommandOptions.FixSmallFacesOptions]>",
+          "result": "True",
+          "success": true
+        },
+        {
+          "operation": "FixGaps",
+          "option_values": "<SpaceClaim.Api.V261.Scripting.Commands.CommandOptions.FixGapsOptions object at 0x000000000000013B [SpaceClaim.Api.V261.Scripting.Commands.CommandOptions.FixGapsOptions]>",
+          "result": "True",
+          "success": true
+        },
+        {
+          "operation": "ShareTopology",
+          "option_values": "<SpaceClaim.Api.V261.Scripting.Commands.CommandOptions.ShareTopologyOptions object at 0x000000000000013C [SpaceClaim.Api.V261.Scripting.Commands.CommandOptions.ShareTopologyOptions]>",
+          "result": "True",
+          "success": true
+        }
+      ],
+      "interferences": [],
+      "geometry_mass_g": 113.90061820681822,
+      "conservative_total_mass_g": 339.9006182068182,
+      "payload_allowance_g": 226.0,
+      "bounding_box_mm": [
+        115.0,
+        66.42089729409822,
+        41.2
+      ],
+      "geometry_checks_pass": true,
+      "mass_pass": true,
+      "envelope_pass": true
+    }
+  },
+  "errors": [],
+  "design_targets": {
+    "frame_width_mm": 144,
+    "temple_centerline_length_mm": 148,
+    "asa_mm": 0.9,
+    "ptfe_mm": 0.35,
+    "air_gap_mm": 1.9,
+    "face_tilt_deg": 15,
+    "lens_vlt_target_pct": 85,
+    "coupler_datum_limit_mm": 0.05
+  },
+  "limitations": [
+    "Parametric design proposal; supplier footprints/interfaces remain UNASSIGNED in the source BOM.",
+    "VLT, optical eyebox/foveal obstruction, IP67/IP68 sealing and magnet/suction retention require physical evidence.",
+    "The 1 mm drip feature is a perimeter frame edge, not a taper through the uniform 0.9 mm RF aperture.",
+    "PCB/package/component shapes are envelopes; the 266 solder balls, copper layers and solder constitutive data are absent.",
+    "Mass includes conservative legacy payload allowances in addition to explicitly modeled envelope solids.",
+    "R2 rounded temple-root shoulder is an integral screening reinforcement. Component envelopes and elastic head-contact support require qualification. Literature reductions are not applied as credits.",
+    "The R3 load paths, T6 temper and bonded support representation are screening assumptions. D5 key mating, fastener preload and pad compliance require separate qualification.",
+    "The R4 changes are a local 1.5 mm shoulder reinforcement, R2.75 mm hotspot round, and R0.5 mm keyway entry blends. Preserved CAD datums still require a mating-part fit check.",
+    "The keyway-mouth variant rounds the two open entrance corners to R2.75 mm. The straight gauge and mounting-face datums are retained.",
+    "The insert has the R2.75 keyway relief and a flat housing-facing flange. The candidate uses four integral polymer bearing collars. The 276 MPa yield is a specified screening input pending stock and post-molding temper qualification."
+  ],
+  "physical_gates": {
+    "Stage 1.5": "PHYSICAL_GATE_OPEN",
+    "Stage 4.5": "PHYSICAL_GATE_OPEN",
+    "Stage 7.5": "PHYSICAL_GATE_OPEN",
+    "Stage 8/8.5": "PHYSICAL_GATE_OPEN",
+    "Stage 9": "PHYSICAL_GATE_OPEN",
+    "G1-G5": "PHYSICAL_GATE_OPEN",
+    "GOV-01": "PHYSICAL_GATE_OPEN",
+    "Stage 8": "PHYSICAL_GATE_OPEN",
+    "Stage 8.5": "PHYSICAL_GATE_OPEN",
+    "G1": "PHYSICAL_GATE_OPEN",
+    "G2": "PHYSICAL_GATE_OPEN",
+    "G3": "PHYSICAL_GATE_OPEN",
+    "G4": "PHYSICAL_GATE_OPEN",
+    "G5": "PHYSICAL_GATE_OPEN",
+    "Stage 12 BIS/WPC": "PHYSICAL_GATE_OPEN",
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  },
+  "geometry_and_mass_targets_pass": true,
+  "native_work_local_only": "build/run10e/r5_cad_01",
+  "input_sha256": {
+    "design-input.json": "4693f181be7f51b9b6f69eb6671c530b895e938b6689fd1dde951a004f2d6ef5",
+    "build_run10e.scscript": "d0e8eb528e4d680241a54d3d4279f64c923e213d4d2106a09c8acf359c4e455d",
+    "native_driver.py": "c46bee04bd26a5e8930731d1e59c25cb5eecd1598f19955aa5063055222747ce",
+    "run10e_design.py": "c20e0305f445e445bdfa7d81909faeb675f1bfe7e0d03793cff57393b5f62be8",
+    "run10e_r2_design.py": "ef536a11c935e1b4b34994a8c096037bc3bf02c1833e6839ec51d39c3b6856c8",
+    "run10e_r3_design.py": "7c7a5e774f86866f82765eef21e96f090b90ce292bd4b56bd271f261a50631a4",
+    "run10e_r4_design.py": "bb4f9007f565ffc174d0e5872353dd33cc4313f2b07282afaf6fc89a64179a5d",
+    "run10e_r5_design.py": "60906b08fe5e2de4f402032a70da9bc7cf1241dd3df62da1f6dafe2eb1c9a314"
+  },
+  "native_result_sha256": "eacb1d84cfd07e12ee32691816e1fac0e83ca7b73877dffd5fff1bea46003590",
+  "transcript_sha256": "b5b531f07505d740db9d55ef4c7f16670e041f8beb57e65add65d6ea251ac223",
+  "local_native_exports_sha256": {
+    "run10e_pod.igs": "6a4d557ebad911c8fa2b076876ece204125a5f40ae922cb09474ede020a058fd",
+    "run10e_pod.scdocx": "3e8f06d73123ee6e7c00e63db2113181465e63c26f461d26a651909f2d690330",
+    "run10e_pod.step": "bf816f7f0784cdaf3f49543787b9cd9db70faa01434994c6c2a46d54189fc985",
+    "run10e_pod.x_t": "4d2a0ab462e72de3f53c61cfa412d22dcf2e0851f5d16ed87ba7491831e59ab4",
+    "run10e_pod_cht.scdocx": "fca5e5900b925a533f1416764cc8726d7e14efcb07fd6f292c50f3b694809c3a",
+    "run10e_pod_cht.step": "429927ffbec17a61bba0d78ac32249760f35f4cca362b705b13310964ced585f"
+  },
+  "artifacts_sha256": {
+    "run10e_pod.step": "bf816f7f0784cdaf3f49543787b9cd9db70faa01434994c6c2a46d54189fc985",
+    "run10e_pod_front.png": "98f9c6147890587a7b5a23dc1deab76afbedbe29e9bc0738ac8f7a1bd20d0e16",
+    "run10e_pod_right.png": "187da3837b04ce7532a3e86415778230da16460c6465784c84ff932e9a4324bd",
+    "run10e_pod_top.png": "38bc8bc33fe947e28c22fb786707e8f21b5ce9571351b3d16a2648c727a9600e"
+  }
+}

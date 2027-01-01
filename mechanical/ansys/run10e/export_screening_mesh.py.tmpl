@@ -3,6 +3,15 @@ import json,traceback,os
 from System.IO import File
 work=__WORK__
 info={'analysis_executed':False,'qualification':'SCREENING_ASSUMPTION'}
+
+def faces_at_z(body,z):
+    result=[]
+    for face in body.GetGeoBody().Faces:
+        bounds=face.GetBoundingBox()
+        if abs(bounds[2]-z) < 5.e-7 and abs(bounds[5]-z) < 5.e-7:
+            result.append((face,bounds))
+    return result
+
 try:
     config=json.load(open(os.path.join(work,'config.json')))
     ExtAPI.Application.ActiveUnitSystem=MechanicalUnitSystem.StandardMKS
@@ -13,17 +22,26 @@ try:
     for child in list(model.Connections.Children):
         child.Delete()
     contact_names=[]
+    r5=config.get('d5_fastener_xy_mm',[])
     for index,pair in enumerate(config['bonds']):
         source,target=pair
         connection=model.Connections.AddContactRegion()
         connection.Name='SCREEN_BOND_'+str(index)+'_'+source
         connection.ContactType=ContactType.Bonded
-        connection.ContactFormulation=ContactFormulation.MPC
+        insert_pair=bool(r5 and source=='D5_KEYED_QUICK_RELEASE' and target=='IP67_HOUSING_PROPOSAL')
+        connection.ContactFormulation=ContactFormulation.PurePenalty if insert_pair else ContactFormulation.MPC
         connection.Behavior=ContactBehavior.Asymmetric
         source_selection=ExtAPI.SelectionManager.CreateSelectionInfo(SelectionTypeEnum.GeometryEntities)
-        source_selection.Ids=[face.Id for face in byname[source].GetGeoBody().Faces]
+        source_selection.Ids=([face.Id for face,bounds in faces_at_z(byname[source],.004)] if insert_pair else
+                              [face.Id for face in byname[source].GetGeoBody().Faces])
         target_selection=ExtAPI.SelectionManager.CreateSelectionInfo(SelectionTypeEnum.GeometryEntities)
-        target_selection.Ids=[face.Id for face in byname[target].GetGeoBody().Faces]
+        target_selection.Ids=([face.Id for face,bounds in faces_at_z(byname[target],.004)] if insert_pair else
+                              [face.Id for face in byname[target].GetGeoBody().Faces])
+        if insert_pair:
+            if not source_selection.Ids or not target_selection.Ids:
+                raise RuntimeError('The insert and housing must both have actual z=4 mm mating faces')
+            info['d5_insert_contact']={'formulation':str(connection.ContactFormulation),
+                                       'source_faces':list(source_selection.Ids),'target_faces':list(target_selection.Ids)}
         connection.SourceLocation=source_selection
         connection.TargetLocation=target_selection
         connection.PinballRegion=ContactPinballType.Radius
@@ -61,7 +79,21 @@ try:
     for nid in mesh.NodeIds:
         node=mesh.NodeById(nid)
         coords.append([int(nid),float(node.X),float(node.Y),float(node.Z)])
-    File.WriteAllText(os.path.join(work,'body-map.json'),json.dumps({'bodies':mapped,'nodes':coords}))
+    result={'bodies':mapped,'nodes':coords}
+    if r5:
+        pads=[]
+        for x,y in r5:
+            faces=[face for face,bb in faces_at_z(byname['D5_KEYED_QUICK_RELEASE'],0.)
+                   if bb[0]-5.e-7 <= x/1000. <= bb[3]+5.e-7 and bb[1]-5.e-7 <= y/1000. <= bb[4]+5.e-7]
+            if len(faces)!=1:
+                raise RuntimeError('Expected one native bearing face at ({},{}) mm'.format(x,y))
+            face=faces[0]
+            ids=list(mesh.MeshRegionById(face.Id).NodeIds)
+            if len(ids)<4:
+                raise RuntimeError('Bearing face has insufficient mesh nodes')
+            pads.append({'center_xy_mm':[x,y],'face_id':face.Id,'area_m2':face.Area,'nodes':ids})
+        result['d5_bearing_faces']=pads
+    File.WriteAllText(os.path.join(work,'body-map.json'),json.dumps(result))
     # Temporary export support is deleted from the MAPDL database before real screening fixtures.
     analysis=model.Analyses[0]
     fixed=analysis.AddFixedSupport()

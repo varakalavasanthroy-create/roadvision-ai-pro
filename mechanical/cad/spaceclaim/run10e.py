@@ -14,15 +14,18 @@ from mechanical.cad.spaceclaim.run10e_design import design
 from mechanical.cad.spaceclaim.run10e_r2_design import design_r2
 from mechanical.cad.spaceclaim.run10e_r3_design import design_r3
 from mechanical.cad.spaceclaim.run10e_r4_design import design_r4
+from mechanical.cad.spaceclaim.run10e_r5_design import design_r5
 
 HERE = Path(__file__).resolve().parent
 
 
 def run(work: Path, r2: bool = False, r3: bool = False, temple_collar: bool = False,
         left_root_rounds: bool = False, d5_edge_rounds: bool = False, r4: bool = False,
-        keyway_mouth: bool = False) -> None:
+        keyway_mouth: bool = False, r5: bool = False) -> None:
     work.mkdir(parents=True, exist_ok=False)
-    if r4:
+    if r5:
+        config = design_r5()
+    elif r4:
         config = design_r4(keyway_mouth)
     elif r3:
         config = design_r3(temple_collar, left_root_rounds, d5_edge_rounds)
@@ -48,13 +51,15 @@ def run(work: Path, r2: bool = False, r3: bool = False, temple_collar: bool = Fa
     raw: dict[str, Any] = json.loads(raw_file.read_text("utf8")) if raw_file.exists() else {
         "native_script_completed": False, "products": {}, "errors": ["Native result missing"]}
     products = {}
-    if r2 or r3 or r4:
+    if r2 or r3 or r4 or r5:
         shutil.copyfile(HERE / "run10e_r2_design.py", work / "run10e_r2_design.py")
-    if r3 or r4:
+    if r3 or r4 or r5:
         shutil.copyfile(HERE / "run10e_r3_design.py", work / "run10e_r3_design.py")
-    if r4:
+    if r4 or r5:
         shutil.copyfile(HERE / "run10e_r4_design.py", work / "run10e_r4_design.py")
-    out = work / "verified-exports" if r2 or r3 or r4 else HERE / "outputs"
+    if r5:
+        shutil.copyfile(HERE / "run10e_r5_design.py", work / "run10e_r5_design.py")
+    out = work / "verified-exports" if r2 or r3 or r4 or r5 else HERE / "outputs"
     out.mkdir(exist_ok=True)
     for name, product in raw["products"].items():
         parts = product["parts"]
@@ -77,7 +82,8 @@ def run(work: Path, r2: bool = False, r3: bool = False, temple_collar: bool = Fa
                     raise ValueError("STEP export exceeds compact-artifact limit")
                 shutil.copyfile(path, out / path.name)
     passed = (result.returncode == 0 and raw["native_script_completed"] and not raw["errors"]
-              and set(products) == {"glasses", "pod"} and all(p["geometry_checks_pass"] for p in products.values()))
+              and set(products) == set(config.get("native_products", ("glasses", "pod")))
+              and all(p["geometry_checks_pass"] for p in products.values()))
     installed = version(EXES["spaceclaim"])
     exports_ok = all((work / f"run10e_{name}.{ext}").is_file()
                      for name in products for ext in ("scdocx", "step"))
@@ -114,6 +120,7 @@ if __name__ == "__main__":
     revision.add_argument("--r2", action="store_true")
     revision.add_argument("--r3", action="store_true")
     revision.add_argument("--r4", action="store_true")
+    revision.add_argument("--r5", action="store_true")
     parser.add_argument("--temple-collar", action="store_true")
     parser.add_argument("--left-root-rounds", action="store_true")
     parser.add_argument("--d5-edge-rounds", action="store_true")
@@ -128,4 +135,4 @@ if __name__ == "__main__":
     if args.keyway_mouth and not args.r4:
         parser.error("--keyway-mouth requires --r4")
     run(args.work.resolve(), args.r2, args.r3, args.temple_collar, args.left_root_rounds,
-        args.d5_edge_rounds, args.r4, args.keyway_mouth)
+        args.d5_edge_rounds, args.r4, args.keyway_mouth, args.r5)

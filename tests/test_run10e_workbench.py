@@ -18,6 +18,7 @@ from validation.virtual_lab.test_release_acceptance import (
     report,
     require_hash,
     require_native,
+    validate_mapdl_attestation,
     validate_mapdl_execution,
 )
 
@@ -75,9 +76,9 @@ def test_standard_reference_does_not_fabricate_2000hz_psd() -> None:
     assert baseline["pod"]["total_heat_w"] == sum(baseline["pod"]["heat_sources_w"].values()) == 9.5
 
 
-def test_full_geometry_screening_has_real_native_proof_and_open_acceptance() -> None:
+def test_full_geometry_screening_attestation_keeps_acceptance_open() -> None:
     data = report("mapdl")
-    validate_mapdl_execution(data)
+    validate_mapdl_attestation(data)
     assert data["requirements_status"] == "OPEN_MODEL_SCOPE"
     assert data["full_scope_gate"] == "BLOCKED_MISSING_INPUT"
     assert data["factor_of_safety_min"] is None and data["solder_life_claim"] is False
@@ -85,6 +86,11 @@ def test_full_geometry_screening_has_real_native_proof_and_open_acceptance() -> 
     assert data["no_permanent_deformation_verified"] is False
     assert data["legacy_diagnostic"]["factor_of_safety_min"] < 2
     assert (data["status"] == "NATIVE_SOLVER_PASS") == data["psd_covariance_valid"]
+
+
+@pytest.mark.release_gate
+def test_full_geometry_screening_matches_local_native_artifacts() -> None:
+    validate_mapdl_execution(report("mapdl"))
 
 
 def test_screening_does_not_close_missing_qualification_inputs() -> None:

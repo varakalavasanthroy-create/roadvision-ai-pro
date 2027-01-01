@@ -108,8 +108,8 @@ def validate_mapdl(data: dict[str, Any]) -> None:
     assert data["bga_stackup_solder_and_psd_qualified"] is True
 
 
-def validate_mapdl_execution(data: dict[str, Any]) -> None:
-    """Validate selected native execution independently of open qualification."""
+def validate_mapdl_attestation(data: dict[str, Any]) -> None:
+    """Validate committed MAPDL summaries and artifacts on any checkout."""
     assert set(data["products"]) == {"glasses", "pod"}
     phases = []
     for name, product in data["products"].items():
@@ -121,23 +121,31 @@ def validate_mapdl_execution(data: dict[str, Any]) -> None:
         if name == "pod":
             protection = product["protected_modal_basis"]
             assert protection["all_source_hashes_unchanged"] is True
-            basis = local_work({"work_local_only": protection["basis_local_only"]})
-            for filename, expected in protection["files"].items():
-                require_hash(basis / filename, expected)
         for phase in product["native_executions"]:
-            work = local_work(phase)
             assert phase["clean_native_exit"] and phase["error_count"] == phase["exit_code"] == 0
             assert "2026 R1" in phase["software_version"] and "26.1" in phase["software_version"]
+            phases.append(phase)
+    assert len(phases) == 30
+    for name, expected in data["artifacts_sha256"].items():
+        require_hash((BASE / REPORTS["mapdl"]).with_name(name), expected)
+
+
+def validate_mapdl_execution(data: dict[str, Any]) -> None:
+    """Rehash native inputs and logs on the solver workstation."""
+    validate_mapdl_attestation(data)
+    protection = data["products"]["pod"]["protected_modal_basis"]
+    basis = local_work({"work_local_only": protection["basis_local_only"]})
+    for filename, expected in protection["files"].items():
+        require_hash(basis / filename, expected)
+    for product in data["products"].values():
+        for phase in product["native_executions"]:
+            work = local_work(phase)
             output = work / f"{phase['job']}.out"
             require_hash(output, phase["transcript_sha256"])
             require_hash(work / f"{phase['job']}.mac", phase["input_sha256"])
             text = output.read_text(errors="replace")
             assert "RUN COMPLETED" in text
             assert re.search(r"NUMBER OF ERROR\s+MESSAGES ENCOUNTERED=\s*0\b", text)
-            phases.append(phase)
-    assert len(phases) == 30
-    for name, expected in data["artifacts_sha256"].items():
-        require_hash((BASE / REPORTS["mapdl"]).with_name(name), expected)
 
 
 def validate_hfss(data: dict[str, Any], rows: list[dict[str, str]]) -> None:

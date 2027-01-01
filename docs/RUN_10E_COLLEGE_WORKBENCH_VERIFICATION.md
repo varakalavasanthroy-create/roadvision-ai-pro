@@ -1,3 +1,80 @@
+# Run 10E-R5 college ANSYS Workbench verification
+
+Draft PR #47 includes `origin/main` `ce4448b`. Architecture C, D1–D6 and IP-011 apply. HFSS remains `BLOCKED_SOLVER_UNAVAILABLE`. All physical gates remain `PHYSICAL_GATE_OPEN`.
+
+## D5 insert and housing bearing seat
+
+ANSYS SpaceClaim 2026.1.0.0 / file 2026.1.53248.53377 / API V261 verified **339.901 g** and **115.000 × 66.421 × 41.200 mm**. The insert uses Al 6061-T6 at 68.9 GPa, ν 0.33, 2,700 kg/m³ and a specified 276 MPa yield for this screen. The R4 CAD and MAPDL model already represented an aluminum key with a 240 MPa screening yield. The R5 housing includes four integral polymer bearing collars and the key retains the 2.75 mm keyway relief. Stock yield after molding, insert bonding and the physical mating fit remain unqualified. [SpaceClaim report](../mechanical/ansys/run10e/outputs/r5_cad.sha256.json) · [R5 STEP](../mechanical/cad/spaceclaim/outputs/run10e_r5_pod_d5_metal_key.step) · [6061 stock reference](https://www.hydro.com/globalassets/01-products--services/extruded-profiles/americas/ena-resources/alloy-data-sheets/hydro_2019_data_sheet_6061.pdf#page=2)
+
+The fixture uses full native bearing-face node sets, distributed RBE3 pilots and remote elastic pads. The insert-to-housing flange uses a finite penalty bond across its mating plane. The static-equivalent loads retain gravity, the inherited 120 km/h drag envelope and the six signed 30 g directions. [MAPDL RBE3](https://ansyshelp.ansys.com/public/views/secured/corp/v251/en/ans_cmd/Hlp_C_RBE3.html)
+
+Native MAPDL status `NATIVE_SCREEN_COMPLETED`. [Per-case MAPDL results](../mechanical/ansys/run10e/outputs/r5_pod_mapdl.sha256.json)
+
+| MAPDL mesh | Solids | Nodes | Native release | Errors | Warnings |
+|---|---:|---:|---|---:|---:|
+| medium | 53027 | 128661 | 2026 R1            Build: 26.1       Update: UP20260202 | 0 | 18 |
+| fine | 165210 | 307126 | 2026 R1            Build: 26.1       Update: UP20260202 | 0 | 18 |
+
+Native contact overlap or constraint warnings were recorded on the medium, fine mesh level(s). See the solver logs in the SHA-256 index.
+
+The table compares the worst stress over the six signed load cases on each mesh. Forces and allowable stresses are screening inputs.
+
+| Region | Medium FoS | Fine FoS | Medium peak MPa | Fine peak MPa | Peak change % | FoS / mesh |
+|---|---:|---:|---:|---:|---:|---|
+| key | 2.3433 | 2.2925 | 117.78 | 120.39 | 2.2177 | PASS / PASS |
+| bearing_seat | 1.1773 | 0.6906 | 21.235 | 36.2 | 70.473 | FAIL / FAIL |
+| whole_housing | 1.1773 | 0.6906 | 21.235 | 36.2 | 70.473 | FAIL / FAIL |
+
+Full structural release remains `OPEN_MODEL_SCOPE / BLOCKED_MISSING_INPUT`. Plasticity, production contact properties, physical retention, the 1–2 kHz vibration input and BGA fatigue remain open.
+
+## Preserved native thermal results
+
+Fluent 26.1.0 completed 500 S2S continuation iterations on the R4 thermal model. Energy imbalance was **0.791%** and energy residual was 3.84e-09. Continuity was 0.001474 and mass imbalance was 5.9155e-05%. The alternative stable mass-flux comparison **PASS**. Maximum package monitor drift over the last 100 iterations was 0.025 °C. [Preserved S2S report](../mechanical/ansys/run10e/outputs/r4_pod_s2s.sha256.json)
+
+| Pod package envelope | Native peak °C | Screening limit °C | Comparison |
+|---|---:|---:|---|
+| `awr2944_2p2w_bga_envelope` | 96.748 | 140.0 | **PASS** |
+| `imx8mp_3p5w` | 122.106 | 105.0 | **FAIL** |
+| `hailo8l_2p0w_envelope` | 110.171 | 85.0 | **FAIL** |
+
+Pod thermal acceptance remains open. The package envelopes give screening values. Junction-to-case correlation, external housing surface qualification, ICM-42688-P/RPi5 coverage and R5 thermal equivalence remain open.
+
+The archived glasses screens were 25.95 °C at 25 °C ambient, 40.97 °C at 40 °C ambient with 0.189% energy imbalance, and FoS 2.56 for the reinforced nose pads. [25 °C Fluent](../mechanical/ansys/run10e/outputs/r3_glasses_25_fluent.sha256.json) · [40 °C Fluent](../mechanical/ansys/run10e/outputs/r4_glasses_40_contact.sha256.json) · [Nose-pad MAPDL](../mechanical/ansys/run10e/outputs/r3_glasses_mapdl.sha256.json)
+
+## Drive evidence analysis
+
+The supplied Drive folder contained eight items. The catalog review read the ZIP indexes of 6 of 6 candidate archives and counted 17,856 image entries and 21 video entries, before deduplication. The supplied evidence did not establish an approved, synchronized road stream or compatible model provenance for a real-time benchmark. The archived native Fluent monitor windows document solver convergence.
+
+[Drive evidence summary](../mechanical/ansys/run10e/outputs/r5_drive_analysis.sha256.json)
+
+## Local verification
+
+Pytest returned 1418 passed, 3 failed, 9 skipped and 0 errors. [Verification JSON](../mechanical/ansys/run10e/outputs/r5_verification.json)
+
+The hosted suite checks the committed MAPDL attestation and published hashes. Full workstation pytest also verifies the original native solver files and their hashes.
+
+| Check | Exit code |
+|---|---:|
+| pytest | 1 |
+| ctest | 0 |
+| ruff | 0 |
+| mypy | 0 |
+| license_firewall | 0 |
+| staged_artifacts | 0 |
+| protected_sources | 0 |
+| git_diff_check | 0 |
+| git_staged_diff_check | 0 |
+
+Release tests with failed checks are `validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[fluent]`, `validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[mapdl]`, `validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[hfss]`.
+
+Standalone virtual suite **FAIL**, 5/5 numbered stages. Loaded timer-to-sink maximum 122.84 ms. Watchdog expirations 1. [Scoreboard](../mechanical/ansys/run10e/outputs/r5_virtual.sha256.json)
+
+Standalone virtual suite repeat **PASS**, 5/5 numbered stages. Loaded timer-to-sink maximum 0.6561 ms. Watchdog expirations 0. [Scoreboard](../mechanical/ansys/run10e/outputs/r5_virtual_retry.sha256.json)
+
+[R5 artifact SHA-256 index](../mechanical/ansys/run10e/outputs/r5_artifacts.sha256.json)
+
+<!-- end-native-run10e-r5 -->
+
 # Run 10E-R4 college ANSYS Workbench verification
 
 Draft PR #47 includes `origin/main` `621ad99`. Architecture C, D1–D6 and IP-011 remain in force. HFSS is `BLOCKED_SOLVER_UNAVAILABLE` and all physical gates are `PHYSICAL_GATE_OPEN`.

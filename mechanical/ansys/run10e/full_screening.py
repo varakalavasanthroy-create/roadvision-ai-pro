@@ -83,7 +83,8 @@ def nearest(nodes: dict[int, list[float]], ids: list[int], center: list[float], 
     return sorted(ids, key=lambda nid: sum((a-b)**2 for a, b in zip(nodes[nid], center, strict=True)))[:count]
 
 
-def setup(mesh_dir: Path, work: Path, product: str, elastic_head: bool = False, r3: bool = False) -> dict[str, Any]:
+def setup(mesh_dir: Path, work: Path, product: str, elastic_head: bool = False,
+          r3: bool = False, r5: bool = False) -> dict[str, Any]:
     native = json.loads((mesh_dir / "export.json").read_text())
     assert native["status"] == "NATIVE_MESH_EXPORT_COMPLETED" and native["unit_system"] == "StandardMKS"
     text = (mesh_dir / "native-mesh.dat").read_text("ascii")
@@ -107,6 +108,10 @@ def setup(mesh_dir: Path, work: Path, product: str, elastic_head: bool = False, 
             # Minimum yield of reference 6061-T6 extruded stock. The actual
             # machined part, stock certificate and local temper are unqualified.
             young, poisson, cte, candidate_yield = 69e9, .33, 23e-6, 240e6
+        if r5 and name == "D5_KEYED_QUICK_RELEASE":
+            young, poisson, candidate_yield = 68.9e9, .33, 276e6
+            if part["density_g_cm3"] != 2.7:
+                raise ValueError("R5 key density must match the 6061-T6 CAD model")
         cname = f"RVB{index:03d}"
         rows += [component(cname, body_nodes[name]), f"MP,EX,{mid},{young:.12g}",
                  f"MP,PRXY,{mid},{poisson}", f"MP,DENS,{mid},{part['density_g_cm3']*1000:.12g}",
@@ -149,15 +154,29 @@ def setup(mesh_dir: Path, work: Path, product: str, elastic_head: bool = False, 
         patch_anchors = 0
         for index, (x, y) in enumerate(fixture["fastener_xy_mm"]):
             pilot, anchor = f"rv_nbase+{10+2*index}", f"rv_nbase+{11+2*index}"
-            selected = ([nid for nid in bottom if math.hypot(nodes[nid][0] - x/1000, nodes[nid][1] - y/1000) <= .00415]
-                        if r3 else nearest(nodes, bottom, [x/1000, y/1000, 0], 10))
+            if r5:
+                pad = mapping["d5_bearing_faces"][index]
+                selected = sorted(pad["nodes"])
+                if pad["center_xy_mm"] != [x, y] or not set(selected).issubset(bottom):
+                    raise ValueError("The R5 fixture must use only nodes of the native bearing face")
+            else:
+                selected = ([nid for nid in bottom if math.hypot(nodes[nid][0] - x/1000, nodes[nid][1] - y/1000) <= .00415]
+                            if r3 else nearest(nodes, bottom, [x/1000, y/1000, 0], 10))
             assert len(selected) >= 4
             rows += [f"N,{pilot},{x/1000},{y/1000},0", f"N,{anchor},{x/1000},{y/1000},-.006",
                      f"D,{anchor},ALL,0", "TYPE,9001", "MAT,9000", "SECNUM,9001", f"E,{anchor},{pilot}",
                      f"*GET,rvbeam{index},ELEM,0,NUM,MAX", f"*DIM,RVBOLT{index},ARRAY,{len(selected)}"]
             rows += [f"RVBOLT{index}({i})={nid}" for i, nid in enumerate(selected, 1)]
             rows += [f"RBE3,{pilot},ALL,RVBOLT{index}(1)"]
-            if r3:
+            if r5:
+                stiffness = [12_500., 12_500., 37_500.]
+                for axis, value in enumerate(stiffness):
+                    real = 9500+3*index+axis
+                    rows += [f"R,{real},{value:.12g},0", f"TYPE,{9010+axis}", f"REAL,{real}", f"E,{anchor},{pilot}"]
+                support_patches.append({"center_xy_mm": [x, y], "face_id": pad["face_id"],
+                                        "face_area_mm2": pad["area_m2"]*1e6, "node_count": len(selected),
+                                        "stiffness_n_m": stiffness, "formulation": "Full-face RBE3 with remote springs and preload shank"})
+            elif r3:
                 stiffness = [12_500., 12_500., 37_500.]
                 rows += foundation(nodes, selected, stiffness, 9010, 9500+3*index, 100+patch_anchors)
                 support_patches.append({"center_xy_mm": [x, y], "node_count": len(selected), "stiffness_n_m": stiffness})
@@ -198,6 +217,8 @@ def setup(mesh_dir: Path, work: Path, product: str, elastic_head: bool = False, 
     result["elastic_head_support_screen"] = elastic_head
     if r3:
         result["distributed_support_patches"] = support_patches
+    if r5:
+        result["d5_insert_contact"] = native["d5_insert_contact"]
     write(work / "model-metadata.json", result)
     execute(work, "prepare", deck)
     return result

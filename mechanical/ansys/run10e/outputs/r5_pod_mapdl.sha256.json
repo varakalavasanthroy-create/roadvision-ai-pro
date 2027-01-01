@@ -1,0 +1,498 @@
+{
+  "status": "NATIVE_SCREEN_COMPLETED",
+  "requirements_status": "OPEN_MODEL_SCOPE",
+  "cad_sha256": "3e8f06d73123ee6e7c00e63db2113181465e63c26f461d26a651909f2d690330",
+  "densities": {
+    "medium": {
+      "elements": 53027,
+      "nodes": 128661,
+      "local_size_mm": 1.8,
+      "native": {
+        "exit_code": 0,
+        "error_count": 0,
+        "warning_count": 18,
+        "software_version": "2026 R1            Build: 26.1       Update: UP20260202",
+        "clean_native_exit": true,
+        "input_sha256": "8010f99b620b9c9213ff4d7cb780b41d27c326b0e250598302a2b6b3e7b21ef7",
+        "transcript_sha256": "2cac45386346e60c57140d78bf812845ae59e55f3919a77ecb04f40f4a7185c4"
+      },
+      "cases": {
+        "screen_x_p": {
+          "peak_pa": {
+            "key": 55659749.867236,
+            "bearing_seat": 10686226.21773,
+            "whole_housing": 10686226.21773
+          },
+          "candidate_fos": {
+            "key": 4.958699970056222,
+            "bearing_seat": 2.339460113479665,
+            "whole_housing": 2.339460113479665
+          },
+          "seat_elements": 3982,
+          "body_csv_sha256": "7b120a2dec6ac56aaf83b307f524679bc9aecd23ee43fdbe4713d88eaeee3e51",
+          "seat_csv_sha256": "966fcaf8e0f3bc2b662e5dd86a786b041efa20eb462e297ee4260e92a1a48f4a"
+        },
+        "screen_x_m": {
+          "peak_pa": {
+            "key": 54379251.269919,
+            "bearing_seat": 9330097.674981,
+            "whole_housing": 9330097.674981
+          },
+          "candidate_fos": {
+            "key": 5.075465247398047,
+            "bearing_seat": 2.679500351538486,
+            "whole_housing": 2.679500351538486
+          },
+          "seat_elements": 3982,
+          "body_csv_sha256": "754de22909f3a27826c3512653dd24d34ff17bb191419ab3dc834471516fc193",
+          "seat_csv_sha256": "83056ceaaaf8868c16ed959654fb0082d739cea34542b6548adead485d36826c"
+        },
+        "screen_y_p": {
+          "peak_pa": {
+            "key": 54096747.978653,
+            "bearing_seat": 16803843.491627,
+            "whole_housing": 16803843.491627
+          },
+          "candidate_fos": {
+            "key": 5.101970272019156,
+            "bearing_seat": 1.4877548706316488,
+            "whole_housing": 1.4877548706316488
+          },
+          "seat_elements": 3982,
+          "body_csv_sha256": "1a5a1146e123f80fb07b7df7825ac8993d4b82240ddff5fe73145de47db094d4",
+          "seat_csv_sha256": "8fb30b5576c445e4d30c3032609238f576bf96a9ad295d216c1934443ea34ff0"
+        },
+        "screen_y_m": {
+          "peak_pa": {
+            "key": 53771643.756203,
+            "bearing_seat": 19178051.511434,
+            "whole_housing": 19178051.511434
+          },
+          "candidate_fos": {
+            "key": 5.132816866290444,
+            "bearing_seat": 1.3035735139774205,
+            "whole_housing": 1.3035735139774205
+          },
+          "seat_elements": 3982,
+          "body_csv_sha256": "5f43d80c42464b8d6b8fbadb2a2640d53e676af2eae39e3fd2b863d457271f1e",
+          "seat_csv_sha256": "796c34b4a538ef9bcaa746bf629e0a49df82565a71560560f27f203a674c568f"
+        },
+        "screen_z_p": {
+          "peak_pa": {
+            "key": 117780180.65993,
+            "bearing_seat": 21235235.840773,
+            "whole_housing": 21235235.840773
+          },
+          "candidate_fos": {
+            "key": 2.3433484178199935,
+            "bearing_seat": 1.1772885494400025,
+            "whole_housing": 1.1772885494400025
+          },
+          "seat_elements": 3982,
+          "body_csv_sha256": "4a22e540e493d9a78d8bb4a2de228d186564fa53baa22e11afa288e567c98a8f",
+          "seat_csv_sha256": "416fe944ed15c7cf5a345c7b25c83e3c3b3651a9b430612f97d687290f4d9c27"
+        },
+        "screen_z_m": {
+          "peak_pa": {
+            "key": 114908913.4517,
+            "bearing_seat": 19419451.214671,
+            "whole_housing": 19603619.645806
+          },
+          "candidate_fos": {
+            "key": 2.4019024435037575,
+            "bearing_seat": 1.2873690262221729,
+            "whole_housing": 1.275274691699525
+          },
+          "seat_elements": 3982,
+          "body_csv_sha256": "a9e209d0729b14acbe4eeb7772f5dc329c7dfdfdd3dbb681f20b8a71c6ba5d96",
+          "seat_csv_sha256": "13e3b98cac61dea3c0179f142579537c7f9ec3174e9721006506919c7c150f30"
+        }
+      },
+      "support_patches": [
+        {
+          "center_xy_mm": [
+            46,
+            30
+          ],
+          "face_id": 1129,
+          "face_area_mm2": 51.653669954632164,
+          "node_count": 128,
+          "stiffness_n_m": [
+            12500.0,
+            12500.0,
+            37500.0
+          ],
+          "formulation": "Full-face RBE3 with remote springs and preload shank"
+        },
+        {
+          "center_xy_mm": [
+            71,
+            30
+          ],
+          "face_id": 1131,
+          "face_area_mm2": 52.69537366459076,
+          "node_count": 125,
+          "stiffness_n_m": [
+            12500.0,
+            12500.0,
+            37500.0
+          ],
+          "formulation": "Full-face RBE3 with remote springs and preload shank"
+        },
+        {
+          "center_xy_mm": [
+            46,
+            43
+          ],
+          "face_id": 1133,
+          "face_area_mm2": 52.69537365393262,
+          "node_count": 133,
+          "stiffness_n_m": [
+            12500.0,
+            12500.0,
+            37500.0
+          ],
+          "formulation": "Full-face RBE3 with remote springs and preload shank"
+        },
+        {
+          "center_xy_mm": [
+            71,
+            43
+          ],
+          "face_id": 1135,
+          "face_area_mm2": 52.695372460220824,
+          "node_count": 121,
+          "stiffness_n_m": [
+            12500.0,
+            12500.0,
+            37500.0
+          ],
+          "formulation": "Full-face RBE3 with remote springs and preload shank"
+        }
+      ],
+      "insert_contact": {
+        "source_faces": [
+          1124
+        ],
+        "formulation": "PurePenalty",
+        "target_faces": [
+          244
+        ]
+      },
+      "materials": {
+        "D5_KEYED_QUICK_RELEASE": {
+          "body_id": 35,
+          "name": "D5_KEYED_QUICK_RELEASE",
+          "mat": 1035,
+          "E_pa": 68900000000.0,
+          "nu": 0.33,
+          "cte_per_k": 2.3e-05,
+          "density_kg_m3": 2700.0,
+          "candidate_yield_pa": 276000000.0,
+          "qualification": "SCREENING_ASSUMPTION"
+        },
+        "IP67_HOUSING_PROPOSAL": {
+          "body_id": 1,
+          "name": "IP67_HOUSING_PROPOSAL",
+          "mat": 1001,
+          "E_pa": 2500000000.0,
+          "nu": 0.35,
+          "cte_per_k": 8e-05,
+          "density_kg_m3": 1200.0,
+          "candidate_yield_pa": 25000000.0,
+          "qualification": "SCREENING_ASSUMPTION"
+        }
+      },
+      "mesh_sha256": "155be1cdb3d1cb1801a29767a458762dc2ffa3f34e3de23b6963d92342ac503f",
+      "body_map_sha256": "e36649b1c8e2e7c6c433758577fa678061f441e0ec7a203c9fb4b5ef964221f1",
+      "work_local_only": "build/run10e/r5_pod_01/medium/solution",
+      "result_sha256": "65e52a3d068329574c3ebe2a237b67594e0df9a65f1b4cab2e87c0849dce6242"
+    },
+    "fine": {
+      "elements": 165210,
+      "nodes": 307126,
+      "local_size_mm": 1.25,
+      "native": {
+        "exit_code": 0,
+        "error_count": 0,
+        "warning_count": 18,
+        "software_version": "2026 R1            Build: 26.1       Update: UP20260202",
+        "clean_native_exit": true,
+        "input_sha256": "8010f99b620b9c9213ff4d7cb780b41d27c326b0e250598302a2b6b3e7b21ef7",
+        "transcript_sha256": "9d84b1711af47bd80bfd79979abae79d31f82f5da1132045f274ba5c3008f6a7"
+      },
+      "cases": {
+        "screen_x_p": {
+          "peak_pa": {
+            "key": 59132059.335345,
+            "bearing_seat": 18575181.370742,
+            "whole_housing": 18575181.370742
+          },
+          "candidate_fos": {
+            "key": 4.667518823161069,
+            "bearing_seat": 1.3458818786759095,
+            "whole_housing": 1.3458818786759095
+          },
+          "seat_elements": 12589,
+          "body_csv_sha256": "0c3df2281b895867790062a9583a806222a4d61d37b07c09285e21473cb5c5dd",
+          "seat_csv_sha256": "9b0fc1add96cd791145da762d3df48f5ffd68ad042d2e528d4eabc318c94325a"
+        },
+        "screen_x_m": {
+          "peak_pa": {
+            "key": 56953647.737547,
+            "bearing_seat": 20236176.548322,
+            "whole_housing": 20236176.548322
+          },
+          "candidate_fos": {
+            "key": 4.84604605611671,
+            "bearing_seat": 1.235411241857001,
+            "whole_housing": 1.235411241857001
+          },
+          "seat_elements": 12589,
+          "body_csv_sha256": "63393edbe6f1ef39fcc2dccc6d2c8cf9d1b75284ff804a4c672deed1198ea625",
+          "seat_csv_sha256": "41f4130014a1b993f18a0f31f54127ff21274e04cb07301b176201658fe8e8f8"
+        },
+        "screen_y_p": {
+          "peak_pa": {
+            "key": 60986765.624979,
+            "bearing_seat": 30679281.809351,
+            "whole_housing": 30679281.809351
+          },
+          "candidate_fos": {
+            "key": 4.525572018315983,
+            "bearing_seat": 0.814882178642788,
+            "whole_housing": 0.814882178642788
+          },
+          "seat_elements": 12589,
+          "body_csv_sha256": "e3f03351891fa37777a59da61d0729b2f74d65408e9f97836007da9be08ee319",
+          "seat_csv_sha256": "efb326c088a05b57021e23d0febd62f777653f3cf52849d1a2137b854fd9b3d9"
+        },
+        "screen_y_m": {
+          "peak_pa": {
+            "key": 71011515.490961,
+            "bearing_seat": 35900861.807591,
+            "whole_housing": 35900861.807591
+          },
+          "candidate_fos": {
+            "key": 3.8866935607807416,
+            "bearing_seat": 0.6963621133661453,
+            "whole_housing": 0.6963621133661453
+          },
+          "seat_elements": 12589,
+          "body_csv_sha256": "21103bcee8c2e8af0cde7890baaf5917bb5d73d2e2961895ec0f89ce1c2be1b8",
+          "seat_csv_sha256": "73ac6bea808342801f4a13a7ede518a8b13c53a51ca21ec4214b207bc1e63441"
+        },
+        "screen_z_p": {
+          "peak_pa": {
+            "key": 120392179.60189,
+            "bearing_seat": 36200288.695065,
+            "whole_housing": 36200288.695065
+          },
+          "candidate_fos": {
+            "key": 2.2925077103236293,
+            "bearing_seat": 0.6906022272526274,
+            "whole_housing": 0.6906022272526274
+          },
+          "seat_elements": 12589,
+          "body_csv_sha256": "81c883db76d20fb0dcc884597b325a9ab734e32b7b8c2c97058e56efc8e6d5fa",
+          "seat_csv_sha256": "07473dcbc55d4bccc0d47f2dded3cc3ae04340111105783e53734b98fab57fbf"
+        },
+        "screen_z_m": {
+          "peak_pa": {
+            "key": 118399772.22807,
+            "bearing_seat": 32488646.37282,
+            "whole_housing": 32488646.37282
+          },
+          "candidate_fos": {
+            "key": 2.3310855655055596,
+            "bearing_seat": 0.7694995880442406,
+            "whole_housing": 0.7694995880442406
+          },
+          "seat_elements": 12589,
+          "body_csv_sha256": "2b8cfb156afb9bc453590f66c38e03f9c54fea428617689ee690527486234901",
+          "seat_csv_sha256": "7281e47f1487dfb137d7d05305e2d0de8d9f272f0c0ebd09140819c901a3a2a5"
+        }
+      },
+      "support_patches": [
+        {
+          "center_xy_mm": [
+            46,
+            30
+          ],
+          "face_id": 1129,
+          "face_area_mm2": 51.653669954632164,
+          "node_count": 199,
+          "stiffness_n_m": [
+            12500.0,
+            12500.0,
+            37500.0
+          ],
+          "formulation": "Full-face RBE3 with remote springs and preload shank"
+        },
+        {
+          "center_xy_mm": [
+            71,
+            30
+          ],
+          "face_id": 1131,
+          "face_area_mm2": 52.69537366459076,
+          "node_count": 204,
+          "stiffness_n_m": [
+            12500.0,
+            12500.0,
+            37500.0
+          ],
+          "formulation": "Full-face RBE3 with remote springs and preload shank"
+        },
+        {
+          "center_xy_mm": [
+            46,
+            43
+          ],
+          "face_id": 1133,
+          "face_area_mm2": 52.69537365393262,
+          "node_count": 184,
+          "stiffness_n_m": [
+            12500.0,
+            12500.0,
+            37500.0
+          ],
+          "formulation": "Full-face RBE3 with remote springs and preload shank"
+        },
+        {
+          "center_xy_mm": [
+            71,
+            43
+          ],
+          "face_id": 1135,
+          "face_area_mm2": 52.695372460220824,
+          "node_count": 188,
+          "stiffness_n_m": [
+            12500.0,
+            12500.0,
+            37500.0
+          ],
+          "formulation": "Full-face RBE3 with remote springs and preload shank"
+        }
+      ],
+      "insert_contact": {
+        "source_faces": [
+          1124
+        ],
+        "formulation": "PurePenalty",
+        "target_faces": [
+          244
+        ]
+      },
+      "materials": {
+        "D5_KEYED_QUICK_RELEASE": {
+          "body_id": 35,
+          "name": "D5_KEYED_QUICK_RELEASE",
+          "mat": 1035,
+          "E_pa": 68900000000.0,
+          "nu": 0.33,
+          "cte_per_k": 2.3e-05,
+          "density_kg_m3": 2700.0,
+          "candidate_yield_pa": 276000000.0,
+          "qualification": "SCREENING_ASSUMPTION"
+        },
+        "IP67_HOUSING_PROPOSAL": {
+          "body_id": 1,
+          "name": "IP67_HOUSING_PROPOSAL",
+          "mat": 1001,
+          "E_pa": 2500000000.0,
+          "nu": 0.35,
+          "cte_per_k": 8e-05,
+          "density_kg_m3": 1200.0,
+          "candidate_yield_pa": 25000000.0,
+          "qualification": "SCREENING_ASSUMPTION"
+        }
+      },
+      "mesh_sha256": "7aa679fcaec0df7063c65553fdda118f2efc80e0cb26103ca88386522a23fea5",
+      "body_map_sha256": "221ef5511034edbcb2a6f6eba3aec7ce9ccd4d65313ac6f5c30ae5554132ebe7",
+      "work_local_only": "build/run10e/r5_pod_01/fine/solution",
+      "result_sha256": "ad5759cb634d3922cc165aa2875f45048efc0161db8b5746863d0fd8f91ae1f7"
+    }
+  },
+  "physical_gates": {
+    "Stage 1.5": "PHYSICAL_GATE_OPEN",
+    "Stage 4.5": "PHYSICAL_GATE_OPEN",
+    "Stage 7.5": "PHYSICAL_GATE_OPEN",
+    "Stage 8/8.5": "PHYSICAL_GATE_OPEN",
+    "Stage 9": "PHYSICAL_GATE_OPEN",
+    "G1-G5": "PHYSICAL_GATE_OPEN",
+    "GOV-01": "PHYSICAL_GATE_OPEN",
+    "Stage 8": "PHYSICAL_GATE_OPEN",
+    "Stage 8.5": "PHYSICAL_GATE_OPEN",
+    "G1": "PHYSICAL_GATE_OPEN",
+    "G2": "PHYSICAL_GATE_OPEN",
+    "G3": "PHYSICAL_GATE_OPEN",
+    "G4": "PHYSICAL_GATE_OPEN",
+    "G5": "PHYSICAL_GATE_OPEN",
+    "Stage 12 BIS/WPC": "PHYSICAL_GATE_OPEN",
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  },
+  "scope": "Full-assembly signed 30 g static equivalents, gravity, inherited drag and nominal preload",
+  "seat_bounds_mm": {
+    "x": [
+      34,
+      81
+    ],
+    "y": [
+      19,
+      51
+    ],
+    "z": [
+      4,
+      8
+    ]
+  },
+  "active_density": "fine",
+  "min_fos": {
+    "medium": {
+      "key": 2.3433484178199935,
+      "bearing_seat": 1.1772885494400025,
+      "whole_housing": 1.1772885494400025
+    },
+    "fine": {
+      "key": 2.2925077103236293,
+      "bearing_seat": 0.6906022272526274,
+      "whole_housing": 0.6906022272526274
+    }
+  },
+  "max_stress_pa": {
+    "medium": {
+      "key": 117780180.65993,
+      "bearing_seat": 21235235.840773,
+      "whole_housing": 21235235.840773
+    },
+    "fine": {
+      "key": 120392179.60189,
+      "bearing_seat": 36200288.695065,
+      "whole_housing": 36200288.695065
+    }
+  },
+  "peak_refinement_change_pct": {
+    "key": 2.21768970579328,
+    "bearing_seat": 70.47274146848959,
+    "whole_housing": 70.47274146848959
+  },
+  "criteria": {
+    "key": {
+      "both_fos_ge_2": true,
+      "peak_delta_lt_5_pct": true
+    },
+    "bearing_seat": {
+      "both_fos_ge_2": false,
+      "peak_delta_lt_5_pct": false
+    },
+    "whole_housing": {
+      "both_fos_ge_2": false,
+      "peak_delta_lt_5_pct": false
+    }
+  },
+  "d5_retention_screen_pass": false
+}

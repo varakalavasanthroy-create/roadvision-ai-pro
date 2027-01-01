@@ -77,7 +77,8 @@ def bond_graph(names: list[str], product: str) -> list[tuple[str, str]]:
     return pairs
 
 
-def main(cad: Path, product: str, work: Path, element_mm: float = 2.5, refine_mm: float | None = None) -> None:
+def main(cad: Path, product: str, work: Path, element_mm: float = 2.5, refine_mm: float | None = None,
+         r5: bool = False) -> None:
     work.mkdir(parents=True, exist_ok=False)
     native_cad: dict[str, Any] = json.loads((cad.parent / "native-result.json").read_text())
     parts = native_cad["products"][product]["parts"]
@@ -86,6 +87,9 @@ def main(cad: Path, product: str, work: Path, element_mm: float = 2.5, refine_mm
               "element_mm": element_mm, "refine_mm": refine_mm,
               "qualification": "SCREENING_ASSUMPTION",
               "radar_reference_board_link": "Equivalent support to main PCB; detailed antenna-board attachments unavailable"}
+    if r5:
+        mount = json.loads(Path(__file__).with_name("screening_inputs.json").read_text())["mount"]
+        config["d5_fastener_xy_mm"] = mount["fastener_xy_mm"]
     write(work / "config.json", config)
     mechanical = (Path(__file__).with_name("export_screening_mesh.py.tmpl").read_text()
                   .replace("__WORK__", repr(str(work))))

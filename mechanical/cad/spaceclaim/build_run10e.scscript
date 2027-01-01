@@ -114,7 +114,7 @@ def prepare_cfd():
 
 try:
     data = json.load(open(os.path.join(work,'design-input.json')))
-    for name in ['glasses','pod']:
+    for name in data.get('native_products',['glasses','pod']):
         ClearAll()
         bodies, rows = [], []
         for spec in data['products'][name]:
