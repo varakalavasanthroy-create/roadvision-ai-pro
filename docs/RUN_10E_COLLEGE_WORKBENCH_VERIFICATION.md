@@ -1,3 +1,76 @@
+# Run 10E-R4 college ANSYS Workbench verification
+
+Draft PR #47 includes `origin/main` `69dabb8`. Architecture C, D1–D6 and IP-011 remain in force. HFSS is `BLOCKED_SOLVER_UNAVAILABLE` and all physical gates are `PHYSICAL_GATE_OPEN`.
+
+## SpaceClaim and D5 structural screening
+
+Native SpaceClaim 2026.1.0.0 / file 2026.1.53248.53377 / API V261 verified the pod at **339.892 g** and **115.000 × 66.421 × 41.200 mm**. The previously measured D5 stress peak at (36.000, 49.732, 4.000) mm was 198.312 MPa in element 149735 / node 269709. The R4 shoulder adds 1.5 mm of local section depth, a 2.75 mm hotspot round and 0.5 mm entry blends. The nominal bearing and top face datums are retained. A mating fit check is open.
+
+[cad](../mechanical/ansys/run10e/outputs/r4_cad.sha256.json) · [STEP](../mechanical/cad/spaceclaim/outputs/run10e_r4_pod_d5_candidate.step)
+
+The Parasolid import lost a named CAD body required for bonding. The verified study uses the native SpaceClaim document. [parasolid_import](../mechanical/ansys/run10e/outputs/r4_parasolid_import.sha256.json)
+
+In the first R4 medium model, the D5 `screen_z_p` peak was at (35.000, 29.500, 4.000) mm. Element 45935 / node 104507 recorded 189.227 MPa. [keyway_hotspot](../mechanical/ansys/run10e/outputs/r4_keyway_hotspot.sha256.json)
+
+In the first R4 fine model, the D5 `screen_z_p` peak was at (35.000, 29.364, 3.451) mm. Element 148707 / node 271517 recorded 395.828 MPa. [keyway_fine_hotspot](../mechanical/ansys/run10e/outputs/r4_keyway_fine_hotspot.sha256.json)
+
+The second R4 revision rounds both convex keyway-mouth edges to 2.75 mm. SpaceClaim verified geometry and envelope at 339.877 g. [keyway_mouth_cad](../mechanical/ansys/run10e/outputs/r4_keyway_mouth_cad.sha256.json) · [STEP](../mechanical/cad/spaceclaim/outputs/run10e_r4_pod_d5_mouth_candidate.step)
+
+Native MAPDL status `NATIVE_SCREEN_COMPLETED`. [pod_mapdl](../mechanical/ansys/run10e/outputs/r4_pod_mapdl.sha256.json)
+
+| Mesh | Elements | Minimum D5 FoS | Minimum whole-pod FoS |
+|---|---:|---:|---:|
+| medium | 52963 | 1.2683 | 0.9304 |
+| fine | 165453 | 0.60632 | 0.60632 |
+
+D5 FoS ≥2 comparison **FAIL**. Peak refinement change was 109.18% and the maximum change across paired load cases was 112.24%. The <5% peak comparison **FAIL**.
+
+Native MAPDL status `FAILED_MEDIUM_FOS`. [keyway_mouth_mapdl](../mechanical/ansys/run10e/outputs/r4_keyway_mouth_mapdl.sha256.json)
+
+| Mesh | Elements | Minimum D5 FoS | Minimum whole-pod FoS |
+|---|---:|---:|---:|
+| medium | 53074 | 1.08 | 0.94258 |
+
+The keyway-mouth variant screened at FoS 1.08 on the medium mesh. The medium result fails the required two-mesh comparison, so the fine case remains unrun. [keyway_mouth_stop](../mechanical/ansys/run10e/outputs/r4_keyway_mouth_stop.sha256.json)
+
+[All R4 D5 load cases](../mechanical/ansys/run10e/outputs/r4_mapdl_key_cases.csv)
+
+The R3 nose-pad minimum is 2.56 and clears the local 2.5 comparison. Whole-assembly structural acceptance remains `OPEN_MODEL_SCOPE / BLOCKED_MISSING_INPUT`.
+
+## Native Fluent 26.1.0
+
+| Run | Iteration | Continuity | Energy residual | Energy imbalance % | Skin proxy upper °C | Status |
+|---|---:|---:|---:|---:|---:|---|
+| [glasses_40_contact](../mechanical/ansys/run10e/outputs/r4_glasses_40_contact.sha256.json) | 680 | 8.3127e-05 | 2.7192e-09 | 0.18948 | 40.967 | `NATIVE_SCREEN_CONVERGED` |
+
+The 40 °C contact proxy ≤43 °C comparison **PASS**. The field readback covers the two pad undersides and rear temples. Skin coupling and physical qualification remain open.
+
+The R4 pod S2S continuation is pending a terminal native report. Pod convergence and junction checks remain open.
+
+The 25 °C glasses contact result of 25.95 °C and the R3 shared-topology meshes remain the prior verified screens. The R4 glasses comparison uses the 43 °C project screening limit. Product safety qualification requires the physical touch-temperature test. [IEC 62368-1](https://webstore.iec.ch/en/publication/69308) · [TI AWR2944 datasheet](https://www.ti.com/lit/ds/symlink/awr2944.pdf) · [Fluent S2S mesh limitations](https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/flu_ug/flu_ug_sec_radiation.html)
+
+## Repository verification
+
+Pytest returned 1358 passed, 3 failed, 7 skipped and 0 errors.
+
+| Check | Exit code |
+|---|---:|
+| pytest | 1 |
+| ctest | 0 |
+| ruff | 0 |
+| mypy | 0 |
+| license_firewall | 0 |
+| staged_artifacts | 0 |
+| protected_sources | 0 |
+| git_diff_check | 0 |
+| git_staged_diff_check | 0 |
+
+Standalone virtual suite **PASS**, 5/5 stages. [virtual](../mechanical/ansys/run10e/outputs/r4_virtual.sha256.json)
+
+[R4 artifact SHA-256 ledger](../mechanical/ansys/run10e/outputs/r4_artifacts.sha256.json)
+
+<!-- end-native-run10e-r4 -->
+
 # Run 10E-R3 college ANSYS Workbench verification
 
 Draft PR #47 was rebased onto `origin/main` `69dabb8` after PR #50 merged. The post-rebase checks use its Windows symlink handling and firmware changes. HFSS remains `BLOCKED_SOLVER_UNAVAILABLE`. Physical gates remain `PHYSICAL_GATE_OPEN`.

@@ -20,14 +20,27 @@ POWERS = {"awr2944_2p2w_bga_envelope": 2.2, "imx8mp_3p5w": 3.5,
 FLOW = ["inlet_55c_120kmh", "outlet_55c"]
 
 
-def configure(settings: Any) -> dict[str, Any]:
+def configure(settings: Any, r4: bool = False) -> dict[str, Any]:
     report = numerics(settings)
     step = settings.solution.run_calculation.pseudo_time_settings.time_step_method
     step.time_step_method.set_state("automatic")
     step.length_scale_methods.set_state("conservative")
-    step.time_step_size_scale_factor.set_state(.5)
+    step.time_step_size_scale_factor.set_state(.2 if r4 else .5)
     step.auto_time_size_calc_solid_zone.set_state(True)
-    step.time_solid_scale_factor.set_state(.5)
+    step.time_solid_scale_factor.set_state(1.0 if r4 else .5)
+    if r4:
+        controls = settings.solution.controls
+        factors = (
+            ("global_pseudo_time", controls.pseudo_time_explicit_relaxation_factor.global_dt_pseudo_relax),
+            ("under_relaxation", controls.under_relaxation),
+        )
+        for name, equations in factors:
+            if equations.is_active() and "energy" in equations.get_state():
+                equations["energy"].set_state(.95)
+                report["energy_under_relaxation"] = {"control": name, "value": equations["energy"].get_state()}
+                break
+        else:
+            raise ValueError("Fluent did not expose an energy relaxation factor for the coupled pseudo-transient solve")
     operating = settings.setup.general.operating_conditions
     operating.gravity.enable.set_state(True)
     operating.gravity.components.set_state([0, 0, -9.81])
@@ -37,17 +50,28 @@ def configure(settings: Any) -> dict[str, Any]:
     return {**report, "automatic_pseudo_time_readback": step.get_state(), "density_readback": density.get_state()}
 
 
-def radiation(settings: Any, work: Path) -> dict[str, Any]:
+def radiation(settings: Any, work: Path, ray_tracing: bool = False) -> dict[str, Any]:
     models = settings.setup.models.radiation
     models.model.set_state("s2s")
-    clusters = cluster_cad_radiation(models)
+    if ray_tracing:
+        view = models.s2s.viewfactor_settings
+        view.basis.set_state("cluster-to-cluster")
+        view.method.set_state("ray-tracing")
+        clustering = models.s2s.clustering_settings.faces_per_cluster
+        clustering.option.set_state("manual")
+        # The polyhedral checkpoint permits just one face per surface cluster.
+        clustering.global_faces_per_surface_cluster.set_state(1)
+        clusters = {"basis": view.basis.get_state(), "method": view.method.get_state(),
+                    "clustering": clustering.get_state()}
+    else:
+        clusters = cluster_cad_radiation(models)
+    write(work / "radiation-config.json", clusters)
     walls = settings.setup.boundary_conditions.wall
     emissivity_walls = [name for name, wall in walls.get_state().items()
                         if "internal_emissivity" in wall.get("radiation", {})]
     for name in emissivity_walls:
         walls[name].radiation.internal_emissivity.value.set_state(.9)
     factors = work / "pod.s2s.h5"
-    write(work / "radiation-config.json", clusters)
     models.s2s.compute_write_vf(file_name=str(factors))
     models.s2s.read_vf_file(file_name=str(factors))
     with factors.open("rb") as source, gzip.open(work / "pod.s2s.h5.gz", "wb") as compressed:
@@ -74,11 +98,11 @@ def wall_y_plus(session: Any, work: Path) -> dict[str, Any]:
 
 
 def run(case: Path, work: Path, report_path: Path, iterations: int, use_radiation: bool,
-        cad_interface: str | None = None) -> None:
+        cad_interface: str | None = None, r4: bool = False) -> None:
     work.mkdir(parents=True, exist_ok=False)
     shutil.copyfile(Path(__file__), work / "driver.py")
     data = case.with_name(case.name.replace(".cas.h5", ".dat.h5"))
-    sources = (case,) if cad_interface else (case, data)
+    sources = (case,) if cad_interface and not r4 else (case, data)
     scope = "55°C and 120 km/h full-CAD pod CHT screening" if cad_interface else "55°C and 120 km/h sealed-pod continuation on the preserved R1 mesh"
     report: dict[str, Any] = {"status": "NATIVE_SOLVER_FAIL", "requirements_status": "OPEN_MODEL_SCOPE",
                               "scope": scope, "cad_interface": cad_interface,
@@ -87,6 +111,11 @@ def run(case: Path, work: Path, report_path: Path, iterations: int, use_radiatio
                               "power_w": POWERS, "samples": [], "new_iterations": 0,
                               "junction_temperature_qualified": False, "native_run_attempted": False,
                               "requested_iteration_cap": iterations}
+    if r4:
+        report["scope"] = "55°C and 120 km/h continuation of the saved R3 full-CAD prism checkpoint"
+        report["screening_temperature_limits_c"] = {
+            "awr2944_2p2w_bga_envelope": 140, "imx8mp_3p5w": 105, "hailo8l_2p0w_envelope": 85}
+        report["unmodeled_requested_components"] = ["ICM-42688-P", "RPi5"]
     session = None
     try:
         session = import_module("ansys.fluent.core").launch_fluent(
@@ -97,7 +126,7 @@ def run(case: Path, work: Path, report_path: Path, iterations: int, use_radiatio
         session.transcript.start(file_name=str(work / "console.log"), write_to_stdout=False)
         settings = session.settings
         flow = FLOW
-        if cad_interface:
+        if cad_interface and not r4:
             settings.file.read_mesh(file_name=str(case))
             settings.setup.models.energy.enabled.set_state(True)
             verify_interfaces(session, work, cad_interface == "nonconformal")
@@ -106,11 +135,20 @@ def run(case: Path, work: Path, report_path: Path, iterations: int, use_radiatio
                     if zone["type"] in {"pressure-outlet", "velocity-inlet"}]
         else:
             settings.file.read_case_data(file_name=str(case))
+            if r4:
+                verify_interfaces(session, work, False)
+                boundaries = settings.setup.boundary_conditions
+                flow = [*boundaries.velocity_inlet.get_object_names(), *boundaries.pressure_outlet.get_object_names()]
         settings.mesh.check()
         session.tui.mesh.quality()
-        report["numerics"] = configure(settings)
+        report["numerics"] = configure(settings, r4=r4)
+        report["radiation_requested"] = "s2s" if use_radiation else "none"
         write(work / "progress.json", report)
-        report["radiation"] = radiation(settings, work) if use_radiation else {"model": "inherited"}
+        if r4 and not use_radiation:
+            settings.setup.models.radiation.model.set_state("none")
+        report["radiation"] = (radiation(settings, work, ray_tracing=r4) if use_radiation
+                               else {"model": settings.setup.models.radiation.model.get_state()})
+        write(work / "progress.json", report)
         outer = flow + [name for name in settings.setup.boundary_conditions.wall.get_object_names()
                         if name.startswith("roof_55c")]
         for count in range(20, iterations + 1, 20):
@@ -129,15 +167,20 @@ def run(case: Path, work: Path, report_path: Path, iterations: int, use_radiatio
                       "net_energy_imbalance_pct": 100 * abs(net_value(heat_file)) / sum(POWERS.values()),
                       "component_envelope_c": component, "verified_heat_source_w": source, "residuals": residuals}
             report["samples"].append(sample)
+            if r4 and count == 20:
+                report["starting_iteration_from_native_monitor"] = sample["iteration"] - count
             recent = report["samples"][-6:]
             mass = [row["net_mass_imbalance_pct"] for row in recent]
             stable = len(recent) == 6 and max(mass) < .1 and max(mass) - min(mass) < .01
             temp_drift = max(max(row["component_envelope_c"][name] for row in recent)
                              - min(row["component_envelope_c"][name] for row in recent) for name in POWERS)
             report.update(new_iterations=count, mass_stable_over_100=stable, component_drift_c_over_100=temp_drift,
-                          converged=(len(recent) == 6 and (sample["continuity"] < 1e-4 or stable)
+                          converged=((not r4 or count >= 500) and len(recent) == 6 and (sample["continuity"] < 1e-4 or stable)
                                      and sample["energy"] < 1e-6 and sample["net_energy_imbalance_pct"] < 1
                                      and math.isclose(source, 9.5, abs_tol=1e-4) and temp_drift <= .05))
+            if r4:
+                report["component_envelope_limits_pass"] = {
+                    name: component[name] <= limit for name, limit in report["screening_temperature_limits_c"].items()}
             write(work / "progress.json", report)
             if report["converged"] or count % 100 == 0 or (work / "stop-after-block").exists():
                 settings.file.write_case_data(file_name=str(work / "checkpoint.cas.h5"))
@@ -171,6 +214,9 @@ if __name__ == "__main__":
     parser.add_argument("--iterations", type=int, default=800)
     parser.add_argument("--without-radiation", action="store_true")
     parser.add_argument("--cad-interface", choices=("spaceclaim", "nonconformal"))
+    parser.add_argument("--resume-r4", action="store_true", help="Continue a saved R3 shared-topology pod case and data")
     args = parser.parse_args()
+    if args.resume_r4 and (args.cad_interface != "spaceclaim" or not 500 <= args.iterations <= 1000 or args.iterations % 20):
+        parser.error("--resume-r4 requires --cad-interface spaceclaim and 500 to 1000 iterations in blocks of 20")
     run(args.case.resolve(), args.work.resolve(), args.out.resolve(), args.iterations, not args.without_radiation,
-        args.cad_interface)
+        args.cad_interface, r4=args.resume_r4)

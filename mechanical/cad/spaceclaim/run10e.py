@@ -13,14 +13,21 @@ from mechanical.ansys.run10e.common import EXES, PHYSICAL, ROOT, sha, version, w
 from mechanical.cad.spaceclaim.run10e_design import design
 from mechanical.cad.spaceclaim.run10e_r2_design import design_r2
 from mechanical.cad.spaceclaim.run10e_r3_design import design_r3
+from mechanical.cad.spaceclaim.run10e_r4_design import design_r4
 
 HERE = Path(__file__).resolve().parent
 
 
 def run(work: Path, r2: bool = False, r3: bool = False, temple_collar: bool = False,
-        left_root_rounds: bool = False, d5_edge_rounds: bool = False) -> None:
+        left_root_rounds: bool = False, d5_edge_rounds: bool = False, r4: bool = False,
+        keyway_mouth: bool = False) -> None:
     work.mkdir(parents=True, exist_ok=False)
-    config = design_r3(temple_collar, left_root_rounds, d5_edge_rounds) if r3 else design_r2() if r2 else design()
+    if r4:
+        config = design_r4(keyway_mouth)
+    elif r3:
+        config = design_r3(temple_collar, left_root_rounds, d5_edge_rounds)
+    else:
+        config = design_r2() if r2 else design()
     write(work / "design-input.json", config)
     script = (HERE / "build_run10e.scscript").read_text("utf8").replace("__WORK__", repr(str(work)))
     (work / "build_run10e.scscript").write_text(script, encoding="utf8", newline="\n")
@@ -41,11 +48,13 @@ def run(work: Path, r2: bool = False, r3: bool = False, temple_collar: bool = Fa
     raw: dict[str, Any] = json.loads(raw_file.read_text("utf8")) if raw_file.exists() else {
         "native_script_completed": False, "products": {}, "errors": ["Native result missing"]}
     products = {}
-    if r2 or r3:
+    if r2 or r3 or r4:
         shutil.copyfile(HERE / "run10e_r2_design.py", work / "run10e_r2_design.py")
-    if r3:
+    if r3 or r4:
         shutil.copyfile(HERE / "run10e_r3_design.py", work / "run10e_r3_design.py")
-    out = work / "verified-exports" if r2 or r3 else HERE / "outputs"
+    if r4:
+        shutil.copyfile(HERE / "run10e_r4_design.py", work / "run10e_r4_design.py")
+    out = work / "verified-exports" if r2 or r3 or r4 else HERE / "outputs"
     out.mkdir(exist_ok=True)
     for name, product in raw["products"].items():
         parts = product["parts"]
@@ -85,7 +94,9 @@ def run(work: Path, r2: bool = False, r3: bool = False, temple_collar: bool = Fa
         "limitations": config["limitations"], "physical_gates": PHYSICAL,
         "geometry_and_mass_targets_pass": targets_pass,
         "native_work_local_only": work.relative_to(ROOT).as_posix(),
-        "input_sha256": {p.name: sha(p) for p in (work / "design-input.json", work / "build_run10e.scscript", work / "run10e_design.py", work / "native_driver.py")},
+        "input_sha256": {name: sha(work / name) for name in
+                         ("design-input.json", "build_run10e.scscript", "native_driver.py",
+                          *(p.name for p in sorted(work.glob("run10e*_design.py"))))},
         "native_result_sha256": sha(raw_file) if raw_file.exists() else None,
         "transcript_sha256": sha(work / "launch.log"),
         "local_native_exports_sha256": {p.name: sha(p) for p in work.glob("run10e_*.*")
@@ -102,9 +113,11 @@ if __name__ == "__main__":
     revision = parser.add_mutually_exclusive_group()
     revision.add_argument("--r2", action="store_true")
     revision.add_argument("--r3", action="store_true")
+    revision.add_argument("--r4", action="store_true")
     parser.add_argument("--temple-collar", action="store_true")
     parser.add_argument("--left-root-rounds", action="store_true")
     parser.add_argument("--d5-edge-rounds", action="store_true")
+    parser.add_argument("--keyway-mouth", action="store_true")
     args = parser.parse_args()
     if args.temple_collar and not args.r3:
         parser.error("--temple-collar requires --r3")
@@ -112,4 +125,7 @@ if __name__ == "__main__":
         parser.error("--left-root-rounds requires --temple-collar")
     if args.d5_edge_rounds and not args.r3:
         parser.error("--d5-edge-rounds requires --r3")
-    run(args.work.resolve(), args.r2, args.r3, args.temple_collar, args.left_root_rounds, args.d5_edge_rounds)
+    if args.keyway_mouth and not args.r4:
+        parser.error("--keyway-mouth requires --r4")
+    run(args.work.resolve(), args.r2, args.r3, args.temple_collar, args.left_root_rounds,
+        args.d5_edge_rounds, args.r4, args.keyway_mouth)

@@ -1,0 +1,12 @@
+{
+  "exit_code": 0,
+  "cad_sha256": "498627bedce4cc59714d5c37d1db84a956302d80730607dac23fbc7f17bfe0e6",
+  "journal_sha256": "35136a10dc7f5736e04289cfc6c6c260065bd641e6b7bf441bbe8ebfd26ec277",
+  "work_local_only": "build/run10e/r4_struct_pod_01/medium/mesh",
+  "native_export": {
+    "status": "BLOCKED_NATIVE_MESH_EXPORT",
+    "error": "Traceback (most recent call last):\n  File \"C:\\Users\\Admin\\AppData\\Local\\Temp\\WB_Admin_12880_3\\wbnew_files\\dp0\\global\\MECH\\d3243991-7a05-41c6-a3f2-1abb9ddaaedc.py\", line 24, in <module>\n    source_selection.Ids=[face.Id for face in byname[source].GetGeoBody().Faces]\nKeyError: ASA_RADOME_0P900MM_15DEG\n",
+    "qualification": "SCREENING_ASSUMPTION",
+    "analysis_executed": false
+  }
+}

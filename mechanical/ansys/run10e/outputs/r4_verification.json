@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "status": "FAIL",
+  "completed_utc": "2027-01-01T12:53:36.781027+00:00",
+  "checks": {
+    "pytest": {
+      "exit_code": 1,
+      "command": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\roadvision-run9b-venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "--junitxml=D:\\roadvision-ai-pro\\build\\run10e\\verification_r4\\pytest.xml"
+      ],
+      "log_local_only": "build/run10e/verification_r4/pytest.log",
+      "sha256": "e7430450662c44d01de40e2656bc429b2fbf7dd1293c16cdab0d1378712f6d14",
+      "counts": {
+        "total": 1368,
+        "passed": 1358,
+        "failed": 3,
+        "errors": 0,
+        "skipped": 7
+      },
+      "failed_test_ids": [
+        "validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[fluent]",
+        "validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[mapdl]",
+        "validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[hfss]"
+      ],
+      "skipped_tests": [
+        {
+          "test_id": "tests.test_arch_c_stack::test_kernel_edges",
+          "reason": "Linux kernel ioctl ABI"
+        },
+        {
+          "test_id": "tests.test_arch_c_stack::test_v4l2_controls_and_erase",
+          "reason": "Linux kernel ioctl ABI"
+        },
+        {
+          "test_id": "tests.test_day1::test_process_slot",
+          "reason": "Linux service ABI"
+        },
+        {
+          "test_id": "tests.test_day1::test_scheduler_setup_restores_affinity_on_fault",
+          "reason": "Linux affinity"
+        },
+        {
+          "test_id": "tests.test_hardening_review::test_board_rf_overrides_must_be_complete_and_legal",
+          "reason": "C11 compiler unavailable"
+        },
+        {
+          "test_id": "tests.test_road_conversion::test_bad_inputs[symlink]",
+          "reason": "WinError 1314: Windows lab account lacks symlink privilege"
+        },
+        {
+          "test_id": "tests.test_run10g::test_no_implicit_permission[symlink]",
+          "reason": "WinError 1314: Windows lab account lacks symlink privilege"
+        }
+      ]
+    },
+    "ctest": {
+      "exit_code": 0,
+      "command": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\roadvision-run9b-venv\\Scripts\\ctest.exe",
+        "--test-dir",
+        "D:\\roadvision-ai-pro\\build\\run10e\\firmware_r3_post50",
+        "--output-on-failure"
+      ],
+      "log_local_only": "build/run10e/verification_r4/ctest.log",
+      "sha256": "e73b8be77a88575e8619556ed780f109ec86a08d2344d1a4dcfe2b70971851ed",
+      "output": "Test project D:/roadvision-ai-pro/build/run10e/firmware_r3_post50\n    Start 1: glasses_safety\n1/4 Test #1: glasses_safety ...................   Passed    0.02 sec\n    Start 2: native_cycle_host\n2/4 Test #2: native_cycle_host ................   Passed    0.01 sec\n    Start 3: phase2_display_hal\n3/4 Test #3: phase2_display_hal ...............   Passed    0.04 sec\n    Start 4: field_sensor_and_radio_guards\n4/4 Test #4: field_sensor_and_radio_guards ....   Passed    0.03 sec\n\n100% tests passed out of 4\n\nTotal Test time (real) =   0.16 sec\n",
+      "counts": {
+        "total": 4,
+        "failed": 0,
+        "passed": 4
+      }
+    },
+    "ruff": {
+      "exit_code": 0,
+      "command": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\roadvision-run9b-venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "."
+      ],
+      "log_local_only": "build/run10e/verification_r4/ruff.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "mypy": {
+      "exit_code": 0,
+      "command": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\roadvision-run9b-venv\\Scripts\\python.exe",
+        "-m",
+        "mypy"
+      ],
+      "log_local_only": "build/run10e/verification_r4/mypy.log",
+      "sha256": "5fc4bc027ac12d4e18540bd726818ed98c597bf2df678a2253353a842465c185"
+    },
+    "license_firewall": {
+      "exit_code": 0,
+      "command": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\roadvision-run9b-venv\\Scripts\\python.exe",
+        "scripts/check_license_firewall.py",
+        "--strict"
+      ],
+      "log_local_only": "build/run10e/verification_r4/license_firewall.log",
+      "sha256": "f9543544865760cdeebcfeeb9c88eb22e707e6f9fdc120daf26f606f7304ccc2",
+      "output": "Commercial License Firewall: PASS (0 findings)\n"
+    },
+    "staged_artifacts": {
+      "exit_code": 0,
+      "command": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\roadvision-run9b-venv\\Scripts\\python.exe",
+        "-m",
+        "mechanical.ansys.run10e.audit"
+      ],
+      "log_local_only": "build/run10e/verification_r4/staged_artifacts.log",
+      "sha256": "b3981171205348bf73ec274cae604eb4988ee5ce4a675ba3b7fe3c9e432c0c98"
+    },
+    "protected_sources": {
+      "exit_code": 0,
+      "command": [
+        "git",
+        "diff",
+        "--exit-code",
+        "origin/main",
+        "--",
+        "docs/SRS_ARCHITECTURE_C.md",
+        "docs/ROADVISION_AI_PRO_MASTER_PLAN_V2.0.md",
+        "scripts/check_license_firewall.py"
+      ],
+      "log_local_only": "build/run10e/verification_r4/protected_sources.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "git_diff_check": {
+      "exit_code": 0,
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "log_local_only": "build/run10e/verification_r4/git_diff_check.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "git_staged_diff_check": {
+      "exit_code": 0,
+      "command": [
+        "git",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "log_local_only": "build/run10e/verification_r4/git_staged_diff_check.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "verified_git_head": "53dd59b9c36f3ce536119dc3097aaa8cf7f21750",
+  "verified_origin_main": "69dabb843b0bfdc9099e171c54cd4b3abb95238f",
+  "nonrelease_test_failures": [],
+  "firmware": {
+    "build_directory_local_only": "build/run10e/firmware_r3_post50",
+    "strict_flags": "-Wall -Wextra -Werror -pedantic -UNDEBUG",
+    "cache_sha256": "8098cf78112b09b5e522c97bd1840e0e29968ecaa19e47a613c398fd118daab4",
+    "build_rules_sha256": "2ad3857b00761802004d0d30260c628dc938ccf21a9d9af3fe96c65bfc1c5ba2",
+    "assertions_enabled": true,
+    "checked_compile_rules": 16,
+    "test_executable_sha256": "d254522052837912f6add0e630ba0a0e66a11ea25b10dd55f9841a6eacdd07fb"
+  }
+}

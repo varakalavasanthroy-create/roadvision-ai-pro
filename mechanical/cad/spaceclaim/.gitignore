@@ -5,5 +5,7 @@ outputs/*
 !outputs/run10e_*.png
 !outputs/run10e_r2_*.step
 !outputs/run10e_r3_*.step
+!outputs/run10e_r4_pod_d5_candidate.step
+!outputs/run10e_r4_pod_d5_mouth_candidate.step
 *.scdoc*
 *.scbak

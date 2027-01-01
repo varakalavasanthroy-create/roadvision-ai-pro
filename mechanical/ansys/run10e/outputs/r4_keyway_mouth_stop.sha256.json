@@ -1,0 +1,6 @@
+{
+  "status": "FAILED_MEDIUM_FOS",
+  "fine_mesh": "NOT_RUN",
+  "reason": "The medium mesh missed FoS 2.0. This variant cannot satisfy both mesh gates.",
+  "medium_min_d5_fos": 1.0799899648623323
+}

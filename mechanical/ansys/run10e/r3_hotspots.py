@@ -5,6 +5,7 @@ import csv
 import json
 import shutil
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from typing import Any
 
 from mechanical.ansys.run10e.common import OUT, ROOT, sha, write
@@ -12,15 +13,16 @@ from mechanical.ansys.run10e.full_screening import execute
 
 
 def extract(product: str, candidate: str | None = None, body: str | None = None,
-            revised_d5: bool = False) -> dict[str, Any]:
+            revised_d5: bool = False, report: Path | None = None) -> dict[str, Any]:
     revision = "r3" if candidate else "r2"
     suffix = "_edge" if revised_d5 else ""
-    data = json.loads((OUT / f"{revision}_{product}{suffix}_mapdl.sha256.json").read_text())
+    data = json.loads((report or OUT / f"{revision}_{product}{suffix}_mapdl.sha256.json").read_text())
     density = data["densities"][candidate or "locally_refined"]
     cases = density["cases"]
     job, peak = min(cases.items(), key=lambda entry: entry[1]["material_fos"][body] if body else entry[1]["candidate_fos"])
     source = ROOT / (density if candidate else peak)["work_local_only"]
-    study = f"r3_candidate_{candidate}{suffix}_hotspots" if candidate else "r3_hotspots"
+    study = (f"{report.stem}_{candidate}_hotspots" if report else
+             f"r3_candidate_{candidate}{suffix}_hotspots" if candidate else "r3_hotspots")
     work = ROOT / "build/run10e" / study / product / (body.lower() if body else "governing")
     work.mkdir(parents=True, exist_ok=True)
     result = source / ("r3screen.rst" if candidate else f"{job}.rst")
@@ -136,14 +138,18 @@ if __name__ == "__main__":
     parser.add_argument("--density", choices=("coarse", "medium", "fine"), default="coarse")
     parser.add_argument("--body", choices=("D5_KEYED_QUICK_RELEASE", "IP67_HOUSING_PROPOSAL"))
     parser.add_argument("--revised-d5", action="store_true")
+    parser.add_argument("--report", type=Path)
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     if args.revised_d5 and args.candidate != "pod":
         parser.error("--revised-d5 requires --candidate pod")
+    if args.report and (not args.candidate or not args.out):
+        parser.error("--report requires --candidate and --out")
     if args.candidate:
         suffix = f"_{args.body.lower()}" if args.body else ""
         revision = "_edge" if args.revised_d5 else ""
-        write(OUT / f"r3_{args.candidate}{revision}_{args.density}{suffix}_hotspots.sha256.json",
-              extract(args.candidate, candidate=args.density, body=args.body, revised_d5=args.revised_d5))
+        write(args.out or OUT / f"r3_{args.candidate}{revision}_{args.density}{suffix}_hotspots.sha256.json",
+              extract(args.candidate, candidate=args.density, body=args.body, revised_d5=args.revised_d5, report=args.report))
     else:
         with ThreadPoolExecutor(max_workers=2) as pool:
             products = ("glasses", "pod")
