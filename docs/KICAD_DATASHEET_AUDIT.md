@@ -1,25 +1,69 @@
-# KiCad and datasheet audit · RoadVision v4
+# KiCad and datasheet audit · RV-22
 
-**Fabrication hold · PHYSICAL_GATE_OPEN.** Both designs contain block schematics, board outlines and keepouts. Neither has component placement or routed copper. The only prequalification here applies to the individual checks marked `VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)`. No hardware, radio compliance, functional safety or manufacturing approval follows.
+**Fabrication hold · PHYSICAL_GATE_OPEN.** The two interface schematics at the [PR #51 merge](https://github.com/varakalavasanthroy-create/roadvision-ai-pro/commit/eebf2afdc1e134dc4e9196aae3029c40562ba480) had 25 unplaced references. Eight now have candidate part numbers, pin maps and review placements. Seventeen remain unresolved. Procurement, routing, stencil release and assembly are on hold. The separate carrier design is outside this change.
 
-## What KiCad checked
+The [historical Run 9 inputs](../validation/virtual_lab/run9_inputs/) retain their original SHA-256 values for reproducibility. The [Run 9 evidence](../validation/virtual_lab/run9_kicad.json) applies only to the original empty boards. The current KiCad evidence below binds the new input files separately.
 
-Use `python scripts/hardware/kicad_audit_v4.py` with KiCad CLI 10.0.9 on PATH. It copies the design files to `build/twin_v4/pcb/<project>/`, exports XML and runs ERC and DRC with all severities, exit codes for violations and schematic parity enabled on DRC. The [summary](reports/twin_v4/kicad.json) records the findings. The source boards stay untouched. KiCad MCP was unavailable in this session.
+## Reproduce the review
 
-| Observation | [Pod](../hardware/kicad/pod_awr2944_ro4350b/) | [Glasses](../hardware/kicad/glasses_rigid_flex/) |
+Run `python scripts/hardware/kicad_audit_v4.py` with KiCad CLI 10.0.9 on PATH. It copies the projects and local footprint library to `build/twin_v4/pcb/`, exports XML and KiCad positions, checks all severities and includes schematic parity in DRC. Compare the [reviewed summary](reports/twin_v4/kicad.json) and the two manifests against the generated files. The command records KiCad's nonzero DRC exit codes. A completed audit can still block fabrication.
+
+| KiCad check | [Pod](../hardware/kicad/pod_awr2944_ro4350b/) | [Glasses](../hardware/kicad/glasses_rigid_flex/) |
 |---|---:|---:|
-| Schematic components / named nets | 13 / 32 | 12 / 18 |
-| XML net records including intentional no-connects | 33 | 18 |
-| PCB net records including empty net 0 / named nets | 34 / 33 | 19 / 18 |
-| Keepouts / footprints / tracks / vias | 2 / 0 / 0 / 0 | 3 / 0 / 0 / 0 |
-| BOM rows / unassigned footprints | 13 / 13 | 12 / 12 |
-| ERC issues / exit code | 0 / 0 | 0 / 0 |
-| DRC geometry / unconnected items | 0 / 0 | 0 / 0 |
-| DRC missing-footprint parity warnings / exit code | 13 / 5 | 12 / 5 |
+| References / placed / missing | 13 / 4 / 9 | 12 / 4 / 8 |
+| Named nets / explicit NC nets | 35 / 17 | 21 / 5 |
+| Keepouts / tracks / vias | 2 / 0 / 0 | 3 / 0 / 0 |
+| ERC violations / exit code | 0 / 0 | 0 / 0 |
+| Geometry violations | 0 | 0 |
+| Open connections / missing footprints / other parity issues | 9 / 9 / 0 | 14 / 8 / 0 |
+| DRC exit code | 5 | 5 |
 
-**ERC only — VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN).** The symbols use passive pins, which limit electrical direction and driver checks. The reports list four ignored ERC checks and five ignored DRC checks. All 25 components lack corresponding footprints. There are no pads for a connectivity test and no routes for spacing, skew or impedance validation. Both parity checks remain open.
+KiCad MCP independently listed four placements on each board, passed both ERC checks and reported 18 and 22 DRC findings respectively. Only ERC and the checked geometry qualify as **VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)**. Most pins are still passive, including the aggregate supplies. ERC cannot prove power sequencing, control polarity or driver sufficiency. No new exclusions or power flags were added. See the JSON for KiCad's ignored check categories.
 
-The pod’s extra PCB name `CAN_NC` is an intentional no-connect on J1.3 in the XML. Preserve that isolation. After removing the root sheet prefix for comparison, inspect the exported net classes separately. The seven targeted pod nets and the glasses ANT_RF export as `Default`, despite `RF50` and `DIFF100` patterns in the project files. Ensure the intended names resolve after updating the board from the schematic.
+The [pod BOM](../hardware/kicad/pod_awr2944_ro4350b/BOM.csv), [placement CSV](../hardware/kicad/pod_awr2944_ro4350b/review_cpl.csv) and [pin manifest](../hardware/kicad/pod_awr2944_ro4350b/footprint_manifest.json) have corresponding [glasses BOM](../hardware/kicad/glasses_rigid_flex/BOM.csv), [placement CSV](../hardware/kicad/glasses_rigid_flex/review_cpl.csv) and [pin manifest](../hardware/kicad/glasses_rigid_flex/footprint_manifest.json) files. Each manifest includes the SHA-256 of each assigned library file with LF line endings. CSV coordinates are millimetres in KiCad's front-side position convention, with Y negated from the PCB editor. All rotations are degrees. These preliminary locations permit spacing review only. The CSV includes the through-hole header for reference.
+
+## 25-component assignment review
+
+ERC reports the sheet result. **Placed** means the footprint, fields and net mapping match and geometry is clear. Open copper still blocks DRC on each board. **Missing** means no footprint was placed. The final column names the remaining selection or design step.
+
+| Board | RefDes | Part number or block | Datasheet package | Assigned KiCad footprint | ERC | DRC | Remaining work |
+|---|---|---|---|---|---|---|---|
+| Pod | J1 | B4P-VH | JST VH, 4 poles, 3.96 mm pitch | RV:JST_B4P-VH_Vertical | Clear | Placed | Confirm mating harness, current and enclosure. Keep pin 3 isolated. |
+| Pod | D1 | TVS + reverse MOSFET | Multiple | — | Clear | Missing | Split the protection circuit into discrete references and rate at 32 V and transients. |
+| Pod | U1 | Power tree | Multiple, LP87745-Q1 option | — | Clear | Missing | Separate upstream converter and PMIC, select OTP, map individual rails. |
+| Pod | U2 | AWR2944 | ALT FCBGA-266 | — | Clear | Missing | Reconcile the 16 logical pins with the ball map, straps and individual RF channels. |
+| Pod | AE1 | Rogers antenna | Etched array | — | Clear | Missing | Define stackup and feed geometry. The aperture is a keepout. |
+| Pod | U3 | OX08B40 or IMX585 | Unselected | — | Clear | Missing | Select sensor or module and connector interface. |
+| Pod | U4 | i.MX 8M Plus | Variant open | — | Clear | Missing | Resolve SoC or module and expand supply, SPI, CSI and PCIe pins. |
+| Pod | J2 | Hailo-8L M.2 | Socket open | — | Clear | Missing | Choose key, height, retention and sideband pins. |
+| Pod | U5 | ICM-42688-P | 14-LGA | RV:TDK_ICM-42688-P_LGA14 | Clear | Placed | Verify chassis axes and clock. |
+| Pod | U6 | MAX-M10S | 18 LCC | RV:u-blox_MAX-M10S_LCC18 | Clear | Placed | Validate GNSS antenna path, stencil and PPS loading. |
+| Pod | U7 | Wi-Fi + BLE | Module open | — | Clear | Missing | Select module, RF port and host pins. |
+| Pod | AE2 | Shared antenna zone | Keepout | — | Clear | Missing | Split GNSS and radio paths, specify antenna networks. |
+| Pod | R1 | CRCW06031K00FKEA | 0603 / 1608 | RV:R_0603_1608Metric | Clear | Placed | Measure PPS edges. |
+| Glasses | BT1 | 0.85 Wh cell | Pouch interface open | — | Clear | Missing | Specify cell, contacts, protection, polarity and NTC. |
+| Glasses | U1 | Charger and fuel gauge | Multiple | — | Clear | Missing | Freeze charger, gauge and passives. |
+| Glasses | U2 | Safety MCU | Variant open | — | Clear | Missing | Map clocks, supplies, peripherals and reset. |
+| Glasses | U3 | Independent watchdog | Unselected | — | Clear | Missing | Split dual progress supervision from reset and timeout network. |
+| Glasses | Q1 | Default-off display cut | Multiple | — | Clear | Missing | Six logic connections require gating and a physical switch. |
+| Glasses | U4 | JBD4UM480P driver | Interface open | — | Clear | Missing | Obtain vendor pin map, flex and driver package. |
+| Glasses | U5 | TMP112AIDRLR | DRL SOT-563 | RV:TI_DRL0006A_SOT563 | Clear | Placed | Left, ADD0 to ground. |
+| Glasses | U6 | TMP112AIDRLR | DRL SOT-563 | RV:TI_DRL0006A_SOT563 | Clear | Placed | Right, ADD0 to VDD. |
+| Glasses | U7 | VEML7700-TT | Top view SMD-4 | RV:Vishay_VEML7700_TT | Clear | Placed | Confirm lens window and field of view. |
+| Glasses | U8 | ICM-42688-P | 14-LGA | RV:TDK_ICM-42688-P_LGA14 | Clear | Placed | Check rigid brow axes, flex strain and clock. |
+| Glasses | U9 | BLE + Wi-Fi | Module open | — | Clear | Missing | Select exact module and define interface and antenna clearance. |
+| Glasses | AE1 | Temple antenna | Keepout | — | Clear | Missing | Obtain antenna geometry and verify head loading. |
+
+## Land patterns and pin decisions
+
+[Project library](../hardware/kicad/footprints/RV.pretty/) dimensions below are in millimetres. Courtyards are explicit review envelopes in the library. Validate them against the assembler's rules before release. No separate inductor, capacitor, test point, oscillator, mounting hole or fiducial reference exists among the 25. Add these only after assigning real parts and mechanical datums.
+
+* **J1 and R1.** [JST VH](https://www.jst-mfg.com/product/index.php?lang=2&series=786) vertical connector, centred origin, 1.7 drill and 2.7 copper. Compare KiCad `JST_VH_B4P-VH_1x04_P3.96mm_Vertical`. [Vishay D11](https://www.vishay.com/docs/74254/74254.pdf#page=10) 1 kΩ, nominal 0603 reflow pads 0.8 × 0.95 on 1.65 centres. R1 remains the numeric schematic alias of `R_PPS_1K`.
+* **IMUs.** [TDK DS-000347, pp. 20, 55–56](https://product.tdk.com/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000347-icm-42688-p-v1.6.pdf#page=20) gives a 3 × 2.5 body, 0.5 pitch and nominal 0.475 × 0.25 terminals. The proposed 1:1 lands need assembly review. Both IMUs use pin 7 grounded, pin 9 CLKIN and four separate SPI nets at pins 1, 12, 13 and 14. Interrupt 1 is unused in this polling configuration. The [SiT1533 drawing](https://www.sitime.com/datasheet/SiT1533#page=10) is a library alternative only. Do not parallel a second source with the controller clock.
+* **GNSS.** [u-blox R05, Figs. 30–31](https://content.u-blox.com/sites/default/files/MAX-M10S_IntegrationManual_UBX-20053088.pdf#page=82) gives the 9.7 × 10.1 envelope, 1.1 pitch, four narrower outer pads and T-shaped stencil. The candidate uses a 3.3 V timing-only interface, no backup battery and open VIO_SEL. Validate stencil thickness and solder mask with the fabricator.
+* **Temperature and ambient light.** [TI TMP112 Table 5-1](https://www.ti.com/lit/ds/symlink/tmp112.pdf#page=4) maps SCL, ground, ALERT, ADD0, supply and SDA to pins 1–6. Use the 0.5 pitch DRL package. The original two ground straps would collide at 0x48. U6 now selects 0x49. [Vishay 84286, pp. 1 and 10](https://www.vishay.com/docs/84286/veml7700.pdf#page=10) shows top-view 1.27 pitch with 0.7 × 1.6 lands. Add pull-ups, bypass components and thermal placement constraints after the rail and gate design is released.
+* **Radar and PMIC.** A separate, unplaced [ALT0266A land pattern](https://www.ti.com/lit/ds/symlink/awr2944.pdf#page=91) records the 266-ball grid. Review [LP877451A1RXVRQ1](https://www.ti.com/product/LP87745-Q1/part-details/LP877451A1RXVRQ1) against the [RXV0028A package drawing](https://www.ti.com/lit/ds/symlink/lp87745.pdf#page=11). The unplaced `TI_RXV0028A_VQFN-HR28` candidate uses a 4.5 × 5 body, 0.5 pitch, stepped corner lands, a fused 5/19 connection and split paste openings. Verify the common net, thermal via, stencil and mask against the selected PMIC variant before use. KiCad loaded the nine library files and counted 28 unique PMIC contacts and 266 radar balls. Neither package maps to the corresponding aggregate block.
+* **Net classes.** The patterns now include the root sheet slash. KiCad XML assigns RF50 on the antenna, GNSS and radar labels and DIFF100 on the CSI-2 and PCIe pairs. Verify these again after routing.
 
 ## Pod power and radar · S08, S11
 
@@ -51,7 +95,7 @@ The KiCad pod shows J1 → D1 → U1 only. The [Pi carrier BOM](../hardware/pcb/
 ## Timebase and PPS · D6, S06, S09
 
 * **ICM-42688-P.** Pod U4 → U5 and glasses U2 → U8 each declare `IMU_CLKIN_32K` at the IMU’s shared pin 9. Verify the physical drivers, voltage domains and clock continuity. Check `RTC_MODE=1` (bank 0, 0x4D bit 2) and `PIN9_FUNCTION=10b` (bank 1, 0x7B bits 2–1). A nominal 200 Hz setting gives `200 × 32.768 / 32 = 204.8 Hz`. For TMST_RES=0 scale FIFO deltas by 32.768 divided by the actual clock in kHz. For TMST_RES=1 multiply by the RTC period. Retiming to the D6 200 Hz grid still requires measured drift, skew and clock-loss tests. The Pi carrier J4/J5 omit CLKIN. [TDK DS-000347 v1.6, §§12.5–12.7](https://product.tdk.com/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000347-icm-42688-p-v1.6.pdf#page=58) and [synthesis §29](RESEARCH_SYNTHESIS_35_PAPERS.md)
-* **MAX-M10S.** [u-blox R08, Table 10 note 15](https://content.u-blox.com/sites/default/files/MAX-M10S_DataSheet_UBX-20035208.pdf#page=9) confirms an **internal** 1 kΩ link from pin 4 TIMEPULSE to pin 18 SAFEBOOT_N. The pod separately routes U6.4 → TIMEPULSE_RAW → R1 (1 kΩ) → PPS → U4.8 by design. BOM and constraints use `R_PPS_1K` where the schematic reference is `R1`. Reconcile both files. The carrier J9 connects PPS directly, with R3/R4 on UART. Check startup levels, loading, pulse edges and hardware capture on each implementation. The pod symbol also assigns pins 1/2/3 to supply/ground/RF whereas the real pins are GND/TXD/RXD. Replace the abstract symbol, including VCC, V_IO, RF_IN and data interface, before pin mapping. [Synthesis §30](RESEARCH_SYNTHESIS_35_PAPERS.md)
+* **MAX-M10S.** [u-blox R08, Table 10 note 15](https://content.u-blox.com/sites/default/files/MAX-M10S_DataSheet_UBX-20035208.pdf#page=9) confirms an **internal** 1 kΩ link from pin 4 TIMEPULSE to pin 18 SAFEBOOT_N. The pod separately specifies U6.4 → TIMEPULSE_RAW → R1 (1 kΩ) → PPS → U4.8 by design. BOM and constraints use `R_PPS_1K` where the schematic reference is `R1`. The audit resolves that alias. The carrier J9 connects PPS directly, with R3/R4 on UART. Check startup levels, loading, pulse edges and hardware capture on each implementation. The expanded symbol maps 1/2/3 to GND/TXD/RXD, 7/8 to V_IO/VCC and 11 to RF_IN. Route a data interface if time-of-day messages are required. [Synthesis §30](RESEARCH_SYNTHESIS_35_PAPERS.md)
 
 ## RF, signal integrity and BOM release
 

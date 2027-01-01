@@ -46,31 +46,31 @@
     ],
     "netclass_patterns": [
       {
-        "pattern": "RF_77G",
+        "pattern": "/RF_77G",
         "netclass": "RF50"
       },
       {
-        "pattern": "CSI2_P",
+        "pattern": "/CSI2_P",
         "netclass": "DIFF100"
       },
       {
-        "pattern": "CSI2_N",
+        "pattern": "/CSI2_N",
         "netclass": "DIFF100"
       },
       {
-        "pattern": "PCIE_P",
+        "pattern": "/PCIE_P",
         "netclass": "DIFF100"
       },
       {
-        "pattern": "PCIE_N",
+        "pattern": "/PCIE_N",
         "netclass": "DIFF100"
       },
       {
-        "pattern": "GNSS_RF",
+        "pattern": "/GNSS_RF",
         "netclass": "RF50"
       },
       {
-        "pattern": "ANT_RF",
+        "pattern": "/ANT_RF",
         "netclass": "RF50"
       }
     ]

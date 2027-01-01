@@ -13,7 +13,10 @@ CSI2_N,U3|U4,100,diff pair skew <=0.15mm,RO4350B L1 / GND L2 / power L3 / signal
 PCIE_P,U4|J2,100,diff pair skew <=0.15mm,RO4350B L1 / GND L2 / power L3 / signal L4
 PCIE_N,U4|J2,100,diff pair skew <=0.15mm,RO4350B L1 / GND L2 / power L3 / signal L4
 PPS,U4|R_PPS_1K,,1 kOhm series to capture input - no bypass,RO4350B L1 / GND L2 / power L3 / signal L4
-IMU_SPI,U4|U5,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
+IMU_SPI_SCLK,U4|U5,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
+IMU_SPI_MOSI,U4|U5,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
+IMU_SPI_MISO,U4|U5,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
+IMU_SPI_CS_N,U4|U5,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
 RADIO,U4|U7,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
 GNSS_RF,U6|AE2,50,F.Cu microstrip continuous ground keepout,RO4350B L1 / GND L2 / power L3 / signal L4
 ANT_RF,U7|AE2,50,F.Cu microstrip continuous ground keepout,RO4350B L1 / GND L2 / power L3 / signal L4

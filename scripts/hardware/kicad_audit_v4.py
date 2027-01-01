@@ -1,6 +1,9 @@
 """Re-run the two KiCad v4 audits without opening or saving the source projects."""
 
+from __future__ import annotations
+
 import csv
+import hashlib
 import json
 import os
 import re
@@ -75,11 +78,14 @@ def run_checks(board: str) -> dict[str, dict[str, Any]]:
     out.mkdir(parents=True, exist_ok=True)
     suffixes = {".kicad_sch", ".kicad_pcb", ".kicad_pro", ".kicad_dru", ".kicad_sym"}
     for source in src.iterdir():
-        if source.suffix in suffixes or source.name == "sym-lib-table":
+        if source.suffix in suffixes or source.name in {"sym-lib-table", "fp-lib-table"}:
             shutil.copyfile(source, out / source.name)
+    shutil.copytree(src.parent / "footprints", BUILD / "footprints", dirs_exist_ok=True)
     sch = board + ".kicad_sch"
     pcb = board + ".kicad_pcb"
-    env = dict(os.environ, KICAD_CONFIG_HOME=str(BUILD / "settings"))
+    env = dict(
+        os.environ, KICAD_CONFIG_HOME=str(BUILD / "settings"), KICAD_DISABLE_UPDATE_CHECK="1"
+    )
     flags = ["--format", "json", "--severity-all", "--exit-code-violations"]
     subprocess.run(
         ["kicad-cli", "sch", "export", "netlist", "--format", "kicadxml", "-o", "netlist.xml", sch],
@@ -104,6 +110,105 @@ def run_checks(board: str) -> dict[str, dict[str, Any]]:
     return reports
 
 
+def cad_ref(name: str) -> str:
+    return "R1" if name == "R_PPS_1K" else name
+
+
+def placement_review(
+    board: str, netlist: ET.ElementTree[ET.Element], bom: list[dict[str, str]]
+) -> None:
+    """Cross-check XML symbol fields and KiCad placement output before exporting the review set."""
+    out = BUILD / board
+    raw = out / "positions.csv"
+    subprocess.run(
+        [
+            "kicad-cli",
+            "pcb",
+            "export",
+            "pos",
+            "--format",
+            "csv",
+            "--units",
+            "mm",
+            "-o",
+            raw.name,
+            board + ".kicad_pcb",
+        ],
+        cwd=out,
+        check=True,
+        env=dict(
+            os.environ, KICAD_CONFIG_HOME=str(BUILD / "settings"), KICAD_DISABLE_UPDATE_CHECK="1"
+        ),
+    )
+    components = {c.attrib["ref"]: c for c in netlist.findall("components/comp")}
+    placements = rows(raw)
+    entries = {r["Ref"]: r for r in placements}
+    candidates = {cad_ref(r["reference"]) for r in bom if r["footprint_status"] == "CANDIDATE"}
+    if len(entries) != len(placements) or candidates != entries.keys():
+        raise ValueError(f"{board}: candidate and placement sets differ")
+    inventory: dict[str, Any] = {}
+    with (out / "review_cpl.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle, lineterminator="\n")
+        writer.writerow(
+            [
+                "reference",
+                "candidate_mpn",
+                "footprint",
+                "x_mm",
+                "y_mm",
+                "rotation_deg",
+                "side",
+                "status",
+            ]
+        )
+        for r in bom:
+            ref = cad_ref(r["reference"])
+            component = components[ref]
+            fp = component.findtext("footprint", "")
+            mpn = component.findtext("fields/field[@name='MPN']", "")
+            if (fp, mpn) != (r["footprint"], r["candidate_mpn"]) or bool(fp) != (ref in candidates):
+                raise ValueError(f"{board} {ref}: BOM and symbol disagree")
+            if ref not in candidates:
+                inventory[ref] = {"status": "UNASSIGNED"}
+                continue
+            pos = entries[ref]
+            if fp != "RV:" + pos["Package"] or not mpn:
+                raise ValueError(f"{board} {ref}: check footprint and MPN")
+            writer.writerow(
+                [ref, mpn, fp, pos["PosX"], pos["PosY"], pos["Rot"], pos["Side"], "REVIEW_ONLY"]
+            )
+            footprint = (
+                ROOT / "hardware/kicad/footprints/RV.pretty" / (pos["Package"] + ".kicad_mod")
+            )
+            pads = re.findall(r'\(pad "([^"]+)"', footprint.read_text(encoding="utf-8"))
+            mapping = {
+                p.attrib["pin"]: n.attrib["name"]
+                for n in netlist.findall("nets/net")
+                for p in n
+                if p.get("ref") == ref
+            }
+            if not pads or len(pads) != len(mapping) or set(pads) != mapping.keys():
+                raise ValueError(f"{board} {ref}: physical and logical pin sets differ")
+            inventory[ref] = {
+                "status": "CANDIDATE",
+                "mpn": mpn,
+                "footprint": fp,
+                "library_sha256": hashlib.sha256(
+                    footprint.read_bytes().replace(b"\r\n", b"\n")
+                ).hexdigest(),
+                "nets_by_pad": mapping,
+            }
+    manifest = {
+        "board": board,
+        "physical_gate": "PHYSICAL_GATE_OPEN",
+        "fabrication_authorized": False,
+        "references": inventory,
+    }
+    (out / "footprint_manifest.json").write_text(
+        json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
+    )
+
+
 def audit(board: str, reports: dict[str, dict[str, Any]]) -> dict[str, Any]:
     src = ROOT / "hardware/kicad" / board
     out = BUILD / board
@@ -116,21 +221,33 @@ def audit(board: str, reports: dict[str, dict[str, Any]]) -> dict[str, Any]:
     ]
     named = set(nets) - set(nc)
     inventory, pcb_names = pcb_inventory(out / pcb)
+    # KiCad prefixes local labels with their sheet path and names each NC pin.
+    pcb_names = {n.removeprefix("/") for n in pcb_names} - set(nc)
     bom = rows(src / "BOM.csv")
-    refs = {row["reference"] for row in bom}
+
+    placement_review(board, netlist, bom)
+    refs = {cad_ref(row["reference"]) for row in bom}
     targets = rows(src / "netlist_constraints.csv")
-    endpoints = {row["net"]: set(row["endpoints"].split("|")) for row in targets}
+    endpoints = {row["net"]: set(map(cad_ref, row["endpoints"].split("|"))) for row in targets}
     mismatches = sorted(
         n for n in named if endpoints.get(n) != {node.attrib["ref"] for node in nets[n]}
     )
     class_map = json.loads((src / (board + ".kicad_pro")).read_text(encoding="utf-8"))[
         "net_settings"
     ]
-    classes = {r["pattern"]: r["netclass"] for r in class_map["netclass_patterns"]}
+    classes = {
+        r["pattern"].removeprefix("/"): r["netclass"] for r in class_map["netclass_patterns"]
+    }
     erc = [item for sheet in reports["erc"]["sheets"] for item in sheet["violations"]]
     drc = reports["drc"]
     ignored = ignored_checks(reports["erc"])
     return {
+        "inputs_sha256_lf": {
+            path.name: hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+            for path in sorted(src.iterdir())
+            if path.suffix in {".kicad_sch", ".kicad_pcb", ".kicad_pro", ".kicad_dru", ".kicad_sym"}
+            or path.name in {"BOM.csv", "netlist_constraints.csv", "fp-lib-table", "sym-lib-table"}
+        },
         "components": len(parts),
         "pins": sum(len(n) for n in nets.values()),
         "passive_pins": sum(
@@ -147,9 +264,13 @@ def audit(board: str, reports: dict[str, dict[str, Any]]) -> dict[str, Any]:
         "bom_only_references": sorted(refs - parts.keys()),
         "schematic_only_references": sorted(parts.keys() - refs),
         "constraints_endpoint_mismatches": mismatches,
-        "constraints_outside_named_nets": sorted(endpoints.keys() - named),
+        "constraints_outside_named_nets": sorted(
+            endpoints.keys() - named - ({"CAN_NC"} if any("CAN_NC" in n for n in nc) else set())
+        ),
         "class_mismatches_in_xml": sorted(
-            n for n in classes if n not in nets or classes[n] != nets[n].get("class")
+            n
+            for n in classes
+            if n not in nets or nets[n].get("class", "").removesuffix(",Default") != classes[n]
         ),
         "erc": {
             "exit_code": reports["erc"]["exit_code"],

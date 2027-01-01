@@ -9,7 +9,10 @@ SUP_PROGRESS,U2|U3,,verify domain and fanout,rigid-flex rigid islands / avoid vi
 RENDER_PROGRESS,U2|U3,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
 DISPLAY_DATA,U2|U4,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
 RADIO,U2|U9,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
-BROW_SPI,U2|U8,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
+BROW_SPI_SCLK,U2|U8,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
+BROW_SPI_MOSI,U2|U8,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
+BROW_SPI_MISO,U2|U8,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
+BROW_SPI_CS_N,U2|U8,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
 DISPLAY_REQ,U2|Q1,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
 WD_OK,U3|Q1,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends
 LED_ENABLE,Q1|U4,,verify domain and fanout,rigid-flex rigid islands / avoid vias in bends

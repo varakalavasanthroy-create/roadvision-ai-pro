@@ -6,50 +6,58 @@
   "review": "docs/KICAD_DATASHEET_AUDIT.md",
   "boards": {
     "pod_awr2944_ro4350b": {
+      "inputs_sha256_lf": {
+        "BOM.csv": "13a321982722862aa581c96de549dad9677e5e863e9981ee4e08d6841e3959a7",
+        "fp-lib-table": "b91fb25ec8f8052852dbec18b505d1c44537e67b08410553bab0f3dcb9aeefd8",
+        "netlist_constraints.csv": "e90a60824e5024b8759697a1c97a67d5cd455ffa0df3e6dd0098db4037b43ca5",
+        "pod_awr2944_ro4350b.kicad_dru": "b525d292ad0880bdb9c3fd096f8dd2ec448b9ebda8c42298afe55077d05ae53a",
+        "pod_awr2944_ro4350b.kicad_pcb": "bca20c0eee9bcde27ea29dec87d284c349bace4c194cfd74b9f3734a9eada700",
+        "pod_awr2944_ro4350b.kicad_pro": "0dd2142eaceab7295d7534516881b8c1567c144acd282c0859916a58e64bd876",
+        "pod_awr2944_ro4350b.kicad_sch": "fbd0659ff3b632dc482899e37cdacfc6b1f005a7aa604a89a7749bb1ec527b58",
+        "RV.kicad_sym": "0976aef3cf43f2fef09d18c77498b4207e7b5e8a553056973bd3b003379e0382",
+        "sym-lib-table": "92232551997e8ad9f5e7d9a434c10593e9b279e0d7bc18aceab0d8557adc9097"
+      },
       "components": 13,
-      "pins": 82,
-      "passive_pins": 82,
-      "schematic_nets": 32,
-      "xml_net_records": 33,
+      "pins": 109,
+      "passive_pins": 104,
+      "schematic_nets": 35,
+      "xml_net_records": 52,
       "no_connect": [
-        "unconnected-(J1-CAN_NC-Pad3)"
+        "unconnected-(J1-CAN_NC-Pad3)",
+        "unconnected-(U5-INT1-Pad4)",
+        "unconnected-(U5-RESV2-Pad2)",
+        "unconnected-(U5-RESV3-Pad3)",
+        "unconnected-(U5-RESV10-Pad10)",
+        "unconnected-(U5-RESV11-Pad11)",
+        "unconnected-(U6-EXTINT-Pad5)",
+        "unconnected-(U6-LNA_EN-Pad13)",
+        "unconnected-(U6-RESET_N-Pad9)",
+        "unconnected-(U6-RXD-Pad3)",
+        "unconnected-(U6-SAFEBOOT_N-Pad18)",
+        "unconnected-(U6-SCL-Pad17)",
+        "unconnected-(U6-SDA-Pad16)",
+        "unconnected-(U6-TXD-Pad2)",
+        "unconnected-(U6-VCC_RF-Pad14)",
+        "unconnected-(U6-VIO_SEL-Pad15)",
+        "unconnected-(U6-V_BCKP-Pad6)"
       ],
       "pcb": {
-        "net_records": 34,
-        "named_nets": 33,
+        "net_records": 53,
+        "named_nets": 52,
         "zones": 2,
-        "footprints": 0,
+        "footprints": 4,
         "tracks": 0,
         "vias": 0
       },
-      "pcb_only_after_removing_sheet_prefix": [
-        "CAN_NC"
-      ],
+      "pcb_only_after_removing_sheet_prefix": [],
       "schematic_only_after_removing_sheet_prefix": [],
       "bom_rows": 13,
-      "unassigned_footprints": 13,
-      "bom_only_references": [
-        "R_PPS_1K"
-      ],
-      "schematic_only_references": [
-        "R1"
-      ],
-      "constraints_endpoint_mismatches": [
-        "PPS",
-        "TIMEPULSE_RAW"
-      ],
-      "constraints_outside_named_nets": [
-        "CAN_NC"
-      ],
-      "class_mismatches_in_xml": [
-        "ANT_RF",
-        "CSI2_N",
-        "CSI2_P",
-        "GNSS_RF",
-        "PCIE_N",
-        "PCIE_P",
-        "RF_77G"
-      ],
+      "unassigned_footprints": 9,
+      "bom_only_references": [],
+      "schematic_only_references": [],
+      "constraints_endpoint_mismatches": [],
+      "constraints_outside_named_nets": [],
+      "class_mismatches_in_xml": [],
       "erc": {
         "exit_code": 0,
         "status": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)",
@@ -78,47 +86,66 @@
           "count": 0
         },
         "unconnected": {
-          "severity": {},
-          "types": {},
-          "count": 0
+          "severity": {
+            "error": 9
+          },
+          "types": {
+            "unconnected_items": 9
+          },
+          "count": 9
         },
         "parity": {
           "severity": {
-            "warning": 13
+            "warning": 9
           },
           "types": {
-            "missing_footprint": 13
+            "missing_footprint": 9
           },
-          "count": 13
+          "count": 9
         }
       }
     },
     "glasses_rigid_flex": {
+      "inputs_sha256_lf": {
+        "BOM.csv": "7281b885881a981fb8bca84991f055a484e7728d0597f9d1670e3ca33fc6d5b6",
+        "fp-lib-table": "b91fb25ec8f8052852dbec18b505d1c44537e67b08410553bab0f3dcb9aeefd8",
+        "glasses_rigid_flex.kicad_dru": "c93a8cf5b3e9f03ec0a554d09c798910ea0e59966ff20aec1c9ffb0664e74cde",
+        "glasses_rigid_flex.kicad_pcb": "01d28edc6896d5bcadc1afe25685cdbc50867d2aff0695dcdba3aa75a38f0360",
+        "glasses_rigid_flex.kicad_pro": "c1aaa43490d27dec98763f26242b098d5d672aaf99ce48d5a076ab8681b0b72c",
+        "glasses_rigid_flex.kicad_sch": "a844fd5954ae85add819455f6b2d28776e411d030278a7e9b2bdcc40c5bc8799",
+        "netlist_constraints.csv": "2e2d3585175a918042a912f3e8c17010cd3c536d85cf8e1a099b05fae96c94a0",
+        "RV.kicad_sym": "e25bbeeca605ab8a0ea9432a40557f4234331d561f11a764933e27aca9261789",
+        "sym-lib-table": "92232551997e8ad9f5e7d9a434c10593e9b279e0d7bc18aceab0d8557adc9097"
+      },
       "components": 12,
-      "pins": 65,
-      "passive_pins": 65,
-      "schematic_nets": 18,
-      "xml_net_records": 18,
-      "no_connect": [],
+      "pins": 78,
+      "passive_pins": 74,
+      "schematic_nets": 21,
+      "xml_net_records": 26,
+      "no_connect": [
+        "unconnected-(U8-INT1-Pad4)",
+        "unconnected-(U8-RESV2-Pad2)",
+        "unconnected-(U8-RESV3-Pad3)",
+        "unconnected-(U8-RESV10-Pad10)",
+        "unconnected-(U8-RESV11-Pad11)"
+      ],
       "pcb": {
-        "net_records": 19,
-        "named_nets": 18,
+        "net_records": 27,
+        "named_nets": 26,
         "zones": 3,
-        "footprints": 0,
+        "footprints": 4,
         "tracks": 0,
         "vias": 0
       },
       "pcb_only_after_removing_sheet_prefix": [],
       "schematic_only_after_removing_sheet_prefix": [],
       "bom_rows": 12,
-      "unassigned_footprints": 12,
+      "unassigned_footprints": 8,
       "bom_only_references": [],
       "schematic_only_references": [],
       "constraints_endpoint_mismatches": [],
       "constraints_outside_named_nets": [],
-      "class_mismatches_in_xml": [
-        "ANT_RF"
-      ],
+      "class_mismatches_in_xml": [],
       "erc": {
         "exit_code": 0,
         "status": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)",
@@ -147,18 +174,22 @@
           "count": 0
         },
         "unconnected": {
-          "severity": {},
-          "types": {},
-          "count": 0
+          "severity": {
+            "error": 14
+          },
+          "types": {
+            "unconnected_items": 14
+          },
+          "count": 14
         },
         "parity": {
           "severity": {
-            "warning": 12
+            "warning": 8
           },
           "types": {
-            "missing_footprint": 12
+            "missing_footprint": 8
           },
-          "count": 12
+          "count": 8
         }
       }
     }

@@ -1,0 +1,104 @@
+{
+  "board": "pod_awr2944_ro4350b",
+  "fabrication_authorized": false,
+  "physical_gate": "PHYSICAL_GATE_OPEN",
+  "references": {
+    "AE1": {
+      "status": "UNASSIGNED"
+    },
+    "AE2": {
+      "status": "UNASSIGNED"
+    },
+    "D1": {
+      "status": "UNASSIGNED"
+    },
+    "J1": {
+      "footprint": "RV:JST_B4P-VH_Vertical",
+      "library_sha256": "10152dc2492ef1f006c4739fe2868db7fc32dca202baaef4e98a8fefe760c370",
+      "mpn": "B4P-VH",
+      "nets_by_pad": {
+        "1": "/VIN",
+        "2": "/GND",
+        "3": "unconnected-(J1-CAN_NC-Pad3)",
+        "4": "/SHIELD"
+      },
+      "status": "CANDIDATE"
+    },
+    "J2": {
+      "status": "UNASSIGNED"
+    },
+    "R1": {
+      "footprint": "RV:R_0603_1608Metric",
+      "library_sha256": "706cad233c3c1b4d36eb509f465b850f55441e120447306870d78b58f9372afd",
+      "mpn": "CRCW06031K00FKEA",
+      "nets_by_pad": {
+        "1": "/TIMEPULSE_RAW",
+        "2": "/PPS"
+      },
+      "status": "CANDIDATE"
+    },
+    "U1": {
+      "status": "UNASSIGNED"
+    },
+    "U2": {
+      "status": "UNASSIGNED"
+    },
+    "U3": {
+      "status": "UNASSIGNED"
+    },
+    "U4": {
+      "status": "UNASSIGNED"
+    },
+    "U5": {
+      "footprint": "RV:TDK_ICM-42688-P_LGA14",
+      "library_sha256": "59bb64f85e30d08d3b82efecbe4b3176e68f66b741eea625fcc0cb97d6b22c3f",
+      "mpn": "ICM-42688-P",
+      "nets_by_pad": {
+        "1": "/IMU_SPI_MISO",
+        "10": "unconnected-(U5-RESV10-Pad10)",
+        "11": "unconnected-(U5-RESV11-Pad11)",
+        "12": "/IMU_SPI_CS_N",
+        "13": "/IMU_SPI_SCLK",
+        "14": "/IMU_SPI_MOSI",
+        "2": "unconnected-(U5-RESV2-Pad2)",
+        "3": "unconnected-(U5-RESV3-Pad3)",
+        "4": "unconnected-(U5-INT1-Pad4)",
+        "5": "/V3V3",
+        "6": "/GND",
+        "7": "/GND",
+        "8": "/V3V3",
+        "9": "/IMU_CLKIN_32K"
+      },
+      "status": "CANDIDATE"
+    },
+    "U6": {
+      "footprint": "RV:u-blox_MAX-M10S_LCC18",
+      "library_sha256": "778a1d27ce84228822312e43f4b428db0356f770a542ffa5cd907d99ceab8e73",
+      "mpn": "MAX-M10S",
+      "nets_by_pad": {
+        "1": "/GND",
+        "10": "/GND",
+        "11": "/GNSS_RF",
+        "12": "/GND",
+        "13": "unconnected-(U6-LNA_EN-Pad13)",
+        "14": "unconnected-(U6-VCC_RF-Pad14)",
+        "15": "unconnected-(U6-VIO_SEL-Pad15)",
+        "16": "unconnected-(U6-SDA-Pad16)",
+        "17": "unconnected-(U6-SCL-Pad17)",
+        "18": "unconnected-(U6-SAFEBOOT_N-Pad18)",
+        "2": "unconnected-(U6-TXD-Pad2)",
+        "3": "unconnected-(U6-RXD-Pad3)",
+        "4": "/TIMEPULSE_RAW",
+        "5": "unconnected-(U6-EXTINT-Pad5)",
+        "6": "unconnected-(U6-V_BCKP-Pad6)",
+        "7": "/V3V3",
+        "8": "/V3V3",
+        "9": "unconnected-(U6-RESET_N-Pad9)"
+      },
+      "status": "CANDIDATE"
+    },
+    "U7": {
+      "status": "UNASSIGNED"
+    }
+  }
+}
