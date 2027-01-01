@@ -12,6 +12,21 @@ Use an instrumented simulator, calibrated optometry fixtures, independently vali
 
 ## Safety and completeness
 
+### Display and warning checks before enrollment
+
+Use [NHTSA DOT HS 812 360, visual interfaces and HUD glare](https://www.nhtsa.gov/sites/nhtsa.gov/files/documents/812360_humanfactorsdesignguidance.pdf#page=45), [flashing, printed pp. 6-12–6-13](https://www.nhtsa.gov/sites/nhtsa.gov/files/documents/812360_humanfactorsdesignguidance.pdf#page=56) and [message priority](https://www.nhtsa.gov/sites/nhtsa.gov/files/documents/812360_humanfactorsdesignguidance.pdf#page=110) as design guidance. The numerical acceptance criteria below are RoadVision requirements. A two-second distraction screen cannot replace either glance limit.
+
+| Preregistered check | Observation to retain |
+|---|---|
+| S01/S04 · Glare, contrast and occlusion | Match pedestrian onset, headlamp angle, distance and background luminance with and without glare. Use clear neutral optics, record VLT, age band and Rx stratum, and report detection delays and misses separately. [Hwang et al.](https://doi.org/10.1001/jamaophthalmol.2019.2893) found no significant detection advantage for yellow lenses. Exclude yellow tint and the Z100 twilight/night condition. |
+| S05 · Conflicting warnings | Present a confirmed imminent FCW or urgent VRU conflict alongside lower-priority D20/D40 and map advisories. Record suppression, priority, recognition, erroneous reactions, missed hazards and residual clutter. Pair a permitted critical visual warning with a distinct auditory cue. Check the independent audio path during visual-only inhibition, and silence expired threats. |
+| S01/S05 · Urgency and inhibition | Verify the urgent 3–4 Hz range from successive optical rising edges, separate from ≥60 Hz display refresh. Record calibrated photodiode and audio onset together. Screen flicker susceptibility under the approved safety protocol. Inject unsafe stalls on a fixture before any human exposure. D2 must extinguish light in <15 ms. |
+| S09 · Tracking | Define the display area of interest, fixation and glance start/end rules, blink handling, calibration-error ceiling and missing-sample cutoffs before enrollment. Check gaze against known targets after each refit. Log ambiguous road/display overlap as unresolved. Never substitute reaction time, D6 motion or the proposed LFI input for measured gaze. |
+
+Freeze the visual and audio configurations and trial identifiers before allocation. The [Gate 3V screen](../virtual_gates/gate3v_human_factors.py) checks synthetic durations only. A simulated event cannot contribute to the participant denominator. **PHYSICAL_GATE_OPEN** remains in effect.
+
+### Participant protection
+
 Screen and monitor simulator sickness before and after each block and on request. Stop for withdrawal, symptoms, distress, lost tracking, unsafe behavior, a visible critical fault or equipment failure. Blank the display, record the event and refer it to the study safety lead. Any retained critical-fault frame stops the study pending independent review. Preserve safety incidents separately under the approved reporting basis.
 
 Lock exclusions before unblinding. Record opt-outs, withdrawals, tracking loss, incomplete pairs and reasons by randomized arm and stratum. Remove withdrawn trial data, retain only an authorized withdrawal log and replace within stratum if needed. No imputation, post-hoc deletion or exclusion of poor performance. Missing hazard responses count as misses and block acceptance until resolved under the approved endpoint rule. Log missingness and run an independent sensitivity review. Duplicate IDs, incomplete retained pairs, unlogged withdrawals, an absent stratum or insufficient evaluable drivers yield INCONCLUSIVE. A retained visible critical frame yields FAIL even if the cohort is incomplete.

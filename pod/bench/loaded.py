@@ -148,27 +148,45 @@ def _vision(mailbox: Mailbox, ready: Any, go: Any, stop: Any, start: Any, counts
         return mock_head(x)
 
     pod = PodRuntime(TimeSync(), scenario()[0], YOLO, slow_engine, Session())
+    # One synchronous consumer releases both captures before the next pair.
+    # Fault in private pages before the start signal, keeping every timed copy.
+    captures = [np.full((640, 640, 3), 255, np.uint8) for _ in range(2)]
+    scratch = np.empty((1, 3, 640, 640), np.float32)
+    scratch.fill(0)
     ready.set()
     if not go.wait(30):
         raise TimeoutError("writer startup")
     while not stop.is_set():
         began = perf_counter_ns()
-        for _ in range(2):
-            pixels = np.full((640, 640, 3), 255, np.uint8)
+        for pixels in captures:
+            pixels.fill(255)
             frames.offer(local(), pixels)
         try:
-            pod.infer_latest(frames, local)
+            pod.infer_latest(frames, local, scratch=scratch)
         except TimeoutError:
             continue
         mailbox.offer(pod.vision.pop())
         counts[2] += 1
         counts[3] = frames.dropped
-        stop.wait(max(0, 1 / 60 - (perf_counter_ns() - began) / 1e9))
+        delay = max(0, 1 / 60 - (perf_counter_ns() - began) / 1e9)
+        if sys.platform == "win32":
+            # Event.wait can round a camera period to two Windows timer ticks.
+            # Use Python's high-resolution sleep and check stop at the loop head.
+            sleep(delay)
+        else:
+            stop.wait(delay)
     frames.clear()
 
 
 async def loaded_packets(count: int = 250) -> dict[str, Any]:
     """Keep every due time, including scheduler lateness. Do not rebase the timer."""
+    from pod.bench.scheduling import bench_writer
+
+    with bench_writer():
+        return await _loaded_packets(count)
+
+
+async def _loaded_packets(count: int) -> dict[str, Any]:
     if count < 1:
         raise ValueError("positive repeat count required")
     fusion, scenes = scenario()

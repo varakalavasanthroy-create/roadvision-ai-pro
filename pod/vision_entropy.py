@@ -1,4 +1,5 @@
 """Quality monitor operating on original, non-generative sensor images."""
+
 from dataclasses import dataclass
 
 import numpy as np
@@ -9,6 +10,43 @@ from sim.physics.atmosphere import nonnegative
 Gray = NDArray[np.uint8]
 
 
+def fuse_features(
+    vision: NDArray[np.float32],
+    radar: NDArray[np.float32],
+    *,
+    camera_health: float,
+    radar_health: float,
+) -> tuple[NDArray[np.float32], NDArray[np.float32]]:
+    """Fuse registered, calibrated camera/radar class logits by spatial confidence.
+
+    Inspired by Bijelic et al. (CVPR 2020). This analytical uncertainty gate uses
+    normalized class entropy, not the paper's trained fusion layers. A blind
+    modality gets no vote. Zero total weight means abstain, never clear the road.
+    Independent radar locks and the safety supervisor remain authoritative.
+    """
+    if (
+        vision.shape != radar.shape
+        or vision.ndim != 3
+        or vision.size == 0
+        or vision.shape[-1] < 2
+        or not 0 <= camera_health <= 1
+        or not 0 <= radar_health <= 1
+    ):
+        raise ValueError("expected aligned HWC logits and bounded health")
+    if not np.isfinite(vision).all() or not np.isfinite(radar).all():
+        raise ValueError("non-finite sensor logits")
+    logits = np.stack([vision, radar], axis=2).astype(np.float64)
+    exp = np.exp(logits - logits.max(axis=-1, keepdims=True))
+    probabilities = exp / exp.sum(axis=-1, keepdims=True)
+    entropy = -np.sum(probabilities * np.log(np.maximum(probabilities, 1e-300)), axis=-1)
+    confidence = np.clip(1 - entropy / np.log(vision.shape[-1]), 0, 1)
+    scores = confidence * [camera_health, radar_health]
+    total = scores.sum(axis=-1, keepdims=True)
+    weights = np.divide(scores, total, out=np.zeros_like(scores), where=total > 1e-8)
+    fused = np.sum(logits * weights[..., None], axis=2)
+    return fused.astype(np.float32), weights.astype(np.float32)
+
+
 def optical_score(gray: Gray) -> float:
     if gray.ndim != 2 or min(gray.shape) < 3 or gray.dtype != np.uint8:
         raise ValueError("expected a camera-native uint8 grayscale frame")
@@ -17,8 +55,9 @@ def optical_score(gray: Gray) -> float:
     entropy = float(-np.sum(probability * np.log2(probability))) / 8
     pixels = gray.astype(np.float64) / 255.0
     low, high = np.percentile(pixels, [5, 95])
-    edges = (np.mean(np.abs(np.diff(pixels, axis=0))) +
-             np.mean(np.abs(np.diff(pixels, axis=1)))) / 2
+    edges = (
+        np.mean(np.abs(np.diff(pixels, axis=0))) + np.mean(np.abs(np.diff(pixels, axis=1)))
+    ) / 2
     return float(entropy * np.sqrt((high - low) * edges))
 
 

@@ -29,9 +29,10 @@ from pod.power.automotive_transient_guard import (
     crank,
 )
 from protocol.hazard_packet import HazardPacket, Kind, State, Threat
-from protocol.link_transport import HEARTBEAT_US, Bearer, PacketBuffer, Session, SimulatedLink
+from protocol.link_transport import HEARTBEAT_US, PacketBuffer, Session
 from scripts.hardware.export_hailo_calib_set import SDK
 from scripts.hardware.validate_pinmux import load
+from validation.hardware_v4 import chirp_screen, uart_screen, vehicle_radio
 from validation.hil.hil_replay_harness import bridge
 from virtual_gates import result
 
@@ -154,9 +155,13 @@ def rf() -> dict[str, Any]:
     )
 
 
-async def live(native: Path | None = None) -> dict[str, Any]:
+async def live(native: Path | tuple[str, ...] | None = None) -> dict[str, Any]:
     """Wait for the compiled supervisor after each packet. Timestamps use a virtual clock."""
-    command = [str(native)] if native else [str(bridge()), "--hud"]
+    command = (
+        list(native)
+        if isinstance(native, tuple)
+        else ([str(native)] if native else [str(bridge()), "--hud"])
+    )
     proc = await asyncio.create_subprocess_exec(
         *command, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE
     )
@@ -252,18 +257,12 @@ async def live(native: Path | None = None) -> dict[str, Any]:
     return dict(target="Zephyr 4.5.1" if native else "host C11", ticks=ticks, passed=valid)
 
 
-def run(native: Path | None = None) -> dict[str, Any]:
+def run(native: Path | tuple[str, ...] | None = None) -> dict[str, Any]:
     carrier = power()
     reserve = Reserve().usable_j() / LOAD_W
-    net = SimulatedLink()
-    probe = HazardPacket(
-        1, 100000, State.CRITICAL_FAULT, session_id=net.session.session_id, observed_us=100000
-    )
-    primary = net.transmit(probe)
-    repeat = HazardPacket(
-        2, 140000, State.CRITICAL_FAULT, session_id=net.session.session_id, observed_us=140000
-    )
-    backup = net.transmit(repeat, wifi=False)
+    radar = chirp_screen()
+    radio = vehicle_radio()
+    uart = uart_screen()
     sequence = Sequencer()
     actions = []
     for ok, fault in ((True, False), (False, True), (True, False)):
@@ -289,11 +288,10 @@ def run(native: Path | None = None) -> dict[str, Any]:
         dict(
             reserve=remaining > 0 and reserve > OFF_SECONDS + POLL_S + SHUTDOWN_SECONDS,
             sequencer=actions == ["inhibit", "preserve"] and not sequence.running,
-            fallback=primary is not None
-            and primary.bearer == Bearer.WIFI
-            and backup is not None
-            and backup.bearer == Bearer.BLE
-            and max(primary.at_us - probe.tx_us, backup.at_us - repeat.tx_us) < 10000,
+            chirp_77_81_ghz=radar["passed"],
+            no_6ghz=radio["no_6ghz"],
+            fallback=radio["fallback"],
+            ti_uart=uart["passed"],
             power=carrier["screen_passed"],
             link=all(s["passed"] for s in streams) and streams[-1]["ticks"] == streams[0]["ticks"],
             wet_veto=len(sweep["cases"]) == 90
@@ -304,6 +302,9 @@ def run(native: Path | None = None) -> dict[str, Any]:
         hold_up_s=reserve,
         worst_crank_remaining_j=remaining,
         carrier=carrier,
+        radar=radar,
+        radio=radio,
+        uart=uart,
         firmware=streams,
         wet=sweep,
         hef=SDK,

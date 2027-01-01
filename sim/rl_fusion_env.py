@@ -199,7 +199,12 @@ def run(out: Path) -> dict[str, Any]:
         (actual,) = session.run(None, {"state": x.numpy()})
         np.testing.assert_allclose(actual, q, atol=1e-5, rtol=1e-5)
         parity += int(policy(e) == bool(q.argmax()))
-    result = verify_episodes(policy)
+    # Use the same temporary Windows scheduling hint as the SIL packet writer.
+    # The wall-clock samples still include preemption and all policy calls.
+    from pod.bench.scheduling import bench_writer
+
+    with bench_writer():
+        result = verify_episodes(policy)
     c = result["counts"]
     passed = bool(
         result["genuine_retention"] >= 0.95

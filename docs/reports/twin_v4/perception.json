@@ -1,0 +1,21 @@
+{
+  "scope": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)",
+  "torch": "2.8.0+cpu",
+  "training": "compact CPU smoke",
+  "labels": [
+    "D40",
+    "D20"
+  ],
+  "inputs": "procedurally rendered RGB only",
+  "external_samples": 0,
+  "seed": 2026,
+  "workers": 1,
+  "epochs": 2,
+  "frames": 96,
+  "mean_train_losses": [
+    1.1206529140472412,
+    1.1176339387893677
+  ],
+  "real_accuracy": null,
+  "deployment_approved": false
+}

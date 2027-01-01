@@ -1,5 +1,27 @@
 # Fleet custody and replay
 
+## India shadow fleet · S05/S09/S12
+
+**PHYSICAL_GATE_OPEN**. Day 1 covers preparation and authorized offline replay. Public-road collection requires G1–G4 acceptance, a signed G5 plan and installation, privacy and operating permissions. Keep the optical enable physically disabled and live visual, audio and haptic alerts suppressed on public roads. The following checks confer no right to collect, transfer or train.
+
+1. Keep an access-controlled installation record separate from training and incident data. Record vehicle category, new/existing model status, manufacture date, OEM equipment, accessory voltage, approved bracket, independent tether, calibration revision and the D5 remount result. Compare M2/M3/N2/N3 applicability with the [corrected CMVR schedule](compliance/india_regulatory_dossier_2026.md#cmvr-vehicle-obligations). Log FCW timing, lane quality and observed coverage gaps in passive evaluation. Never credit the pod for braking, stability, drowsiness, blind-spot, moving-off or certified lane-warning obligations.
+2. Stratify encounters by two-wheelers, pedestrians, cyclists, vehicle type, illumination, weather and road class. Report exposure hours, distance, eligible encounters, misses and false urgent alerts by stratum. Keep CY 2024 national counts, CY 2022 fatality shares and the dated NH inventory separate. None supplies device performance or a route list.
+3. Use only a locally reviewed, rights-cleared map subset with a version, digest, coverage, direction and validity review. Verify the route and carriageway before using the 50 m match. Suppress the advisory if mapping, GNSS freshness, uncertainty, visibility or direction is unresolved. A nearby point cannot confirm a hazard, override D1 or identify the road travelled. Document parallel-road false matches. No location history or map export.
+
+### Local incident review
+
+The [iRAD/eDAR manual, PDF p. 13](https://edardemo.parivahan.gov.in/downloads/iRAD_MANUAL_May_2024.pdf#page=13) distinguishes weather, lighting and visibility. The [local projection](../pod/incident_context.py) accepts explicit permission and emits only the three [schema fields](incident_context.schema.json). It performs no storage, encryption, accident determination or government submission.
+
+| Field | Interpretation and rejection test |
+|---|---|
+| `schema` | Require `rv.road_context.v1`. Reject extra keys including position, time, identifiers and media. |
+| `weather` | Accept only `clear`, `rain`, `fog` or `unknown`. A glare flag cannot determine weather. |
+| `near_nh_blackspot` | A valid fix yields true for a local match or false for no match. An invalid fix yields null. False cannot establish that the road is free from risk. Review map coverage separately. |
+
+Test denied permission, invalid fix, uncertain map, expiry, withdrawal and unauthorized fields. Keep this projection separate from the [encrypted incident envelope](../pod/telemetry/incident.schema.json). Block persistence until authority, encryption, retention and deletion have been independently verified. No raw footage, eye data, cabin audio, precise location or automated eDAR/iRAD submission. Human reconciliation requires independent evidence and a lawful basis. D4 and IP-011 remain binding. ThirdEye stays evaluation-only and IndiaScene365 remains quarantined. No local archive uploads.
+
+## Offline capture review
+
 **Independent approval required.** Keep raw MP4s, ROI sidecars and drafts on the consented edge workstation. Use an access-controlled, encrypted workspace with dumps disabled and an approved offline MP4 decoder (site-provisioned OpenCV and backend license review). Do not connect a cloud drive. Never share decodable faces, plates, audio, timestamps, original names or GPS. Follow the custodian's revocation and deletion procedure. No automated permission decisions.
 
 1. Obtain a separately reviewed UTF-8 JSON plan and its out-of-band SHA-256. Require dataset proprietary_fleet, release, prelabel_sha256 matching PRELABEL in the script, reviewer, rights_record, deletion_record, an aware expires_utc, and the explicit booleans enforced in [authority](../scripts/datasets/ingest_proprietary_fleet.py). The scope must include original lawful Indian capture, active consent for shadow logging and commercial use, annotations, private Kaggle, offline prelabeling, privacy and IP-011. The script cannot establish these facts.

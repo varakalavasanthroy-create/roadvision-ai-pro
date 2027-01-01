@@ -173,3 +173,39 @@ optional reference preserves the original absolute health checks.
 Radar degradation still requires independent SNR evidence. Trigger
 critical blanking immediately on combined loss. A valid remaining lane
 cue expires when packet age exceeds 150 ms.
+
+## Laptop v4 adverse-weather and road-surface experiments
+
+**VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)** applies to the local software exercises only.
+No source below has received a new dataset grant. Neither the desktop launcher nor the
+Kaggle notebook reads external training files. The local archives, ThirdEye evaluation set
+and quarantined IndiaScene365 v2 are excluded.
+
+| Evidence | Decision and implementation |
+| --- | --- |
+| [Arya et al.](https://arxiv.org/abs/2209.08538) | RDD2022 `21431547.zip`, user-reported size 13.27 GB, remains **PENDING_LOCAL_PROVENANCE_AUDIT**, quarantined under IP-011 along with N-RDD2024. No archive access, extraction or training. D40 pothole and D20 alligator crack are label semantics only. |
+| [RoadscapesQA](https://arxiv.org/abs/2602.12877) | The publication does not establish an image redistribution or training grant here. The evaluation hook accepts only independently pinned anonymous glare fraction, jitter in pixels and match status, with an empty allowlist. No VQA-to-box conversion. |
+| [GLARE](https://arxiv.org/abs/2209.08716) | The paper describes 2,157 US traffic-sign images. No Indian transfer or image rights assumed. Test scene retention before and after synthetic bloom and horizontal jitter. |
+| [Chen et al.](https://openaccess.thecvf.com/content/CVPR2026/papers/Chen_Unpaired_Image_Deraining_Using_Reward-Guided_Self-Reinforcement_Strategy_CVPR_2026_paper.pdf) | Offline recipe only. Generate candidate restorations from unpaired rainy inputs, reject inconsistent objects, score with an independently reviewed frozen quality assessor, keep the best strict improvement for the next training round. No author weights installed or restored images fed to the HUD. |
+| [ACDC](https://arxiv.org/abs/2104.13395) | No data imported. Stratify positive-pixel recall by ambiguity and report pooled recall. Empty strata remain undefined. This is a diagnostic metric, separate from leaderboard scores. |
+| [Bijelic et al.](https://openaccess.thecvf.com/content_CVPR_2020/papers/Bijelic_Seeing_Through_Fog_Without_Seeing_Fog_Deep_Multimodal_Sensor_Fusion_CVPR_2020_paper.pdf) | Use aligned class logits, multiplying normalized entropy confidence by independent sensor health per cell. Zero evidence yields zero weights. The existing camera-native quality monitor and radar lock remain independent. |
+| [Depth Anything V2 Small](https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf) | Apache-2.0 card. Only a locally reviewed Small runner may supply relative ranks. No metric FCW, no restoration of radar confidence, no downloaded weights. |
+| [Transformers 4.57.6](https://github.com/huggingface/transformers/blob/v4.57.6/LICENSE) and [R34VD](https://huggingface.co/PekingU/rtdetr_v2_r34vd) | Apache-2.0 library and model card. Instantiate the architecture with random weights. Neither launcher fetches a checkpoint. |
+
+### Reproduction
+
+Use Python 3.11 or newer with NumPy, Pillow, PyTorch, SciPy and Transformers 4.57.6.
+Run from the repository root.
+
+- CPU smoke — `python -m ml.training.surface_v4 --cpu-smoke --out build/surface_cpu`.
+  The [recorded run](reports/twin_v4/perception.json) used a compact classification and
+  box regression head on 96 synthetic crops across two epochs. A separate CPU R34VD
+  forward and backward check used seed 2026, two 192-pixel crops starting at index 1
+  and a finite loss. Neither exercise establishes field accuracy.
+- College desktop CUDA — `powershell -File scripts/training/surface_v4.ps1`.
+  The 40-epoch R34VD experiment writes to `build/surface_v4`. The D20/D40 heads are
+  auxiliary. Remap only reviewed inputs after separate governance review. Alerts are
+  low priority and yield to FCW, heavy rain and speed above 45 km/h.
+- Kaggle — open [the standalone notebook](../notebooks/surface_v4.ipynb), select two
+  T4 GPUs, disconnect all data sources, disable internet and run all cells. The notebook
+  trains on generated crops only. No desktop or cloud training result is claimed.

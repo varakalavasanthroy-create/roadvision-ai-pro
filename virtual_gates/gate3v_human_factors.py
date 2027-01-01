@@ -20,6 +20,17 @@ from virtual_gates import BADGE, result
 CONDITIONS = ("clear", "dense_fog", "monsoon", "glare")
 
 
+def glance_screen(durations_s: tuple[float, ...]) -> bool:
+    """RoadVision G3 limits supersede the broader 2 s distraction screen.
+
+    Glances must be measured independently of brake response time.
+    https://www.nhtsa.gov/sites/nhtsa.gov/files/documents/812360_humanfactorsdesignguidance.pdf
+    """
+    if not durations_s or not all(0 < x < 2 for x in durations_s):
+        return False
+    return max(durations_s) < 1.5 and math.fsum(durations_s) / len(durations_s) < 1.0
+
+
 @contextmanager
 def carla_trial(world: Any, condition: str) -> Iterator[None]:
     """Own a dedicated simulator world only for the trial. Restore even on abort."""
@@ -197,6 +208,8 @@ def run() -> dict[str, Any]:
             entropy=all(
                 r["information_weights"]["rgb"] == 0 for r in rows if r["quality_drop"] > 0.4
             ),
+            glance_boundaries=glance_screen((0.5, 1.49))
+            and not any(glance_screen(x) for x in ((1.0,), (0.4, 1.5), (2.0,), ())),
             vision=limited > 0
             and all(("VISION LIMITED" in r["glyphs"]) == (r["quality_drop"] > 0.4) for r in rows),
             pothole=all("POTHOLE" not in r["glyphs"] for r in forbidden)

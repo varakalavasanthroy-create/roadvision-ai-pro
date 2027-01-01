@@ -177,6 +177,7 @@ async def closed_loop(
 
 async def repeat_packets(count: int = 1000, *, fifo: bool = False) -> dict[str, float | int]:
     """Time every encode through authenticated synchronous sink return, without sleeps."""
+    from pod.bench.scheduling import bench_writer
     from protocol.hazard_packet import HazardPacket, Kind, State, Threat
     from protocol.link_transport import HEARTBEAT_US, fifo_priority
 
@@ -188,7 +189,7 @@ async def repeat_packets(count: int = 1000, *, fifo: bool = False) -> dict[str, 
     slot = PacketBuffer()
     times = [0] * count
     threats = (Threat(Kind.FCW, 99, -500, 500, 1200, 3200),)
-    with fifo_priority(fifo) as scheduled:
+    with bench_writer(), fifo_priority(fifo) as scheduled:
         for index in range(count):
             at = (index + 1) * HEARTBEAT_US
             transport.now = at

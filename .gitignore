@@ -107,3 +107,12 @@ hardware/kicad/**/*-backups/
 *.ninja_deps
 *.ninja_log
 **/zephyr/.cache/
+~*.kicad_pro.lck
+slprj/
+*.slxc
+*.mexw64
+*.mat
+*.pdf
+*.safetensors
+*.slx.autosave
+*.asv

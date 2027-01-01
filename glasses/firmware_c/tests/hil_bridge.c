@@ -27,11 +27,23 @@ int rv_native_replay(int argc, char **argv) {
 #else
 int main(int argc, char **argv) {
 #endif
+#ifdef __ZEPHYR__
     const bool hud = argc == 2 && strcmp(argv[1], "--hud") == 0;
+#else
+    const bool handshake = argc == 2 && strcmp(argv[1], "--hud-ready") == 0;
+    const bool hud = handshake || (argc == 2 && strcmp(argv[1], "--hud") == 0);
+#endif
     /* --snr adds dry and observed dB after each legacy frame. */
     const bool snr = argc == 2 && strcmp(argv[1], "--snr") == 0;
     rv_glasses_t g = {0};
     if (!rv_bind_session(&g.receiver, 42)) return 2;
+#ifndef __ZEPHYR__
+    /* Match the native_sim startup boundary. No dummy packet is consumed. */
+    if (handshake) {
+        puts("RV-LINK HOST");
+        fflush(stdout);
+    }
+#endif
     char line[768], hex[129];
     uint64_t last_step = 0;
     while (fgets(line, sizeof line, stdin)) {

@@ -6,7 +6,7 @@ from dataclasses import dataclass, field, replace
 from time import perf_counter_ns, thread_time_ns
 
 from pod.bench.companion import Gatt, send
-from pod.bench.edge import Detection, Engine, Rgb, detect
+from pod.bench.edge import Detection, Engine, Rgb, Tensor, detect
 from pod.bench.fusion import Fusion, Hazard, Snapshot
 from pod.bench.recovery import LatestFrames
 from pod.bench.sensors import ImuMonitor, LightControl, Motion, ThermalGuard
@@ -69,12 +69,14 @@ class PodRuntime:
     current: HazardPacket | None = field(default=None, init=False)
     current_generation: int | None = field(default=None, init=False)
 
-    def infer_latest(self, frames: LatestFrames, now_local: Callable[[], int]) -> None:
+    def infer_latest(
+        self, frames: LatestFrames, now_local: Callable[[], int], *, scratch: Tensor | None = None
+    ) -> None:
         """Worker only. Retain the exposure and PPS epoch even if inference stalls."""
         epochs = tuple(self.clock.clocks[s].epoch for s in Sensor)
         try:
             with frames.latest(now_local()) as (exposure, rgb):
-                objects = tuple(detect(rgb, self.model, self.engine))
+                objects = tuple(detect(rgb, self.model, self.engine, scratch=scratch))
             self.vision.append(VisionResult(exposure, epochs, objects))
         except Exception:
             self.vision.clear()
