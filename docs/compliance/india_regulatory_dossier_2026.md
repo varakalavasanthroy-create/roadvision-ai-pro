@@ -6,6 +6,14 @@ three exact command sequences and design inputs. Release remains disabled.
 Record the applicant, manufacturer, model, firmware, test configuration, lab,
 report number, certificate, validity and independent reviewer before release.
 
+### Submission files
+
+Use [RV-28 WPC](../filings/WPC_ETA_77_81GHZ_GSR468E_CHECKLIST.md),
+[RV-27 BIS](../filings/BIS_CRS_WEARABLE_BATTERY_CHECKLIST.md),
+[RV-23 ICAT](../filings/ICAT_MANESAR_CTL_TEST_PLAN.md) and
+[RV-02 PRAYAS](../filings/NIDHI_PRAYAS_2_0_GRANT_DOSSIER.md).
+Applicant signatures, test evidence and decisions remain outstanding.
+
 ## DoT WPC · 77–81 GHz
 
 [11 June 2026, G.S.R. 468(E), rules 3–5 and Schedule](https://www.dot.gov.in/static/uploads/2026/06/d44ff2aec0505d538d9f3d51eba88936.pdf)
@@ -110,13 +118,15 @@ Each row below remains **PHYSICAL_GATE_OPEN**. The [software tests](../../tests/
 
 * [DoT G.S.R. 47(E), 20 January 2026, Rule 5(2)](https://www.dot.gov.in/static/uploads/2026/02/88f0ac8c74eb6f6907934d17d0015ab5.pdf#page=7) prohibits indoor use on land vehicles including cars and trains. Rule 4 sets the outdoor VLP caps at 14 dBm EIRP and 1 dBm/MHz. RF-002 blocks the entire 5925–6425 MHz range including exterior equipment, recovery and updates. The additional VLP power check never enables a lower-6-GHz channel.
 * [G.S.R. 468(E), 11 June 2026](https://www.dot.gov.in/static/uploads/2026/06/d44ff2aec0505d538d9f3d51eba88936.pdf#page=6) supplies the mask above. Compile-time MHz and tenths-of-dB checks supplement Python validation of the original and outgoing sweeps. Keep RF transmission inhibited on the bench. Obtain signed antenna gain, installed spectrum and regional power evidence. Nominal CLI values cannot prove EIRP.
-* Primary transport uses approved 20 MHz channels in the 5 GHz band. The fallback target is BLE 5.4. The reference board builds the BLE peripheral role only. Verify the controller, central, coexistence and authenticated delivery in hardware. The ICD payload remains 64 bytes plus a separate 32-byte tag. The simulation checks both bearers.
+* Primary transport uses approved 20 MHz channels in the 5 GHz band. The fallback target is BLE 5.4. The reference board builds the BLE peripheral role only. [ICD-07](../icd/ICD-07_pod_to_glasses_transport.md) adds the pod Central handoff contract and paired standby fault injection in Python and native C. Verify the controller, central, coexistence and authenticated delivery in hardware. The ICD payload remains 64 bytes plus a separate 32-byte tag. The simulation checks both bearers.
 
 ### BIS categories and vehicle applicability
 
 [BIS Reg/2026/G-01, 13 August 2026, paragraphs 2–4](https://drive.google.com/file/d/1F3LZkcb5Kb34jerIPWyetJBeTklbb6yc/view) requires separate licences for the specified product names. Classify wireless audio-only glasses under Wireless Earphones and Headphones. Camera glasses go under Digital Camera for stills or Video Camera for photo and video capability. An overlay visible through the lens is an XR product, including AR Glasses even without a camera. Do not transfer a licence from Audio Glasses or Smart Glasses. Verify Sl. 20 lithium registrations separately under IS 16046 (Part 2):2018.
 
-The [MoRTH notification index](https://morth.nic.in/backend/api/gazettes-notifications?per_page=500) and the [G.S.R. 184(E) draft of 20 March 2025](https://morth.nic.in/backend/old_files/notifications_document/1-GSR%20184%28E%29%20dated%20the%2020th%20March%202025%20reg%20advanced%20driver%20assistance%20systems%20applicable%20to%20MHCVs.pdf) support this engineering crosswalk for commercial vehicle categories M2, M3, N2 and N3. The reported **G.S.R. 834(E), 11 November 2025** remains **PRIMARY_TEXT_PENDING**. Obtain the signed final Gazette and amendments before determining effective dates, vehicle coverage or type approval.
+The [MoRTH notification index](https://morth.gov.in/backend/api/gazettes-notifications?per_page=500) and the [G.S.R. 184(E) draft of 20 March 2025](https://morth.nic.in/backend/old_files/notifications_document/1-GSR%20184%28E%29%20dated%20the%2020th%20March%202025%20reg%20advanced%20driver%20assistance%20systems%20applicable%20to%20MHCVs.pdf) support this engineering crosswalk for commercial vehicle categories M2, M3, N2 and N3. The reported **G.S.R. 834(E), 11 November 2025** remains **PRIMARY_TEXT_PENDING**. The ministry index search did not produce a signed final PDF. [eGazette](https://egazette.gov.in/) requires manual retrieval after the online lookup failed. Search Part II, section 3(i), Ministry of Road Transport and Highways, by number and date. Archive the signed PDF, publication identifier, SHA-256, subsequent amendments and category exceptions. Have the regulatory reviewer compare each commencement provision with the applicable model and date of manufacture before recording any mandate.
+
+**Draft dates only.** For M2, M3, N2 and N3 the March draft proposes 1 April 2026 for new models and 1 October 2026 for all models under the AEBS provision, or existing models for LDWS, DDAWS, BSIS and MOIS. See draft clauses 9, 10 and 12. Effective dates for all five remain unverified. A removable advisory aid cannot be credited as an OEM compliance system.
 
 | AIS reference | Function | RoadVision boundary |
 |---|---|---|
@@ -128,7 +138,14 @@ The [MoRTH notification index](https://morth.nic.in/backend/api/gazettes-notific
 
 ### Accident data and local reporting
 
-[MoRTH, Road Accidents in India 2024](https://drive.google.com/file/d/1TbmM1ZLINkOG4x9YE6Ok1uoGjUIXXxsF/view) records **4,87,707 accidents, 1,77,175 deaths and 4,71,441 injuries**. Table 4.4 lists 36,526 pedestrian, 4,161 bicycle and 81,780 two-wheeler deaths. Aggregating these categories gives 122,467 / 177,175 or 69.1%. The supplied **64.0% VRU** claim requires its own definition and source. The **13,795 NH blackspots** claim also requires a dated official inventory. The report's West Bengal time series contains that number in a different context. No count or coordinate was seeded into the software.
+| Crash year | National counts | Fatality categories and denominator |
+|---|---|---|
+| CY 2022 | 4,61,312 accidents, 1,68,491 deaths, 4,43,366 injured | Two-wheelers 44.5% plus pedestrians 19.5% = 64.0% of deaths using the published rounded shares. Bicycles are a separate 2.9%. |
+| CY 2024 | 4,87,707 accidents, 1,77,175 deaths, 4,71,441 injured | Two-wheelers 81,780 plus pedestrians 36,526 = 1,18,306 (66.8%). Including 4,161 bicycles gives 1,22,467 / 1,77,175 = 69.1%. |
+
+Sources are the [MoRTH Annual Report 2024–25, Road Accidents in India and Appendix 12](https://morth.gov.in/backend/documents/uploaded/1755600919_Annual-Report-English-with-Cover.pdf), [2022 crash report](https://morth.gov.in/backend/documents/uploaded/1755600426_RA_2022_30_Oct.pdf) and [2024 crash report, national totals and Table 4.4](https://morth.gov.in/backend/documents/uploaded/Road%20Accidents%20in%20India%20-%202024.pdf). Use the same categories for comparisons. The 64.0% and 69.1% shares use different definitions.
+
+**NH inventory as reported in FY 2024–25.** Annual Report §2.16 and printed p. 74 record 13,795 identified, 9,525 with short-term measures and 4,777 with permanent rectification. These measures may overlap. The inventory is separate from the CY 2022 and CY 2024 crash totals. No coordinates or counts were seeded into the software.
 
 A reviewed local landmark can raise an advisory within the existing 50 m map radius when the fix is fresh, visibility is adequate and no higher-priority warning is present. Never record coordinates or use the geofence to confirm FCW. The [encrypted JSON schema](../../pod/telemetry/incident.schema.json) carries only an authenticated frozen record. Authorized local review can prefill duration, speed, braking, FCW level and glare for eDAR/iRAD reconciliation. Require human verification of actual event, time, place, case identity and lawful disclosure in the authorized system. The project has no verified government submission API or automatic reporting. A braking sample alone cannot establish an accident.
 

@@ -41,6 +41,34 @@ static inline bool rv_channel(unsigned mhz, unsigned width, bool ble) {
 static inline bool rv_vlp_channel(unsigned mhz, unsigned width, int eirp10, int psd10) {
     return rv_channel(mhz,width,false) && eirp10<=140 && psd10<=10;
 }
+/* Same hot-standby contract as BleCentral. The pod supplies one qualified
+ * observation per due snapshot. This does not enable a second radio role. */
+typedef struct { unsigned losses, recovery; bool on_ble; } rv_central_t;
+typedef enum { RV_NO_ROUTE, RV_USE_WIFI, RV_USE_BLE } rv_route_t;
+static inline rv_route_t rv_central_route(rv_central_t *s, unsigned mhz, bool wifi_ok,
+                                          bool ble_ready, bool ble_only) {
+    if (!s || !rv_channel(mhz, 20, false)) return RV_NO_ROUTE;
+    if (ble_only) {
+        s->recovery = 0;
+        return ble_ready ? RV_USE_BLE : RV_NO_ROUTE;
+    }
+    if (!ble_ready) {
+        *s = (rv_central_t){0};
+        return wifi_ok ? RV_USE_WIFI : RV_NO_ROUTE;
+    }
+    if (!wifi_ok) {
+        s->recovery = 0;
+        if (s->losses < 2) ++s->losses;
+        if (s->losses == 2) s->on_ble = true;
+        return RV_USE_BLE;
+    }
+    s->losses = 0;
+    if (s->on_ble && ++s->recovery < 3) return RV_USE_BLE;
+    s->on_ble = false;
+    s->recovery = 0;
+    return RV_USE_WIFI;
+}
+
 static inline bool rv_hydro_risk(double kmh, double psi, bool wet) {
     const double edge=0.8*10.35*1.609344;
     return wet && psi>0 && kmh>0 && kmh*kmh > edge*edge*psi;

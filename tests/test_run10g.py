@@ -3,6 +3,7 @@
 import ast
 import hashlib
 import json
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -207,7 +208,9 @@ def test_ipid_rejects_derivatives_before_xml_access(tmp_path: Path, name: str) -
     "reason",
     ["credentials", "release", "terms", "review", "expiry", "pin", "payload", "path", "symlink"],
 )
-def test_no_implicit_permission(tmp_path: Path, reason: str) -> None:
+def test_no_implicit_permission(
+    tmp_path: Path, reason: str, file_symlink: Callable[[Path, Path], None]
+) -> None:
     data = fixture()
     source = data["source"]
     path = tmp_path / "fixture.xml"
@@ -228,7 +231,7 @@ def test_no_implicit_permission(tmp_path: Path, reason: str) -> None:
         data["clips"][0]["xml"]["path"] = "../fixture.xml"
     elif reason == "symlink":
         path.rename(tmp_path / "other.xml")
-        path.symlink_to(tmp_path / "other.xml")
+        file_symlink(path, tmp_path / "other.xml")
     raw = encode(data)
     (tmp_path / "rights").write_bytes(raw)
     with pytest.raises(ValueError):
