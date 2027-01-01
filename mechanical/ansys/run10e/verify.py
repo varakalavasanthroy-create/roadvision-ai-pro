@@ -16,7 +16,7 @@ from typing import Any
 from mechanical.ansys.run10e.common import OUT, ROOT, sha, write
 
 
-def main(work: Path, firmware: Path) -> bool:
+def main(work: Path, firmware: Path, output: Path = OUT / "verification.json") -> bool:
     work.mkdir(parents=True, exist_ok=False)
     environment = os.environ.copy()
     environment["ROADVISION_C_TEST_EXE"] = str(firmware / "test_glasses_safety.exe")
@@ -86,7 +86,7 @@ def main(work: Path, firmware: Path) -> bool:
                            "build_rules_sha256": sha(rules), "assertions_enabled": True,
                            "checked_compile_rules": len(compile_flags),
                            "test_executable_sha256": sha(firmware / "test_glasses_safety.exe")}}
-    write(OUT / "verification.json", report)
+    write(output, report)
     print(json.dumps({"status": report["status"], "pytest": results["pytest"]["counts"], "failed_tests": failed}, indent=2))
     return passed
 
@@ -95,5 +95,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--firmware", type=Path, required=True)
+    parser.add_argument("--out", type=Path, default=OUT / "verification.json")
     arguments = parser.parse_args()
-    raise SystemExit(0 if main(arguments.work.resolve(), arguments.firmware.resolve()) else 1)
+    raise SystemExit(0 if main(arguments.work.resolve(), arguments.firmware.resolve(), arguments.out.resolve()) else 1)

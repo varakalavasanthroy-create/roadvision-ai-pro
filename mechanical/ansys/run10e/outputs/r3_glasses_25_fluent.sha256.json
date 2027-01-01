@@ -1,0 +1,275 @@
+{
+  "status": "NATIVE_SCREEN_CONVERGED",
+  "requirements_status": "OPEN_MODEL_SCOPE",
+  "work_local_only": "build/run10e/r3_fl_glasses_25_03",
+  "input_sha256": "a2900a105365a381ce1bda5d19aca9c4b2ab3d35e824ce211da73b70ea80978d",
+  "ambient_c": 25.0,
+  "native_run_attempted": true,
+  "physical_gates": {
+    "Stage 1.5": "PHYSICAL_GATE_OPEN",
+    "Stage 4.5": "PHYSICAL_GATE_OPEN",
+    "Stage 7.5": "PHYSICAL_GATE_OPEN",
+    "Stage 8/8.5": "PHYSICAL_GATE_OPEN",
+    "Stage 9": "PHYSICAL_GATE_OPEN",
+    "G1-G5": "PHYSICAL_GATE_OPEN",
+    "GOV-01": "PHYSICAL_GATE_OPEN",
+    "Stage 8": "PHYSICAL_GATE_OPEN",
+    "Stage 8.5": "PHYSICAL_GATE_OPEN",
+    "G1": "PHYSICAL_GATE_OPEN",
+    "G2": "PHYSICAL_GATE_OPEN",
+    "G3": "PHYSICAL_GATE_OPEN",
+    "G4": "PHYSICAL_GATE_OPEN",
+    "G5": "PHYSICAL_GATE_OPEN",
+    "Stage 12 BIS/WPC": "PHYSICAL_GATE_OPEN",
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  },
+  "software_version": "26.1.0",
+  "scope": "Full SpaceClaim CAD mesh CHT in a buoyant air enclosure. Whole temple/nose maxima bound contact patches.",
+  "cad_interface": "spaceclaim",
+  "s2s_radiation": false,
+  "solver_settings": {
+    "pressure_velocity": "Coupled",
+    "pseudo_time": "global-time-step",
+    "pressure": "body-force-weighted"
+  },
+  "sources_w": {
+    "left_mcu_board_envelope": 0.325,
+    "microled_525nm_peripheral_module": 0.325
+  },
+  "last_residuals": {
+    "continuity": 8.503278863536565e-05,
+    "x-velocity": 1.136468285566474e-06,
+    "y-velocity": 1.726039511368459e-06,
+    "z-velocity": 1.842060266098489e-06,
+    "energy": 4.631838766367354e-10
+  },
+  "source_power_verified": true,
+  "monitor_samples": [
+    {
+      "iteration": 20,
+      "max_temperature_c": 140.38748000000004,
+      "energy_imbalance_pct": 54.90282923076923
+    },
+    {
+      "iteration": 40,
+      "max_temperature_c": 141.35391000000004,
+      "energy_imbalance_pct": 55.57728615384615
+    },
+    {
+      "iteration": 60,
+      "max_temperature_c": 141.59899000000001,
+      "energy_imbalance_pct": 49.15957692307692
+    },
+    {
+      "iteration": 80,
+      "max_temperature_c": 141.30444,
+      "energy_imbalance_pct": 38.821212307692306
+    },
+    {
+      "iteration": 100,
+      "max_temperature_c": 141.28811000000002,
+      "energy_imbalance_pct": 29.76747076923077
+    },
+    {
+      "iteration": 120,
+      "max_temperature_c": 141.18945000000002,
+      "energy_imbalance_pct": 24.752450769230766
+    },
+    {
+      "iteration": 140,
+      "max_temperature_c": 141.14178000000004,
+      "energy_imbalance_pct": 19.125550769230767
+    },
+    {
+      "iteration": 160,
+      "max_temperature_c": 141.12258000000003,
+      "energy_imbalance_pct": 14.72045969230769
+    },
+    {
+      "iteration": 180,
+      "max_temperature_c": 141.08874000000003,
+      "energy_imbalance_pct": 11.937812923076924
+    },
+    {
+      "iteration": 200,
+      "max_temperature_c": 141.02978000000002,
+      "energy_imbalance_pct": 9.644023692307691
+    },
+    {
+      "iteration": 220,
+      "max_temperature_c": 140.97576000000004,
+      "energy_imbalance_pct": 7.580149384615384
+    },
+    {
+      "iteration": 240,
+      "max_temperature_c": 140.94061000000005,
+      "energy_imbalance_pct": 5.9589064615384615
+    },
+    {
+      "iteration": 260,
+      "max_temperature_c": 140.91772000000003,
+      "energy_imbalance_pct": 4.742228923076922
+    },
+    {
+      "iteration": 280,
+      "max_temperature_c": 140.90219000000002,
+      "energy_imbalance_pct": 3.785707846153846
+    },
+    {
+      "iteration": 300,
+      "max_temperature_c": 140.88998000000004,
+      "energy_imbalance_pct": 3.0339998461538458
+    },
+    {
+      "iteration": 320,
+      "max_temperature_c": 140.87969000000004,
+      "energy_imbalance_pct": 2.4401543076923073
+    },
+    {
+      "iteration": 340,
+      "max_temperature_c": 140.87136000000004,
+      "energy_imbalance_pct": 1.9551406153846151
+    },
+    {
+      "iteration": 360,
+      "max_temperature_c": 140.86511000000002,
+      "energy_imbalance_pct": 1.5594613846153846
+    },
+    {
+      "iteration": 380,
+      "max_temperature_c": 140.86086,
+      "energy_imbalance_pct": 1.2434135692307693
+    },
+    {
+      "iteration": 400,
+      "max_temperature_c": 140.85809,
+      "energy_imbalance_pct": 0.9938782153846154
+    },
+    {
+      "iteration": 420,
+      "max_temperature_c": 140.85601000000003,
+      "energy_imbalance_pct": 0.796314076923077
+    },
+    {
+      "iteration": 440,
+      "max_temperature_c": 140.85415,
+      "energy_imbalance_pct": 0.6386364923076923
+    },
+    {
+      "iteration": 460,
+      "max_temperature_c": 140.85253,
+      "energy_imbalance_pct": 0.5120400307692308
+    },
+    {
+      "iteration": 480,
+      "max_temperature_c": 140.85125000000005,
+      "energy_imbalance_pct": 0.4100995076923077
+    },
+    {
+      "iteration": 500,
+      "max_temperature_c": 140.85021,
+      "energy_imbalance_pct": 0.32796376923076925
+    },
+    {
+      "iteration": 520,
+      "max_temperature_c": 140.84939000000003,
+      "energy_imbalance_pct": 0.2619406153846154
+    },
+    {
+      "iteration": 540,
+      "max_temperature_c": 140.84878000000003,
+      "energy_imbalance_pct": 0.20923284615384613
+    },
+    {
+      "iteration": 560,
+      "max_temperature_c": 140.84829000000002,
+      "energy_imbalance_pct": 0.16732206153846152
+    },
+    {
+      "iteration": 580,
+      "max_temperature_c": 140.84789,
+      "energy_imbalance_pct": 0.13389014153846152
+    },
+    {
+      "iteration": 600,
+      "max_temperature_c": 140.84756000000004,
+      "energy_imbalance_pct": 0.10709615384615385
+    },
+    {
+      "iteration": 620,
+      "max_temperature_c": 140.84728,
+      "energy_imbalance_pct": 0.08558854769230768
+    },
+    {
+      "iteration": 640,
+      "max_temperature_c": 140.84707000000003,
+      "energy_imbalance_pct": 0.06836815538461538
+    },
+    {
+      "iteration": 660,
+      "max_temperature_c": 140.84692,
+      "energy_imbalance_pct": 0.054609713846153846
+    },
+    {
+      "iteration": 680,
+      "max_temperature_c": 140.84677000000005,
+      "energy_imbalance_pct": 0.04363102615384615
+    },
+    {
+      "iteration": 700,
+      "max_temperature_c": 140.84667000000002,
+      "energy_imbalance_pct": 0.034870783076923074
+    }
+  ],
+  "energy_imbalance_pct": 0.034870783076923074,
+  "last_100_monitor_span_c": 0.0008900000000267028,
+  "converged": true,
+  "skin_envelope_raw_c": 140.84667000000002,
+  "skin_envelope_upper_c": 141.14667000000003,
+  "skin_limit_c": 41,
+  "skin_limit_pass": false,
+  "artifacts_sha256": {
+    "boundary-evidence.json": "ff47221c96a398a80addc9295d4f924046025b5029a7330ac3a12080afb295a0",
+    "console.log": "44409c0aa3ee788393468cb95a2d0a91f44092ba582a657c1e6c15d479fa6dd5",
+    "driver.py": "e21402774dd8e593e873968bdb478d9d079348944c71e3933c318a74c3a0bf7d",
+    "native-interfaces.json": "474a4da1da44e1be0e411ffea2650aec0ffc51d3a4778110b2d5c46feeae7d00",
+    "net-energy.txt": "3434396e59900e16356d7de56b6c9a41e98a9a856c91ec215e4aeb62d6920dd3",
+    "outer-walls.json": "fc71e087ed5c917c469e680d7dddab8a6c3429e1d6caeca1666c3794814b8ee2",
+    "progress.json": "1773288824cc40b003e058c9a0ba2be216c761eae7d44b79cc9806b04a46e671",
+    "result.cas.h5": "8522e3d19380a99ec1384ce5d9a7656ef758986aed33010766992e38e5ea1eff",
+    "result.dat.h5": "24c96cb3fb9ae047151cdb27420d17b03383937bdc1bbd0e5cb072abd0276dd1",
+    "skin-temperature.txt": "47992146dc2a98a5d8fc3c9a8467e67ea55322580488a1148e25a6ac79f53836",
+    "source-volume-left_mcu_board_envelope.txt": "f9fa2da840f764a0269b7d0f2828268a3d761fd9dc5fca013a02693a83bb4df6",
+    "source-volume-microled_525nm_peripheral_module.txt": "532392cfd2a1d1eac7e593d2eb0063cfbdf0062cdb43084db57bd844ffac7f4e"
+  },
+  "contact_selection": "Rear temple facets at y >=120 mm and both TR90 pad undersides",
+  "contact_readback_c": {
+    "curved_temple_-1": {
+      "facets": 691,
+      "maximum_c": 25.414025878906273
+    },
+    "curved_temple_1": {
+      "facets": 88,
+      "maximum_c": 25.381066894531273
+    },
+    "nose_pad_-5": {
+      "facets": 86,
+      "maximum_c": 25.651147460937523
+    },
+    "nose_pad_5": {
+      "facets": 117,
+      "maximum_c": 25.646203613281273
+    }
+  },
+  "contact_proxy_upper_c": 25.951147460937523,
+  "contact_proxy_limit_comparison_pass": true,
+  "contact_readback_case_sha256": "8522e3d19380a99ec1384ce5d9a7656ef758986aed33010766992e38e5ea1eff",
+  "contact_readback_version": "26.1.0",
+  "mesh_minimum_orthogonal_quality": 0.150596,
+  "mesh_quality_above_0p15": true,
+  "contact_readback_log_local_only": "build/run10e/r3_fl_glasses_25_fields_01/field-readback.log",
+  "contact_readback_log_sha256": "eb3180573d52d8e477606210b52e6a8615564980b3bd9eed81f4310ed6efedb2"
+}

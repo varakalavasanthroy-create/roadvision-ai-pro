@@ -4,6 +4,7 @@ outputs/*
 !outputs/fluent_summary.json
 !outputs/mapdl_summary.json
 !outputs/verification.json
+!outputs/r3_verification.json
 !outputs/gate_status.json
 !outputs/fluent_residuals.csv
 !outputs/fluent_skin.png

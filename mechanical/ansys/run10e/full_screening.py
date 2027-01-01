@@ -83,7 +83,7 @@ def nearest(nodes: dict[int, list[float]], ids: list[int], center: list[float], 
     return sorted(ids, key=lambda nid: sum((a-b)**2 for a, b in zip(nodes[nid], center, strict=True)))[:count]
 
 
-def setup(mesh_dir: Path, work: Path, product: str, elastic_head: bool = False) -> dict[str, Any]:
+def setup(mesh_dir: Path, work: Path, product: str, elastic_head: bool = False, r3: bool = False) -> dict[str, Any]:
     native = json.loads((mesh_dir / "export.json").read_text())
     assert native["status"] == "NATIVE_MESH_EXPORT_COMPLETED" and native["unit_system"] == "StandardMKS"
     text = (mesh_dir / "native-mesh.dat").read_text("ascii")
@@ -103,6 +103,10 @@ def setup(mesh_dir: Path, work: Path, product: str, elastic_head: bool = False) 
     for index, part in enumerate(parts, 1):
         name, mid = part["name"], 1000+index
         young, poisson, cte, candidate_yield = material(name)
+        if r3 and name.startswith(("D5_KEYED_QUICK_RELEASE", "M2P5_STANDOFF_")):
+            # Minimum yield of reference 6061-T6 extruded stock. The actual
+            # machined part, stock certificate and local temper are unqualified.
+            young, poisson, cte, candidate_yield = 69e9, .33, 23e-6, 240e6
         cname = f"RVB{index:03d}"
         rows += [component(cname, body_nodes[name]), f"MP,EX,{mid},{young:.12g}",
                  f"MP,PRXY,{mid},{poisson}", f"MP,DENS,{mid},{part['density_g_cm3']*1000:.12g}",
@@ -126,6 +130,7 @@ def setup(mesh_dir: Path, work: Path, product: str, elastic_head: bool = False) 
         rows += [f"R,{9001+index},{grams/1000/len(selected):.14g}", "TYPE,9000", f"REAL,{9001+index}"]
         rows += [f"E,{nid}" for nid in selected]
     bolt_elements = []
+    support_patches = []
     if product == "pod":
         # Mechanical exports auxiliary contact nodes beyond MeshData's solid
         # node IDs. Allocate above MAPDL's complete database, never that subset.
@@ -141,25 +146,34 @@ def setup(mesh_dir: Path, work: Path, product: str, elastic_head: bool = False) 
         key_nodes = body_nodes["D5_KEYED_QUICK_RELEASE"]
         bottom = [nid for nid in key_nodes if abs(nodes[nid][2]) < 1e-7]
         assert len(bottom) > 12
+        patch_anchors = 0
         for index, (x, y) in enumerate(fixture["fastener_xy_mm"]):
             pilot, anchor = f"rv_nbase+{10+2*index}", f"rv_nbase+{11+2*index}"
-            selected = nearest(nodes, bottom, [x/1000, y/1000, 0], 10)
+            selected = ([nid for nid in bottom if math.hypot(nodes[nid][0] - x/1000, nodes[nid][1] - y/1000) <= .00415]
+                        if r3 else nearest(nodes, bottom, [x/1000, y/1000, 0], 10))
+            assert len(selected) >= 4
             rows += [f"N,{pilot},{x/1000},{y/1000},0", f"N,{anchor},{x/1000},{y/1000},-.006",
                      f"D,{anchor},ALL,0", "TYPE,9001", "MAT,9000", "SECNUM,9001", f"E,{anchor},{pilot}",
                      f"*GET,rvbeam{index},ELEM,0,NUM,MAX", f"*DIM,RVBOLT{index},ARRAY,{len(selected)}"]
             rows += [f"RVBOLT{index}({i})={nid}" for i, nid in enumerate(selected, 1)]
             rows += [f"RBE3,{pilot},ALL,RVBOLT{index}(1)"]
-            bearing = f"rv_nbase+{100+index}"
-            rows += [f"N,{bearing},{x/1000},{y/1000},0", f"D,{bearing},UX,0", f"D,{bearing},UY,0", f"D,{bearing},UZ,0"]
-            for axis in range(3):
-                rows += [f"TYPE,{9010+axis}", f"REAL,{9010+axis}", f"E,{bearing},{pilot}"]
+            if r3:
+                stiffness = [12_500., 12_500., 37_500.]
+                rows += foundation(nodes, selected, stiffness, 9010, 9500+3*index, 100+patch_anchors)
+                support_patches.append({"center_xy_mm": [x, y], "node_count": len(selected), "stiffness_n_m": stiffness})
+                patch_anchors += len(selected)
+            else:
+                bearing = f"rv_nbase+{100+index}"
+                rows += [f"N,{bearing},{x/1000},{y/1000},0", f"D,{bearing},UX,0", f"D,{bearing},UY,0", f"D,{bearing},UZ,0"]
+                for axis in range(3):
+                    rows += [f"TYPE,{9010+axis}", f"REAL,{9010+axis}", f"E,{bearing},{pilot}"]
             # Equivalent thermal prestrain creates a real solved preload; actual forces are reported separately.
             rows += [f"BFE,rvbeam{index},TEMP,1,{20-100/(193e9*5.03e-6*17e-6):.12g}"]
             bolt_elements.append(f"rvbeam{index}")
         # Aero screening load is the inherited analytical envelope, not an unconverged CFD force.
         load_nodes = nearest(nodes, body_nodes["CNC_ALUMINUM_TOP_HEATSINK"], [.0575, .04, .0286], 20)
         rows += [f"F,{nid},FY,{3.9445/len(load_nodes):.12g}" for nid in load_nodes]
-        rows += ["*GET,rv_nafter,NODE,0,COUNT", "*IF,rv_nafter-rv_nbefore,NE,12,THEN", "*MSG,ERROR",
+        rows += ["*GET,rv_nafter,NODE,0,COUNT", f"*IF,rv_nafter-rv_nbefore,NE,{8+patch_anchors if r3 else 12},THEN", "*MSG,ERROR",
                  "Fixture node allocation changed existing nodes; reject the model.", "*ENDIF"]
     else:
         supports = []
@@ -170,7 +184,7 @@ def setup(mesh_dir: Path, work: Path, product: str, elastic_head: bool = False) 
                 supports += nearest(nodes, ids, [0, .005, -.01], 6)
         assert len(set(supports)) > 12
         if elastic_head:
-            rows += elastic_supports(nodes, body_nodes)
+            rows += elastic_supports(nodes, body_nodes, r3=r3, patches=support_patches)
         else:
             rows += [f"D,{nid},ALL,0" for nid in sorted(set(supports))]
     # CHECK must see the complete model, including beam-connected fixture nodes.
@@ -182,12 +196,27 @@ def setup(mesh_dir: Path, work: Path, product: str, elastic_head: bool = False) 
               "payload_mass_g": sum(p[1] for p in payloads), "payload_allocation": list(zip(payloads, hosts, strict=True)),
               "mesh_work_local_only": mesh_dir.relative_to(ROOT).as_posix()}
     result["elastic_head_support_screen"] = elastic_head
+    if r3:
+        result["distributed_support_patches"] = support_patches
     write(work / "model-metadata.json", result)
     execute(work, "prepare", deck)
     return result
 
 
-def elastic_supports(nodes: dict[int, list[float]], body_nodes: dict[str, list[int]]) -> list[str]:
+def foundation(nodes: dict[int, list[float]], selected: list[int], stiffness: list[float],
+               element_type: int, real: int, first_anchor: int) -> list[str]:
+    rows = [f"R,{real+axis},{value/len(selected):.12g},0" for axis, value in enumerate(stiffness)]
+    for offset, nid in enumerate(selected):
+        anchor = f"rv_nbase+{first_anchor+offset}"
+        rows += [f"N,{anchor}," + ",".join(f"{p:.12g}" for p in nodes[nid]),
+                 f"D,{anchor},UX,0", f"D,{anchor},UY,0", f"D,{anchor},UZ,0"]
+        for axis in range(3):
+            rows += [f"TYPE,{element_type+axis}", f"REAL,{real+axis}", f"E,{anchor},{nid}"]
+    return rows
+
+
+def elastic_supports(nodes: dict[int, list[float]], body_nodes: dict[str, list[int]], r3: bool = False,
+                     patches: list[dict[str, Any]] | None = None) -> list[str]:
     """Distributed linear springs with distinct normal and tangent stiffnesses."""
     rows = ["*GET,rv_nbase,NODE,0,NUM,MAX", "rv_nbase=rv_nbase+1000"]
     for axis in range(3):
@@ -197,28 +226,25 @@ def elastic_supports(nodes: dict[int, list[float]], body_nodes: dict[str, list[i
         if name.startswith("TR90_NOSE_PAD_"):
             bottom = min(nodes[n][2] for n in ids)
             selected = [n for n in ids if abs(nodes[n][2]-bottom) < 1e-7]
-            stiffness = [300, 300, 6000]
+            stiffness = [300., 300., 6000.]
         elif name.startswith("TR90_CURVED_TEMPLE_"):
             selected = [n for n in ids if nodes[n][1] > .135]
-            stiffness = [4000, 200, 1000]
+            if r3:
+                inner = -.068 if name.endswith("_-1") else .068
+                selected = [n for n in selected if abs(nodes[n][0] - inner) < 1e-7]
+            stiffness = [4000., 200., 1000.]
         else:
             continue
         assert selected
-        real = 9100 + count * 3
-        for axis, value in enumerate(stiffness):
-            rows.append(f"R,{real+axis},{value/len(selected):.12g},0")
-        for nid in selected:
-            count += 1
-            anchor = f"rv_nbase+{count}"
-            rows += [f"N,{anchor}," + ",".join(f"{p:.12g}" for p in nodes[nid]),
-                     f"D,{anchor},UX,0", f"D,{anchor},UY,0", f"D,{anchor},UZ,0"]
-            for axis in range(3):
-                rows += [f"TYPE,{9030+axis}", f"REAL,{real+axis}", f"E,{anchor},{nid}"]
+        rows += foundation(nodes, selected, stiffness, 9030, 9100 + count * 3, 1+count)
+        count += len(selected)
+        if patches is not None:
+            patches.append({"body": name, "node_count": len(selected), "stiffness_n_m": stiffness})
     return rows
 
 
-def post_macro(materials: list[dict[str, Any]], stem: str) -> str:
-    rows = ["FINISH", "/POST1", "SET,LAST", "ALLSEL,ALL", f"*CFOPEN,{stem},csv", "*VWRITE",
+def post_macro(materials: list[dict[str, Any]], stem: str, step: int | None = None) -> str:
+    rows = ["FINISH", "/POST1", f"SET,{step},1" if step else "SET,LAST", "ALLSEL,ALL", f"*CFOPEN,{stem},csv", "*VWRITE",
             "('body_id,mat,peak_eqv_pa,peak_displacement_m,candidate_yield_pa')"]
     for item in materials:
         body, mid = item["body_id"], item["mat"]

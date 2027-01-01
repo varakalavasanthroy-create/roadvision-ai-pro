@@ -1,0 +1,107 @@
+{
+  "status": "NATIVE_SOLVER_FAIL",
+  "requirements_status": "OPEN_MODEL_SCOPE",
+  "work_local_only": "build/run10e/r3_fl_glasses_40_01",
+  "input_sha256": "8522e3d19380a99ec1384ce5d9a7656ef758986aed33010766992e38e5ea1eff",
+  "ambient_c": 40.0,
+  "native_run_attempted": true,
+  "physical_gates": {
+    "Stage 1.5": "PHYSICAL_GATE_OPEN",
+    "Stage 4.5": "PHYSICAL_GATE_OPEN",
+    "Stage 7.5": "PHYSICAL_GATE_OPEN",
+    "Stage 8/8.5": "PHYSICAL_GATE_OPEN",
+    "Stage 9": "PHYSICAL_GATE_OPEN",
+    "G1-G5": "PHYSICAL_GATE_OPEN",
+    "GOV-01": "PHYSICAL_GATE_OPEN",
+    "Stage 8": "PHYSICAL_GATE_OPEN",
+    "Stage 8.5": "PHYSICAL_GATE_OPEN",
+    "G1": "PHYSICAL_GATE_OPEN",
+    "G2": "PHYSICAL_GATE_OPEN",
+    "G3": "PHYSICAL_GATE_OPEN",
+    "G4": "PHYSICAL_GATE_OPEN",
+    "G5": "PHYSICAL_GATE_OPEN",
+    "Stage 12 BIS/WPC": "PHYSICAL_GATE_OPEN",
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  },
+  "software_version": "26.1.0",
+  "warm_start_data_sha256": "24c96cb3fb9ae047151cdb27420d17b03383937bdc1bbd0e5cb072abd0276dd1",
+  "scope": "Full CAD ambient sweep warm-started from the existing converged case and data",
+  "cad_interface": "spaceclaim",
+  "s2s_radiation": false,
+  "solver_settings": {
+    "pressure_velocity": "Coupled",
+    "pseudo_time": "global-time-step",
+    "pressure": "body-force-weighted"
+  },
+  "sources_w": {
+    "left_mcu_board_envelope": 0.325,
+    "microled_525nm_peripheral_module": 0.325
+  },
+  "last_residuals": {
+    "continuity": 0.3238561765744737,
+    "x-velocity": 0.001979162061335061,
+    "y-velocity": 0.00248025476492727,
+    "z-velocity": 0.004528984298896253,
+    "energy": 2.071912434028036e-06
+  },
+  "source_power_verified": true,
+  "monitor_samples": [
+    {
+      "iteration": 720,
+      "max_temperature_c": 144.79604,
+      "energy_imbalance_pct": 1123.8055538461538
+    },
+    {
+      "iteration": 740,
+      "max_temperature_c": 147.91500000000002,
+      "energy_imbalance_pct": 933.9901538461537
+    },
+    {
+      "iteration": 760,
+      "max_temperature_c": 151.00723000000005,
+      "energy_imbalance_pct": 634.6686153846155
+    },
+    {
+      "iteration": 780,
+      "max_temperature_c": 152.35171000000003,
+      "energy_imbalance_pct": 451.74349230769224
+    },
+    {
+      "iteration": 800,
+      "max_temperature_c": 153.95352000000003,
+      "energy_imbalance_pct": 321.6486461538462
+    },
+    {
+      "iteration": 820,
+      "max_temperature_c": 155.26919000000004,
+      "energy_imbalance_pct": 228.78053846153844
+    },
+    {
+      "iteration": 840,
+      "max_temperature_c": 156.55282,
+      "energy_imbalance_pct": 166.10507692307692
+    }
+  ],
+  "energy_imbalance_pct": 166.10507692307692,
+  "last_100_monitor_span_c": 8.637819999999977,
+  "converged": false,
+  "stop_reason": "Diagnostic ended after a complete native monitor block",
+  "skin_envelope_raw_c": 156.55282,
+  "skin_envelope_upper_c": 156.85282,
+  "skin_limit_c": 43,
+  "skin_limit_pass": false,
+  "artifacts_sha256": {
+    "console.log": "793980a87696476e035f0d98fced93100f71dca4dfa0f661e7b98d2e62b9f90d",
+    "driver.py": "42cee99a4dba2586a596f598ba2075ad840f831ac41067392882528be842707e",
+    "native-interfaces.json": "474a4da1da44e1be0e411ffea2650aec0ffc51d3a4778110b2d5c46feeae7d00",
+    "net-energy.txt": "ee771cc0e11750a8ed6278f432c604864bd16826ac6b083d1505e32e944a3533",
+    "outer-walls.json": "b96b3c7a127fcc0ff6775b9416aadaec52b367b02e3288139c63d30e63297a4f",
+    "progress.json": "35044eb2734ea7be8846158b50d579dca3250a0a04a03cd67f86713f4188fddb",
+    "result.cas.h5": "49cf39d048256c119e4f476f663af3db30cda2e717eff3de00de462b3bcdfeb3",
+    "result.dat.h5": "bb5d5dac48bf4b9119c44f338ed88ac7983f398e6701caf01cc30285ecfae58a",
+    "skin-temperature.txt": "220357f3ad0c7a7e7ac4ac15ee8d7a4df87286ec502a30086f0bf8a2f409ba91"
+  }
+}

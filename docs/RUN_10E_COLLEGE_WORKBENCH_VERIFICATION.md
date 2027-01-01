@@ -1,3 +1,174 @@
+# Run 10E-R3 college ANSYS Workbench verification
+
+Draft PR #47 was rebased onto `origin/main` `69dabb8` after PR #50 merged. The post-rebase checks use its Windows symlink handling and firmware changes. HFSS remains `BLOCKED_SOLVER_UNAVAILABLE`. Physical gates remain `PHYSICAL_GATE_OPEN`.
+
+The R2 mass and convergence evidence is preserved below. Its 0.832% energy imbalance was measured on the pod continuation. The separately modeled glasses pads met their screening comparisons at 25°C and 40°C.
+
+## R2 stress locations read back in MAPDL
+
+| Assembly | Element | Node | X / Y / Z, mm | von Mises, MPa | Body |
+|---|---:|---:|---|---:|---|
+| glasses | 27256 | 55637 | -5.2500 / 0.5000 / -2.5714 | 394.630 | `TR90_NOSE_PAD_-5` |
+| glasses | 27256 | 55623 | -4.7500 / 0.0000 / -1.2857 | 385.748 | `TR90_NOSE_PAD_-5` |
+| glasses | 27563 | 56345 | 4.7500 / 0.5000 / -2.5714 | 372.117 | `TR90_NOSE_PAD_5` |
+| glasses | 27563 | 56331 | 5.2500 / 0.0000 / -1.2857 | 367.278 | `TR90_NOSE_PAD_5` |
+| glasses | 27247 | 55618 | -4.7500 / 0.0000 / -7.7143 | 318.096 | `TR90_NOSE_PAD_-5` |
+| pod | 152910 | 293356 | 85.6000 / 50.0000 / 5.5000 | 94.461 | `M2P5_STANDOFF_88_50` |
+| pod | 152910 | 293355 | 85.6000 / 50.0000 / 6.3333 | 72.022 | `M2P5_STANDOFF_88_50` |
+| pod | 152850 | 292926 | 85.9215 / 26.2000 / 5.5000 | 68.885 | `M2P5_STANDOFF_88_25` |
+| pod | 152850 | 292912 | 85.9215 / 26.2000 / 6.3333 | 61.117 | `M2P5_STANDOFF_88_25` |
+| pod | 152832 | 292918 | 88.0000 / 22.6000 / 5.5000 | 52.901 | `M2P5_STANDOFF_88_25` |
+
+The glasses peaks localize to the thin TR90 stems near the brow attachment. The pod peaks localize to PCB standoff sidewalls and roots. The D5 key governs the R2 pod FoS because its assigned yield is lower.
+[Native hotspot evidence](../mechanical/ansys/run10e/outputs/r3_r2_hotspots.sha256.json)
+
+## Native CAD and Fluent mesh
+
+| CAD revision | Assembly | Mass, g | Envelope, mm | Native round faces | CAD gate |
+|---|---|---:|---|---:|---|
+| r3_cad_01 | pod | 339.177 | 115.000 × 66.421 × 41.200 | 8 | PASS |
+| r3_cad_01 | glasses | 38.870 | 144.000 × 147.584 × 37.000 | 4 | PASS |
+| r3_cad_02 | pod | 339.177 | 115.000 × 66.421 × 41.200 | 8 | PASS |
+| r3_cad_02 | glasses | 39.090 | 144.000 × 147.584 × 37.000 | 4 | PASS |
+| r3_cad_03 | pod | 339.177 | 115.000 × 66.421 × 41.200 | 8 | PASS |
+| r3_cad_03 | glasses | 39.096 | 144.000 × 147.584 × 37.000 | 7 | PASS |
+| r3_cad_04 | pod | 339.741 | 115.000 × 66.421 × 41.200 | 11 | PASS |
+| r3_cad_04 | glasses | 38.870 | 144.000 × 147.584 × 37.000 | 4 | PASS |
+
+SpaceClaim V261 used native B-rep rounds at the nose-pad and temple shoulders and at the pod boss roots. Repair and share results are recorded per operation. The selected load paths retain qualification gates for actual pad compliance, joint preload and manufactured material.
+
+[R3 glasses STEP](../mechanical/cad/spaceclaim/outputs/run10e_r3_glasses.step) · [R3 pod STEP](../mechanical/cad/spaceclaim/outputs/run10e_r3_pod.step) · [Revised D5 candidate STEP](../mechanical/cad/spaceclaim/outputs/run10e_r3_pod_d5_candidate.step)
+
+![R3 glasses front view](../mechanical/cad/spaceclaim/outputs/run10e_r3_glasses_front.png)
+
+![R3 D5 pod front view](../mechanical/cad/spaceclaim/outputs/run10e_r3_pod_d5_front.png)
+
+| Fluent CAD mesh attempt | Topology route | Volume mesh saved | Native prism control layers | Min. orthogonal quality |
+|---|---|---|---:|---:|
+| r3_mesh_glasses_01 | spaceclaim | FAIL | OPEN | 0.18 |
+| r3_mesh_glasses_03 | spaceclaim | PASS | OPEN | 0.15 |
+| r3_mesh_pod_01 | spaceclaim | FAIL | OPEN | 0.18 |
+| r3_mesh_pod_02 | spaceclaim | PASS | OPEN | 0.18 |
+| r3_mesh_pod_prism_01 | spaceclaim | PASS | 6 | 0.08 |
+
+Native volume improvement `r3_mesh_pod_prism_quality_01` requested 0.16. Mesh write PASS. Minimum Orthogonal Quality =  7.99987e-02; ---------------- Volume Quality improvement of run10e_pod_cht complete in :  0.95 minutes. The final minimum Orthogonal Quality is 0.160; Minimum Orthogonal Quality =  1.60029e-01.
+
+Mesher quality is the minimum reported by Fluent. Layer controls and achieved wall resolution need separate verification. This run retains the sealed pod. Its architecture uses i.MX8MP, with no RPi5 or open vents.
+
+## Thermal results
+
+Native solver versions were Fluent `26.1.0`, MAPDL `26.1` build `UP20260202`, and SpaceClaim `2026.1.0.0`.
+
+Fluent caps polyhedral S2S clustering at one face per cluster. Radiation setup attempts and any separate convection/conduction diagnostics are recorded individually. [Fluent radiation guide](https://ansyshelp.ansys.com/public/Views/Secured/corp/v271/en/flu_ug/flu_ug_sec_radiation.html)
+
+| Study | Status | S2S | Iteration | Continuity | Energy residual | Mass imbalance % | Energy imbalance % | Contact / max envelope °C |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| [r3_glasses_25_fluent.sha256.json](../mechanical/ansys/run10e/outputs/r3_glasses_25_fluent.sha256.json) | NATIVE_SCREEN_CONVERGED | Off | 700 | 8.5033e-05 | 4.6318e-10 | OPEN | 0.034871 | 25.951 |
+| [r3_glasses_40_fluent.sha256.json](../mechanical/ansys/run10e/outputs/r3_glasses_40_fluent.sha256.json) | NATIVE_SOLVER_FAIL | Off | 840 | 0.32386 | 2.0719e-06 | OPEN | 166.11 | 156.85 |
+| [r3_glasses_40_fresh_fluent.sha256.json](../mechanical/ansys/run10e/outputs/r3_glasses_40_fresh_fluent.sha256.json) | NATIVE_SOLVER_FAIL | Off | OPEN | OPEN | OPEN | OPEN | OPEN | OPEN |
+| [r3_glasses_initial_fluent.sha256.json](../mechanical/ansys/run10e/outputs/r3_glasses_initial_fluent.sha256.json) | NATIVE_SOLVER_FAIL | OPEN | OPEN | OPEN | OPEN | OPEN | OPEN | OPEN |
+| [r3_glasses_poly_s2s_fluent.sha256.json](../mechanical/ansys/run10e/outputs/r3_glasses_poly_s2s_fluent.sha256.json) | NATIVE_SOLVER_FAIL | OPEN | OPEN | OPEN | OPEN | OPEN | OPEN | OPEN |
+| [r3_pod_cad_fluent.sha256.json](../mechanical/ansys/run10e/outputs/r3_pod_cad_fluent.sha256.json) | NATIVE_SOLVER_FAIL | OPEN | OPEN | OPEN | OPEN | OPEN | OPEN | OPEN |
+| [r3_pod_fluent.sha256.json](../mechanical/ansys/run10e/outputs/r3_pod_fluent.sha256.json) | NATIVE_SOLVER_FAIL | OPEN | OPEN | OPEN | OPEN | OPEN | OPEN | OPEN |
+| [r3_pod_prism_fluent.sha256.json](../mechanical/ansys/run10e/outputs/r3_pod_prism_fluent.sha256.json) | NATIVE_SOLVER_FAIL | Off | 400 | 0.0041113 | 1.6103e-08 | 8.2677e-05 | 1.7898 | 129.79 |
+| [r3_pod_prism_initial_fluent.sha256.json](../mechanical/ansys/run10e/outputs/r3_pod_prism_initial_fluent.sha256.json) | NATIVE_SOLVER_FAIL | OPEN | OPEN | OPEN | OPEN | OPEN | OPEN | OPEN |
+
+`r3_glasses_40_fluent.sha256.json`. Diagnostic ended after a complete native monitor block
+
+
+`r3_glasses_40_fresh_fluent.sha256.json`. The 40 °C fresh-start diagnostic hit native AMG out-of-memory during its first iteration block while the fine MAPDL solve was running. The two Fluent compute ranks reported memory allocation failure before a completed monitor sample.
+
+
+`r3_glasses_initial_fluent.sha256.json`. Stopped during default S2S view-factor calculation after the native mesh reported 121,019 clusters. Retried using explicit cluster-to-cluster settings. No completed thermal iterations in this attempt.
+
+
+`r3_glasses_poly_s2s_fluent.sha256.json`. Native Fluent limited this polyhedral mesh to one face per surface cluster. The cluster-to-cluster view-factor calculation was stopped before thermal iteration. Continued with a separately labeled convection/conduction diagnostic.
+
+
+`r3_pod_cad_fluent.sha256.json`. RuntimeError: wta(1st) to string->symbol
+Error Object: #[free (3 cells)]
+
+
+`r3_pod_fluent.sha256.json`. RuntimeError: ASSQ: invalid argument [2]: improper list
+Error Object: 30
+
+
+`r3_pod_prism_fluent.sha256.json` last pod component envelopes in °C are `awr2944_2p2w_bga_envelope` 100.584, `imx8mp_3p5w` 129.790, `hailo8l_2p0w_envelope` 121.801, `main_pcb_envelope` 126.104.
+
+
+Fluid-side maximum wall y+ was OPEN. The <5 comparison was OPEN.
+
+
+`r3_pod_prism_fluent.sha256.json`. Stopped the non-radiating diagnostic after a verified 400-iteration checkpoint. The next block had not produced a monitor update under shared-desktop memory pressure. Continuity remained above target, mass balance met the alternative criterion, and final energy balance and package envelopes did not meet acceptance.
+
+
+`r3_pod_prism_initial_fluent.sha256.json`. The six-layer mesh failed the minimum orthogonal quality gate (mesher reported 0.08). Stopped the solver load and routed the preserved mesh through native quality improvement. No completed thermal iterations.
+
+
+The 25 °C glasses run cleared the nominal contact proxy screening limit. The 40 °C warm start did not converge, and its reported maximum is the envelope temperature. Contact coupling, S2S and wall y+ remain open. Pod package envelopes are screening temperatures. The junction-to-case path and D6 IMU limit require component-level evidence. Pod energy closure requires <1% and steady temperature monitors. The Fluent release gate remains open.
+
+A separate 40 °C cold restart launched after the fine MAPDL job released its memory. It has produced monitor samples and remains a local diagnostic. No release result has been assigned. The fresh-start memory failure and the warm-start checkpoint are both preserved.
+
+## Structural results
+
+| Study | Coarse / medium / fine elements | Minimum candidate FoS | Maximum medium-to-fine stress change % | FoS / mesh gates |
+|---|---:|---:|---:|---|
+| [r3_glasses_bilateral_mapdl.sha256.json](../mechanical/ansys/run10e/outputs/r3_glasses_bilateral_mapdl.sha256.json) | 8339 / 14218 / 30129 | 0.8562 | 10.477 | FAIL / FAIL |
+| [r3_glasses_collar_mapdl.sha256.json](../mechanical/ansys/run10e/outputs/r3_glasses_collar_mapdl.sha256.json) | 7854 / 13847 / 29960 | 0.84342 | 22.991 | FAIL / FAIL |
+| [r3_glasses_mapdl.sha256.json](../mechanical/ansys/run10e/outputs/r3_glasses_mapdl.sha256.json) | 7705 / 13527 / 29225 | 0.84039 | 21.02 | FAIL / FAIL |
+| [r3_pod_edge_mapdl.sha256.json](../mechanical/ansys/run10e/outputs/r3_pod_edge_mapdl.sha256.json) | 29867 / 51796 / 164504 | 0.81238 | 58.293 | FAIL / FAIL |
+| [r3_pod_mapdl.sha256.json](../mechanical/ansys/run10e/outputs/r3_pod_mapdl.sha256.json) | 29549 / 51049 / 163906 | 0.82394 | 44.87 | FAIL / FAIL |
+
+| Study | Target load path | Coarse / medium / fine minimum FoS | Medium and fine ≥2 |
+|---|---|---:|---|
+| r3_glasses_bilateral_mapdl.sha256.json | `TR90_NOSE_PAD_` | 3.4691 / 2.5632 / 2.6108 | PASS |
+| r3_glasses_collar_mapdl.sha256.json | `TR90_NOSE_PAD_` | 3.4633 / 2.5628 / 2.6066 | PASS |
+| r3_glasses_mapdl.sha256.json | `TR90_NOSE_PAD_` | 3.4139 / 2.5587 / 2.5958 | PASS |
+| r3_pod_edge_mapdl.sha256.json | `D5_KEYED_QUICK_RELEASE` | 3.0438 / 2.4099 / 1.2102 | FAIL |
+| r3_pod_edge_mapdl.sha256.json | `REAR_316SS_SAFETY_TETHER_LUG` | 30.75 / 26.459 / 39.938 | PASS |
+| r3_pod_edge_mapdl.sha256.json | `IP67_HOUSING_PROPOSAL` | 1.2806 / 0.81238 / 0.99007 | FAIL |
+| r3_pod_mapdl.sha256.json | `D5_KEYED_QUICK_RELEASE` | 1.9944 / 1.7953 / 1.4026 | FAIL |
+| r3_pod_mapdl.sha256.json | `REAR_316SS_SAFETY_TETHER_LUG` | 30.453 / 25.687 / 40.581 | PASS |
+| r3_pod_mapdl.sha256.json | `IP67_HOUSING_PROPOSAL` | 1.257 / 0.82394 / 0.99763 | FAIL |
+
+
+The [r3_glasses_candidate_hotspots.sha256.json](../mechanical/ansys/run10e/outputs/r3_glasses_candidate_hotspots.sha256.json) localizes 5096 / node 13724 to (68.000, 15.000, 2.000) mm in `TR90_CURVED_TEMPLE_1` at 31.065 MPa.
+
+The [r3_glasses_fine_hotspots.sha256.json](../mechanical/ansys/run10e/outputs/r3_glasses_fine_hotspots.sha256.json) localizes 11059 / node 5054 to (-68.000, 122.000, 2.000) mm in `TR90_CURVED_TEMPLE_-1` at 47.597 MPa.
+
+The [r3_pod_edge_fine_d5_keyed_quick_release_hotspots.sha256.json](../mechanical/ansys/run10e/outputs/r3_pod_edge_fine_d5_keyed_quick_release_hotspots.sha256.json) localizes 149735 / node 269709 to (36.000, 49.732, 4.000) mm in `D5_KEYED_QUICK_RELEASE` at 198.312 MPa.
+
+The [r3_pod_medium_d5_keyed_quick_release_hotspots.sha256.json](../mechanical/ansys/run10e/outputs/r3_pod_medium_d5_keyed_quick_release_hotspots.sha256.json) localizes 43566 / node 104717 to (80.000, 50.000, 4.000) mm in `D5_KEYED_QUICK_RELEASE` at 133.682 MPa.
+
+The MAPDL screen uses signed 30 g static equivalents, gravity, and inherited pod drag and bolt prestrain. The six load directions at each of the medium and fine densities give 24 comparisons across the two assemblies. Native contact warnings include overlapping pairs and redundant constraints eliminated by MAPDL. The tether-lug stresses reflect the modeled assembly loads. Tether arrest and fatigue require separate qualification. Full structural acceptance stays `OPEN_MODEL_SCOPE / BLOCKED_MISSING_INPUT`.
+
+The model uses a 240 MPa reference yield for the proposed 6061-T6 key and standoffs. It retains the 160 MPa AZ91D, 40 MPa TR90 and 25 MPa housing screening values. Supplier literature reports 60 MPa for TR90 and 54 MPa for one PC/ABS grade. These are reference values pending material certificates and temperature-dependent tests. [Hydro 6061-T6](https://www.hydro.com/globalassets/01-products--services/extruded-profiles/americas/ena-resources/alloy-data-sheets/hydro_2019_data_sheet_6061.pdf#page=2) · [NADCA AZ91D reference](https://kineticdiecasting.com/NADCA-Product-Standards-for-Die-Casting.pdf#page=60) · [EMS Grilamid TR90](https://www.emsgrivory.com/fileadmin/user_upload/EMS-GRIVORY/documents/Brochures/English/Flyer_Grilamid_TR_EN_09-2024_lo.pdf#page=15) · [Covestro PC/ABS reference](https://www.covestro.com/en/products/bayblend-t65-xf-06563805)
+
+## Verification
+
+Pytest returned 1358 passed, 3 failed, 7 skipped and 0 errors.
+
+| Check | Exit code |
+|---|---:|
+| pytest | 1 |
+| ctest | 0 |
+| ruff | 0 |
+| mypy | 0 |
+| license_firewall | 0 |
+| staged_artifacts | 0 |
+| protected_sources | 0 |
+| git_diff_check | 0 |
+| git_staged_diff_check | 0 |
+
+Standalone virtual suite **PASS** with 5/5 gates passed. Scoreboard exceptions: none. The measured loaded timer-to-sink maximum was 0.5195 ms.
+Early attempts retained in the ledger recorded a loaded latency miss and a missing PyTorch dependency. The final attempt used the installed PyTorch environment.
+
+[R3 SHA-256 ledger](../mechanical/ansys/run10e/outputs/r3_artifacts.sha256.json). Native solver databases, meshes and logs are preserved under the ignored build directory.
+
+<!-- end-native-run10e-r3 -->
+
+## Archived Run 10E-R2 report
+
 # Run 10E-R2 college ANSYS Workbench verification
 
 Draft PR #47 targets main `e784559`. SpaceClaim verified the revised geometry. The Fluent and MAPDL release gates remain open. HFSS remains `BLOCKED_SOLVER_UNAVAILABLE`.

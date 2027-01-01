@@ -4,5 +4,6 @@ outputs/*
 !outputs/run10e_pod.step
 !outputs/run10e_*.png
 !outputs/run10e_r2_*.step
+!outputs/run10e_r3_*.step
 *.scdoc*
 *.scbak

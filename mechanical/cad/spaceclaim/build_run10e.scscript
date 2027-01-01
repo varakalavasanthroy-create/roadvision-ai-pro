@@ -5,9 +5,9 @@ import math
 import os
 import traceback
 from System import Array
-from System.Collections.Generic import List
+from System.Collections.Generic import KeyValuePair, List
 from SpaceClaim.Api.V261 import DesignBody, Group, IDocObject, Window, WindowExportFormat
-from SpaceClaim.Api.V261.Modeler import Body
+from SpaceClaim.Api.V261.Modeler import Body, Edge, EdgeRound, FixedRadiusRound
 from SpaceClaim.Api.V261.Geometry import Point, Direction, Frame, Plane, Profile, CurveSegment, ITrimmedCurve, Circle, Matrix
 
 work = __WORK__
@@ -72,6 +72,46 @@ def bounds(shape):
     b = shape.GetBoundingBox(Matrix.Identity,True)
     return [b.MinCorner.X,b.MinCorner.Y,b.MinCorner.Z], [b.MaxCorner.X,b.MaxCorner.Y,b.MaxCorner.Z]
 
+def round_edges(shape, specs):
+    pairs = List[KeyValuePair[Edge, EdgeRound]]()
+    for spec in specs:
+        target = spec['center_mm']
+        matches = []
+        for edge in shape.Edges:
+            low, high = bounds(edge)
+            mid = [(low[i]+high[i])*500 for i in range(3)]
+            if max(abs(a-b) for a,b in zip(mid,target)) < .025:
+                matches.append(edge)
+        if len(matches) != 1:
+            raise ValueError('Round edge target {} matched {} edges'.format(target, len(matches)))
+        pairs.Add(KeyValuePair[Edge, EdgeRound](matches[0],FixedRadiusRound(spec['radius_mm']/1000.0)))
+    if len(pairs):
+        faces = shape.RoundEdges(pairs)
+        if faces.Count < len(pairs):
+            raise ValueError('Native rounded face count {} for {} edges'.format(faces.Count,len(pairs)))
+        return {'requests':specs,'native_round_face_count':faces.Count}
+    return None
+
+def prepare_cfd():
+    operations = []
+    # Use the scripting commands from the installed V261 application. A
+    # missing command or an unsuccessful repair is retained as evidence.
+    for name, options_name in [('FixSplitEdges','FixSplitEdgesOptions'),('FixExtraEdges','FixExtraEdgesOptions'),
+                               ('FixSmallFaces','FixSmallFacesOptions'),('FixGaps','FixGapsOptions'),
+                               ('ShareTopology','ShareTopologyOptions')]:
+        try:
+            command = globals()[name]
+            options = globals()[options_name]()
+            for option in ('MaxGap','MaxGapWidth','SmallFaceWidth','MaximumWidth','Tolerance'):
+                if hasattr(options,option):
+                    setattr(options,option,0.0002 if name == 'FixSmallFaces' else 0.000005)
+            fixed = command.FindAndFix(options)
+            operations.append({'operation':name,'success':bool(fixed.Success),
+                               'result':str(fixed),'option_values':str(options)})
+        except Exception as error:
+            operations.append({'operation':name,'success':False,'error':str(error)})
+    return operations
+
 try:
     data = json.load(open(os.path.join(work,'design-input.json')))
     for name in ['glasses','pod']:
@@ -85,6 +125,7 @@ try:
                 shape.Subtract(Array[Body]([primitive(tool)]))
             for tool in spec.get('post_cut_unions', []):
                 shape.Unite(Array[Body]([primitive(tool)]))
+            fillets = round_edges(shape,spec.get('rounds',[]))
             body = DesignBody.Create(GetRootPart(),spec['name'],shape)
             bodies.append(body)
             group = List[IDocObject]()
@@ -100,7 +141,7 @@ try:
                          'centroid_mm':[center.X*1000,center.Y*1000,center.Z*1000],
                          'minimum_mm':[t*1000 for t in low], 'maximum_mm':[t*1000 for t in high],
                          'is_closed':body.Shape.IsClosed,'is_manifold':body.Shape.IsManifold,
-                         'naked_edge_count':naked})
+                         'naked_edge_count':naked, 'fillets':fillets})
         interferences, failures = [], []
         for i in range(len(bodies)):
             for j in range(i+1,len(bodies)):
@@ -150,6 +191,8 @@ try:
             Group.Create(GetRootPart(),'AIR_REGION_'+str(index),selection)
             air_rows.append({'name':fluid.Name,'volume_mm3':fluid.Shape.Volume*1e9,
                              'closed':fluid.Shape.IsClosed,'manifold':fluid.Shape.IsManifold})
+        if data.get('computational_repair'):
+            result['products'][name]['computational_repair'] = prepare_cfd()
         for extension in ['scdocx','step']:
             saved = DocumentSave.Execute(os.path.join(work,'run10e_'+name+'_cht.'+extension),ExportOptions.Create())
             if not saved.Success:

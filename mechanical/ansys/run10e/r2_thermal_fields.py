@@ -25,7 +25,12 @@ def main(case: Path, work: Path, output: Path) -> None:
         session.tui.mesh.quality()
         requests = import_module("ansys.fluent.core.fields.field_data.requests")
         walls = session.settings.setup.boundary_conditions.wall.get_object_names()
-        names = [name for name in walls if name.startswith("air_region_0-tr90_")
+        cad = bool(study.get("cad_interface"))
+        air_regions = {"air_region_0"}
+        if cad:
+            proof = ROOT / study["work_local_only"] / "outer-walls.json"
+            air_regions = {name.split(":")[0] for name in json.loads(proof.read_text())}
+        names = [name for name in walls if any(name.startswith(f"{region}-tr90_") for region in air_regions)
                  and ("nose_pad_" in name or "curved_temple" in name) and not name.endswith("-shadow")]
         coordinates = session.fields.field_data.get_field_data(requests.SurfaceFieldDataRequest(
             surfaces=names, data_types=[requests.SurfaceDataType.Vertices, requests.SurfaceDataType.FacesConnectivity],
@@ -41,9 +46,16 @@ def main(case: Path, work: Path, output: Path) -> None:
                         if (("nose_pad_proxy" in name) or
                             ("nose_pad_" in name and np.max(geo.vertices[face, 2]) <= -.010+1e-8) or
                             ("curved_temple" in name and np.min(geo.vertices[face, 1]) >= .120-1e-8))]
+            if cad and not selected:
+                continue
             assert selected and np.isfinite(selected).all()
-            maxima[name] = {"facets": len(selected), "maximum_c": max(selected)}
+            label = name.split("-tr90_", 1)[1].split(":", 1)[0] if cad else name
+            previous = maxima.get(label, {"facets": 0, "maximum_c": -273.15})
+            maxima[label] = {"facets": len(selected) + previous["facets"],
+                             "maximum_c": max(max(selected), previous["maximum_c"])}
         assert len(maxima) in (3, 4)
+        if cad and len(maxima) != 4:
+            raise ValueError("Expected both exposed nose-pad undersides and both rear temples on the CAD mesh")
         upper = max(row["maximum_c"] for row in maxima.values())+.30
         study.update({
             "contact_selection": ("Rear temple facets at y >=120 mm and center brow underside nose proxy"

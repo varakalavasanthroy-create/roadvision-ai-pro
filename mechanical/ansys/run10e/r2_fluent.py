@@ -15,6 +15,11 @@ import numpy as np
 from mechanical.ansys.run10e.common import EXES, PHYSICAL, ROOT, sha, write
 from mechanical.ansys.run10e.fluent_native import CRITERIA, net_value
 from mechanical.ansys.run10e.pod_screen import properties
+from mechanical.ansys.run10e.r3_mesh_inputs import (
+    cluster_cad_radiation,
+    split_outer,
+    verify_interfaces,
+)
 
 
 def numerics(settings: Any) -> dict[str, Any]:
@@ -59,7 +64,8 @@ def set_sources(settings: Any, work: Path, powers: dict[str, float]) -> None:
         source.terms["energy"][0].set_state({"option": "value", "value": power/volume})
 
 
-def glasses(session: Any, work: Path, ambient: float) -> tuple[list[str], list[str], dict[str, float]]:
+def glasses(session: Any, work: Path, ambient: float, cad_outer: list[str] | None = None,
+            factors: Path | None = None, use_radiation: bool = True) -> tuple[list[str], list[str], dict[str, float]]:
     settings = session.settings
     settings.setup.models.energy.enabled.set_state(True)
     settings.setup.models.viscous.model.set_state("laminar")
@@ -82,20 +88,20 @@ def glasses(session: Any, work: Path, ambient: float) -> tuple[list[str], list[s
         solids[name].general.material.set_state(material)
     walls = settings.setup.boundary_conditions.wall
     wall_names = walls.get_object_names()
-    requests = import_module("ansys.fluent.core.fields.field_data.requests")
     air_walls = [name for name in wall_names if name.startswith("air_region") and not name.endswith("-shadow")]
-    boxes = session.fields.field_data.get_field_data(requests.SurfaceFieldDataRequest(
-        surfaces=air_walls, data_types=[requests.SurfaceDataType.Vertices],
-    ))
-    # All exterior chamber faces have vertices on the native enclosure planes.
-    limits = [(-.11, .11), (-.06, .21), (-.06, .06)]
-    outer = []
-    for name in air_walls:
-        coordinates = boxes[name].vertices
-        on_plane = [abs(coordinates[:, axis]-pos) < 1e-6
-                    for axis, pair in enumerate(limits) for pos in pair]
-        if np.any(on_plane, axis=0).all():
-            outer.append(name)
+    outer = cad_outer or []
+    if cad_outer is None:
+        requests = import_module("ansys.fluent.core.fields.field_data.requests")
+        boxes = session.fields.field_data.get_field_data(requests.SurfaceFieldDataRequest(
+            surfaces=air_walls, data_types=[requests.SurfaceDataType.Vertices],
+        ))
+        limits = [(-.11, .11), (-.06, .21), (-.06, .06)]
+        for name in air_walls:
+            coordinates = boxes[name].vertices
+            on_plane = [abs(coordinates[:, axis]-pos) < 1e-6
+                        for axis, pair in enumerate(limits) for pos in pair]
+            if np.any(on_plane, axis=0).all():
+                outer.append(name)
     assert outer, "Native outer enclosure walls not identified"
     for name in outer:
         thermal = walls[name].thermal
@@ -105,29 +111,36 @@ def glasses(session: Any, work: Path, ambient: float) -> tuple[list[str], list[s
         thermal.external_emissivity.value.set_state(.8)
         thermal.ext_rad_temperature.value.set_state(ambient)
     radiation = settings.setup.models.radiation
-    radiation.model.set_state("s2s")
     participated = []
-    for name in wall_names:
-        wall = walls[name]
-        if "internal_emissivity" in wall.radiation.get_active_child_names():
-            wall.radiation.internal_emissivity.value.set_state(.9)
-            participated.append(name)
-    assert participated
     vf = work / "enclosure.s2s.h5"
-    radiation.s2s.compute_write_vf(file_name=str(vf))
-    assert vf.is_file()
-    radiation.s2s.read_vf_file(file_name=str(vf))
-    with vf.open("rb") as source, gzip.open(str(vf)+".gz", "wb") as compressed:
-        shutil.copyfileobj(source, compressed)
-    skin = [name for name in air_walls if "tr90_nose_pad_" in name or "tr90_curved_temple_" in name]
+    radiation.model.set_state("s2s" if use_radiation else "none")
+    if use_radiation:
+        radiation_clustering = cluster_cad_radiation(radiation) if cad_outer is not None and factors is None else None
+        for name, state in walls.get_state().items():
+            if "internal_emissivity" in state.get("radiation", {}):
+                walls[name].radiation.internal_emissivity.value.set_state(.9)
+                participated.append(name)
+        assert participated
+        write(work / "radiation-config.json", {"model": "s2s", "clustering": radiation_clustering})
+        if factors is None:
+            radiation.s2s.compute_write_vf(file_name=str(vf))
+        else:
+            shutil.copyfile(factors, vf)
+        assert vf.is_file()
+        radiation.s2s.read_vf_file(file_name=str(vf))
+        with vf.open("rb") as source, gzip.open(str(vf)+".gz", "wb") as compressed:
+            shutil.copyfileobj(source, compressed)
+    skin = [name for name in (wall_names if cad_outer is not None else air_walls)
+            if "tr90_nose_pad_" in name or "tr90_curved_temple_" in name]
     assert any("nose_pad" in name for name in skin) and any("temple" in name for name in skin)
     powers = {"left_mcu_board_envelope": .325, "microled_525nm_peripheral_module": .325}
     settings.solution.initialization.hybrid_initialize()
     set_sources(settings, work, powers)
     write(work / "boundary-evidence.json", {"outer_mixed_walls": outer, "radiating_walls": participated,
                                             "skin_envelope_walls": skin, "gravity_m_s2": [0, 0, -9.81],
-                                            "radiation": radiation.model.get_state(), "view_factors_sha256": sha(vf),
-                                            "compressed_view_factors_sha256": sha(Path(str(vf)+".gz")),
+                                            "radiation": radiation.model.get_state(),
+                                            "view_factors_sha256": sha(vf) if use_radiation else None,
+                                            "compressed_view_factors_sha256": sha(Path(str(vf)+".gz")) if use_radiation else None,
                                             "thermal_conditions": {name: walls[name].thermal.get_state() for name in outer}})
     return outer, skin, powers
 
@@ -168,7 +181,9 @@ def archive_stopped_pod(case: Path, data: Path, work: Path, output: Path, reason
     write(output, report)
 
 
-def main(source: Path, work: Path, output: Path, ambient_c: float, iterations: int, pod: bool) -> None:
+def main(source: Path, work: Path, output: Path, ambient_c: float, iterations: int, pod: bool,
+         cad_interface: str | None = None, factors: Path | None = None, use_radiation: bool = True,
+         warm_cad: bool = False) -> None:
     work.mkdir(parents=True, exist_ok=False)
     shutil.copyfile(Path(__file__), work / "driver.py")
     report: dict[str, Any] = {
@@ -180,7 +195,7 @@ def main(source: Path, work: Path, output: Path, ambient_c: float, iterations: i
     try:
         session = import_module("ansys.fluent.core").launch_fluent(
             product_version="26.1.0", fluent_path=str(EXES["fluent"]), precision="double",
-            dimension=3, processor_count=4, ui_mode="no_gui", cwd=str(work), start_timeout=120,
+            dimension=3, processor_count=2 if cad_interface else 4, ui_mode="no_gui", cwd=str(work), start_timeout=120,
         )
         report["native_run_attempted"] = True
         report["software_version"] = session.get_fluent_version().value
@@ -195,10 +210,41 @@ def main(source: Path, work: Path, output: Path, ambient_c: float, iterations: i
             powers = {"awr2944_2p2w_bga_envelope": 2.2, "imx8mp_3p5w": 3.5,
                       "hailo8l_2p0w_envelope": 2, "main_pcb_envelope": 1.8}
             report["scope"] = "Continued R1 sealed-pod flow/CHT mesh. Envelope maxima, not junction models. RPi5 absent."
+        elif warm_cad:
+            data = source.with_name(source.name.replace(".cas.h5", ".dat.h5"))
+            report["warm_start_data_sha256"] = sha(data)
+            settings.file.read_case_data(file_name=str(source))
+            verify_interfaces(session, work, cad_interface == "nonconformal")
+            walls = settings.setup.boundary_conditions.wall
+            outer = [name for name, state in walls.get_state().items()
+                     if state.get("thermal", {}).get("thermal_condition") == "Mixed"]
+            if len(outer) < 6:
+                raise ValueError("Warm-start case does not contain all six mixed chamber boundaries")
+            temperature_k = ambient_c + 273.15
+            for name in outer:
+                walls[name].thermal.free_stream_temp.value.set_state(temperature_k)
+                walls[name].thermal.ext_rad_temperature.value.set_state(temperature_k)
+            settings.setup.general.operating_conditions.operating_temperature.set_state(temperature_k)
+            skin = [name for name in walls.get_object_names() if "tr90_nose_pad_" in name or "tr90_curved_temple_" in name]
+            powers = {"left_mcu_board_envelope": .325, "microled_525nm_peripheral_module": .325}
+            write(work / "outer-walls.json", dict.fromkeys(outer, {"ambient_k": temperature_k}))
+            report.update(scope="Full CAD ambient sweep warm-started from the existing converged case and data",
+                          cad_interface=cad_interface, s2s_radiation=settings.setup.models.radiation.model.get_state() == "s2s")
         else:
             settings.file.read_mesh(file_name=str(source))
-            outer, skin, powers = glasses(session, work, ambient_c+273.15)
-            report["scope"] = "Rectilinear surrogate CHT in buoyant air enclosure. Full temple/nose surface maxima bound contact patches."
+            cad_outer = None
+            if cad_interface:
+                settings.setup.models.energy.enabled.set_state(True)
+                verify_interfaces(session, work, cad_interface == "nonconformal")
+                planes = split_outer(session, "glasses")
+                cad_outer = list(planes)
+                write(work / "outer-walls.json", planes)
+            outer, skin, powers = glasses(session, work, ambient_c+273.15, cad_outer=cad_outer,
+                                         factors=factors, use_radiation=use_radiation)
+            scope = "Full SpaceClaim CAD mesh" if cad_interface else "Rectilinear surrogate"
+            report["scope"] = scope + " CHT in a buoyant air enclosure. Whole temple/nose maxima bound contact patches."
+            report["cad_interface"] = cad_interface
+            report["s2s_radiation"] = use_radiation
         settings.mesh.check()
         session.tui.mesh.quality()
         report["solver_settings"] = numerics(settings)
@@ -232,6 +278,9 @@ def main(source: Path, work: Path, output: Path, ambient_c: float, iterations: i
                 and all(0 <= residuals.get(name, math.inf) < limit for name, limit in CRITERIA.items())
             )
             write(work / "progress.json", report)
+            if (work / "stop-after-block").exists():
+                report["stop_reason"] = "Diagnostic ended after a complete native monitor block"
+                break
             if report["converged"]:
                 break
         if pod:
@@ -264,5 +313,14 @@ if __name__ == "__main__":
     parser.add_argument("--ambient-c", type=float, required=True)
     parser.add_argument("--iterations", type=int, default=1000)
     parser.add_argument("--pod", action="store_true")
+    parser.add_argument("--cad-interface", choices=("spaceclaim", "nonconformal"))
+    parser.add_argument("--view-factors", type=Path,
+                        help="Verified view factors from a run on this exact mesh with identical wall zones")
+    parser.add_argument("--without-radiation", action="store_true")
+    parser.add_argument("--warm-cad", action="store_true")
     args = parser.parse_args()
-    main(args.source.resolve(), args.work.resolve(), args.out.resolve(), args.ambient_c, args.iterations, args.pod)
+    if args.warm_cad and (args.pod or not args.cad_interface):
+        parser.error("--warm-cad requires a solved glasses CAD case and --cad-interface")
+    main(args.source.resolve(), args.work.resolve(), args.out.resolve(), args.ambient_c, args.iterations, args.pod,
+         args.cad_interface, args.view_factors.resolve() if args.view_factors else None, not args.without_radiation,
+         args.warm_cad)

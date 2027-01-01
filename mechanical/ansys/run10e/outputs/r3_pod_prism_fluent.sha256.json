@@ -1,0 +1,1006 @@
+{
+  "status": "NATIVE_SOLVER_FAIL",
+  "requirements_status": "OPEN_MODEL_SCOPE",
+  "scope": "55\u00b0C and 120 km/h full-CAD pod CHT screening",
+  "cad_interface": "spaceclaim",
+  "physical_gates": {
+    "Stage 1.5": "PHYSICAL_GATE_OPEN",
+    "Stage 4.5": "PHYSICAL_GATE_OPEN",
+    "Stage 7.5": "PHYSICAL_GATE_OPEN",
+    "Stage 8/8.5": "PHYSICAL_GATE_OPEN",
+    "Stage 9": "PHYSICAL_GATE_OPEN",
+    "G1-G5": "PHYSICAL_GATE_OPEN",
+    "GOV-01": "PHYSICAL_GATE_OPEN",
+    "Stage 8": "PHYSICAL_GATE_OPEN",
+    "Stage 8.5": "PHYSICAL_GATE_OPEN",
+    "G1": "PHYSICAL_GATE_OPEN",
+    "G2": "PHYSICAL_GATE_OPEN",
+    "G3": "PHYSICAL_GATE_OPEN",
+    "G4": "PHYSICAL_GATE_OPEN",
+    "G5": "PHYSICAL_GATE_OPEN",
+    "Stage 12 BIS/WPC": "PHYSICAL_GATE_OPEN",
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  },
+  "work_local_only": "build/run10e/r3_fl_pod_prism_02",
+  "source_sha256": {
+    "build/run10e/r3_mesh_pod_prism_quality_01/cad.msh.h5": "30a1a60fd8311e43c09e7a23ded443759e68fddf9573321dde220c6f61644aa0"
+  },
+  "power_w": {
+    "awr2944_2p2w_bga_envelope": 2.2,
+    "imx8mp_3p5w": 3.5,
+    "hailo8l_2p0w_envelope": 2.0,
+    "main_pcb_envelope": 1.8
+  },
+  "samples": [
+    {
+      "iteration": 20,
+      "continuity": 0.01785541966344717,
+      "energy": 3.343798386948118e-08,
+      "net_mass_imbalance_pct": 0.0002556051628087638,
+      "net_energy_imbalance_pct": 21.11231789473684,
+      "component_envelope_c": {
+        "awr2944_2p2w_bga_envelope": 96.84009000000003,
+        "imx8mp_3p5w": 124.56165000000004,
+        "hailo8l_2p0w_envelope": 113.14054000000004,
+        "main_pcb_envelope": 120.06038000000001
+      },
+      "verified_heat_source_w": 9.5,
+      "residuals": {
+        "continuity": 0.01785541966344717,
+        "x-velocity": 2.683420609940788e-06,
+        "y-velocity": 8.892333053944077e-06,
+        "z-velocity": 2.401516631573682e-06,
+        "energy": 3.343798386948118e-08,
+        "k": 0.002110996742502404,
+        "omega": 0.0003983156193457146
+      }
+    },
+    {
+      "iteration": 40,
+      "continuity": 0.01038741894476269,
+      "energy": 2.936690673600527e-08,
+      "net_mass_imbalance_pct": 2.7304630393135335e-05,
+      "net_energy_imbalance_pct": 11.979007368421051,
+      "component_envelope_c": {
+        "awr2944_2p2w_bga_envelope": 98.88006000000001,
+        "imx8mp_3p5w": 127.64791000000002,
+        "hailo8l_2p0w_envelope": 118.85035000000005,
+        "main_pcb_envelope": 123.68797
+      },
+      "verified_heat_source_w": 9.5,
+      "residuals": {
+        "continuity": 0.01038741894476269,
+        "x-velocity": 2.436346754997437e-06,
+        "y-velocity": 5.143489457122283e-06,
+        "z-velocity": 1.865785442465649e-06,
+        "energy": 2.936690673600527e-08,
+        "k": 0.0009776763415167517,
+        "omega": 0.0004830961862501851
+      }
+    },
+    {
+      "iteration": 60,
+      "continuity": 0.007861250854083934,
+      "energy": 2.293952897048031e-08,
+      "net_mass_imbalance_pct": 0.00015764276660659094,
+      "net_energy_imbalance_pct": 11.050362105263158,
+      "component_envelope_c": {
+        "awr2944_2p2w_bga_envelope": 99.62234000000001,
+        "imx8mp_3p5w": 128.71131000000003,
+        "hailo8l_2p0w_envelope": 120.76294000000001,
+        "main_pcb_envelope": 124.92901
+      },
+      "verified_heat_source_w": 9.5,
+      "residuals": {
+        "continuity": 0.007861250854083934,
+        "x-velocity": 1.944993878767678e-06,
+        "y-velocity": 3.776187851164931e-06,
+        "z-velocity": 1.372553485559036e-06,
+        "energy": 2.293952897048031e-08,
+        "k": 0.0006704170748652903,
+        "omega": 0.0002087593385749555
+      }
+    },
+    {
+      "iteration": 80,
+      "continuity": 0.005176602356790052,
+      "energy": 1.943248072575884e-08,
+      "net_mass_imbalance_pct": 4.0503125360924314e-05,
+      "net_energy_imbalance_pct": 7.711950421052632,
+      "component_envelope_c": {
+        "awr2944_2p2w_bga_envelope": 99.96690000000001,
+        "imx8mp_3p5w": 129.18313,
+        "hailo8l_2p0w_envelope": 121.44181000000003,
+        "main_pcb_envelope": 125.4719
+      },
+      "verified_heat_source_w": 9.5,
+      "residuals": {
+        "continuity": 0.005176602356790052,
+        "x-velocity": 2.037368644272101e-06,
+        "y-velocity": 3.686369210793578e-06,
+        "z-velocity": 1.273117948316342e-06,
+        "energy": 1.943248072575884e-08,
+        "k": 0.000522658663260963,
+        "omega": 0.0002214594262696872
+      }
+    },
+    {
+      "iteration": 100,
+      "continuity": 0.003499417278886182,
+      "energy": 1.543843352882983e-08,
+      "net_mass_imbalance_pct": 8.606553133648375e-05,
+      "net_energy_imbalance_pct": 7.298444526315789,
+      "component_envelope_c": {
+        "awr2944_2p2w_bga_envelope": 100.13346000000001,
+        "imx8mp_3p5w": 129.35976000000005,
+        "hailo8l_2p0w_envelope": 121.57166000000001,
+        "main_pcb_envelope": 125.68308000000002
+      },
+      "verified_heat_source_w": 9.5,
+      "residuals": {
+        "continuity": 0.003499417278886182,
+        "x-velocity": 1.259510838158998e-06,
+        "y-velocity": 2.8139719841343e-06,
+        "z-velocity": 8.940131103708652e-07,
+        "energy": 1.543843352882983e-08,
+        "k": 0.0003308393546954846,
+        "omega": 0.0001545301919307309
+      }
+    },
+    {
+      "iteration": 120,
+      "continuity": 0.004098047804305633,
+      "energy": 1.596366908796286e-08,
+      "net_mass_imbalance_pct": 2.0554740408716437e-05,
+      "net_energy_imbalance_pct": 5.2235501052631585,
+      "component_envelope_c": {
+        "awr2944_2p2w_bga_envelope": 100.22572000000002,
+        "imx8mp_3p5w": 129.42353000000003,
+        "hailo8l_2p0w_envelope": 121.50645000000003,
+        "main_pcb_envelope": 125.75536
+      },
+      "verified_heat_source_w": 9.5,
+      "residuals": {
+        "continuity": 0.004098047804305633,
+        "x-velocity": 1.497329411050149e-06,
+        "y-velocity": 2.972385341770489e-06,
+        "z-velocity": 9.227491574355111e-07,
+        "energy": 1.596366908796286e-08,
+        "k": 0.0003407369896509629,
+        "omega": 0.0002635189018289943
+      }
+    },
+    {
+      "iteration": 140,
+      "continuity": 0.004882240713315704,
+      "energy": 1.829894014280434e-08,
+      "net_mass_imbalance_pct": 3.969325775825372e-05,
+      "net_energy_imbalance_pct": 4.063325578947368,
+      "component_envelope_c": {
+        "awr2944_2p2w_bga_envelope": 100.30317000000002,
+        "imx8mp_3p5w": 129.46967,
+        "hailo8l_2p0w_envelope": 121.41491000000002,
+        "main_pcb_envelope": 125.79234000000002
+      },
+      "verified_heat_source_w": 9.5,
+      "residuals": {
+        "continuity": 0.004882240713315704,
+        "x-velocity": 1.802389185337521e-06,
+        "y-velocity": 3.639549662069834e-06,
+        "z-velocity": 1.315343100798292e-06,
+        "energy": 1.829894014280434e-08,
+        "k": 0.0004093940879241695,
+        "omega": 0.0001617501744189791
+      }
+    },
+    {
+      "iteration": 160,
+      "continuity": 0.004710647501271153,
+      "energy": 2.079290071908977e-08,
+      "net_mass_imbalance_pct": 8.805409708074661e-05,
+      "net_energy_imbalance_pct": 2.040553894736842,
+      "component_envelope_c": {
+        "awr2944_2p2w_bga_envelope": 100.33851000000004,
+        "imx8mp_3p5w": 129.47456,
+        "hailo8l_2p0w_envelope": 121.35529000000002,
+        "main_pcb_envelope": 125.78279000000003
+      },
+      "verified_heat_source_w": 9.5,
+      "residuals": {
+        "continuity": 0.004710647501271153,
+        "x-velocity": 1.966234090835491e-06,
+        "y-velocity": 4.333595596563883e-06,
+        "z-velocity": 1.341251305559087e-06,
+        "energy": 2.079290071908977e-08,
+        "k": 0.0004663490101956721,
+        "omega": 0.0002701134130625516
+      }
+    },
+    {
+      "iteration": 180,
+      "continuity": 0.00428463603309065,
+      "energy": 1.708029051902189e-08,
+      "net_mass_imbalance_pct": 2.985705035902032e-05,
+      "net_energy_imbalance_pct": 2.7444331578947367,
+      "component_envelope_c": {
+        "awr2944_2p2w_bga_envelope": 100.33997000000005,
+        "imx8mp_3p5w": 129.44932,
+        "hailo8l_2p0w_envelope": 121.35676000000001,
+        "main_pcb_envelope": 125.74461000000002
+      },
+      "verified_heat_source_w": 9.5,
+      "residuals": {
+        "continuity": 0.00428463603309065,
+        "x-velocity": 1.767335311352271e-06,
+        "y-velocity": 3.489923680556617e-06,
+        "z-velocity": 1.168934780053724e-06,
+        "energy": 1.708029051902189e-08,
+        "k": 0.000382159335053958,
+        "omega": 0.0001851165938723272
+      }
+    },
+    {
+      "iteration": 200,
+      "continuity": 0.004854613381460003,
+      "energy": 1.81926730941826e-08,
+      "net_mass_imbalance_pct": 6.78884100199046e-05,
+      "net_energy_imbalance_pct": 1.0588345263157894,
+      "component_envelope_c": {
+        "awr2944_2p2w_bga_envelope": 100.34491000000003,
+        "imx8mp_3p5w": 129.45423,
+        "hailo8l_2p0w_envelope": 121.39726000000002,
+        "main_pcb_envelope": 125.74276000000003
+      },
+      "verified_heat_source_w": 9.5,
+      "residuals": {
+        "continuity": 0.004854613381460003,
+        "x-velocity": 1.614997068448561e-06,
+        "y-velocity": 3.835302952679262e-06,
+        "z-velocity": 1.257538182483641e-06,
+        "energy": 1.81926730941826e-08,
+        "k": 0.0004318281101265347,
+        "omega": 0.0001752865021740063
+      }
+    },
+    {
+      "iteration": 220,
+      "continuity": 0.00456013130377815,
+      "energy": 1.670428266626601e-08,
+      "net_mass_imbalance_pct": 3.4335514121287205e-05,
+      "net_energy_imbalance_pct": 2.4746922105263156,
+      "component_envelope_c": {
+        "awr2944_2p2w_bga_envelope": 100.35494,
+        "imx8mp_3p5w": 129.47565000000003,
+        "hailo8l_2p0w_envelope": 121.45935000000003,
+        "main_pcb_envelope": 125.76301000000001
+      },
+      "verified_heat_source_w": 9.5,
+      "residuals": {
+        "continuity": 0.00456013130377815,
+        "x-velocity": 1.509919458300996e-06,
+        "y-velocity": 3.874809546097567e-06,
+        "z-velocity": 1.128369382122741e-06,
+        "energy": 1.670428266626601e-08,
+        "k": 0.0003744177897201423,
+        "omega": 0.0002518921768031772
+      }
+    },
+    {
+      "iteration": 240,
+      "continuity": 0.004465792574634365,
+      "energy": 1.630142746932235e-08,
+      "net_mass_imbalance_pct": 3.911932689785866e-05,
+      "net_energy_imbalance_pct": 2.022737052631579,
+      "component_envelope_c": {
+        "awr2944_2p2w_bga_envelope": 100.36733000000004,
+        "imx8mp_3p5w": 129.49805000000003,
+        "hailo8l_2p0w_envelope": 121.53493000000003,
+        "main_pcb_envelope": 125.78956
+      },
+      "verified_heat_source_w": 9.5,
+      "residuals": {
+        "continuity": 0.004465792574634365,
+        "x-velocity": 1.510809873183014e-06,
+        "y-velocity": 3.763776417192277e-06,
+        "z-velocity": 1.183512671273023e-06,
+        "energy": 1.630142746932235e-08,
+        "k": 0.0003910948321346574,
+        "omega": 0.0002168335265251336
+      }
+    },
+    {
+      "iteration": 260,
+      "continuity": 0.004761928200439892,
+      "energy": 1.833208912982947e-08,
+      "net_mass_imbalance_pct": 6.0064411209346535e-05,
+      "net_energy_imbalance_pct": 2.2648852631578946,
+      "component_envelope_c": {
+        "awr2944_2p2w_bga_envelope": 100.40890000000002,
+        "imx8mp_3p5w": 129.56292000000002,
+        "hailo8l_2p0w_envelope": 121.59900000000005,
+        "main_pcb_envelope": 125.8589
+      },
+      "verified_heat_source_w": 9.5,
+      "residuals": {
+        "continuity": 0.004761928200439892,
+        "x-velocity": 1.799281099982646e-06,
+        "y-velocity": 4.061233701767414e-06,
+        "z-velocity": 1.277947090242946e-06,
+        "energy": 1.833208912982947e-08,
+        "k": 0.0004302518115857371,
+        "omega": 0.0002574889844991297
+      }
+    },
+    {
+      "iteration": 280,
+      "continuity": 0.004155948362961706,
+      "energy": 1.761358356993654e-08,
+      "net_mass_imbalance_pct": 3.599632051058666e-05,
+      "net_energy_imbalance_pct": 1.8637785263157893,
+      "component_envelope_c": {
+        "awr2944_2p2w_bga_envelope": 100.44068000000004,
+        "imx8mp_3p5w": 129.60778000000005,
+        "hailo8l_2p0w_envelope": 121.64819,
+        "main_pcb_envelope": 125.90985
+      },
+      "verified_heat_source_w": 9.5,
+      "residuals": {
+        "continuity": 0.004155948362961706,
+        "x-velocity": 1.778803959160581e-06,
+        "y-velocity": 3.919385572670348e-06,
+        "z-velocity": 1.236502515477935e-06,
+        "energy": 1.761358356993654e-08,
+        "k": 0.0004139238472389302,
+        "omega": 0.0002225102292755539
+      }
+    },
+    {
+      "iteration": 300,
+      "continuity": 0.004551910548969907,
+      "energy": 1.738383903020329e-08,
+      "net_mass_imbalance_pct": 2.2812080564243253e-05,
+      "net_energy_imbalance_pct": 1.271989052631579,
+      "component_envelope_c": {
+        "awr2944_2p2w_bga_envelope": 100.47166000000004,
+        "imx8mp_3p5w": 129.6467,
+        "hailo8l_2p0w_envelope": 121.69402000000002,
+        "main_pcb_envelope": 125.95283
+      },
+      "verified_heat_source_w": 9.5,
+      "residuals": {
+        "continuity": 0.004551910548969907,
+        "x-velocity": 1.753098864279859e-06,
+        "y-velocity": 3.792169245644183e-06,
+        "z-velocity": 1.183252776987919e-06,
+        "energy": 1.738383903020329e-08,
+        "k": 0.0003698839945274157,
+        "omega": 0.0002334741383111884
+      }
+    },
+    {
+      "iteration": 320,
+      "continuity": 0.005080412707826388,
+      "energy": 1.676886406524768e-08,
+      "net_mass_imbalance_pct": 5.33954352046567e-05,
+      "net_energy_imbalance_pct": 0.06596266736842106,
+      "component_envelope_c": {
+        "awr2944_2p2w_bga_envelope": 100.51031,
+        "imx8mp_3p5w": 129.70058,
+        "hailo8l_2p0w_envelope": 121.72279000000003,
+        "main_pcb_envelope": 126.00990000000002
+      },
+      "verified_heat_source_w": 9.5,
+      "residuals": {
+        "continuity": 0.005080412707826388,
+        "x-velocity": 1.957685837717554e-06,
+        "y-velocity": 3.471952663801345e-06,
+        "z-velocity": 1.249907908745021e-06,
+        "energy": 1.676886406524768e-08,
+        "k": 0.0003506309932491598,
+        "omega": 0.0003071539815826381
+      }
+    },
+    {
+      "iteration": 340,
+      "continuity": 0.004705904734710365,
+      "energy": 1.526476615135269e-08,
+      "net_mass_imbalance_pct": 2.525988283892965e-05,
+      "net_energy_imbalance_pct": 0.7970894736842106,
+      "component_envelope_c": {
+        "awr2944_2p2w_bga_envelope": 100.53227000000004,
+        "imx8mp_3p5w": 129.72558000000004,
+        "hailo8l_2p0w_envelope": 121.74743000000001,
+        "main_pcb_envelope": 126.03717
+      },
+      "verified_heat_source_w": 9.5,
+      "residuals": {
+        "continuity": 0.004705904734710365,
+        "x-velocity": 1.779035013354117e-06,
+        "y-velocity": 3.34983699871808e-06,
+        "z-velocity": 1.170354907532595e-06,
+        "energy": 1.526476615135269e-08,
+        "k": 0.0003742083989221334,
+        "omega": 0.0001633761139489958
+      }
+    },
+    {
+      "iteration": 360,
+      "continuity": 0.004738767835388276,
+      "energy": 1.745528962260281e-08,
+      "net_mass_imbalance_pct": 2.9481299170726418e-05,
+      "net_energy_imbalance_pct": 0.7847036631578947,
+      "component_envelope_c": {
+        "awr2944_2p2w_bga_envelope": 100.55138,
+        "imx8mp_3p5w": 129.74690000000004,
+        "hailo8l_2p0w_envelope": 121.77312,
+        "main_pcb_envelope": 126.05987000000005
+      },
+      "verified_heat_source_w": 9.5,
+      "residuals": {
+        "continuity": 0.004738767835388276,
+        "x-velocity": 1.970613004436116e-06,
+        "y-velocity": 3.889615825627116e-06,
+        "z-velocity": 1.337391817601347e-06,
+        "energy": 1.745528962260281e-08,
+        "k": 0.000426235013951162,
+        "omega": 0.0001526364342705462
+      }
+    },
+    {
+      "iteration": 380,
+      "continuity": 0.004828358434070016,
+      "energy": 1.77472788787945e-08,
+      "net_mass_imbalance_pct": 2.0738858490980453e-05,
+      "net_energy_imbalance_pct": 0.5894376526315789,
+      "component_envelope_c": {
+        "awr2944_2p2w_bga_envelope": 100.57575000000003,
+        "imx8mp_3p5w": 129.78247000000005,
+        "hailo8l_2p0w_envelope": 121.78599000000003,
+        "main_pcb_envelope": 126.09598
+      },
+      "verified_heat_source_w": 9.5,
+      "residuals": {
+        "continuity": 0.004828358434070016,
+        "x-velocity": 2.101226394369365e-06,
+        "y-velocity": 3.746097117841747e-06,
+        "z-velocity": 1.330378286574775e-06,
+        "energy": 1.77472788787945e-08,
+        "k": 0.0004512364869530045,
+        "omega": 0.000214541478015396
+      }
+    },
+    {
+      "iteration": 400,
+      "continuity": 0.004111288595949157,
+      "energy": 1.610291610919906e-08,
+      "net_mass_imbalance_pct": 8.267680233854266e-05,
+      "net_energy_imbalance_pct": 1.7897674736842106,
+      "component_envelope_c": {
+        "awr2944_2p2w_bga_envelope": 100.58367000000004,
+        "imx8mp_3p5w": 129.7896,
+        "hailo8l_2p0w_envelope": 121.80056000000002,
+        "main_pcb_envelope": 126.10420000000005
+      },
+      "verified_heat_source_w": 9.5,
+      "residuals": {
+        "continuity": 0.004111288595949157,
+        "x-velocity": 1.861683990104132e-06,
+        "y-velocity": 3.468218630291666e-06,
+        "z-velocity": 1.19656099640816e-06,
+        "energy": 1.610291610919906e-08,
+        "k": 0.0004473205142168263,
+        "omega": 0.0003426287773657204
+      }
+    }
+  ],
+  "new_iterations": 400,
+  "junction_temperature_qualified": false,
+  "native_run_attempted": true,
+  "requested_iteration_cap": 800,
+  "software_version": "26.1.0",
+  "cad_setup": {
+    "materials": {
+      "left_perimeter_1mm_45deg_drip_edge": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "camera_radial_sealing_ring": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "top_perimeter_1mm_45deg_drip_edge": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "right_perimeter_1mm_45deg_drip_edge": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "hdr_camera_lens_envelope": {
+        "density_kg_m3": 2450,
+        "cp_j_kg_k": 840,
+        "k_w_m_k": 1,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "perimeter_1mm_45deg_drip_edge": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "radar_patch_reference_board_airgap_1p900mm": {
+        "density_kg_m3": 1900,
+        "cp_j_kg_k": 1100,
+        "k_w_m_k": 0.3,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "camera_barrel_to_housing_seal": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "recessed_hdr_camera_barrel": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "radome_perimeter_gasket": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "ptfe_liner_0p350mm": {
+        "density_kg_m3": 2200,
+        "cp_j_kg_k": 1000,
+        "k_w_m_k": 0.25,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "asa_radome_0p900mm_15deg": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "d6_chassis_imu": {
+        "density_kg_m3": 2000,
+        "cp_j_kg_k": 700,
+        "k_w_m_k": 2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "awr2944_al_heat_pedestal": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "m2p5_standoff_20_50": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "m2p5_standoff_88_50": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "awr2944_2p2w_bga_envelope": {
+        "density_kg_m3": 2000,
+        "cp_j_kg_k": 700,
+        "k_w_m_k": 2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "hailo8l_al_heat_pedestal": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "hailo8l_tim_pad": {
+        "density_kg_m3": 2300,
+        "cp_j_kg_k": 1000,
+        "k_w_m_k": 3,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "gland_cable_4mm_sealing_envelope": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "imx8mp_tim_pad": {
+        "density_kg_m3": 2300,
+        "cp_j_kg_k": 1000,
+        "k_w_m_k": 3,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "imx8mp_al_heat_pedestal": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "hailo8l_2p0w_envelope": {
+        "density_kg_m3": 2000,
+        "cp_j_kg_k": 700,
+        "k_w_m_k": 2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "gland_to_housing_radial_seal": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "awr2944_tim_pad": {
+        "density_kg_m3": 2300,
+        "cp_j_kg_k": 1000,
+        "k_w_m_k": 3,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "imx8mp_3p5w": {
+        "density_kg_m3": 2000,
+        "cp_j_kg_k": 700,
+        "k_w_m_k": 2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "ip68_m8_gland_envelope": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "suction_pad_18": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "rear_316ss_safety_tether_lug": {
+        "density_kg_m3": 8000,
+        "cp_j_kg_k": 500,
+        "k_w_m_k": 16,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "magnet_97": {
+        "density_kg_m3": 7500,
+        "cp_j_kg_k": 450,
+        "k_w_m_k": 8,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "suction_pad_97": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "magnet_18": {
+        "density_kg_m3": 7500,
+        "cp_j_kg_k": 450,
+        "k_w_m_k": 8,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "m2p5_standoff_20_25": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_06": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_15": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_11": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_17": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_07": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_05": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_12": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_13": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_10": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_03": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_00": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_08": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_19": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_14": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "m2p5_standoff_88_25": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "cnc_aluminum_top_heatsink": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_01": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_09": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_04": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_16": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_18": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "main_pcb_envelope": {
+        "density_kg_m3": 1900,
+        "cp_j_kg_k": 1100,
+        "k_w_m_k": 0.3,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_02": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "d5_keyed_quick_release": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "ip67_housing_proposal": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      }
+    },
+    "boundaries": {
+      "roof_55c": {
+        "type": "wall",
+        "min_m": [
+          0.10300000011920929,
+          0.06199999898672104,
+          0.0
+        ],
+        "max_m": [
+          0.10899999737739563,
+          0.06499999761581421,
+          0.0
+        ]
+      },
+      "farfield_0_0.315": {
+        "type": "symmetry",
+        "min_m": [
+          0.3149999976158142,
+          -0.30000001192092896,
+          0.0
+        ],
+        "max_m": [
+          0.3149999976158142,
+          0.5,
+          0.25
+        ]
+      },
+      "outlet_55c": {
+        "type": "pressure-outlet",
+        "min_m": [
+          -0.20000000298023224,
+          0.5,
+          0.0
+        ],
+        "max_m": [
+          0.3149999976158142,
+          0.5,
+          0.25
+        ]
+      },
+      "farfield_2_0.250": {
+        "type": "symmetry",
+        "min_m": [
+          -0.20000000298023224,
+          -0.30000001192092896,
+          0.25
+        ],
+        "max_m": [
+          0.3149999976158142,
+          0.5,
+          0.25
+        ]
+      },
+      "farfield_0_-0.200": {
+        "type": "symmetry",
+        "min_m": [
+          -0.20000000298023224,
+          -0.30000001192092896,
+          0.0
+        ],
+        "max_m": [
+          -0.20000000298023224,
+          0.5,
+          0.25
+        ]
+      },
+      "inlet_55c_120kmh": {
+        "type": "velocity-inlet",
+        "min_m": [
+          -0.20000000298023224,
+          -0.30000001192092896,
+          0.0
+        ],
+        "max_m": [
+          0.3149999976158142,
+          -0.30000001192092896,
+          0.25
+        ]
+      },
+      "roof_55c_6": {
+        "type": "wall",
+        "min_m": [
+          -0.20000000298023224,
+          -0.30000001192092896,
+          0.0
+        ],
+        "max_m": [
+          0.3149999976158142,
+          0.5,
+          0.0
+        ]
+      }
+    },
+    "heat_sources_w": {
+      "awr2944_2p2w_bga_envelope": 2.2,
+      "imx8mp_3p5w": 3.5,
+      "hailo8l_2p0w_envelope": 2,
+      "main_pcb_envelope": 1.8
+    },
+    "unclassified_exposed_air_walls": [],
+    "unqualified_heat_map": "camera/GNSS/DC-DC 1.8 W distributed in main PCB envelope",
+    "water_film_model": "No resolved liquid film; dry airflow on tilted multilayer face"
+  },
+  "numerics": {
+    "pressure_velocity": "Coupled",
+    "pseudo_time": "global-time-step",
+    "pressure": "body-force-weighted",
+    "automatic_pseudo_time_readback": {
+      "time_step_method": "automatic",
+      "length_scale_methods": "conservative",
+      "time_step_size_scale_factor": 0.5,
+      "verbosity": 0,
+      "auto_time_size_calc_solid_zone": true,
+      "time_solid_scale_factor": 0.5
+    },
+    "density_readback": {
+      "option": "incompressible-ideal-gas"
+    }
+  },
+  "radiation": {
+    "model": "inherited"
+  },
+  "mass_stable_over_100": true,
+  "component_drift_c_over_100": 0.15137000000004264,
+  "converged": false,
+  "wall_y_plus": {
+    "status": "UNAVAILABLE",
+    "reason": "'Fields' object has no attribute 'field_info'"
+  },
+  "stop_reason": "Stopped the non-radiating diagnostic after a verified 400-iteration checkpoint. The next block had not produced a monitor update under shared-desktop memory pressure. Continuity remained above target, mass balance met the alternative criterion, and final energy balance and package envelopes did not meet acceptance.",
+  "native_exit_status": "INTERRUPTED_AFTER_SAVED_CHECKPOINT",
+  "artifacts_sha256": {
+    "checkpoint.cas.h5": "6b443ec18f80c3c2507e8741122dff773f4b5137639733d99faa6cfb2b6c23bb",
+    "checkpoint.dat.h5": "cf548b032a43ae5d4ea46a46c0dabd3793f89a7a5da110264f8c7bb7ab10916a",
+    "console.log": "2c334214966df1191122044a4a6c798fd95156de6c914241701314e1a7c43a05",
+    "driver.py": "817befd3793cf85277a00a8a15d41127670c6812526e47a1a6d0b3d623c03a1e",
+    "energy.txt": "1cd67e58f037965a9620a9afd4bc41d7a0cd817d78edac2a6058ff8b0911f9be",
+    "mass.txt": "c043cc71344ac009203738d4e38a587bc43aebb4c0cfa9684a0ba85b8adc212b",
+    "native-interfaces.json": "d0300d023f0e89d4af43074c30b48e6a33b8cea33f123f815c187f7fd9d39986",
+    "outer-face-boxes.json": "a43d5a62cdf13c94716e2a1fd4021a26454f6f12801ee1f98e632c6bb7ebf30d",
+    "progress.json": "4769cdade643fdbd9414ab08680291dbd496c4948a2dc1beaa9419ccf735f7c6",
+    "setup.cas.h5": "72325bcda9840d386a11409122ab55255491f27bece1677daaaddc58a30a4483",
+    "temperature-awr2944_2p2w_bga_envelope.txt": "b3199dad257f5c16818a31b8857c6ca0bbeaf68029f6e33f5f08b453646223fd",
+    "temperature-hailo8l_2p0w_envelope.txt": "033aa9d539b0b8f64eb28aedf49ac93d9da15e2fa9e1bd61be9a78e435b7881d",
+    "temperature-imx8mp_3p5w.txt": "a4ad4d2cd8eec683438294d9cd010b61320ac47eea225fb735b15d5d3226bc09",
+    "temperature-main_pcb_envelope.txt": "b1ad02753750e8052a2c10b0ebe93baccc8d3165590bb503d4e35982c114915f",
+    "volume-awr2944_2p2w_bga_envelope.txt": "ce13e5337d16aa1cb1b5bf516629e989a52504876976f1f186cd97956ecd5ddd",
+    "volume-hailo8l_2p0w_envelope.txt": "447673bb74b2a80c3fc89f93dc5866d418d3d869b2da33181c59b567a5e09c06",
+    "volume-imx8mp_3p5w.txt": "95a577fe5e27a0da9b166407e077079b9b8e180fbb31b75c70ae87e9c4a477ce",
+    "volume-main_pcb_envelope.txt": "05f920b9458bf87d3b37ba65ca86e6234d9716292a7f72e1c59713e4d7828db9"
+  }
+}

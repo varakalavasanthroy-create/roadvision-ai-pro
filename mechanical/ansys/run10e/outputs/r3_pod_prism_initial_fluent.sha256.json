@@ -1,0 +1,33 @@
+{
+  "status": "NATIVE_SOLVER_FAIL",
+  "software_version": "26.1.0",
+  "requirements_status": "OPEN_MODEL_SCOPE",
+  "physical_gates": {
+    "Stage 1.5": "PHYSICAL_GATE_OPEN",
+    "Stage 4.5": "PHYSICAL_GATE_OPEN",
+    "Stage 7.5": "PHYSICAL_GATE_OPEN",
+    "Stage 8/8.5": "PHYSICAL_GATE_OPEN",
+    "Stage 9": "PHYSICAL_GATE_OPEN",
+    "G1-G5": "PHYSICAL_GATE_OPEN",
+    "GOV-01": "PHYSICAL_GATE_OPEN",
+    "Stage 8": "PHYSICAL_GATE_OPEN",
+    "Stage 8.5": "PHYSICAL_GATE_OPEN",
+    "G1": "PHYSICAL_GATE_OPEN",
+    "G2": "PHYSICAL_GATE_OPEN",
+    "G3": "PHYSICAL_GATE_OPEN",
+    "G4": "PHYSICAL_GATE_OPEN",
+    "G5": "PHYSICAL_GATE_OPEN",
+    "Stage 12 BIS/WPC": "PHYSICAL_GATE_OPEN",
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  },
+  "work_local_only": "build/run10e/r3_fl_pod_prism_01",
+  "native_run_attempted": true,
+  "blocker": "The six-layer mesh failed the minimum orthogonal quality gate (mesher reported 0.08). Stopped the solver load and routed the preserved mesh through native quality improvement. No completed thermal iterations.",
+  "artifacts_sha256": {
+    "console.log": "0897cb839179e31c11ac973403c346bdeb519c8c4e1486c7b942f46e25ba6eab",
+    "driver.py": "817befd3793cf85277a00a8a15d41127670c6812526e47a1a6d0b3d623c03a1e"
+  }
+}

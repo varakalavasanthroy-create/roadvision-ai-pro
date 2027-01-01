@@ -13,6 +13,7 @@ from typing import Any
 
 from mechanical.ansys.run10e.common import EXES, OUT, PHYSICAL, ROOT, sha, write
 from mechanical.ansys.run10e.fluent_native import net_value, stable_numerics
+from mechanical.ansys.run10e.r3_mesh_inputs import split_outer
 
 
 def properties(name: str) -> tuple[float, float, float]:
@@ -36,15 +37,18 @@ def properties(name: str) -> tuple[float, float, float]:
     return 1200, 1500, .2
 
 
-def prepare(session: Any, work: Path) -> dict[str, Any]:
+def prepare(session: Any, work: Path, cad: bool = False) -> dict[str, Any]:
     settings = session.settings
     settings.setup.models.energy.enabled.set_state(True)
     settings.setup.models.viscous.model.set_state("k-omega")
     settings.setup.models.viscous.k_omega_model.set_state("sst")
     walls = settings.setup.boundary_conditions.wall
-    before = set(walls.get_object_names())
-    settings.mesh.modify_zones.sep_face_zone_angle(face_zone_name="air_region_2:1", angle=45, move_faces=True)
-    planes = list(set(walls.get_object_names()) - before | {"air_region_2:1"})
+    if cad:
+        planes = list(split_outer(session, "pod"))
+    else:
+        before = set(walls.get_object_names())
+        settings.mesh.modify_zones.sep_face_zone_angle(face_zone_name="air_region_2:1", angle=45, move_faces=True)
+        planes = list(set(walls.get_object_names()) - before | {"air_region_2:1"})
     requests = import_module("ansys.fluent.core.fields.field_data.requests")
     geometry = session.fields.field_data.get_field_data(requests.SurfaceFieldDataRequest(
         surfaces=planes, data_types=[requests.SurfaceDataType.Vertices],
@@ -78,19 +82,21 @@ def prepare(session: Any, work: Path) -> dict[str, Any]:
             settings.mesh.modify_zones.zone_type(zone_names=[label], new_type=kind)
         classified[label] = {"type": kind, "min_m": low.tolist(), "max_m": high.tolist()}
     assert len(coverage) == 6, f"Six enclosure planes must be identified from real coordinates: {coverage}"
-    inlet = settings.setup.boundary_conditions.velocity_inlet["inlet_55c_120kmh"]
-    inlet.momentum.velocity_magnitude.value.set_state(120/3.6)
-    inlet.thermal.temperature.value.set_state(328.15)
-    settings.setup.boundary_conditions.pressure_outlet["outlet_55c"].thermal.backflow_total_temperature.value.set_state(328.15)
-    for name in classified:
-        if name.startswith("roof_55c"):
+    for name, boundary in classified.items():
+        if boundary["type"] == "velocity-inlet":
+            inlet = settings.setup.boundary_conditions.velocity_inlet[name]
+            inlet.momentum.velocity_magnitude.value.set_state(120/3.6)
+            inlet.thermal.temperature.value.set_state(328.15)
+        elif boundary["type"] == "pressure-outlet":
+            settings.setup.boundary_conditions.pressure_outlet[name].thermal.backflow_total_temperature.value.set_state(328.15)
+        elif name.startswith("roof_55c"):
             roof = walls[name].thermal
             roof.thermal_condition.set_state("Temperature")
             roof.temperature.value.set_state(328.15)
     materials = {}
     solids = settings.setup.cell_zone_conditions.solid
     for name in solids.get_object_names():
-        rho, cp, conductivity = properties(name)
+        rho, cp, conductivity = (2700, 900, 167) if cad and name == "d5_keyed_quick_release" else properties(name)
         material = f"screen_{name}"
         settings.setup.materials.solid.create(name=material)
         settings.setup.materials.solid[material].set_state({

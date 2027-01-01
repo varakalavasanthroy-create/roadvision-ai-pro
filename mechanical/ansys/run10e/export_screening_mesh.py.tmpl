@@ -39,10 +39,23 @@ try:
         local.ElementSize=Quantity(str(config['refine_mm'])+' [mm]')
     model.Mesh.GenerateMesh()
     mesh=ExtAPI.DataModel.MeshDataByName('Global')
+    missing=[name for name,body in byname.items() if not list(mesh.MeshRegionById(body.GetGeoBody().Id).NodeIds)]
+    if missing:
+        info['initial_unmeshed_bodies']=missing
+        loc=ExtAPI.SelectionManager.CreateSelectionInfo(SelectionTypeEnum.GeometryEntities)
+        loc.Ids=[byname[name].GetGeoBody().Id for name in missing]
+        repair=model.Mesh.AddSizing()
+        repair.Location=loc
+        repair.ElementSize=Quantity(str(min(1.35,config['refine_mm'] or 1.35))+' [mm]')
+        model.Mesh.ClearGeneratedData()
+        model.Mesh.GenerateMesh()
+        mesh=ExtAPI.DataModel.MeshDataByName('Global')
     mapped=[]
     for name,body in byname.items():
         region=mesh.MeshRegionById(body.GetGeoBody().Id)
         ids=[int(n) for n in region.NodeIds]
+        if not ids:
+            raise RuntimeError('The native mesh has no solid nodes for '+name)
         mapped.append({'name':name,'node_ids':ids})
     coords=[]
     for nid in mesh.NodeIds:
