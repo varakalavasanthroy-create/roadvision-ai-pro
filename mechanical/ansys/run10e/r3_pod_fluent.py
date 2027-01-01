@@ -35,10 +35,16 @@ def configure(settings: Any, r4: bool = False) -> dict[str, Any]:
             ("under_relaxation", controls.under_relaxation),
         )
         for name, equations in factors:
-            if equations.is_active() and "energy" in equations.get_state():
-                equations["energy"].set_state(.95)
-                report["energy_under_relaxation"] = {"control": name, "value": equations["energy"].get_state()}
-                break
+            keys = set(equations.get_object_names()) if equations.is_active() else set()
+            key = next((item for item in ("temperature", "energy") if item in keys), None)
+            if key is None:
+                continue
+            equations[key].set_state(.95)
+            actual = equations[key].get_state()
+            if not math.isclose(actual, .95, abs_tol=1e-12):
+                raise ValueError(f"Fluent did not apply the requested energy relaxation factor: {actual}")
+            report["energy_under_relaxation"] = {"control": name, "equation_key": key, "value": actual}
+            break
         else:
             raise ValueError("Fluent did not expose an energy relaxation factor for the coupled pseudo-transient solve")
     operating = settings.setup.general.operating_conditions

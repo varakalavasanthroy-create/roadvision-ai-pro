@@ -1,0 +1,59 @@
+{
+  "status": "NATIVE_SOLVER_FAIL",
+  "requirements_status": "OPEN_MODEL_SCOPE",
+  "scope": "55\u00b0C and 120 km/h continuation of the saved R3 full-CAD prism checkpoint",
+  "cad_interface": "spaceclaim",
+  "physical_gates": {
+    "Stage 1.5": "PHYSICAL_GATE_OPEN",
+    "Stage 4.5": "PHYSICAL_GATE_OPEN",
+    "Stage 7.5": "PHYSICAL_GATE_OPEN",
+    "Stage 8/8.5": "PHYSICAL_GATE_OPEN",
+    "Stage 9": "PHYSICAL_GATE_OPEN",
+    "G1-G5": "PHYSICAL_GATE_OPEN",
+    "GOV-01": "PHYSICAL_GATE_OPEN",
+    "Stage 8": "PHYSICAL_GATE_OPEN",
+    "Stage 8.5": "PHYSICAL_GATE_OPEN",
+    "G1": "PHYSICAL_GATE_OPEN",
+    "G2": "PHYSICAL_GATE_OPEN",
+    "G3": "PHYSICAL_GATE_OPEN",
+    "G4": "PHYSICAL_GATE_OPEN",
+    "G5": "PHYSICAL_GATE_OPEN",
+    "Stage 12 BIS/WPC": "PHYSICAL_GATE_OPEN",
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  },
+  "work_local_only": "build/run10e/r4_pod_s2s_01",
+  "source_sha256": {
+    "build/run10e/r3_fl_pod_prism_02/checkpoint.cas.h5": "6b443ec18f80c3c2507e8741122dff773f4b5137639733d99faa6cfb2b6c23bb",
+    "build/run10e/r3_fl_pod_prism_02/checkpoint.dat.h5": "cf548b032a43ae5d4ea46a46c0dabd3793f89a7a5da110264f8c7bb7ab10916a"
+  },
+  "power_w": {
+    "awr2944_2p2w_bga_envelope": 2.2,
+    "imx8mp_3p5w": 3.5,
+    "hailo8l_2p0w_envelope": 2.0,
+    "main_pcb_envelope": 1.8
+  },
+  "samples": [],
+  "new_iterations": 0,
+  "junction_temperature_qualified": false,
+  "native_run_attempted": true,
+  "requested_iteration_cap": 800,
+  "screening_temperature_limits_c": {
+    "awr2944_2p2w_bga_envelope": 140,
+    "imx8mp_3p5w": 105,
+    "hailo8l_2p0w_envelope": 85
+  },
+  "unmodeled_requested_components": [
+    "ICM-42688-P",
+    "RPi5"
+  ],
+  "software_version": "26.1.0",
+  "blocker": "ValueError: Fluent did not expose an energy relaxation factor for the coupled pseudo-transient solve",
+  "artifacts_sha256": {
+    "console.log": "c4b3a1bedeab3f35a5fc046e9b7573db1c8b2ecc298602570f7022882abd59f4",
+    "driver.py": "e278a9883d3dac83719c16b665ce7c260a7cd311440b18374557c967e1f4d0b9",
+    "native-interfaces.json": "d0300d023f0e89d4af43074c30b48e6a33b8cea33f123f815c187f7fd9d39986"
+  }
+}

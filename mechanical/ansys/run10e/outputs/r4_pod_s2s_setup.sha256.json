@@ -1,0 +1,45 @@
+{
+  "status": "NATIVE_S2S_VIEW_FACTORS_IN_PROGRESS",
+  "work_local_only": "build/run10e/r4_pod_s2s_02",
+  "software_version": "26.1.0",
+  "prism_checkpoint_sha256": {
+    "build/run10e/r3_fl_pod_prism_02/checkpoint.cas.h5": "6b443ec18f80c3c2507e8741122dff773f4b5137639733d99faa6cfb2b6c23bb",
+    "build/run10e/r3_fl_pod_prism_02/checkpoint.dat.h5": "cf548b032a43ae5d4ea46a46c0dabd3793f89a7a5da110264f8c7bb7ab10916a"
+  },
+  "numerics": {
+    "pressure_velocity": "Coupled",
+    "pseudo_time": "global-time-step",
+    "pressure": "body-force-weighted",
+    "energy_under_relaxation": {
+      "control": "global_pseudo_time",
+      "equation_key": "temperature",
+      "value": 0.95
+    },
+    "automatic_pseudo_time_readback": {
+      "time_step_method": "automatic",
+      "length_scale_methods": "conservative",
+      "time_step_size_scale_factor": 0.2,
+      "verbosity": 0,
+      "auto_time_size_calc_solid_zone": true,
+      "time_solid_scale_factor": 1.0
+    },
+    "density_readback": {
+      "option": "incompressible-ideal-gas"
+    }
+  },
+  "surface_clusters": 269509,
+  "view_factor_settings": {
+    "basis": "cluster-to-cluster",
+    "method": "ray-tracing",
+    "clustering": {
+      "option": "manual",
+      "global_faces_per_surface_cluster": 1
+    }
+  },
+  "snapshot_directory_local_only": "build/run10e/r4_pod_s2s_setup_snapshot_files",
+  "source_snapshots_sha256": {
+    "console.log": "7a7f7e358b8491502e3baa5b90112a994f4c4d60f59391417422ad36235d1f6e",
+    "progress.json": "a550bf9cf8e5e19c050ca14295c0c49125ef6aeb1aead75f512e41156e6900f2",
+    "radiation-config.json": "b708426aea71f78ae4f9eb001cf4725e139918941f2196b225ed91acb49d00a4"
+  }
+}

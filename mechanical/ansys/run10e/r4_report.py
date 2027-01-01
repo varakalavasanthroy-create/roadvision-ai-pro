@@ -149,7 +149,9 @@ def run() -> None:
               "|---|---:|---:|---:|---:|---:|---|"]
     notes: list[str] = []
     studies = [("glasses_40_contact", BUILD / "r4_glasses_40_contact_result.json")]
-    studies += [("pod_s2s", BUILD / "r4_pod_s2s_result.json"), ("pod_continuation", BUILD / "r4_pod_continuation_result.json")]
+    studies += [("pod_s2s_setup_attempt", BUILD / "r4_pod_s2s_result.json"),
+                ("pod_s2s", BUILD / "r4_pod_s2s_retry_result.json"),
+                ("pod_continuation", BUILD / "r4_pod_continuation_result.json")]
     for name, report in studies:
         if not report.exists():
             continue
@@ -174,9 +176,27 @@ def run() -> None:
             notes += ["", "Pod envelope maxima were " + ", ".join(f"`{part}` {temp:.2f} °C" for part, temp in
                        sample["component_envelope_c"].items()) + ". The 85 °C Hailo and 105 °C i.MX8MP comparisons apply to envelope "
                        "screening values. Junction calibration, ICM-42688-P and RPi5 coverage remain open."]
+        if numerics := data.get("numerics"):
+            time_scales = numerics.get("automatic_pseudo_time_readback", {})
+            relax = numerics.get("energy_under_relaxation", {})
+            notes += ["", f"`{name}` read back {numerics['pressure_velocity']} coupling, {numerics['pressure']} pressure, "
+                      f"fluid and solid time-scale factors of {time_scales.get('time_step_size_scale_factor', 'OPEN')} and "
+                      f"{time_scales.get('time_solid_scale_factor', 'OPEN')}, and energy relaxation {relax.get('value', 'OPEN')}. "
+                      "[Fluent 2026 R1 energy controls](https://ansyshelp.ansys.com/public/Views/Secured/corp/v261/en/flu_ug/flu_ug_sec_hxfer.html)"]
         if data.get("blocker"):
             notes += ["", f"`{name}`. {' '.join(data['blocker'].split())}"]
-    if not (BUILD / "r4_pod_s2s_result.json").exists():
+    setup_path = BUILD / "r4_pod_s2s_setup_snapshot.json"
+    if setup_path.exists():
+        setup, link = evidence(setup_path, "pod_s2s_setup")
+        for filename, checksum in setup["source_snapshots_sha256"].items():
+            record(ROOT / setup["snapshot_directory_local_only"] / filename, checksum)
+        controls = setup["numerics"]
+        scales = controls["automatic_pseudo_time_readback"]
+        notes += ["", f"The pod retry read back fluid/solid pseudo scales {scales['time_step_size_scale_factor']} / "
+                  f"{scales['time_solid_scale_factor']} and the temperature relaxation factor "
+                  f"{controls['energy_under_relaxation']['value']}. Fluent started S2S ray tracing with "
+                  f"{setup['surface_clusters']:,} native surface clusters. {link}"]
+    if not (BUILD / "r4_pod_s2s_retry_result.json").exists():
         notes += ["", "The R4 pod S2S continuation is pending a terminal native report. Pod convergence and junction checks remain open."]
     lines += [*notes, "", "The 25 °C glasses contact result of 25.95 °C and the R3 shared-topology meshes remain the prior verified screens. "
               "The R4 glasses comparison uses the 43 °C project screening limit. Product safety qualification requires the physical touch-temperature test. "

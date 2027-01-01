@@ -42,8 +42,13 @@ The R3 nose-pad minimum is 2.56 and clears the local 2.5 comparison. Whole-assem
 | Run | Iteration | Continuity | Energy residual | Energy imbalance % | Skin proxy upper °C | Status |
 |---|---:|---:|---:|---:|---:|---|
 | [glasses_40_contact](../mechanical/ansys/run10e/outputs/r4_glasses_40_contact.sha256.json) | 680 | 8.3127e-05 | 2.7192e-09 | 0.18948 | 40.967 | `NATIVE_SCREEN_CONVERGED` |
+| [pod_s2s_setup_attempt](../mechanical/ansys/run10e/outputs/r4_pod_s2s_setup_attempt.sha256.json) | OPEN | OPEN | OPEN | OPEN | OPEN | `NATIVE_SOLVER_FAIL` |
 
 The 40 °C contact proxy ≤43 °C comparison **PASS**. The field readback covers the two pad undersides and rear temples. Skin coupling and physical qualification remain open.
+
+`pod_s2s_setup_attempt`. ValueError: Fluent did not expose an energy relaxation factor for the coupled pseudo-transient solve
+
+The pod retry read back fluid/solid pseudo scales 0.2 / 1.0 and the temperature relaxation factor 0.95. Fluent started S2S ray tracing with 269,509 native surface clusters. [pod_s2s_setup](../mechanical/ansys/run10e/outputs/r4_pod_s2s_setup.sha256.json)
 
 The R4 pod S2S continuation is pending a terminal native report. Pod convergence and junction checks remain open.
 
