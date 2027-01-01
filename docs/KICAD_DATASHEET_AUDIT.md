@@ -1,6 +1,6 @@
 # KiCad and datasheet audit · RV-22
 
-**Fabrication hold · PHYSICAL_GATE_OPEN.** The two interface schematics at the [PR #51 merge](https://github.com/varakalavasanthroy-create/roadvision-ai-pro/commit/eebf2afdc1e134dc4e9196aae3029c40562ba480) had 25 unplaced references. Eight now have candidate part numbers, pin maps and review placements. Seventeen remain unresolved. Procurement, routing, stencil release and assembly are on hold. The separate carrier design is outside this change.
+**Fabrication hold · PHYSICAL_GATE_OPEN.** [PR #53](https://github.com/varakalavasanthroy-create/roadvision-ai-pro/pull/53) merged at [ce4448b](https://github.com/varakalavasanthroy-create/roadvision-ai-pro/commit/ce4448be071c9cef6bef7cb2f1e599c4e33c84e2) with 17 unresolved references and 23 open connections. Fourteen vendor-dependent blocks remain. One protection block now has seven discrete candidates, and two antenna boundaries are checked as keepouts. All placed connections are routed. Procurement, stencil release, fabrication and assembly remain on hold. The separate carrier design is outside this change.
 
 The [historical Run 9 inputs](../validation/virtual_lab/run9_inputs/) retain their original SHA-256 values for reproducibility. The [Run 9 evidence](../validation/virtual_lab/run9_kicad.json) applies only to the original empty boards. The current KiCad evidence below binds the new input files separately.
 
@@ -10,26 +10,77 @@ Run `python scripts/hardware/kicad_audit_v4.py` with KiCad CLI 10.0.9 on PATH. I
 
 | KiCad check | [Pod](../hardware/kicad/pod_awr2944_ro4350b/) | [Glasses](../hardware/kicad/glasses_rigid_flex/) |
 |---|---:|---:|
-| References / placed / missing | 13 / 4 / 9 | 12 / 4 / 8 |
-| Named nets / explicit NC nets | 35 / 17 | 21 / 5 |
-| Keepouts / tracks / vias | 2 / 0 / 0 | 3 / 0 / 0 |
+| XML references / placed / keepout only / missing | 19 / 11 / 1 / 7 | 12 / 4 / 1 / 7 |
+| Named nets / explicit NC nets | 37 / 17 | 21 / 5 |
+| Keepouts / tracks / vias | 2 / 59 / 10 | 3 / 46 / 8 |
 | ERC violations / exit code | 0 / 0 | 0 / 0 |
 | Geometry violations | 0 | 0 |
-| Open connections / missing footprints / other parity issues | 9 / 9 / 0 | 14 / 8 / 0 |
-| DRC exit code | 5 | 5 |
+| Open connections / missing footprints / other parity issues | 0 / 7 / 0 | 0 / 7 / 0 |
+| Standalone / parity DRC exit code | 0 / 5 | 0 / 5 |
 
-KiCad MCP independently listed four placements on each board, passed both ERC checks and reported 18 and 22 DRC findings respectively. Only ERC and the checked geometry qualify as **VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)**. Most pins are still passive, including the aggregate supplies. ERC cannot prove power sequencing, control polarity or driver sufficiency. No new exclusions or power flags were added. See the JSON for KiCad's ignored check categories.
+KiCad MCP independently found 11 pod placements and four glasses placements. The native parity check still fails on the seven missing footprints on each board. Standalone DRC checks the geometry present on the board. Only ERC and the checked geometry qualify as **VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)**. Most pins are still passive, including the aggregate supplies. ERC cannot prove power sequencing, control polarity or driver sufficiency. No ERC/DRC violations were waived and no power flags were added. See the JSON for KiCad's ignored check categories.
 
 The [pod BOM](../hardware/kicad/pod_awr2944_ro4350b/BOM.csv), [placement CSV](../hardware/kicad/pod_awr2944_ro4350b/review_cpl.csv) and [pin manifest](../hardware/kicad/pod_awr2944_ro4350b/footprint_manifest.json) have corresponding [glasses BOM](../hardware/kicad/glasses_rigid_flex/BOM.csv), [placement CSV](../hardware/kicad/glasses_rigid_flex/review_cpl.csv) and [pin manifest](../hardware/kicad/glasses_rigid_flex/footprint_manifest.json) files. Each manifest includes the SHA-256 of each assigned library file with LF line endings. CSV coordinates are millimetres in KiCad's front-side position convention, with Y negated from the PCB editor. All rotations are degrees. These preliminary locations permit spacing review only. The CSV includes the through-hole header for reference.
 
-## 25-component assignment review
+## Disposition of the 17 blocks from PR #53
 
-ERC reports the sheet result. **Placed** means the footprint, fields and net mapping match and geometry is clear. Open copper still blocks DRC on each board. **Missing** means no footprint was placed. The final column names the remaining selection or design step.
+Bucket A contains one input stage and two geometry constraints. Bucket B means **BLOCKED_VENDOR_MPN_REQUIRED**. This includes known IC families whose board configuration and pin assignments have not been released. A library land pattern alone does not resolve an electrical block.
+
+| Board | Original ref | Bucket | Implemented change or evidence required to proceed |
+|---|---|---|---|
+| Pod | D1 | A | Split into D1, Q1, U8, C1, C2, C3 and TP1. Pin mappings and remaining surge limits are below. |
+| Pod | AE2 | A | Bind the existing 12 × 10 mm keepout at (143, 50) to the XML port. ANT_RF and GNSS_RF stay separate. Neither feed has a qualified matching network. |
+| Glasses | AE1 | A | Bind the existing 12 × 10 mm keepout at (177, 50) to the temple RF port. Antenna selection, head loading and tuning remain open. |
+| Pod | U1 | B | Release converter input rating and surge protection, PMIC OTP suffix, inductor values, power sequencing, thermal lands and per-rail current budget. |
+| Pod | U2 | B | Freeze the radar SKU, ball-by-ball supplies, ground escapes, oscillator, boot straps, SPI and RF channel map. The 16 aggregate terminals cannot be assigned by ordinal to 266 balls. |
+| Pod | AE1 | B | Obtain signed stack, feed launches, array dimensions, reference copper and aperture geometry for each radar channel. Keep the radar aperture exclusion. |
+| Pod | U3 | B | Select camera sensor or module, CSI lane order, controls, supply rails, FPC pitch, contact side and retention drawing. |
+| Pod | U4 | B | Select module or bare processor and revision, supply sequencing, I/O banks, pin mux and pad or mating connector drawing. |
+| Pod | J2 | B | Require accelerator key, card length, stacking height, standoff datum, sidebands, PCIe lane polarity and connector pin table. |
+| Pod | U7 | B | Require radio module MPN, power and host bus pin map, RF reference layout, height and shield clearance. |
+| Glasses | BT1 | B | Require protected pack MPN, envelope, lead exit, keyed connector, polarity and NTC curve. Energy alone does not define contacts. |
+| Glasses | U1 | B | Select charge profile, gauge and power path for that pack. Require thermistor bias, limits, VDD, passives and package drawings. |
+| Glasses | U2 | B | Confirm exact MCU or module, VDD domains, package, clocks, debug pins and progress and reset GPIO pin map. |
+| Glasses | U3 | B | Require two independent edge monitors, worst-case timeout, startup blanking, recovery latch, output polarity and reset network. See timing check below. |
+| Glasses | Q1 | B | Require independent default-off logic, thermal trip polarities, driver enable thresholds, load current, isolation and discharge path. Six signals cannot be mapped to three FET pads. |
+| Glasses | U4 | B | Require the optical engine driver ordering code, drawing, power rails, enable timing and flex contact table from the vendor. |
+| Glasses | U9 | B | Freeze module, host pins, RF port and shield / antenna exclusion drawing for the temple. |
+
+The two keepout records have quantity zero and no MPN. Neither is counted as an installed antenna. The schematic excludes only those two logical ports from procurement and placement. The audit checks for an all-copper-layer zone prohibiting tracks, vias, pads, pours and footprints, and retains the port endpoints in the exported netlist. No DRC rule or missing-footprint check was disabled.
+
+### Input-stage pin review
+
+| Ref | Candidate and primary drawing | Electrical mapping and land pattern in mm |
+|---|---|---|
+| D1 | [ST SM15T39CAY, Table 2 and Fig. 18](https://www.st.com/resource/en/datasheet/sm15t39cay.pdf#page=8) | Bidirectional SMC. Equivalent terminals 1 VIN and 2 GND. Two 1.54 × 3.14 lands with a 5.11 gap. |
+| Q1 | [ST STD105N10F7AG, p. 1 and Fig. 20](https://www.st.com/resource/en/datasheet/std105n10f7ag.pdf#page=12) | DPAK A2 rotated with leads left. Gate 1 REV_GATE and source 3 VIN have 2.9 × 1.5 lands on 4.572 centres. Drain 2 VPROT is the 6.5 × 6.3 tab only. |
+| U8 | [TI LM74700QDBVRQ1](https://www.ti.com/product/LM74700-Q1/part-details/LM74700QDBVRQ1), [Fig. 5-1 and §10.1.1.2.3](https://www.ti.com/lit/ds/symlink/lm74700-q1.pdf#page=3) | DBV SOT-23-6, 0.95 pitch. 1 VCAP to CHARGE_PUMP, 2 ground, 3 EN tied to 6 ANODE at VIN, 4 CATHODE to VPROT, 5 GATE to REV_GATE. |
+| C1 | [TDK CGA3E3X7R1H224K080AB](https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=CGA3E3X7R1H224K080AB) | 220 nF 50 V X7R, 0603. 1 CHARGE_PUMP to 2 VIN. TDK reflow PA/PB/PC = 0.7/0.7/0.7. |
+| C2, C3 | [TDK CGA5L2X7R2A105K160AA](https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=CGA5L2X7R2A105K160AA) | 1 µF 100 V X7R each, 1206. C2 pins 1/2 GND/VIN and C3 pins 1/2 VPROT/GND. Reflow PA/PB/PC = 2.2/1.1/1.5. |
+| TP1 | [Keystone 5015](https://www.keyelco.com/product.cfm/Micro-Miniature/5015/product_id/1353) | One SHIELD probe contact, KiCad 5015 micro-mini 3.4 × 1.8 land. J1.4 remains isolated from signal ground pending a chassis bonding decision. |
+
+**Surge hold.** The [ST pulse table](https://www.st.com/resource/en/datasheet/sm15t39cay.pdf#page=3) gives 33.3 V stand-off on a 32 V maximum input. The 53.9 V clamp at 28 A (10/1000 µs) exceeds the 40 V buck screen. The 69.7 V clamp at 143 A (8/20 µs) exceeds even U8's 65 V absolute ANODE limit. Reverse protection does not impose an upper output clamp. Require a coordinated transient front end, pulse-energy, inrush, MOSFET SOA and thermal checks before energizing this design. Confirm effective capacitance under bias and temperature against TI's 22 nF input, 100 nF output and 100 nF minimum charge pump requirements. The review does not establish transient compliance.
+
+**Watchdog hold.** [The firmware budget](../glasses/firmware_c/include/hud_renderer.h) reserves 5 ms for progress detection, 1 ms for enable and 2 ms for optical decay. [TI TPS3435 §6.7](https://www.ti.com/lit/ds/symlink/tps3435.pdf#page=10) lists 4–6 ms for its nominal 5 ms option. The upper limit would consume 9 ms with the remaining delays. A faster part also requires verified progress cadence on both inputs before selection.
+
+### Copper review
+
+Pod routes include the VIN and TVS return, reverse controller, shield probe, sensor supplies and grounds, and TIMEPULSE_RAW up to R1. Glasses SCL, SDA, VDD and return traverse both bends as straight traces. Vias remain on rigid islands. All 23 original unrouted connections are closed between placed pads. Single-ended stubs to unplaced parts are invisible to a ratsnest count. PCB release still needs the blocked parts, power planes, return paths, sensor bypass and pull-ups, conductor sizing, thermal and mechanical reviews, and controlled-impedance RF and differential routing. Repeat parity DRC after each expansion.
+
+## Current assignment review
+
+ERC reports the sheet result. **Placed** means the footprint, fields and net mapping match and geometry is clear. Antenna boundaries have no procurement item. **Missing** means no footprint was placed. The final column names the remaining selection or design step.
 
 | Board | RefDes | Part number or block | Datasheet package | Assigned KiCad footprint | ERC | DRC | Remaining work |
 |---|---|---|---|---|---|---|---|
 | Pod | J1 | B4P-VH | JST VH, 4 poles, 3.96 mm pitch | RV:JST_B4P-VH_Vertical | Clear | Placed | Confirm mating harness, current and enclosure. Keep pin 3 isolated. |
-| Pod | D1 | TVS + reverse MOSFET | Multiple | — | Clear | Missing | Split the protection circuit into discrete references and rate at 32 V and transients. |
+| Pod | D1 | SM15T39CAY | SMC | RV:ST_SM15T39CAY_SMC | Clear | Placed | Coordinate transient protection. |
+| Pod | Q1 | STD105N10F7AG | DPAK A2 | RV:ST_STD105N10F7AG_DPAK_A2 | Clear | Placed | Check SOA and tab heat spreading. |
+| Pod | U8 | LM74700QDBVRQ1 | DBV | RV:TI_LM74700Q1_DBV | Clear | Placed | Verify reverse events and absolute ratings. |
+| Pod | C1 | CGA3E3X7R1H224K080AB | 0603 | RV:C_0603_1608Metric | Clear | Placed | Check charge pump bias. |
+| Pod | C2 | CGA5L2X7R2A105K160AA | 1206 | RV:C_1206_3216Metric | Clear | Placed | Check input bias. |
+| Pod | C3 | CGA5L2X7R2A105K160AA | 1206 | RV:C_1206_3216Metric | Clear | Placed | Check output bias. |
+| Pod | TP1 | 5015 | SMT | RV:Keystone_5015 | Clear | Placed | Confirm chassis bond. |
 | Pod | U1 | Power tree | Multiple, LP87745-Q1 option | — | Clear | Missing | Separate upstream converter and PMIC, select OTP, map individual rails. |
 | Pod | U2 | AWR2944 | ALT FCBGA-266 | — | Clear | Missing | Reconcile the 16 logical pins with the ball map, straps and individual RF channels. |
 | Pod | AE1 | Rogers antenna | Etched array | — | Clear | Missing | Define stackup and feed geometry. The aperture is a keepout. |
@@ -39,7 +90,7 @@ ERC reports the sheet result. **Placed** means the footprint, fields and net map
 | Pod | U5 | ICM-42688-P | 14-LGA | RV:TDK_ICM-42688-P_LGA14 | Clear | Placed | Verify chassis axes and clock. |
 | Pod | U6 | MAX-M10S | 18 LCC | RV:u-blox_MAX-M10S_LCC18 | Clear | Placed | Validate GNSS antenna path, stencil and PPS loading. |
 | Pod | U7 | Wi-Fi + BLE | Module open | — | Clear | Missing | Select module, RF port and host pins. |
-| Pod | AE2 | Shared antenna zone | Keepout | — | Clear | Missing | Split GNSS and radio paths, specify antenna networks. |
+| Pod | AE2 | Shared antenna zone | Keepout | — | Clear | Zone | Specify separate GNSS and radio networks. |
 | Pod | R1 | CRCW06031K00FKEA | 0603 / 1608 | RV:R_0603_1608Metric | Clear | Placed | Measure PPS edges. |
 | Glasses | BT1 | 0.85 Wh cell | Pouch interface open | — | Clear | Missing | Specify cell, contacts, protection, polarity and NTC. |
 | Glasses | U1 | Charger and fuel gauge | Multiple | — | Clear | Missing | Freeze charger, gauge and passives. |
@@ -52,17 +103,17 @@ ERC reports the sheet result. **Placed** means the footprint, fields and net map
 | Glasses | U7 | VEML7700-TT | Top view SMD-4 | RV:Vishay_VEML7700_TT | Clear | Placed | Confirm lens window and field of view. |
 | Glasses | U8 | ICM-42688-P | 14-LGA | RV:TDK_ICM-42688-P_LGA14 | Clear | Placed | Check rigid brow axes, flex strain and clock. |
 | Glasses | U9 | BLE + Wi-Fi | Module open | — | Clear | Missing | Select exact module and define interface and antenna clearance. |
-| Glasses | AE1 | Temple antenna | Keepout | — | Clear | Missing | Obtain antenna geometry and verify head loading. |
+| Glasses | AE1 | Temple antenna | Keepout | — | Clear | Zone | Obtain antenna geometry and verify head loading. |
 
 ## Land patterns and pin decisions
 
-[Project library](../hardware/kicad/footprints/RV.pretty/) dimensions below are in millimetres. Courtyards are explicit review envelopes in the library. Validate them against the assembler's rules before release. No separate inductor, capacitor, test point, oscillator, mounting hole or fiducial reference exists among the 25. Add these only after assigning real parts and mechanical datums.
+[Project library](../hardware/kicad/footprints/RV.pretty/) dimensions below are in millimetres. Courtyards are explicit review envelopes in the library. Validate them against the assembler's rules before release. Inductors, oscillators, mounting holes and fiducials remain outside this review. Add these only after assigning real parts and mechanical datums.
 
 * **J1 and R1.** [JST VH](https://www.jst-mfg.com/product/index.php?lang=2&series=786) vertical connector, centred origin, 1.7 drill and 2.7 copper. Compare KiCad `JST_VH_B4P-VH_1x04_P3.96mm_Vertical`. [Vishay D11](https://www.vishay.com/docs/74254/74254.pdf#page=10) 1 kΩ, nominal 0603 reflow pads 0.8 × 0.95 on 1.65 centres. R1 remains the numeric schematic alias of `R_PPS_1K`.
 * **IMUs.** [TDK DS-000347, pp. 20, 55–56](https://product.tdk.com/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000347-icm-42688-p-v1.6.pdf#page=20) gives a 3 × 2.5 body, 0.5 pitch and nominal 0.475 × 0.25 terminals. The proposed 1:1 lands need assembly review. Both IMUs use pin 7 grounded, pin 9 CLKIN and four separate SPI nets at pins 1, 12, 13 and 14. Interrupt 1 is unused in this polling configuration. The [SiT1533 drawing](https://www.sitime.com/datasheet/SiT1533#page=10) is a library alternative only. Do not parallel a second source with the controller clock.
 * **GNSS.** [u-blox R05, Figs. 30–31](https://content.u-blox.com/sites/default/files/MAX-M10S_IntegrationManual_UBX-20053088.pdf#page=82) gives the 9.7 × 10.1 envelope, 1.1 pitch, four narrower outer pads and T-shaped stencil. The candidate uses a 3.3 V timing-only interface, no backup battery and open VIO_SEL. Validate stencil thickness and solder mask with the fabricator.
 * **Temperature and ambient light.** [TI TMP112 Table 5-1](https://www.ti.com/lit/ds/symlink/tmp112.pdf#page=4) maps SCL, ground, ALERT, ADD0, supply and SDA to pins 1–6. Use the 0.5 pitch DRL package. The original two ground straps would collide at 0x48. U6 now selects 0x49. [Vishay 84286, pp. 1 and 10](https://www.vishay.com/docs/84286/veml7700.pdf#page=10) shows top-view 1.27 pitch with 0.7 × 1.6 lands. Add pull-ups, bypass components and thermal placement constraints after the rail and gate design is released.
-* **Radar and PMIC.** A separate, unplaced [ALT0266A land pattern](https://www.ti.com/lit/ds/symlink/awr2944.pdf#page=91) records the 266-ball grid. Review [LP877451A1RXVRQ1](https://www.ti.com/product/LP87745-Q1/part-details/LP877451A1RXVRQ1) against the [RXV0028A package drawing](https://www.ti.com/lit/ds/symlink/lp87745.pdf#page=11). The unplaced `TI_RXV0028A_VQFN-HR28` candidate uses a 4.5 × 5 body, 0.5 pitch, stepped corner lands, a fused 5/19 connection and split paste openings. Verify the common net, thermal via, stencil and mask against the selected PMIC variant before use. KiCad loaded the nine library files and counted 28 unique PMIC contacts and 266 radar balls. Neither package maps to the corresponding aggregate block.
+* **Radar and PMIC.** A separate, unplaced [ALT0266A land pattern](https://www.ti.com/lit/ds/symlink/awr2944.pdf#page=91) records the 266-ball grid. Review [LP877451A1RXVRQ1](https://www.ti.com/product/LP87745-Q1/part-details/LP877451A1RXVRQ1) against the [RXV0028A package drawing](https://www.ti.com/lit/ds/symlink/lp87745.pdf#page=11). The unplaced `TI_RXV0028A_VQFN-HR28` candidate uses a 4.5 × 5 body, 0.5 pitch, stepped corner lands, a fused 5/19 connection and split paste openings. Verify the common net, thermal via, stencil and mask against the selected PMIC variant before use. The PR #53 audit loaded the original nine library files and counted 28 unique PMIC contacts and 266 radar balls. Neither package maps to the corresponding aggregate block.
 * **Net classes.** The patterns now include the root sheet slash. KiCad XML assigns RF50 on the antenna, GNSS and radar labels and DIFF100 on the CSI-2 and PCIe pairs. Verify these again after routing.
 
 ## Pod power and radar · S08, S11
@@ -86,7 +137,7 @@ U1 is a generic power tree. TI recommends the [LP87745-Q1](https://www.ti.com/pr
 
 ## Crank and load dump · C-05, S08
 
-The KiCad pod shows J1 → D1 → U1 only. The [Pi carrier BOM](../hardware/pcb/carrier/BOM.csv) and [hold-up proposal](../hardware/pcb/POWER_HOLDUP.md) describe a separate implementation.
+In the KiCad pod, D1 shunts VIN to ground during a surge. U8 drives Q1 between J1 and the unresolved U1 converter stage. The [Pi carrier BOM](../hardware/pcb/carrier/BOM.csv) and [hold-up proposal](../hardware/pcb/POWER_HOLDUP.md) describe a separate implementation.
 
 * **Cold crank.** The project stimulus is 2.8 V for 50 ms. The carrier [LM70880-Q1, §7.3.1](https://www.ti.com/lit/ds/symlink/lm70880-q1.pdf#page=12) operates from 4.5–80 V and steps down. It cannot sustain 5 V by itself at 2.8 V. Verify reserve charging, isolation, reverse current, ESR, current limiting and the shutdown latch under repeated cold starts. The §27 reserve figure is a project target. Instrument the input, reserve, SYS5, reset and inhibit throughout the event.
 * **Transient envelope.** [TI SNOAAA1, Table 1](https://www.ti.com/lit/ab/snoaaa1/snoaaa1.pdf#page=1) gives typical ISO 16750-2 unsuppressed Test A source envelopes of 79–101 V, 0.5–4 Ω, 40–400 ms for 12 V systems and 151–202 V, 1–8 Ω, 100–350 ms for 24 V systems. These can exceed the buck’s 87.5 V absolute maximum. Agree the actual ISO edition and OEM pulse combinations, suppressed Test B, reverse polarity and distinct ISO 7637-2 conducted pulses. Legacy 5a/5b names alone do not define an acceptance test.

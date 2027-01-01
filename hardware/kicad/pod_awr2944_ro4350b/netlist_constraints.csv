@@ -1,9 +1,9 @@
 net,endpoints,impedance_ohm,rule,construction
-VIN,J1|D1,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
-GND,J1|D1|U1|U2|AE1|U3|U4|J2|U5|U6|U7|AE2,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
+VIN,J1|D1|U8|C1|Q1|C2,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
+GND,J1|D1|U1|U2|AE1|U3|U4|J2|U5|U6|U7|AE2|U8|C2|C3,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
 CAN_NC,J1,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
-SHIELD,J1|D1,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
-VPROT,D1|U1,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
+SHIELD,J1|TP1,,Isolated shield probe only - chassis bond pending harness definition,RO4350B L1 / GND L2 / power L3 / signal L4
+VPROT,U8|Q1|U1|C3,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
 V3V3,U1|U3|J2|U5|U6|U7,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
 V5,U1|U4,,verify domain and fanout,RO4350B L1 / GND L2 / power L3 / signal L4
 RF_77G,U2|AE1,50,F.Cu microstrip continuous ground keepout,RO4350B L1 / GND L2 / power L3 / signal L4
@@ -35,3 +35,5 @@ VIOIN_18CSI_1V8,U1|U2,,DS-001 p.35 1.8 V 0.65 mm pitch BGA breakout - verify fan
 VIOIN_18LVDS_1V8,U1|U2,,DS-001 p.35 1.8 V 0.65 mm pitch BGA breakout - verify fanout via clearance and local decoupling,RO4350B L1 / GND L2 / power L3 / signal L4
 VDDA_18VCO_1V8,U1|U2,,DS-001 p.35 1.8 V 0.65 mm pitch BGA breakout - verify fanout via clearance and local decoupling,RO4350B L1 / GND L2 / power L3 / signal L4
 IMU_CLKIN_32K,U4|U5,,32.768 kHz external RTC reference - D6 chassis IMU - DS-002 pp.20/58/94 pin 9 CLKIN mux 10 - retime 204.8 Hz to D6 200 Hz,RO4350B L1 / GND L2 / power L3 / signal L4
+CHARGE_PUMP,U8|C1,,220 nF VCAP to ANODE,RO4350B L1 / GND L2 / power L3 / signal L4
+REV_GATE,U8|Q1,,LM74700-Q1 gate drive,RO4350B L1 / GND L2 / power L3 / signal L4
