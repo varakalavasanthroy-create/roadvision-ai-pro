@@ -157,17 +157,12 @@ def verify_r34_cpu_parity(
     from ml.training.r34 import predictions_match, static_check
     from ml.training.synthetic import CLASSES as r34_classes
     from ml.training.synthetic import digest
+    from pod.bench.edge import r34_session
 
     if len(cases) != len(r34_classes):
         raise ValueError("six reference frames required")
     static_check(path)
-    ort = import_module("onnxruntime")
-    options = ort.SessionOptions()
-    options.intra_op_num_threads = 2
-    options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
-    session = ort.InferenceSession(
-        str(path), sess_options=options, providers=["CPUExecutionProvider"]
-    )
+    session = r34_session(str(path))
     reports = []
     seen = set()
     for pixels, expected in cases:
