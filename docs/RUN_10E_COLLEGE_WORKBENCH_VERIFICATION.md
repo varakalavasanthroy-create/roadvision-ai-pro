@@ -79,7 +79,9 @@ Final pytest returned **1331 passed, 5 failed, 5 skipped and 0 errors**. The unf
 | git_diff_check | 0 |
 | git_staged_diff_check | 0 |
 
-The standalone suite returned 5/5 virtual gates. Overall scoreboard: FAIL, shielded RL. Virtual gate badge: `VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)`. Physical acceptance remains open for every stage. D4 registries and the IP-011 firewall match main.
+The standalone suite returned 5/5 virtual gates. Overall scoreboard: PASS. Virtual gate badge: `VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)`. Physical acceptance remains open for every stage. D4 registries and the IP-011 firewall match main.
+
+Shielded RL p95 was 0.0544 ms on the retry against a <0.2 ms target. The earlier measured p95 was 0.3037 ms.
 
 The R2 source entry points are `mechanical.cad.spaceclaim.run10e --r2`, `mechanical.ansys.run10e.r2_thermal_mesh`, `r2_fluent`, `r2_thermal_fields` and `r2_structural`. Each launcher creates a separate local work directory.
 

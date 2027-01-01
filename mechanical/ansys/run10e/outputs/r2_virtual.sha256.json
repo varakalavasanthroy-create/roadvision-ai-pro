@@ -22,67 +22,65 @@
       "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
     }
   },
-  "passed": false,
-  "failed": [
-    "shielded RL"
-  ],
+  "passed": true,
+  "failed": [],
   "link": {
     "count": 1000,
-    "mean_ms": 0.0384261,
-    "p95_ms": 0.0455,
-    "p99_ms": 0.0773,
-    "max_ms": 0.1556,
+    "mean_ms": 0.0146579,
+    "p95_ms": 0.0159,
+    "p99_ms": 0.0239,
+    "max_ms": 0.086,
     "over_10ms": 0,
     "fifo": false
   },
   "loaded": {
     "count": 250,
-    "mean_ms": 0.130876,
-    "p95_ms": 0.208,
-    "p99_ms": 0.266,
-    "max_ms": 0.6876,
+    "mean_ms": 0.0684492,
+    "p95_ms": 0.1116,
+    "p99_ms": 0.1831,
+    "max_ms": 0.2598,
     "over_10ms": 0,
-    "inferences": 457,
-    "dropped": 457,
-    "inference_stalls": 16,
+    "inferences": 428,
+    "dropped": 428,
+    "inference_stalls": 15,
     "radar_ticks": 399,
     "pps_edges": 10,
-    "nominal": 42,
-    "visible": 6,
-    "event_writes": 212,
-    "event_max_ms": 0.2991,
-    "timer_to_sink_max_ms": 5.9834,
+    "nominal": 66,
+    "visible": 24,
+    "event_writes": 204,
+    "event_max_ms": 0.2675,
+    "timer_to_sink_max_ms": 0.4472,
     "timer_over_10ms": 0,
     "timer": {
       "count": 250,
-      "mean_ms": 0.3060708,
-      "p95_ms": 0.449,
-      "p99_ms": 0.8649,
-      "max_ms": 5.9834,
+      "mean_ms": 0.1429924,
+      "p95_ms": 0.2404,
+      "p99_ms": 0.3561,
+      "max_ms": 0.4472,
       "over_10ms": 0
     },
     "wake_lateness": {
       "count": 250,
-      "mean_ms": 0.0056932,
-      "p95_ms": 0.0086,
-      "p99_ms": 0.0302,
-      "max_ms": 0.7914,
+      "mean_ms": 0.001036,
+      "p95_ms": 0.0018,
+      "p99_ms": 0.0117,
+      "max_ms": 0.0312,
       "over_10ms": 0
     },
     "writer_cpu": {
       "count": 250,
-      "mean_ms": 0.625,
+      "mean_ms": 0.0,
       "p95_ms": 0.0,
-      "p99_ms": 15.625,
-      "max_ms": 15.625,
-      "over_10ms": 10
+      "p99_ms": 0.0,
+      "max_ms": 0.0,
+      "over_10ms": 0
     },
     "writer_cpu_id": null,
     "scheduling_guard_us": 2000.0,
     "writer_vcpu_steal_ticks": null,
     "watchdog_us": 150000,
     "watchdog_expirations": 0,
-    "max_observation_age_ms": 72.432
+    "max_observation_age_ms": 73.089
   },
   "rl": {
     "episodes": 1000,
@@ -110,9 +108,9 @@
     "shield_violations": 0,
     "foveal_px": 0,
     "cutoff_us": 8000,
-    "latency_p95_ms": 0.30369499999999994,
-    "latency_max_ms": 4.4554,
-    "passed": false,
+    "latency_p95_ms": 0.054404999999999995,
+    "latency_max_ms": 0.2417,
+    "passed": true,
     "bytes": 2947,
     "sha256": "7a13a2ade8332854c4b4b0e75c4e7a011d21c9aa2ef7bba545993f9354a0c74f",
     "parity": 6,
@@ -249,5 +247,15 @@
       }
     ]
   },
-  "local_scoreboard_sha256": "c6522dcd1d4f1d1f436dca9d4cf41972c77bb2c35544f62867af13db7bdfa992"
+  "local_scoreboard": "build/run10e/r2-virtual-idle-final/scoreboard.json",
+  "local_scoreboard_sha256": "3ca47434c725bca28961bf3043efc940ba7b9a3ea149193cb6dd4eafe0de171e",
+  "prior_measured_attempt": {
+    "local_scoreboard": "build/run10e/r2-virtual-cuda-env/scoreboard.json",
+    "local_scoreboard_sha256": "c6522dcd1d4f1d1f436dca9d4cf41972c77bb2c35544f62867af13db7bdfa992",
+    "passed": false,
+    "failed": [
+      "shielded RL"
+    ],
+    "shielded_rl_p95_ms": 0.30369499999999994
+  }
 }

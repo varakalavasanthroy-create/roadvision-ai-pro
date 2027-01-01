@@ -15,6 +15,14 @@
     "bytes": 161813,
     "sha256": "29ad4adf1f842236b97ce3a26fefcb475863333bb71bbcae938f5f451a152aeb"
   },
+  "build/run10e/r2-virtual-cuda-env/scoreboard.json": {
+    "bytes": 7154,
+    "sha256": "c6522dcd1d4f1d1f436dca9d4cf41972c77bb2c35544f62867af13db7bdfa992"
+  },
+  "build/run10e/r2-virtual-idle-final/scoreboard.json": {
+    "bytes": 7124,
+    "sha256": "3ca47434c725bca28961bf3043efc940ba7b9a3ea149193cb6dd4eafe0de171e"
+  },
   "build/run10e/r2_cad_01/run10e_glasses_cht.step": {
     "bytes": 439042,
     "sha256": "6ea684d05415f0a4019f1cd164878b0dca1a85a156b0abe43b923426d8f88288"
@@ -828,8 +836,8 @@
     "sha256": "76287ebba37f8c1f92af1efc60224a03c9b5b7d339ec5b07d33310bd8f2cfeb9"
   },
   "mechanical/ansys/run10e/outputs/r2_virtual.sha256.json": {
-    "bytes": 6999,
-    "sha256": "01337e4901d922cee7cda67882f3f11a59a53a620e15bc3bd8549c1d8abeccb8"
+    "bytes": 7367,
+    "sha256": "0b8aeb9c118f6e098bdc3364139d8b25f80cbe2e4afbadb85665c46313091996"
   },
   "mechanical/ansys/run10e/outputs/verification.json": {
     "bytes": 6578,

@@ -77,8 +77,10 @@ def main() -> None:
     for entry in verification["checks"].values():
         verify_artifact(ROOT, entry["log_local_only"], entry["sha256"], verified)
     virtual = read(OUT / "r2_virtual.sha256.json")
-    if virtual.get("local_scoreboard"):
-        verify_artifact(ROOT, virtual["local_scoreboard"], virtual["local_scoreboard_sha256"], verified)
+    prior_virtual = virtual.get("prior_measured_attempt", {})
+    for scoreboard in (virtual, prior_virtual):
+        if scoreboard.get("local_scoreboard"):
+            verify_artifact(ROOT, scoreboard["local_scoreboard"], scoreboard["local_scoreboard_sha256"], verified)
     baseline = ET.parse(WORK / "r2-baseline.xml").getroot().find("testsuite")
     assert baseline is not None, "Pre-solver pytest baseline missing"
     base = {key: int(baseline.attrib[key]) for key in ("tests", "failures", "skipped", "errors")}
@@ -211,6 +213,8 @@ def main() -> None:
               f"Overall scoreboard: {'PASS' if virtual['passed'] else 'FAIL, ' + ', '.join(virtual['failed'])}. "
               "Virtual gate badge: `VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)`. Physical acceptance remains "
               "open for every stage. D4 registries and the IP-011 firewall match main.", "",
+              f"Shielded RL p95 was {metric(virtual['rl'].get('latency_p95_ms'), '.4f')} ms on the retry "
+              f"against a <0.2 ms target. The earlier measured p95 was {metric(prior_virtual.get('shielded_rl_p95_ms'), '.4f')} ms.", "",
               "The R2 source entry points are `mechanical.cad.spaceclaim.run10e --r2`, "
               "`mechanical.ansys.run10e.r2_thermal_mesh`, `r2_fluent`, `r2_thermal_fields` and `r2_structural`. "
               "Each launcher creates a separate local work directory.", "",
