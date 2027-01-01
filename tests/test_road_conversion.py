@@ -3,6 +3,7 @@
 import csv
 import hashlib
 import json
+from collections.abc import Callable
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -218,7 +219,9 @@ def test_malformed_yolo(line: bytes) -> None:
         "duplicate",
     ],
 )
-def test_bad_inputs(tmp_path: Path, problem: str) -> None:
+def test_bad_inputs(
+    tmp_path: Path, problem: str, file_symlink: Callable[[Path, Path], None]
+) -> None:
     p = tmp_path
     data = fixture(p)
     source = data["sources"][DATS]
@@ -244,7 +247,7 @@ def test_bad_inputs(tmp_path: Path, problem: str) -> None:
         source["source_sha256"] = "bad"
     elif problem == "symlink":
         (p / "dats1.png").unlink()
-        (p / "dats1.png").symlink_to(p / "dats2.png")
+        file_symlink(p / "dats1.png", p / "dats2.png")
     elif problem in {"duplicate", "quarantine"}:
         # Keep the inventory valid so the pixel and lineage checks are actually exercised.
         name, raw = (

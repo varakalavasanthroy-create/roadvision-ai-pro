@@ -1,0 +1,20 @@
+TMP112 active-low ALERT to MOSFET load switch (threshold approximation)
+* The edge represents an asserted ALERT, not the temperature conversion.
+* Wired-inhibit equivalent. The second switch models the independent rail/fault
+* permissive. It must also withdraw the load with ALERT healthy.
+Vdd in 0 3.3
+Vpermit power_good 0 PULSE(3.3 0 100u 1u 1u 20m 40m)
+Spower in pmic_load power_good 0 mos_gate
+Cpmic pmic_load 0 4.7u
+Rpmic pmic_load 0 100
+.meas tran rail_trip TRIG v(power_good) VAL=1.65 FALL=1 TARG v(pmic_load) VAL=0.033 FALL=1
+Valert alert 0 PULSE(3.3 0 100u 1u 1u 20m 40m)
+Rg alert gate 10k
+Cg gate 0 47n
+Sload in display gate 0 mos_gate
+.model mos_gate SW(Ron=0.05 Roff=1e9 Vt=0.91 Vh=0.01)
+Cout display 0 4.7u
+Rbleed display 0 100
+.tran 1u 10m
+.meas tran cutoff TRIG v(alert) VAL=1.65 FALL=1 TARG v(display) VAL=0.033 FALL=1
+.end

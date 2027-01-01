@@ -17,6 +17,7 @@ from numpy.typing import NDArray
 
 from datasets.commercial.public_detection import _fields, _screen, exclusions
 from ml.training.synthetic import CLASSES, ROOT
+from pod.bench.platform_io import linux_driver
 
 Rgb = NDArray[np.uint8]
 Tensor = NDArray[np.float32]
@@ -24,8 +25,12 @@ Engine = Callable[[Tensor], Sequence[Tensor]]
 SIDE = 640
 YOLO = "yolox-s"
 RT = "rtdetr-r18vd"
+R34 = "rtdetr-r34vd"
+R34_ORT = "1.23.2"
 NAMES = {YOLO: ["boxes_objectness_classes"], RT: ["logits", "boxes"]}
 SHAPES = {YOLO: [(1, 8400, 11)], RT: [(1, 300, 6), (1, 300, 4)]}
+NAMES[R34] = NAMES[RT].copy()
+SHAPES[R34] = SHAPES[RT].copy()
 
 
 def ontology() -> dict[str, tuple[str, ...]]:
@@ -140,7 +145,8 @@ def synthetic_export(path: Path, sha256: str, model: str) -> str:
         raise ValueError("missing export metadata")
     export = report.get("onnx")
     pair = (
-        report.get("scope") == "SYNTHETIC"
+        model in (YOLO, RT)
+        and report.get("scope") == "SYNTHETIC"
         and report.get("model") == model
         and report.get("source_revision") == SYNTHETIC_REVISION
         and report.get("registry_sha256") == ""
@@ -182,9 +188,24 @@ def checked(path: Path, sha256: str) -> bytes:
     return raw
 
 
+def r34_session(graph: str | bytes) -> Any:
+    """Keep the tested FP32 reduction boundaries in export, audit and fallback."""
+    ort = import_module("onnxruntime")
+    if ort.__version__ != R34_ORT:
+        raise ValueError(f"R34 requires ONNX Runtime {R34_ORT}. Requalify other CPU kernels.")
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = 2
+    options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
+    return ort.InferenceSession(graph, sess_options=options, providers=["CPUExecutionProvider"])
+
+
 def onnx(path: Path, sha256: str, model: str) -> Engine:
     ort = import_module("onnxruntime")
-    session = ort.InferenceSession(checked(path, sha256), providers=["CPUExecutionProvider"])
+    graph = checked(path, sha256)
+    session = (
+        r34_session(graph) if model == R34
+        else ort.InferenceSession(graph, providers=["CPUExecutionProvider"])
+    )
     (entry,) = session.get_inputs()
     if (
         entry.shape != [1, 3, SIDE, SIDE]
@@ -239,7 +260,7 @@ def hef(path: Path, sha256: str, model: str, heads: list[str]) -> Iterator[Engin
 
 def exposure(path: str, mode: str, hdr: bool) -> None:
     """Use standard V4L2 controls only. Reject clamped values or unsupported WDR."""
-    from fcntl import ioctl
+    ioctl = linux_driver("fcntl").ioctl
 
     absolute = {"night": 160, "glare": 5, "dusk": 80, "day": 20}[mode]
     with open(path, "r+b", buffering=0) as camera:
@@ -272,7 +293,7 @@ def capture(camera: Any, cv: Any) -> tuple[int, Rgb]:
 
 @contextmanager
 def uvc(path: str, mode: str, hdr: bool = True) -> Iterator[Callable[[], tuple[int, Rgb]]]:
-    cv = import_module("cv2")
+    cv = linux_driver("cv2")
     camera = cv.VideoCapture(path, cv.CAP_V4L2)
     try:
         if not camera.isOpened():

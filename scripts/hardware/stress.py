@@ -94,6 +94,7 @@ async def run(n: int = 1024, *, model: str = YOLO) -> dict[str, Any]:
     trace: list[str] = []
     timings = []
     link_us = []
+    cpu_us = []
     accepted_us = []
     first = None
     start = 1100000
@@ -148,16 +149,16 @@ async def run(n: int = 1024, *, model: str = YOLO) -> dict[str, Any]:
         before = peer.receiver.packet
         started = perf_counter_ns()
         hazards = await pod.latest(queue, inputs, clock, Loopback(peer, arrival))
-        # The SIL GATT write returns synchronously. Yield between exposures
-        # so the event loop reaps cancelled write deadlines like a live feed.
+        # Cooperate between exposures, outside the measured synchronous link write.
         await asyncio.sleep(0)
         timings.append((perf_counter_ns() - started) / 1e6)
         packet = peer.receiver.packet
         if packet is not None and packet is not before:
             accepted_us.append(arrival - packet.tx_us)
-            if pod.link_ns is None:
+            if pod.link_ns is None or pod.link_cpu_ns is None:
                 raise ValueError("unmeasured delivery")
             link_us.append(pod.link_ns / 1000)
+            cpu_us.append(pod.link_cpu_ns / 1000)
         if packet is None:
             raise ValueError("no initial session packet")
         # The C bridge accepts the same checked 64 bytes, with no RX event on coalesced ticks.
@@ -183,6 +184,7 @@ async def run(n: int = 1024, *, model: str = YOLO) -> dict[str, Any]:
         counts["denied"] += int(glitch and pod.navigation == "DENIED")
         if (
             wet
+            or pod.health.failed is not None
             or fusion.wet.wet
             or phase == 56
             or (glitch and pod.navigation == "DENIED")
@@ -233,6 +235,10 @@ async def run(n: int = 1024, *, model: str = YOLO) -> dict[str, Any]:
         first_confirmation_us=first,
         modeled_packet_p95_us=float(np.percentile(accepted_us, 95)),
         modeled_packet_max_us=max(accepted_us),
+        host_packet_mean_us=float(np.mean(link_us)),
+        host_packet_p99_us=float(np.percentile(link_us, 99)),
+        host_packet_cpu_us_at_max=cpu_us[link_us.index(max(link_us))],
+        host_packet_over_10ms=sum(t >= 10000 for t in link_us),
         host_packet_p95_us=float(np.percentile(link_us, 95)),
         host_packet_max_us=max(link_us),
         host_cycle_p95_ms=float(np.percentile(timings, 95)),
@@ -247,4 +253,6 @@ async def run(n: int = 1024, *, model: str = YOLO) -> dict[str, Any]:
 
 
 if __name__ == "__main__":
-    print(json.dumps([asyncio.run(run()), asyncio.run(run(1200, model=RT))], indent=2))
+    # More 80-frame cycles retain >=400 visible frames per model even with
+    # mandatory blanking throughout single-IMU isolation and requalification.
+    print(json.dumps([asyncio.run(run(1344)), asyncio.run(run(1360, model=RT))], indent=2))

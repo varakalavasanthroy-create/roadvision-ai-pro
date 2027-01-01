@@ -109,8 +109,18 @@ def main() -> None:
     p.add_argument("--pin", required=True)
     p.add_argument("--model-sha256", required=True)
     p.add_argument("--recipe-sha256", required=True)
+    p.add_argument("--fleet",action="store_true")
     a = p.parse_args()
-    rows = reviewed(a.data, a.registry, a.pin, purpose="int8_calibration")["calibration"]
+    if a.fleet:
+        from datasets.commercial.public_detection import original_review
+        from ml.training.r34_data import fleet
+        records=original_review(a.registry.read_bytes(),a.pin)
+        if not all(g.get("int8_calibration") is True for g in records.values()):
+            raise ValueError("fleet calibration not granted")
+        replay=next(iter(records.values()))["synthetic_replay"]["mixed_training"]
+        rows=fleet(a.data,a.registry,a.pin,replay,set())["calibration"]
+    else:
+        rows = reviewed(a.data, a.registry, a.pin, purpose="int8_calibration")["calibration"]
     for path, sha in ((a.model, a.model_sha256), (a.recipe, a.recipe_sha256)):
         allowed_path(path)
         if digest(path.read_bytes()) != sha:

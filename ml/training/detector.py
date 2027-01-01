@@ -117,17 +117,7 @@ def compare_outputs(reference: list[Any], actual: list[Any], yolo: bool) -> tupl
     return max(errors), moved
 
 
-def export(
-    model: Any,
-    yolo: bool,
-    x: Any,
-    torch: Any,
-    path: Path,
-    extra: list[Any],
-    *,
-    reference_cpu: bool = False,
-) -> Row:
-    ort = import_module("onnxruntime")
+def export_graph(model: Any, yolo: bool, x: Any, torch: Any, path: Path) -> Any:
     onnx = import_module("onnx")
 
     # Bind the raw detector output before any host-side ranking.
@@ -151,9 +141,26 @@ def export(
             output_names=names,
             opset_version=17,
             dynamo=False,
+            external_data=False,
         )
-        references = [t.detach().cpu().numpy() for t in wrapper(x)]
     onnx.checker.check_model(str(path))
+    return wrapper
+
+
+def export(
+    model: Any,
+    yolo: bool,
+    x: Any,
+    torch: Any,
+    path: Path,
+    extra: list[Any],
+    *,
+    reference_cpu: bool = False,
+) -> Row:
+    ort = import_module("onnxruntime")
+    wrapper = export_graph(model, yolo, x, torch, path)
+    with torch.no_grad():
+        references = [t.detach().cpu().numpy() for t in wrapper(x)]
     options = ort.SessionOptions()
     options.intra_op_num_threads = 2
     if reference_cpu:

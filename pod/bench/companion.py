@@ -4,11 +4,10 @@ import asyncio
 import struct
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from functools import lru_cache
 from typing import Protocol
 
 from protocol.hazard_packet import PACKET_SIZE, HazardPacket, Kind, State, Weather
-from protocol.link_transport import Bearer, Delivery, Receiver, Session
+from protocol.link_transport import PacketBuffer, Receiver, Session
 
 # Private RoadVision bench service, never address these characteristics to the Z100.
 SERVICE = "329cec83-4664-4f97-b130-cf008cedce62"
@@ -32,10 +31,9 @@ def peripheral(packet: HazardPacket) -> bytes:
     for threat in packet.threats:
         if threat.kind == Kind.FCW and threat.confidence_pct > 90 and threat.closing_cms > 0:
             directions |= 1 if threat.azimuth_cdeg < 0 else 2
-    return _chevrons(directions) if directions else BLANK
+    return MASKS[directions]
 
 
-@lru_cache(maxsize=3)
 def _chevrons(directions: int) -> bytes:
     """Cache only the three static icon masks. Eligibility is recomputed per packet."""
     frame = bytearray(BLANK)
@@ -52,17 +50,38 @@ def _chevrons(directions: int) -> bytes:
     return bytes(frame)
 
 
+# Pay even the first render cost during initialization, outside the safety deadline.
+MASKS = (BLANK, _chevrons(1), _chevrons(2), _chevrons(3))
+
+
 class Gatt(Protocol):
     async def write_gatt_char(self, char: str, data: bytes, *, response: bool) -> None: ...
 
 
-async def send(client: Gatt, session: Session, packet: HazardPacket) -> None:
+class BufferedGatt:
+    """In-process transport with synchronous borrowed-buffer consumption."""
+
+    def write_buffer(self, buffer: PacketBuffer) -> None:
+        raise NotImplementedError
+
+
+async def send(
+    client: Gatt, session: Session, packet: HazardPacket, buffer: PacketBuffer | None = None
+) -> None:
     if packet.session_id != session.session_id:
         raise ValueError("unpaired session")
-    wire = packet.encode()
-    # One acknowledged write. Refuse fragmentation by the application.
-    async with asyncio.timeout(0.15):
-        await client.write_gatt_char(SNAPSHOT, wire + session.tag(wire), response=True)
+    slot = buffer if buffer is not None else PacketBuffer()
+    slot.pack(packet, session)
+    slot.busy = True
+    try:
+        if isinstance(client, BufferedGatt):
+            client.write_buffer(slot)
+        else:
+            # External drivers may retain a reference even after cancellation.
+            async with asyncio.timeout(0.010):
+                await client.write_gatt_char(SNAPSHOT, bytes(slot.data), response=True)
+    finally:
+        slot.busy = False
 
 
 @dataclass
@@ -75,21 +94,57 @@ class Companion:
     visible: bool = False
     accepted: bool = False
     disconnected: bool = False
+    # Omitted for a generic buffer fixture. A Model 515 sink requires a live day permit.
+    z100_daylight: Callable[[], bool] | None = None
+    pwm: Callable[[int], None] | None = None
+    _level: int = field(default=0, init=False)
+    _onset: int = field(default=0, init=False)
+
+    def _sound(self, now: int) -> None:
+        if self.pwm is None:
+            return
+        age = now - self._onset
+        urgent = self._level == 2 and age % 250000 < 125000
+        caution = self._level == 1 and age % 1000000 < 100000
+        self.pwm(2000 if urgent else 1000 if caution else 0)
+
+    def _day_permitted(self) -> bool:
+        if self.z100_daylight is None:
+            return True  # generic bench buffer
+        try:
+            return self.z100_daylight() is True
+        except Exception:
+            # A failed light sensor revokes the visual permit only. The
+            # authenticated audio path still expires on the normal watchdog.
+            return False
 
     def __post_init__(self) -> None:
+        if self.z100_daylight is not None and not callable(self.pwm):
+            raise ValueError("Z100 requires an independent audio sink")
         self.receiver = Receiver(self.session)
         self.blank()
 
     def blank(self) -> None:
         self.accepted = False
         self.visible = False
-        self.sink(BLANK)
+        self._level = 0
+        try:
+            if self.pwm is not None:
+                self.pwm(0)
+        finally:
+            self.sink(BLANK)
 
     def write(self, payload: bytes, now: int) -> bool:
+        return self.consume(payload[:PACKET_SIZE], payload[PACKET_SIZE:], now)
+
+    def consume(self, wire: bytes | memoryview, tag: bytes | memoryview, now: int) -> bool:
         if self.disconnected:
             return False
-        delivery = Delivery(Bearer.BLE, now, payload[:PACKET_SIZE], payload[PACKET_SIZE:])
-        if len(payload) != 96 or not self.receiver.accept(delivery, now):
+        if (
+            len(wire) != PACKET_SIZE
+            or len(tag) != 32
+            or not self.receiver.accept_parts(wire, tag, now)
+        ):
             self.blank()
             return False
         packet = self.receiver.packet
@@ -98,12 +153,30 @@ class Companion:
         self.accepted = False
         self.visible = False
         try:
+            if self.pwm is not None:
+                level = max(
+                    (
+                        2 if t.ttc_ms <= 2000 else 1
+                        for t in packet.threats
+                        if t.kind == Kind.FCW
+                        and t.confidence_pct > 90
+                        and t.closing_cms > 0
+                        and frame is not BLANK
+                    ),
+                    default=0,
+                )
+                if level != self._level:
+                    self._onset = now
+                self._level = level
+                self._sound(now)
+            if not self._day_permitted():
+                frame = BLANK
             self.sink(frame)
         except Exception:
             self.blank()
             raise
         self.accepted = True
-        self.visible = frame != BLANK
+        self.visible = frame is not BLANK
         return True
 
     def receipt(self) -> bytes:
@@ -145,6 +218,16 @@ class Companion:
             self.disconnected = True
         if self.disconnected or self.receiver.stale(now):
             self.blank()
+            return
+        try:
+            if self.visible and not self._day_permitted():
+                self.sink(BLANK)
+                self.visible = False
+            if self.accepted:
+                self._sound(now)
+        except Exception:
+            self.blank()
+            raise
 
 
 async def withdraw(address: str, session: Session, packet: HazardPacket) -> None:
@@ -164,7 +247,7 @@ async def withdraw(address: str, session: Session, packet: HazardPacket) -> None
 async def blank_latency(address: str, session: Session, seq: int) -> dict[str, float]:
     """Only for a provisioned, clock-aligned RoadVision peer with a buffer receipt."""
     from importlib import import_module
-    from time import monotonic_ns
+    from time import monotonic_ns, perf_counter_ns
 
     receipt = RECEIPT
     async with import_module("bleak").BleakClient(address, timeout=8) as client:
@@ -189,17 +272,19 @@ async def blank_latency(address: str, session: Session, seq: int) -> dict[str, f
 
         await client.start_notify(receipt, complete)
         try:
+            # Keep the negotiated wire epoch, but measure elapsed time with Windows QPC.
+            started = perf_counter_ns()
             tx = monotonic_ns() // 1000
             packet = HazardPacket(
                 seq, tx, State.CRITICAL_FAULT, session_id=session.session_id, observed_us=tx
             )
             expected = session.tag(b"blank-buffer" + struct.pack("<IQ", seq, tx))
             await send(client, session, packet)
-            written = monotonic_ns()
+            written = perf_counter_ns()
             await asyncio.wait_for(ready.wait(), 0.15)
             return dict(
-                write_ms=(written / 1000 - tx) / 1000,
-                blank_buffer_roundtrip_ms=(monotonic_ns() / 1000 - tx) / 1000,
+                write_ms=(written - started) / 1e6,
+                blank_buffer_roundtrip_ms=(perf_counter_ns() - started) / 1e6,
             )
         finally:
             await client.stop_notify(receipt)

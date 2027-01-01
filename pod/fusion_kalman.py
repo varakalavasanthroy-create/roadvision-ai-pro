@@ -6,9 +6,10 @@ import numpy as np
 from numpy.typing import NDArray
 
 from pod.mount import Mount
+from pod.perception_interfaces import SURFACE
 from protocol.hazard_packet import Kind, Threat
 from sim.physics.atmosphere import nonnegative
-from sim.physics.geometry_ssd import warning_envelope
+from sim.physics.geometry_ssd import warning_envelope, wet_lead_s
 
 Matrix = NDArray[np.float64]
 
@@ -139,6 +140,10 @@ def alert_allowed(kind: Kind, speed_kmh: float, *, imminent: bool = False,
     return True
 
 
+# Warning reserve, separate from physical SSD and the qualified measurement range.
+# The half-second lead covers the D1 sampling window and uncertainty at the TTC gate.
+MIN_RESERVE_M = 15.0
+WARNING_LEAD_S = 0.50
 ODD_RANGE = "ODD_SPEED_EXCEEDS_ACTIONABLE_RANGE"
 
 
@@ -147,15 +152,30 @@ class WarningPolicy:
     ssd_m: float
     horizon_s: float
     advisory: str | None
+    wet_lead_s: float = 0.0
 
 
-def warning_policy(speed_kmh: float, friction: float, grade: float = 0, *,
-                   qualified_m: float = 150, floor_s: float = 4) -> WarningPolicy:
+def warning_policy(
+    speed_kmh: float,
+    friction: float,
+    grade: float = 0,
+    *,
+    qualified_m: float = 150,
+    floor_s: float = 4,
+    rain_or_film: bool = False,
+    pressure_psi: float | None = None,
+) -> WarningPolicy:
     if not 5 <= qualified_m <= 150 or not isfinite(floor_s) or floor_s <= 0:
         raise ValueError("invalid qualification envelope")
     distance = warning_envelope(speed_kmh, friction, grade).ssd_m
-    horizon = max(floor_s, distance / (speed_kmh / 3.6)) if speed_kmh else floor_s
-    return WarningPolicy(distance, horizon, ODD_RANGE if distance > qualified_m else None)
+    speed_mps = speed_kmh / 3.6
+    horizon = floor_s
+    if speed_mps:
+        horizon = max(floor_s, (distance + MIN_RESERVE_M) / speed_mps + WARNING_LEAD_S)
+    lead = wet_lead_s(speed_kmh, rain_or_film, pressure_psi)
+    return WarningPolicy(
+        distance, horizon + lead, ODD_RANGE if distance > qualified_m else None, lead
+    )
 
 
 def range_qualified(reference_m: float, measured_m: float) -> bool:
@@ -191,7 +211,7 @@ class KalmanTracker:
         if self.timestamp_us is not None and now_us - self.timestamp_us < self.period_us:
             raise ValueError("radar capture too early for an independent frame")
         self.timestamp_us = now_us
-        if dt > 1.5 / self.frame_rate_hz:
+        if dt > 1 / self.frame_rate_hz:
             self.tracks.clear()
         f = np.array([[1, -dt], [0, 1]])
         acceleration = np.array([-0.5 * dt**2, dt])
@@ -259,26 +279,56 @@ class KalmanTracker:
                 )
                 self.next_id += 1
 
-    def alerts(self, speed_kmh: float, *, friction: float = 0.70, grade: float = 0,
-               qualified_m: float = 150, radar_horizon_only: bool = False) -> tuple[Threat, ...]:
-        policy = warning_policy(speed_kmh, friction, grade, qualified_m=qualified_m,
-                                floor_s=self.critical_ttc_s)
+    def alerts(
+        self,
+        speed_kmh: float,
+        *,
+        friction: float = 0.70,
+        grade: float = 0,
+        qualified_m: float = 150,
+        radar_horizon_only: bool = False,
+        rain_or_film: bool = False,
+        pressure_psi: float | None = None,
+    ) -> tuple[Threat, ...]:
+        policy = warning_policy(
+            speed_kmh,
+            friction,
+            grade,
+            qualified_m=qualified_m,
+            floor_s=self.critical_ttc_s,
+            rain_or_film=rain_or_film,
+            pressure_psi=pressure_psi,
+        )
         self.advisory = policy.advisory
         if self.advisory or not self.mount.enabled or self.generation != self.mount.generation:
             return ()
         alerts: list[Threat] = []
+        surface: list[Threat] = []
         for track in self.tracks.values():
             probability = track.probability(self.critical_ttc_s if radar_horizon_only else policy.horizon_s)
             if not (track.in_ego_path and track.closing_frames >= 3 and probability > 0.90):
                 continue
             distance, closing = (float(v) for v in track.state)
-            if not 5 <= distance <= qualified_m:
+            # A larger horizon must not turn a diffuse return into a precise
+            # threat. Even one standard deviation must fit the range tolerance.
+            if not 5 <= distance <= qualified_m or not range_qualified(
+                distance, distance + sqrt(float(track.covariance[0, 0]))
+            ):
                 continue
             ttc = distance / closing
-            if alert_allowed(Kind.FCW, speed_kmh, imminent=ttc <= 2):
-                alerts.append(Threat(
-                    Kind.FCW, round(probability * 100), round(track.azimuth_deg * 100),
-                    min(65535, round(distance * 10)), min(32767, round(closing * 100)),
-                    min(65535, round(ttc * 1000)),
-                ))
-        return tuple(sorted(alerts, key=lambda alert: alert.ttc_ms)[:4])
+            is_surface = track.label is not None and track.label in SURFACE
+            kind = Kind.POTHOLE if is_surface else Kind.FCW
+            if alert_allowed(kind, speed_kmh, imminent=ttc <= 2, heavy_rain=rain_or_film):
+                target = surface if is_surface else alerts
+                target.append(
+                    Threat(
+                        kind,
+                        round(probability * 100),
+                        round(track.azimuth_deg * 100),
+                        min(65535, round(distance * 10)),
+                        min(32767, round(closing * 100)),
+                        min(65535, round(ttc * 1000)),
+                    )
+                )
+        ordered = sorted(alerts, key=lambda t: t.ttc_ms) + sorted(surface, key=lambda t: t.ttc_ms)
+        return tuple(ordered[:4])

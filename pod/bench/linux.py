@@ -2,7 +2,6 @@
 
 from contextlib import ExitStack
 from dataclasses import asdict
-from importlib import import_module
 from pathlib import Path
 from subprocess import run
 from time import monotonic_ns, sleep
@@ -11,6 +10,7 @@ from typing import Any
 import numpy as np
 
 from pod.bench.gpio import Lines
+from pod.bench.platform_io import linux_driver as import_module
 from pod.bench.sensors import (
     PHASE1_BENCH_PINMAP,
     TMP,
@@ -25,10 +25,17 @@ from pod.bench.sensors import (
 )
 from pod.bench.streams import Navigation, RadarStream
 from pod.perception.optical_health import OpticalMonitor
+from pod.radar_fmcw import CFG_BAUD, data_baud
 
 
 def serial_probe(
-    data: str | None, cli: str | None, gnss: str, baud: int, seconds: float
+    data: str | None,
+    cli: str | None,
+    gnss: str,
+    baud: int,
+    seconds: float,
+    *,
+    radar_baud: int = 921600,
 ) -> dict[str, Any]:
     paths = [Path(d).resolve() for d in (data, cli, gnss) if d is not None]
     if (data is None) != (cli is None) or len(set(paths)) != len(paths):
@@ -43,8 +50,8 @@ def serial_probe(
         def port(path: str, rate: int) -> Any:
             return stack.enter_context(serial.Serial(path, rate, timeout=0.01, exclusive=True))
 
-        control = port(cli, 115200) if cli is not None else None
-        stream = port(data, 921600) if data is not None else None
+        control = port(cli, CFG_BAUD) if cli is not None else None
+        stream = port(data, data_baud(radar_baud)) if data is not None else None
         gps = port(gnss, baud)
         # No sensorStart, configuration, firmware or RF commands.
         stop = monotonic_ns() + int(seconds * 1e9)

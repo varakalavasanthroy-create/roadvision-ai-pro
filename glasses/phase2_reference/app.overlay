@@ -20,5 +20,23 @@
         enable-gpios = <&gpio1 6 GPIO_ACTIVE_HIGH>;
         interlock-gpios = <&gpio1 8 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
         progress-gpios = <&gpio1 7 GPIO_ACTIVE_HIGH>;
+        alert-gpios = <&gpio1 9 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
     };
+};
+&wdt0 { status = "okay"; };
+
+/* Scope pad P1.10, external current limiter and common D2 hardware gate. */
+&pinctrl {
+    audio_default: audio_default {
+        group1 { psels = <NRF_PSEL(PWM_OUT0, 1, 10)>; };
+    };
+    audio_sleep: audio_sleep {
+        group1 { psels = <NRF_PSEL(PWM_OUT0, 1, 10)>; low-power-enable; };
+    };
+};
+&pwm1 {
+    status = "okay";
+    pinctrl-0 = <&audio_default>;
+    pinctrl-1 = <&audio_sleep>;
+    pinctrl-names = "default", "sleep";
 };

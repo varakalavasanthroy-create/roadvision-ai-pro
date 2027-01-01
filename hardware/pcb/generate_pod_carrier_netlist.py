@@ -6,9 +6,10 @@ from collections import defaultdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from hardware.pcb.prefab import place
 from scripts.hardware.validate_pinmux import Config, load, validate
 
-LABEL = "PRE_FAB_SOFTWARE_NETLIST_PHYSICAL_GATE_OPEN"
+LABEL = "PRE_FAB_SOFTWARE_VERIFIED_PHYSICAL_GATE_OPEN"
 Parts = dict[str, tuple[str, dict[int, str]]]
 HEADER = {
     2: 3,
@@ -48,7 +49,7 @@ CAN = ("CAN_H", "GND", "CAN_L")
 def order_codes(cfg: Config) -> dict[str, tuple[str, str, str]]:
     surge = cfg["surge"]
     result = {
-        "J1": ("Samtec", "ESQ-120-03-G-D", ""),
+        "J1": ("Samtec", "ESQ-120-14-G-D", ""),
         "J2": ("JST", "B2P-VH", ""),
         "J3": ("JST", "B2P-VH", ""),
         "F1": ("Littelfuse", "0287005.PXCN", ""),
@@ -203,6 +204,9 @@ def erc(board: Parts) -> dict[str, list[tuple[str, int]]]:
     for ref, (_, *signals) in ESD.items():
         for pin, signal in enumerate([*signals, "GND"], 1):
             required[signal].add((ref, pin))
+    ground = {"J1","J2","D2","Q1","FL1","U1","U2",*ESD,*(f"J{i}" for i in range(3,14))}
+    if {ref for ref,_ in nets["GND"]} != ground:
+        raise ValueError("ground connection missing")
     if set(board) != set(order_codes(load())):
         raise ValueError("unbound BOM reference")
     for name, endpoints in required.items():
@@ -219,6 +223,7 @@ def generate(out: Path) -> None:
     board = parts(cfg)
     nets = erc(board)
     out.mkdir(parents=True, exist_ok=False)
+    place(out, codes)
     rows = ['(export (version "E")', f' (design (source "{LABEL}"))', " (components"]
     with (out / "BOM.csv").open("x", newline="") as stream:
         csvout = csv.writer(stream, lineterminator="\n")
@@ -270,7 +275,7 @@ def generate(out: Path) -> None:
         for ref, pin in nodes:
             rows.append(f'   (node (ref "{ref}") (pin "{pin}"))')
         rows.append("  )")
-    (out / "pod_carrier.net").write_text("\n".join(rows + [" )", ")", ""]))
+    (out / "pod_carrier.net").write_text("\n".join(rows + [" )", ")", ""]), newline="\n")
 
 
 def verify_export(out: Path) -> None:
@@ -278,7 +283,7 @@ def verify_export(out: Path) -> None:
     with TemporaryDirectory() as tmp:
         expected = Path(tmp) / "carrier"
         generate(expected)
-        for name in ("BOM.csv", "pod_carrier.net"):
+        for name in ("BOM.csv", "pod_carrier.net", "placement_review.csv"):
             path = out / name
             if (
                 path.is_symlink()

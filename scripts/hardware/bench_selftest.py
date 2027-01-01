@@ -13,14 +13,16 @@ from pod.bench import linux, sil
 from pod.bench.companion import blank_latency
 from pod.bench.edge import RT, YOLO, detect, hef, onnx, synthetic_export, uvc
 from pod.bench.loop import closed_loop
+from pod.bench.platform_io import linux_host
 from pod.bench.radar import ethernet_frames
+from pod.bench.rl_policy import load as load_policy
 from protocol.link_transport import Session
 from scripts.hardware.validate_pinmux import load, serial_paths
 
 
 def provision(path: Path) -> Session:
-    if path.is_symlink() or not path.is_file() or stat.S_IMODE(path.stat().st_mode) != 0o600:
-        raise ValueError("require private mode 0600 session file")
+    if path.is_symlink() or not path.is_file() or stat.S_IMODE(path.stat().st_mode) not in (0o400, 0o600):
+        raise ValueError("require private mode 0400 or 0600 session file")
     data = json.loads(path.read_bytes())
     return Session(data["session_id"], bytes.fromhex(data["key"]))
 
@@ -158,7 +160,14 @@ def main() -> None:
     p.add_argument("--model", choices=[YOLO, RT])
     p.add_argument("--sdr", action="store_true")
     p.add_argument("--exposure", choices=["day", "dusk", "night", "glare"], default="glare")
+    p.add_argument("--enable-rl-policy", type=Path, metavar="SIL_ONNX")
+    p.add_argument("--policy-sha256")
     a = p.parse_args()
+    if bool(a.enable_rl_policy) != bool(a.policy_sha256) or (a.enable_rl_policy and a.live):
+        p.error("use --mock --enable-rl-policy FILE --policy-sha256 SHA")
+    policy = load_policy(a.enable_rl_policy, a.policy_sha256) if a.enable_rl_policy else None
+    if a.live and not linux_host():
+        p.error("Live probes require Linux. Use the mock bench.")
     if a.live and (not a.test_chart or not math.isfinite(a.seconds) or not 2 <= a.seconds <= 60):
         p.error("live requires isolated --test-chart and 2 to 60 seconds")
     if a.live:
@@ -173,7 +182,8 @@ def main() -> None:
         mode="mock" if a.mock else "live",
         status="PHYSICAL_GATE_OPEN",
         assistance_enabled=False,
-        synthetic_d2_and_link=asyncio.run(closed_loop()),
+        rl_filter=bool(policy),
+        synthetic_d2_and_link=asyncio.run(closed_loop(policy=policy)),
     )
     report = asyncio.run(sil.exercise()) if a.mock else asyncio.run(live(a))
     print(json.dumps({**result, "probe": report}, indent=2, allow_nan=False))

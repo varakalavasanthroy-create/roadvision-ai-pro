@@ -276,6 +276,17 @@ static void test_progress(void) {
 }
 
 static void test_local_overrides(void) {
+    for (unsigned dim=0; dim<=1; ++dim) {
+        rv_glasses_t hud={0};
+        send_test_packet(&hud,1000,1,RV_NOMINAL_FUSION,RV_FCW,1800,0);
+        double c=dim ? 41.5 : 38;
+        rv_safety_inputs_t glare=inputs(3000,c,c,81000);
+        glare.speed_kmh=11;
+        cycle(&hud,3000,glare);
+        assert(hud.gate.enabled && hud.frame.count && hud.chime!=RV_SILENT);
+        fixture_tick(&hud,4000,43,43,81000);
+        assert(!hud.gate.enabled && hud.chime==RV_SILENT);
+    }
     const struct { rv_threat_kind_t kind; double speed; unsigned ttc; bool rain, draw; } cases[] = {
         {RV_LANE,44.99,0,false,false}, {RV_LANE,45,0,false,true},
         {RV_FCW,19.99,2001,false,false}, {RV_FCW,20,2001,false,true},
@@ -291,6 +302,8 @@ static void test_local_overrides(void) {
         cycle(&g, 1000, in);
         assert(g.gate.enabled == cases[i].draw);
         if (!cases[i].draw) assert(g.chime == RV_SILENT);
+        assert(g.frame.surface_soft == (cases[i].kind == RV_POTHOLE && cases[i].draw));
+        if (g.frame.surface_soft) assert(g.chime == RV_SILENT);
     }
     rv_glasses_t g = {0};
     send_test_packet(&g, 1000, 1, RV_NOMINAL_FUSION, RV_FCW, 1000, 0);

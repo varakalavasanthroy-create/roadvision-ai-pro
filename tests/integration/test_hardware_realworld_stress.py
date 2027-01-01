@@ -20,7 +20,7 @@ def measured() -> dict[str, dict[str, Any]]:
     return {r["model"]: r for r in reports}
 
 
-@pytest.mark.parametrize("model,n", [(YOLO, 1024), (RT, 1200)])
+@pytest.mark.parametrize("model,n", [(YOLO, 1344), (RT, 1360)])
 def test_monsoon_overlapping_faults(
     model: str, n: int, measured: dict[str, dict[str, Any]]
 ) -> None:
@@ -29,6 +29,7 @@ def test_monsoon_overlapping_faults(
     assert report["frames"] == report["c_ticks"] == n and report["packets"] > 500
     assert report["first_confirmation_us"] == 50000
     assert 0 < report["modeled_packet_p95_us"] <= report["modeled_packet_max_us"] < 10000
+    assert report["host_packet_over_10ms"] == 0, report
     assert 0 < report["host_packet_p95_us"] <= report["host_packet_max_us"] < 10000
     assert (
         report["resynced"] == sum(i % 17 == 7 for i in range(n)) and report["dropped_camera"] >= 50

@@ -1,0 +1,10 @@
+{
+"use":"STATIONARY_DUMMY_LOAD","weather":"monsoon",
+"max_radar_age_us":null,"max_gnss_age_us":null,"max_camera_age_us":null,
+"dry_snr_db":null,"reference_right_m":null,"reference_forward_m":null,
+"vehicle":"truck","material":"painted_metal","keyed":false,"retained":false,
+"alignment_verified":false,"yaw":null,"pitch":null,"mount":null,
+"calibration":"/etc/roadvision/measured.yaml","calibration_sha256":null,
+"policy":null,"policy_sha256":null,"peer":null,
+"artifact":"/opt/roadvision/models/r34.onnx","sha256":null,"heads":["logits","boxes"]
+}

@@ -34,9 +34,16 @@ def executable() -> Path:
 
 def test_c_python_wire_roundtrip(executable: Path) -> None:
     packet = HazardPacket(
-        2**32 - 1, 1_000_000, State.VISION_DEGRADED, Weather.FOG | Weather.OPTICAL_OBSCURATION,
-        tuple(Threat(kind, 98, -800, 800, 2222, 3600) for kind in Kind),
-        session_id=0x01020304, observed_us=1_000_000,
+        2**32 - 1,
+        1_000_000,
+        State.VISION_DEGRADED,
+        Weather.FOG | Weather.OPTICAL_OBSCURATION,
+        tuple(
+            Threat(kind, 98, -800, 800, 2222, 3600)
+            for kind in (Kind.FCW, Kind.LANE, Kind.POTHOLE, Kind.SIGN)
+        ),
+        session_id=0x01020304,
+        observed_us=1_000_000,
     )
     c_wire = bytes.fromhex(subprocess.check_output([executable, "--emit"], text=True))
     assert HazardPacket.decode(c_wire) == packet
@@ -51,7 +58,22 @@ def test_c_python_wire_roundtrip(executable: Path) -> None:
     ).strip() == second_wire.hex()
 
 
-@pytest.mark.parametrize("mode", ["crc", "reserved", "confidence", "azimuth", "weather", "size", "session", "age", "version", "count"])
+@pytest.mark.parametrize(
+    "mode",
+    [
+        "crc",
+        "reserved",
+        "local_only",
+        "confidence",
+        "azimuth",
+        "weather",
+        "size",
+        "session",
+        "age",
+        "version",
+        "count",
+    ],
+)
 def test_both_decoders_reject_noncanonical_packet(executable: Path, mode: str) -> None:
     wire = bytearray(HazardPacket(1, 10, State.VISION_DEGRADED, threats=(
         Threat(Kind.FCW, 99, 2, 92, 80, 500),
@@ -71,6 +93,8 @@ def test_both_decoders_reject_noncanonical_packet(executable: Path, mode: str) -
             wire[5] = 20
         elif mode == "reserved":
             wire[45] = 1
+        elif mode == "local_only":
+            wire[20] = 5
         elif mode == "confidence":
             wire[21] = 101
         elif mode == "azimuth":
@@ -259,3 +283,19 @@ def test_qualification_inhibit_and_metering() -> None:
     assert link.meter.rates_bps(1_000_000) == (12_800, (25 * 60 + 248) * 8)
     link.capacity_bps[Bearer.WIFI] = 15_000
     assert link.transmit(snapshot(29, 1_200_000), ble=False) is None and bool(link.inhibited)
+
+
+def test_surface_roundtrip(executable: Path) -> None:
+    kinds = (Kind.GLYPH_SPEED_BREAKER, Kind.GLYPH_POTHOLE_D40, Kind.GLYPH_SURFACE_CRACK_D20)
+    packet = HazardPacket(
+        1,
+        300,
+        State.NOMINAL_FUSION,
+        threats=tuple(Threat(k, 95, 0, 20, 0, 0) for k in kinds),
+        session_id=42,
+        observed_us=300,
+    )
+    wire = packet.encode()
+    assert len(wire) == 64 and wire[20:50:10] == bytes([6, 3, 7])
+    result = subprocess.check_output([executable, wire.hex()], text=True)
+    assert HazardPacket.decode(bytes.fromhex(result)) == packet

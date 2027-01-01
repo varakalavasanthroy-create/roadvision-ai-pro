@@ -1,11 +1,16 @@
 """ICD-07 simulated bearers. Session keys come from trusted pairing outside the packet."""
+
 import hmac
+import os
 import secrets
+import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from enum import StrEnum
 from math import isfinite
 
-from protocol.hazard_packet import MAX_AGE_MS, HazardPacket, bounded
+from protocol.hazard_packet import MAX_AGE_MS, PACKET_SIZE, HazardPacket, bounded
 
 HEARTBEAT_US = 40_000
 WATCHDOG_US = MAX_AGE_MS * 1000
@@ -24,6 +29,30 @@ def validate_wifi(center_mhz: int, bandwidth_mhz: int = 20) -> None:
         raise RegulatoryComplianceError("channel is outside the prototype 5 GHz allowlist")
 
 
+def guard_vehicle_link(
+    center_mhz: int,
+    *,
+    outdoor_vlp: bool = False,
+    eirp_dbm: float | None = None,
+    psd_dbm_mhz: float | None = None,
+) -> None:
+    """No RF-002 exception for VLP. Additional caps never authorize a channel."""
+    validate_wifi(center_mhz)
+    if type(outdoor_vlp) is not bool:
+        raise RegulatoryComplianceError("explicit VLP mode required")
+    if outdoor_vlp and (
+        eirp_dbm is None
+        or psd_dbm_mhz is None
+        or type(eirp_dbm) not in (float, int)
+        or type(psd_dbm_mhz) not in (float, int)
+        or not isfinite(eirp_dbm)
+        or not isfinite(psd_dbm_mhz)
+        or eirp_dbm > 14
+        or psd_dbm_mhz > 1
+    ):
+        raise RegulatoryComplianceError("VLP evidence missing or power limit exceeded")
+
+
 class Bearer(StrEnum):
     WIFI = "wifi-udp"
     BLE = "ble"
@@ -35,13 +64,55 @@ class Session:
     session_id: int = field(default_factory=lambda: secrets.randbelow(2**32 - 1) + 1)
     key: bytes = field(default_factory=lambda: secrets.token_bytes(32), repr=False)
 
+    _prefix: hmac.HMAC = field(init=False, repr=False, compare=False)
+
     def __post_init__(self) -> None:
         bounded(self.session_id, 1, 2**32 - 1)
         if len(self.key) != 32:
             raise ValueError("expected a provisioned 32-byte session key")
 
-    def tag(self, wire: bytes) -> bytes:
-        return hmac.digest(self.key, b"RoadVision/ICD07/v2" + wire, "sha256")
+        object.__setattr__(self, "_prefix", hmac.new(self.key, b"RoadVision/ICD07/v2", "sha256"))
+
+    def tag(self, wire: bytes | memoryview) -> bytes:
+        ctx = self._prefix.copy()
+        ctx.update(wire)
+        return ctx.digest()
+
+
+class PacketBuffer:
+    """Single writer. Borrow only until the acknowledged transport write returns."""
+
+    def __init__(self) -> None:
+        self.data = memoryview(bytearray(PACKET_SIZE + 32))
+        self.wire = self.data[:PACKET_SIZE]
+        self.payload = self.wire[:-4]
+        self.tag = self.data[PACKET_SIZE:]
+        self.busy = False
+
+    def pack(self, packet: HazardPacket, session: Session) -> None:
+        if self.busy or packet.session_id != session.session_id:
+            raise ValueError("busy or unpaired slot")
+        packet.encode_into(self.wire, self.payload)
+        self.tag[:] = session.tag(self.wire)
+
+
+@contextmanager
+def fifo_priority(enabled: bool = False) -> Iterator[bool]:
+    """Opt-in for a dedicated Linux link thread only. Restore the caller's scheduler."""
+    if sys.platform == "linux" and enabled:
+        try:
+            policy = os.sched_getscheduler(0)
+            previous = os.sched_getparam(0)
+            os.sched_setscheduler(0, os.SCHED_FIFO, os.sched_param(1))
+        except OSError:
+            yield False
+            return
+        try:
+            yield True
+        finally:
+            os.sched_setscheduler(0, policy, previous)
+        return
+    yield False
 
 
 @dataclass(frozen=True)
@@ -78,6 +149,46 @@ class TrafficMeter:
 
 
 @dataclass
+class BleCentral:
+    """Pod-side hot standby. Inputs are authenticated, deadline-qualified opportunities.
+
+    A transport adapter must maintain the paired GATT connection and probe
+    Wi-Fi while on BLE. One observation per due frame, never per retry.
+    """
+
+    losses: int = 0
+    recovery: int = 0
+    on_ble: bool = False
+
+    def route(
+        self, center_mhz: int, *, wifi_ok: bool, ble_ready: bool, ble_only: bool = False
+    ) -> Bearer | None:
+        validate_wifi(center_mhz)
+        if ble_only:
+            self.recovery = 0
+            return Bearer.BLE if ble_ready else None
+        if not ble_ready:
+            self.on_ble = False
+            self.losses = self.recovery = 0
+            return Bearer.WIFI if wifi_ok else None
+        if not wifi_ok:
+            self.recovery = 0
+            self.losses = min(2, self.losses + 1)
+            if self.losses == 2:
+                self.on_ble = True
+            # Rescue even the first loss, before latching the new primary.
+            return Bearer.BLE
+        self.losses = 0
+        if self.on_ble:
+            self.recovery += 1
+            if self.recovery < 3:
+                return Bearer.BLE
+            self.on_ble = False
+            self.recovery = 0
+        return Bearer.WIFI
+
+
+@dataclass
 class SimulatedLink:
     wifi_center_mhz: int = 5745
     wifi_delay_us: int = 4_000
@@ -86,16 +197,26 @@ class SimulatedLink:
     session: Session = field(default_factory=Session)
     meter: TrafficMeter = field(default_factory=TrafficMeter, init=False)
     last: HazardPacket | None = field(default=None, init=False)
-    capacity_bps: dict[Bearer, int] = field(default_factory=lambda: {
-        Bearer.WIFI: 1_000_000, Bearer.BLE: 64_000, Bearer.USB: 1_000_000,
-    })
+    capacity_bps: dict[Bearer, int] = field(
+        default_factory=lambda: {
+            Bearer.WIFI: 1_000_000,
+            Bearer.BLE: 64_000,
+            Bearer.USB: 1_000_000,
+        }
+    )
+    outdoor_vlp: bool = False
+    eirp_dbm: float | None = None
+    psd_dbm_mhz: float | None = None
+    central: BleCentral = field(default_factory=BleCentral, init=False)
     wifi_authenticated: bool = field(default=True, init=False)
     inhibited: bool = field(default=True, init=False)
     _blocked_until_us: int = field(default=0, init=False)
+    _slot: PacketBuffer = field(default_factory=PacketBuffer, init=False, repr=False, compare=False)
     _approved_config: bool = field(default=True, init=False)
 
-    def configure(self, center_mhz: int, *, path: str, country: str = "IN",
-                  bandwidth_mhz: int = 20) -> None:
+    def configure(
+        self, center_mhz: int, *, path: str, country: str = "IN", bandwidth_mhz: int = 20
+    ) -> None:
         self.disconnect()
         self._approved_config = False
         if country != "IN" or path not in {"normal", "recovery", "update"}:
@@ -110,7 +231,12 @@ class SimulatedLink:
 
     def reconnect(self, *, wpa3_sae_verified: bool, control_bytes: int = 0) -> None:
         self.disconnect()
-        validate_wifi(self.wifi_center_mhz)
+        guard_vehicle_link(
+            self.wifi_center_mhz,
+            outdoor_vlp=self.outdoor_vlp,
+            eirp_dbm=self.eirp_dbm,
+            psd_dbm_mhz=self.psd_dbm_mhz,
+        )
         if not self._approved_config or wpa3_sae_verified is not True or control_bytes < 0:
             raise RegulatoryComplianceError("approved configuration and WPA3-SAE required")
         self.wifi_authenticated = True
@@ -121,24 +247,47 @@ class SimulatedLink:
         self._blocked_until_us = max(self._blocked_until_us, until_us)
 
     def __post_init__(self) -> None:
-        validate_wifi(self.wifi_center_mhz)
-        if any(not isfinite(d) or d < 0 for d in (
-            self.wifi_delay_us, self.ble_delay_us, self.usb_delay_us
-        )):
+        guard_vehicle_link(
+            self.wifi_center_mhz,
+            outdoor_vlp=self.outdoor_vlp,
+            eirp_dbm=self.eirp_dbm,
+            psd_dbm_mhz=self.psd_dbm_mhz,
+        )
+        if any(
+            not isfinite(d) or d < 0
+            for d in (self.wifi_delay_us, self.ble_delay_us, self.usb_delay_us)
+        ):
             raise ValueError("invalid bearer latency")
 
-    def transmit(self, packet: HazardPacket, *, wifi: bool = True, ble: bool = True,
-                 ble_only: bool = False, usb: bool = False,
-                 framing_bytes: int = 0, retries: int = 0,
-                 retry_delay_us: int = 0) -> Delivery | None:
-        validate_wifi(self.wifi_center_mhz)
-        if (packet.session_id != self.session.session_id or framing_bytes < 0
-                or retries < 0 or retry_delay_us < 0):
+    def transmit(
+        self,
+        packet: HazardPacket,
+        *,
+        wifi: bool = True,
+        ble: bool = True,
+        ble_only: bool = False,
+        usb: bool = False,
+        framing_bytes: int = 0,
+        retries: int = 0,
+        retry_delay_us: int = 0,
+    ) -> Delivery | None:
+        guard_vehicle_link(
+            self.wifi_center_mhz,
+            outdoor_vlp=self.outdoor_vlp,
+            eirp_dbm=self.eirp_dbm,
+            psd_dbm_mhz=self.psd_dbm_mhz,
+        )
+        if (
+            packet.session_id != self.session.session_id
+            or framing_bytes < 0
+            or retries < 0
+            or retry_delay_us < 0
+        ):
             raise ValueError("invalid session or framing")
-        wire = packet.encode()
+        packet.encode_into(self._slot.wire, self._slot.payload)
         # SIL profiles. Delay includes the first complete frame. Reserve capacity for
         # 29 full snapshots per second, authentication, framing and declared retries.
-        size = len(wire) + 32 + framing_bytes
+        size = PACKET_SIZE + 32 + framing_bytes
         demand = 29 * size * 8 * (1 + retries)
         online = wifi and self.wifi_authenticated and packet.tx_us >= self._blocked_until_us
         profiles = (
@@ -146,24 +295,39 @@ class SimulatedLink:
             (Bearer.BLE, ble, self.ble_delay_us, 12_000),
             (Bearer.USB, usb and not ble_only, self.usb_delay_us, 8_000),
         )
-        for bearer, available, base, limit in profiles:
+        ready: dict[Bearer, int] = {}
+        for candidate, available, base, limit in profiles:
             delay = base + retry_delay_us * retries
-            if (available and 0 <= delay < limit and self.capacity_bps.get(bearer, 0) >= demand
-                    and packet.age_ms * 1000 + delay <= WATCHDOG_US):
-                break
-        else:
-            self.inhibited = True
-            return None
-
+            if (
+                available
+                and 0 <= delay < limit
+                and self.capacity_bps.get(candidate, 0) >= demand
+                and packet.age_ms * 1000 + delay <= WATCHDOG_US
+            ):
+                ready[candidate] = delay
         previous = self.last
         if previous is not None:
             if packet.tx_us <= previous.tx_us or packet.seq <= previous.seq:
                 raise ValueError("start a fresh session before counter reset")
             # Changes in safety state, hazard membership or direction bypass coalescing.
-            if not self.inhibited and not heartbeat_due(previous, packet):
+            if ready and not self.inhibited and not heartbeat_due(previous, packet):
                 return None
+        bearer = self.central.route(
+            self.wifi_center_mhz,
+            wifi_ok=Bearer.WIFI in ready,
+            ble_ready=Bearer.BLE in ready,
+            ble_only=ble_only,
+        )
+        if bearer is None:
+            if Bearer.USB not in ready:
+                self.inhibited = True
+                return None
+            bearer = Bearer.USB
+        delay = ready[bearer]
         self.inhibited = False
         self.last = packet
+        # Deliveries may outlive this tick, so freeze exactly once at the ownership boundary.
+        wire = bytes(self._slot.wire)
         tag = self.session.tag(wire)
         self.meter.payload_bytes += len(wire)
         self.meter.auth_bytes += len(tag)
@@ -177,12 +341,21 @@ class SimulatedLink:
 
 def heartbeat_due(previous: HazardPacket, packet: HazardPacket) -> bool:
     """ICD-07 coalescing policy shared by SIL and the BLE transport."""
-    return packet.tx_us - previous.tx_us >= HEARTBEAT_US or _events(packet) != _events(previous)
-
-
-def _events(p: HazardPacket) -> tuple[object, ...]:
-    return (p.state, p.weather, *((t.kind, t.azimuth_cdeg < 0, t.ttc_ms <= 2000)
-                                 for t in p.threats))
+    if (
+        packet.tx_us - previous.tx_us >= HEARTBEAT_US
+        or packet.state != previous.state
+        or packet.weather != previous.weather
+        or len(packet.threats) != len(previous.threats)
+    ):
+        return True
+    for a, b in zip(previous.threats, packet.threats, strict=True):
+        if (
+            a.kind != b.kind
+            or (a.azimuth_cdeg < 0) != (b.azimuth_cdeg < 0)
+            or (a.ttc_ms <= 2000) != (b.ttc_ms <= 2000)
+        ):
+            return True
+    return False
 
 
 @dataclass
@@ -193,10 +366,13 @@ class Receiver:
     last_rx_us: int | None = field(default=None, init=False)
 
     def accept(self, delivery: Delivery, now_us: int) -> bool:
-        if not hmac.compare_digest(self.session.tag(delivery.wire), delivery.tag):
+        return self.accept_parts(delivery.wire, delivery.tag, now_us)
+
+    def accept_parts(self, wire: bytes | memoryview, tag: bytes | memoryview, now_us: int) -> bool:
+        if not hmac.compare_digest(self.session.tag(wire), tag):
             return False
         try:
-            packet = HazardPacket.decode(delivery.wire)
+            packet = HazardPacket.decode(wire)
         except ValueError:
             return False
         if packet.session_id != self.session.session_id or now_us < packet.tx_us:
@@ -208,8 +384,11 @@ class Receiver:
                 return False
             if packet.observed_us < self.packet.observed_us:
                 return False
-            if (packet.observed_us == self.packet.observed_us and packet.threats
-                    and packet.threats != self.packet.threats):
+            if (
+                packet.observed_us == self.packet.observed_us
+                and packet.threats
+                and packet.threats != self.packet.threats
+            ):
                 return False
         if self.last_rx_us is not None and now_us < self.last_rx_us:
             return False
@@ -218,7 +397,8 @@ class Receiver:
 
     def stale(self, now_us: int) -> bool:
         return (
-            self.packet is None or self.last_rx_us is None
+            self.packet is None
+            or self.last_rx_us is None
             or not 0 <= now_us - self.last_rx_us <= WATCHDOG_US
             or not 0 <= now_us - self.packet.observed_us <= WATCHDOG_US
         )

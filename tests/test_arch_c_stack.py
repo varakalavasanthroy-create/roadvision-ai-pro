@@ -8,6 +8,7 @@ import hashlib
 import json
 import socket
 import struct
+import sys
 from contextlib import nullcontext
 from dataclasses import replace
 from functools import partial
@@ -129,6 +130,7 @@ def test_mixed_gnss_nearby_no_position_logged() -> None:
     assert "1258" not in repr(nav.buffer) and "longitude" not in repr(a)
 
 
+@pytest.mark.skipif(sys.platform != "linux", reason="Linux kernel ioctl ABI")
 def test_kernel_edges(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     import fcntl
 
@@ -290,6 +292,7 @@ def test_hailo_and_cpu_contracts(
         pass
 
 
+@pytest.mark.skipif(sys.platform != "linux", reason="Linux kernel ioctl ABI")
 def test_v4l2_controls_and_erase(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     import fcntl
 
@@ -533,7 +536,7 @@ def test_runtime_pps_and_fault_path(monkeypatch: pytest.MonkeyPatch) -> None:
         hazards = asyncio.run(
             runtime.cycle(source, partial(int, stamp), sil.Loopback(peer, stamp + 5000))
         )
-        assert not source.rgb.any()
+        assert source.rgb is not None and not source.rgb.any()
         assert peer.visible == (index == 2)
         assert bool(hazards) == (index == 2)
     assert len(frames) == 4

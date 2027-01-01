@@ -1,4 +1,4 @@
-"""Generate private, synthetic-only 640 runs or replay a pinned export. Never promote a model."""
+"""R34VD transfer preflight and legacy synthetic comparisons. No deployment approvals."""
 
 import argparse
 import ast
@@ -147,17 +147,48 @@ def stress(model: str, run: Engine, count: int) -> dict[str, Any]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=["pair", "glare", "validate"])
+    parser.add_argument("operation", choices=["r34", "pair", "glare", "validate"])
     parser.add_argument("output", type=Path)
     parser.add_argument("--model", choices=NAMES)
     parser.add_argument("--onnx", type=Path)
     parser.add_argument("--sha256")
+    parser.add_argument("--weights", type=Path)
+    parser.add_argument("--reference",action="store_true",help="R34 CPU numerical reference only")
+    parser.add_argument("--fetch", action="store_true")
     parser.add_argument("--zoo", type=Path)
     parser.add_argument("--count", type=int, default=120)
     args = parser.parse_args()
     if args.output.exists() or args.output.is_symlink():
         parser.error("choose a fresh output")
     preflight()
+    if args.operation == "r34":
+        from importlib import import_module
+
+        from ml.training import r34
+
+        if not args.weights or args.model or args.onnx or args.sha256:
+            parser.error("R34 takes --weights DIR and optional --fetch, no alternate checkpoints")
+        if args.fetch:
+            r34.verified(args.weights, fetch=True)
+        torch = import_module("torch")
+        torch.set_num_threads(2)
+        torch.manual_seed(42)
+        args.output.mkdir(parents=True, exist_ok=False)
+        result = r34.export_six(r34.detector(args.weights), args.output, reference=args.reference)
+        if args.zoo:
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "tools/run10c/hailo8l.py"),
+                    str(args.output / "r34.onnx"),
+                    "--zoo",
+                    str(args.zoo),
+                    "--check-inputs",
+                ],
+                check=True,
+            )
+        print(json.dumps(result))
+        return
     if args.operation == "validate":
         if not all((args.onnx, args.model, args.sha256, args.zoo)):
             parser.error("supply --model --onnx --sha256 --zoo")

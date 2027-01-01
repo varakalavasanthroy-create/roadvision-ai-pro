@@ -55,8 +55,12 @@ def test_manual_radar_loop(action: str) -> None:
         assert 0 <= car.lateral <= LANE_M
         assert abs(car.lateral - previous) < 0.07
         previous = car.lateral
-        if frame.tick < 180:
+        # The adaptive reserve advances first warning. Retain the original
+        # driver's action at tick 200 so braking and lane traces stay paired.
+        if frame.tick < 172:
             assert not frame.strokes
+        if frame.tick == 172:
+            assert frame.strokes and car.target == (0, 0) and car.closing > 0
         if frame.tick == 200:
             assert frame.nits == 11 and frame.strokes and frame.chime
             assert car.target == (0, 0) and frame.ttc_ms and car.closing > 0

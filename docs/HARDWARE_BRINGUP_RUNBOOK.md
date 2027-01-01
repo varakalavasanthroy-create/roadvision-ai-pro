@@ -4,14 +4,21 @@
 
 Start with [the mock run](#offline-checks). Stop at a missing device, inconsistent revision, stale sample, unverified timing, saturation, blanking failure or missing interlock. Disconnect power before changing wiring. Keep the vehicle disconnected. Use a fused, current-limited supply, dummy load, emergency disconnect, no optics and no transmitting radar during dry bring-up.
 
+## Day 1 stationary deployment
+
+Follow the [Day 1 checklist](DAY1_DEPLOYMENT_CHECKLIST.md) for the three DK images, P1.09 ALERT, private pairing, Pi installation, reviewed radar profile loading, Hailo handoff and stop conditions. Use the [fleet custody procedure](DAY1_FLEET.md) only on the authorized edge workstation.
+
 ## Offline checks
+
+Follow the [33-stage handoff](MANOJ_STAGE_HANDOFF.md) and retain the inventory with the build evidence. Run timing tests on an idle host after builds and exports have finished. Keep every late or rejected packet in the disposition.
 
 Use the repository root and Python 3.11+ on Linux. Build the host C replay bridge before invoking either self-test mode.
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install -e '.[dev]'
+python -m pip install -e '.[dev,continuous]'
+python -m scripts.ci.stage_readiness --check
 cmake -S glasses/firmware_c -B build/glasses -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS="-Wall -Wextra -Werror"
 cmake --build build/glasses --parallel
 ctest --test-dir build/glasses --output-on-failure
@@ -26,7 +33,7 @@ python scripts/check_license_firewall.py --strict
 python -m ml.training.roadvision_train_pipeline --check-firewall
 ```
 
-The pinmux check regenerates and compares the [BOM](../hardware/pcb/carrier/BOM.csv) and [netlist](../hardware/pcb/carrier/pod_carrier.net). Stop on stale part numbers or changed connections. Choose a fresh directory for each carrier export. [Pin ownership and assumed current allocations](../config/hardware_pinmux_arch_c.yaml) drive validation. The generator emits a KiCad legacy S-expression connectivity file and module-level BOM with pin order. Software ERC checks named nets, power boundaries, address straps, chip selects and the fixed carrier contract. **PRE_FAB_SOFTWARE_NETLIST_PHYSICAL_GATE_OPEN** applies to both files. The existing RF board stays separate. Footprints, ratings, decoupling, copper, creepage, SI, EMC, power sequencing and a native EDA review remain required.
+The pinmux check regenerates and compares the [BOM](../hardware/pcb/carrier/BOM.csv) and [netlist](../hardware/pcb/carrier/pod_carrier.net). Stop on stale part numbers or changed connections. Choose a fresh directory for each carrier export. [Pin ownership and assumed current allocations](../config/hardware_pinmux_arch_c.yaml) drive validation. The generator emits a KiCad legacy S-expression connectivity file and module-level BOM with pin order. Software ERC checks named nets, power boundaries, address straps, chip selects and the fixed carrier contract. **PRE_FAB_SOFTWARE_VERIFIED_PHYSICAL_GATE_OPEN** applies to the module files. The placement review stays on hold. The existing RF board stays separate. Footprints, ratings, decoupling, copper, creepage, SI, EMC, power sequencing and a native EDA review remain required.
 
 The existing GitHub Actions matrix builds the C targets and runs [the stack tests](../tests/test_arch_c_stack.py) through pytest. CI exercises both notebook generators, mock device interfaces, provenance and C replay without fetching imagery or needing GPU credentials. The four native solver acceptance tests remain visible under `python -m pytest -q -m release_gate`.
 
@@ -83,10 +90,12 @@ Provision `SESSION_PATH` outside the checkout as a private mode 0600 file with a
 - For a hash-verified, independently reviewed chart model append `--model yolox-s --artifact "$ONNX" --sha256 "$PIN" --exposure glare` or select `rtdetr-r18vd`. For HEF provide `--heads` in compiler output order, one decoded YOLOX head or RT-DETR logits then boxes. Only float32 host values with reviewed layouts are supported. Unsupported HEF outputs fail closed. The fallback is an explicit ONNX selection. Failed WDR readback requires investigation. Use `--sdr` only for a distinct SDR test.
 - Preserve native imagery. Only color conversion, centered letterboxing and scaling are applied. No generative dehazing, image completion or monocular metric FCW. The host uses 640×640 RGB in [0,1]. IN-1 has eight annotated categories. The existing six detector labels group tractor/trolley and stalled truck under vehicle, map two/three-wheelers and cattle/dog to their detector labels, keep pedestrian, pothole and speed breaker, and leave temporary barriers unmapped.
 - Use [PodRuntime.cycle](../pod/bench/runtime.py) with calibrated capture timestamps in the clock domains from [ICD-03](icd/ICD-03_gnss_to_clock_service.md), D5 verification and calibrated extrinsics. USB dequeue time, radar cycles and raw PPS counts cannot establish alignment by themselves. Invalid clocks, disconnected sensors and expired data must inhibit the output. Dual-IMU levels assume a stationary bench, and shock evidence is advisory. The offline landmark lookup keeps only nearby hazard types. Supply lawful local coordinates to `Navigation` in RAM. A map match never triggers FCW.
-- Supply measured capture times. A slower GNSS fix may veto speed-dependent alerts for up to 100 ms. Expired, future, invalid, regressing or contradictory fixes withdraw assistance. GNSS cannot extend the radar horizon, raise confidence or supply metric threat fields. The transmitted observation watermark uses the oldest current radar, camera or IMU measurement. Check a shared 10 Hz fix across four 40 Hz frames. A frame interval above 25 ms restarts confirmation. A class change or multiple unclustered returns for one visual box cannot complete the track.
+- Supply measured capture times. A slower GNSS fix may veto speed-dependent alerts for up to 100 ms. Expired, future, invalid, regressing or contradictory fixes withdraw assistance. Fresh, verified ego speed selects the [ICD-06](icd/ICD-06_fusion_to_safety_supervisor.md) envelope with μ = 0.70 highway or 0.35 fog/monsoon. The GNSS cache cannot extend the horizon. A held fix permits only imminent FCW. GNSS never supplies target measurements. A single isolated IMU permits diagnostics but suppresses the packet threats. The transmitted observation watermark uses the oldest current radar, camera or IMU measurement. Check a shared 10 Hz fix across four 40 Hz frames. A frame interval above 25 ms restarts confirmation. A class change or multiple unclustered returns for one visual box cannot complete the track.
 - Confirm three closing frames at 40 Hz, including radar association in night/glare. A 2 dB drop on a matched calibrated reference withdraws assistance. Test a missing reference, loss of PPS, GNSS invalidation, IMU disagreement, frame replay, and remount. Record day/dusk/night and abrupt glare transitions. D6 yaw drift and real-road performance remain open.
 
 ## Wearable and extinction
+
+For asynchronous vision, transfer exclusive RGB ownership to `LatestFrames(1)`. Run `PodRuntime.infer_latest` on one independent worker. Pass `Capture(rgb=None, ...)` to `cycle` at 40 Hz with fresh radar, IMU, thermal, speed and reference inputs. Read the immutable result once. Expiry, epoch changes or a missing result withdraw the alert. An unlabelled closing track can request another three fresh exposures via `fusion.request_reacquisition`. It never counts towards a labelled confirmation. Use the same serialized writer for `heartbeat` every 40 ms between radar events. Service a simultaneous event first and skip a duplicate write at the same timestamp. Never delay thermal shutdown for inference. Record wakeup-to-sink and encode-to-sink timing separately.
 
 Use [ICD-07](icd/ICD-07_pod_to_glasses_transport.md) and the [companion contract](../pod/bench/companion.py). The 64-byte sequence/CRC32 snapshot carries a separate 32-byte session tag. Send changed safety events immediately and coalesce unchanged events against the 40 ms heartbeat. Run `Companion.supervise` independently of writes. Blank on disconnect, malformed payload, authentication failure or expiry beyond 150 ms. The custom RoadVision BLE service requires an acknowledged write and an authenticated notification from `Companion.receipt()` only after a blank sink completes. A successful write alone cannot prove a display update. No direct Vuzix UUID is assumed. The vendor SDK license requires separate review. A licensed companion implementation and real optical confirmation remain open.
 
@@ -111,7 +120,7 @@ python -m scripts.hardware.ml_pipeline validate build/phase1/replay.json \
   --model yolox-s --onnx "$ONNX" --sha256 "$PIN" --zoo "$PINNED_ZOO"
 ```
 
-Keep these older synthetic notebooks as offline regression references. Do not launch either for mixed training. Use the [private mixed notebook](../notebooks/RoadVision_Mixed_Real_Synth_T4x2.ipynb) only after completing the [data and weight review](ARCH_C_HARDENING.md#mixed-data). Preserve the Windows 109/120 checkpoint separately. The scripts reject existing output paths. The cache command reports missing/offline references and rejects digest drift. It does not install code. The offline suite needs no external API.
+Keep these older synthetic notebooks as offline regression references. Do not launch either for mixed training. Preserve the Windows 109/120 checkpoint separately. The scripts reject existing output paths. The cache command reports missing/offline references and rejects digest drift. It does not install code. The offline suite needs no external API.
 
 For local validation add `onnx` and the pinned CPU runtime. Keep each notebook's `metrics.json` beside its `detector.onnx` and obtain the model hash from an independently reviewed run. The validator and live ONNX chart probe check the matching revision, synthetic scope, scratch initialization, class order, tensor contract and file digest. These consistency checks confer no training rights. Keep the Model Zoo checkout clean. Use the hardware probe only with independently reviewed HEF bytes and output mappings. The validator replays a static export against held-out synthetic pedestrian and glare scenes, checks grouped splits and reports pedestrian recall, adverse visibility recall and empty-frame alerts. Compare per-class regressions and review misses before any candidate promotion. The existing [Hailo harness](../tools/run10c/hailo8l.py) checks the Model Zoo commit `4a189d6ee6c99bdb19a70d998b49a86d25ac61c7`. **2.20.0 identifies the Model Zoo.** Its setup.py pins DFC 3.34.0, while its getting-started guide still lists DFC 3.33.0. Follow the setup pin and the repository harness. The guide specifies HailoRT 4.23.0. Compilation requires an independently approved calibration set and architecture-specific recipe. No HEF, NPU target or timing result is implied by the shape check.
 
@@ -119,16 +128,16 @@ The [DPDP preview](../scripts/hardware/ml_pipeline.py) requires live consent and
 
 ## Recovery and fault injection
 
-Follow [the hardening and data review](ARCH_C_HARDENING.md) before connecting any hardware. Test cable removal and reconnect on a dummy bench with the independent watchdog active. Verify the peer blanks on failed authentication, disconnect and heartbeat expiry. Reprovision a new session ID and key after disconnect. Validate the calibration digest against the physical keyed mount and record a new calibration after moving it. The shipped transform is usable only in SIL. Check the wet threshold and dry recovery against the same measured reflector. Record drop counters, packet timings, optical timing and each active hold separately.
+Follow [the integrated controls](ARCH_C_HARDENING.md) and [the virtual gate review](VIRTUAL_5GATE_PREQUALIFICATION.md) before connecting any hardware. Test cable removal and reconnect on a dummy bench with the independent watchdog active. Verify the peer blanks on failed authentication, disconnect and heartbeat expiry. Reprovision a new session ID and key after disconnect. Validate the calibration digest against the physical keyed mount and record a new calibration after moving it. The shipped transform is usable only in SIL. Check the wet threshold and dry recovery against the same measured reflector. Record drop counters, packet timings, optical timing and each active hold separately.
 
 ### Fault replay acceptance
 
-Use the [two-format replay and measured host timings](ARCH_C_HARDENING.md#replay-boundaries). Each run must finish, recover all damaged headers, confirm at 50 ms and leave zero unconfirmed glare alerts and zero covered central pixels. Record host packet P95 and maximum separately from the simulated receiver time. Both packet metrics must stay below 10 ms. The complete host cycle can exceed 10 ms. No sensor-to-photon claim follows from packet timing.
+Use the two-format replay above. Each run must finish, recover all damaged headers, confirm at 50 ms and leave zero unconfirmed glare alerts and zero covered central pixels. Record host packet P95 and maximum separately from the simulated receiver time. Both packet metrics must stay below 10 ms. The complete host cycle can exceed 10 ms. No sensor-to-photon claim follows from packet timing.
 
 1. Cut radar data in the header, payload and final padding. Verify blanking and a fresh parser on reconnect. Check 00 or FF padding against the actual firmware before using the supplied decoder.
 2. Verify standstill externally before testing the optional static bias detector. On the moving fixture, withdraw on unexplained disagreement. Require eight good pairs after isolation. Try 5, 9 and 15 g in the simulator and confirm a single event until the reading falls below 4 g.
 3. Cover one TMP112 channel with a constant simulated code and change the other. Confirm dimming after 5 s and latched shutdown after 10 s. Disconnect either input and verify shutdown. The independent interlock must work even when software hangs.
-4. Review [D4 eligibility and the CPU transfer diagnostic](ARCH_C_HARDENING.md#reproduce-the-six-class-transfer-check) before any export. Optimized black-frame parity is unresolved. Keep the private mixed notebook disabled pending signed data, replay, upstream-weight and distribution rights. The calibration writer produces a command for later review. HEF remains **BLOCKED_SDK_UNAVAILABLE**.
+4. The earlier R18 optimized black-frame comparison remains open. Keep the R34 comparison separate. Require all six native comparisons and six CPU oracle comparisons, the pinned source hashes, class order and exact graph hash for R34 accelerator intake. Check [D4 eligibility](RUN_10E.md), source permissions, independent registry pins and calibration splits before any export. The calibration writer produces a command for later review. HEF remains **BLOCKED_SDK_UNAVAILABLE**.
 
 ## Physical checklist
 

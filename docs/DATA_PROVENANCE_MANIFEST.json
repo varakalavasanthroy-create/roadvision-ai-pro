@@ -17,6 +17,41 @@
     "fleet_frames": 0,
     "training_authority": "User D4 synthetic scope. No model release approval."
   },
+  "quarantine_metadata": {
+    "archive": "21431547.zip",
+    "drive_bytes": 13267425313,
+    "included_in_corpus": false,
+    "doi": "10.6084/m9.figshare.21431547",
+    "release": "10.6084/m9.figshare.21431547.v1",
+    "published": "2022-10-29",
+    "publisher_inventory": "https://api.figshare.com/v2/articles/21431547/versions/1",
+    "rights_record": "https://api.datacite.org/dois/10.6084/m9.figshare.21431547.v1",
+    "datacite_license": "CC-BY-4.0",
+    "figshare_license": null,
+    "registry_reported_license": "CC-BY-SA-4.0",
+    "disposition": "QUARANTINE",
+    "rule": "IP-011",
+    "clearance": "BLOCKED_WRITTEN_CLEARANCE_REQUIRED",
+    "file": {
+      "id": 38030910,
+      "name": "RDD2022_released_through_CRDDC2022.zip",
+      "bytes": 13264172619,
+      "publisher_md5": "b62bd51d2ffcfaa76c60f234f0cc2bb3",
+      "local_sha256": null
+    },
+    "study": "https://arxiv.org/pdf/2209.08538v1",
+    "india": {
+      "images": 9665,
+      "train": 7706,
+      "test": 1959,
+      "train_labels": {
+        "D40": 3187,
+        "D20": 2021,
+        "D00": 1555,
+        "D10": 68
+      }
+    }
+  },
   "sources_lock": "ml/training/sources.lock.json",
   "hold": "All fleet inputs require independent DPDP and edge redaction evidence. No approved local commercial fleet samples. Lane training on hold.",
   "searches": [

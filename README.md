@@ -16,6 +16,12 @@
 > [!IMPORTANT]
 > **Software-in-the-loop prototype.** The hardware above is AI-generated concept art. Keep public-road trials passive with HUD light output physically disabled until all [five validation gates](docs/VALIDATION_5GATES.md) have signed approval for the intended driving conditions.
 
+## Virtual scoreboard
+
+**9/10 project stages tracked for virtual readiness.** This project summary carries forward four earlier stages and the five [modeled screens](docs/VIRTUAL_5GATE_PREQUALIFICATION.md). Stage 4 still needs College Desktop ANSYS Run 10E, HFSS and CAD evidence. Hailo-8L DFC compilation remains blocked. Each virtual result is `VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)`. The separate packet and policy budgets can fail even when all five models pass.
+
+[Architecture C CI](https://github.com/varakalavasanthroy-create/roadvision-ai-pro/actions/workflows/ci.yml) runs `python scripts/ci/run_virtual_5gate_suite.py` and publishes a JSON scoreboard. The [R34VD transfer pipeline](docs/R34_MIXED_TRAINING.md) is the primary new experiment. The approved baseline stays pinned. The learned advisory filter is off by default.
+
 ## Fog replay
 
 In the [20 Hz comparison replay](sim/replay/adverse_weather_sim.py), a truck is 80 m ahead and the gap closes at 80 km/h. With visibility set to 10 m, the camera quality score drops by 99%. The simulation assumes radar can detect the truck in the vehicle’s path.
@@ -150,6 +156,10 @@ The [geometry tests](tests/test_physics_verification.py) model a 0.5 m defect on
 The prototype suppresses visual pothole warnings above **45 km/h** or in heavy rain. A map hint remains advisory. [Distance equations](sim/physics/geometry_ssd.py) · [Weather model](sim/physics/atmosphere.py) · [25-feature scope](docs/FEATURE_MATRIX_25.csv)
 
 ## Development roadmap
+
+[Full stage and task index](docs/MANOJ_STAGE_HANDOFF.md) · [Stationary bench](docs/DAY1_DEPLOYMENT_CHECKLIST.md) · [Offline R34 comparison](ml/training/R34_PREFLIGHT.md)
+
+The master plan has 33 rows including substages and the five physical gates. Use `python -m scripts.ci.stage_readiness --check` to check coverage of all 30 roadmap tasks and generate a hash inventory. The virtual scoreboard uses a separate ten-stage summary.
 
 The [validation plan](docs/VALIDATION_5GATES.md) defines five gates. Each requires calibrated measurements, traceable evidence and signed review. The linked issues track work still to do.
 

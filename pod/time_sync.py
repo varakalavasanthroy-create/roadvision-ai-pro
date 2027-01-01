@@ -50,6 +50,12 @@ class PpsClock:
                 raise ValueError("PPS discontinuity, clock lock lost")
         self.previous, self.current = self.current, (local_us, reference_us)
 
+    def holdover(self, now_us: int) -> bool:
+        """Only coast on a previously disciplined oscillator inside RV-08."""
+        self.aligned_us(now_us, now_us=now_us)
+        assert self.current is not None
+        return now_us - self.current[0] > 1_100_000
+
     def aligned_us(self, local_us: int, *, now_us: int | None = None) -> int:
         """For queued data provide the local time of use, not just the capture."""
         if self.previous is None or self.current is None:

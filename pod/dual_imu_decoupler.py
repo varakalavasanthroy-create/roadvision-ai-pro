@@ -236,3 +236,53 @@ class AlignedPose:
             return None
         dt_s = (common - max(s.at_us for s in previous)) / 1e6
         return self._imu.update(rates[0], rates[1], dt_s)
+
+
+@dataclass(frozen=True)
+class FifoSample:
+    """DS-000347 §6 packet 4. Counts after removing the guaranteed zero LSBs."""
+
+    accel18: tuple[int, ...]
+    gyro19: tuple[int, ...]
+    temperature_raw: int
+    ticks: int
+
+    @property
+    def accel_g(self) -> tuple[float, ...]:
+        return tuple(v / 8192 for v in self.accel18)
+
+    @property
+    def gyro_dps(self) -> tuple[float, ...]:
+        return tuple(v / 131 for v in self.gyro19)
+
+
+def fifo20(packet: bytes) -> FifoSample:
+    """Big endian, ODR timestamp, no ODR change, invalid-value insertion enabled."""
+    if len(packet) != 20 or packet[0] != 0x78:
+        raise ValueError("expected stable high-resolution accel + gyro packet")
+    values = []
+    for i in range(6):
+        high = int.from_bytes(packet[1 + 2 * i : 3 + 2 * i], "big", signed=True)
+        low = packet[17 + i % 3]
+        raw = high * 16 + (low >> 4 if i < 3 else low & 15)
+        bits = 2 if i < 3 else 1
+        if raw < -524256 or raw % (1 << bits):
+            raise ValueError("invalid FIFO sentinel or resolution")
+        values.append(raw >> bits)
+    temp = int.from_bytes(packet[13:15], "big", signed=True)
+    if temp == -32768:
+        raise ValueError("invalid temperature")
+    return FifoSample(
+        tuple(values[:3]), tuple(values[3:]), temp, int.from_bytes(packet[15:17], "big")
+    )
+
+
+def rtc_interval_us(previous: int, current: int, measured_khz: float) -> float:
+    """One consecutive D6 interval, 1-us FIFO resolution. Reject gaps and stale ticks."""
+    expected = 1e6 / clocked_rate_hz(measured_khz)
+    if not (0 <= previous <= 65535 and 0 <= current <= 65535):
+        raise ValueError("invalid RTC tick")
+    interval = ((current - previous) & 65535) * 32.768 / measured_khz
+    if abs(interval - expected) > 2:
+        raise ValueError("discontinuous IMU clock")
+    return interval

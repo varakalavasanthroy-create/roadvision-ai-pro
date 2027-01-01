@@ -5,13 +5,13 @@ from typing import Any
 
 import numpy as np
 
-from pod.bench.companion import BLANK, SNAPSHOT, Companion, send
+from pod.bench.companion import BLANK, SNAPSHOT, BufferedGatt, Companion, send
 from pod.bench.sensors import Icm42688, contact_c, light_lux, pair_ok, start_light
 from pod.bench.streams import HEADER, MAGIC, Navigation, RadarStream, ubx_checksum
 from pod.perception.optical_health import OpticalMonitor
 from pod.radar_fmcw import radar_health
 from protocol.hazard_packet import HazardPacket, Kind, State, Threat, Weather
-from protocol.link_transport import Session
+from protocol.link_transport import PacketBuffer, Session
 
 
 class SpiFixture:
@@ -66,7 +66,11 @@ def nav_bytes() -> bytes:
     return b"$GNTXT,fixture\r\n\xb5\x62" + body + ubx_checksum(body)
 
 
-class Loopback:
+class Loopback(BufferedGatt):
+    def write_buffer(self, buffer: PacketBuffer) -> None:
+        if not self.peer.consume(buffer.wire, buffer.tag, self.now):
+            raise ValueError("rejected GATT write")
+
     def __init__(self, peer: Companion, now: int):
         self.peer, self.now = peer, now
 

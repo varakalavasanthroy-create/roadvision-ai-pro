@@ -6,6 +6,8 @@ import struct
 from dataclasses import dataclass
 from typing import Self
 
+from pod.bench.platform_io import linux_driver
+
 
 @dataclass(frozen=True)
 class Edge:
@@ -16,7 +18,7 @@ class Edge:
 
 class Lines:
     def __init__(self, chip: str, rising: tuple[int, ...], falling: tuple[int, ...]):
-        from fcntl import ioctl
+        ioctl = linux_driver("fcntl").ioctl
 
         self.pins = rising + falling
         if not 1 <= len(self.pins) <= 64 or len(set(self.pins)) != len(self.pins):
@@ -39,7 +41,7 @@ class Lines:
         os.close(self.fd)
 
     def get_value(self, pin: int) -> int:
-        from fcntl import ioctl
+        ioctl = linux_driver("fcntl").ioctl
 
         mask = 1 << self.pins.index(pin)
         values = ioctl(self.fd, 0xC010B40E, struct.pack("<QQ", 0, mask))

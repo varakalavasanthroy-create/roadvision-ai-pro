@@ -7,6 +7,7 @@ from typing import Any
 
 import yaml
 
+from pod.bench.platform_io import linux_host
 from pod.bench.sensors import ALS, PHASE1_BENCH_PINMAP, TMP
 
 CONFIG = Path(__file__).resolve().parents[2] / "config/hardware_pinmux_arch_c.yaml"
@@ -33,7 +34,7 @@ def unique(values: list[Any], name: str) -> None:
 
 
 def serial_paths(gnss: str, cli: str, data: str) -> None:
-    unique([Path(p).resolve() for p in (gnss, cli, data)], "UART")
+    unique([gnss, cli, data], "UART")
     if gnss != "/dev/ttyAMA0":
         raise ValueError("use the mapped GNSS UART")
     for name in (cli, data):
@@ -41,10 +42,13 @@ def serial_paths(gnss: str, cli: str, data: str) -> None:
             r"/dev/(?:tty(?:ACM|USB)[0-9]+|serial/by-(?:id|path)/[A-Za-z0-9_:.+-]+)", name
         ):
             raise ValueError("expected USB serial device")
-        if ".." in name or not re.fullmatch(
-            r"/dev/tty(?:ACM|USB)[0-9]+", str(Path(name).resolve())
+        if ".." in name or (
+            linux_host()
+            and not re.fullmatch(r"/dev/tty(?:ACM|USB)[0-9]+", str(Path(name).resolve()))
         ):
             raise ValueError("unresolved USB serial alias")
+    if linux_host():
+        unique([Path(p).resolve() for p in (gnss, cli, data)], "UART")
 
 
 def validate(cfg: Config) -> None:

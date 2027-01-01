@@ -248,6 +248,7 @@ def test_uart_damage_closes_session_before_reopening(monkeypatch: pytest.MonkeyP
         finally:
             closed.append(path)
 
+    monkeypatch.setattr("pod.bench.platform_io.linux_host", lambda: True)
     original = importlib.import_module
     monkeypatch.setattr(
         importlib,

@@ -5,13 +5,13 @@ import math
 import socket
 from collections.abc import Iterator
 from dataclasses import dataclass
-from importlib import import_module
 from pathlib import Path
 from time import monotonic
 from typing import Protocol
 
+from pod.bench.platform_io import linux_driver as import_module
 from pod.bench.streams import MAX_PACKET, RadarFrame, RadarStream, radar_frame
-from pod.radar_fmcw import ChirpProfile
+from pod.radar_fmcw import CFG_BAUD, ChirpProfile
 
 
 @dataclass(frozen=True)
@@ -28,6 +28,67 @@ MODES = {
 }
 
 
+CLI_COMMANDS = frozenset(
+    {
+        "sensorStop",
+        "enetStreamCfg",
+        "flushCfg",
+        "dfeDataOutputMode",
+        "channelCfg",
+        "adcCfg",
+        "adcbufCfg",
+        "profileCfg",
+        "chirpCfg",
+        "frameCfg",
+        "lowPower",
+        "guiMonitor",
+        "cfarCfg",
+        "clutterRemoval",
+        "aoaFovCfg",
+        "cfarFovCfg",
+        "multiObjBeamForming",
+        "calibDcRangeSig",
+        "extendedMaxVelocity",
+        "bpmCfg",
+        "lvdsStreamCfg",
+        "compRangeBiasAndRxChanPhase",
+        "measureRangeBiasAndRxChanPhase",
+        "CQRxSatMonitor",
+        "CQSigImgMonitor",
+        "analogMonitor",
+        "calibData",
+        "dataPathClkCfg",
+        "antennaCalibParams",
+        "compressionCfg",
+        "intfMitigCfg",
+        "localMaxCfg",
+        "rangeSelCfg",
+        "multiObjBeamFormingCfg",
+        "procChainCfg",
+        "rxGainPhaseMismatchCfg",
+    }
+)
+
+
+def _validate_arguments(fields: list[str]) -> None:
+    if not fields or fields[0] not in CLI_COMMANDS:
+        raise ValueError("unsupported TDM command")
+    # Python accepts numeric underscores and Unicode digits. Do not forward
+    # a value the board can truncate to a different frequency or slope.
+    if any(not arg.isascii() or "_" in arg or not math.isfinite(float(arg)) for arg in fields[1:]):
+        raise ValueError("invalid CLI argument")
+
+
+def validate_sweep(fields: list[str]) -> None:
+    """Apply RF-001 before rewriting a profile and again at the serial boundary."""
+    if len(fields) != 15 or fields[1] != "0":
+        raise ValueError("expected one reviewed TDM profile")
+    ramp = float(fields[5])
+    ChirpProfile(
+        start_ghz=float(fields[2]), bandwidth_ghz=ramp * float(fields[8]) / 1000, ramp_us=ramp
+    )
+
+
 def commands(name: str, base: bytes, digest: str) -> list[str]:
     """Single profile / subframe TDM only. Preserve the SDK's processing chain."""
     if hashlib.sha256(base).hexdigest() != digest:
@@ -42,47 +103,7 @@ def commands(name: str, base: bytes, digest: str) -> list[str]:
         key = fields[0]
         if key == "sensorStart":
             continue
-        if key not in {
-            "sensorStop",
-            "enetStreamCfg",
-            "flushCfg",
-            "dfeDataOutputMode",
-            "channelCfg",
-            "adcCfg",
-            "adcbufCfg",
-            "profileCfg",
-            "chirpCfg",
-            "frameCfg",
-            "lowPower",
-            "guiMonitor",
-            "cfarCfg",
-            "clutterRemoval",
-            "aoaFovCfg",
-            "cfarFovCfg",
-            "multiObjBeamForming",
-            "calibDcRangeSig",
-            "extendedMaxVelocity",
-            "bpmCfg",
-            "lvdsStreamCfg",
-            "compRangeBiasAndRxChanPhase",
-            "measureRangeBiasAndRxChanPhase",
-            "CQRxSatMonitor",
-            "CQSigImgMonitor",
-            "analogMonitor",
-            "calibData",
-            "dataPathClkCfg",
-            "antennaCalibParams",
-            "compressionCfg",
-            "intfMitigCfg",
-            "localMaxCfg",
-            "rangeSelCfg",
-            "multiObjBeamFormingCfg",
-            "procChainCfg",
-            "rxGainPhaseMismatchCfg",
-        }:
-            raise ValueError("unsupported TDM command")
-        if any(not math.isfinite(float(arg)) for arg in fields[1:]):
-            raise ValueError("nonfinite CLI argument")
+        _validate_arguments(fields)
         if key == "chirpCfg" and (len(fields) != 9 or fields[3:8] != ["0"] * 5):
             raise ValueError("profile 0 with no chirp overrides required")
         if key == "enetStreamCfg" and (
@@ -92,6 +113,7 @@ def commands(name: str, base: bytes, digest: str) -> list[str]:
         ):
             raise ValueError("invalid reviewed ethernet destination")
         if key == "profileCfg":
+            validate_sweep(fields)
             if (
                 len(fields) != 15
                 or fields[1] != "0"
@@ -165,7 +187,26 @@ class Cli(Protocol):
 
 
 def configure(port: Cli, name: str, base: bytes, digest: str) -> None:
-    for cmd in commands(name, base, digest):
+    write_commands(port, commands(name, base, digest))
+
+
+def write_commands(port: Cli, rows: list[str]) -> None:
+    # Validate exactly the immutable wire commands before any I/O.
+    commands_to_send = tuple(rows)
+    if any(not cmd.isascii() or not cmd.isprintable() for cmd in commands_to_send):
+        raise ValueError("configuration only")
+    profiles = 0
+    for row in commands_to_send:
+        fields = row.split()
+        _validate_arguments(fields)
+        if fields[0] == "profileCfg":
+            validate_sweep(fields)
+            profiles += 1
+        if fields[0] == "chirpCfg" and (len(fields) != 9 or fields[3:8] != ["0"] * 5):
+            raise ValueError("unreviewed frequency override")
+    if profiles != 1:
+        raise ValueError("single profile required")
+    for cmd in commands_to_send:
         wire = cmd.encode("ascii") + b"\n"
         if port.write(wire) != len(wire):
             raise OSError("short CLI write")
@@ -181,7 +222,7 @@ def configure(port: Cli, name: str, base: bytes, digest: str) -> None:
 
 def uart_configure(path: str, name: str, base: Path, digest: str) -> None:
     with import_module("serial").Serial(
-        path, 115200, timeout=0.2, write_timeout=0.5, exclusive=True
+        path, CFG_BAUD, timeout=0.2, write_timeout=0.5, exclusive=True
     ) as port:
         port.reset_input_buffer()
         configure(port, name, base.read_bytes(), digest)
