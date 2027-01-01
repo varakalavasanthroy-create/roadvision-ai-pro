@@ -1,0 +1,510 @@
+{
+  "track": "RND_PREHARDWARE_UNVERIFIED_D4_NO_RELEASE",
+  "clearance": "No D4 authorization. No Kaggle transfer. Quarantine is precautionary and does not assert confirmed prohibited lineage.",
+  "files": [
+    {
+      "file": "archive (1).zip",
+      "bytes": 2006703572,
+      "sha256": "7fdc3f6bb3f33e1347dc81f946fbd8a3642faf97bbaf549529fd9e133d1b525e",
+      "source": "potholes",
+      "raw_and_repairs": {
+        "images": 10028,
+        "raw_boxes": 23400,
+        "polygon": 134,
+        "boundary_clips": 437,
+        "empty_unverified": 2108,
+        "dropped_invalid": 2,
+        "old_cross_split_hashes": 321,
+        "removed_sha256": 385,
+        "removed_boxes": 9678,
+        "removed_perceptual": 2885
+      },
+      "retained": {
+        "train": {
+          "images": 3255,
+          "boxes": {
+            "vehicle": 0,
+            "2w_3w": 0,
+            "pedestrian": 0,
+            "animal_cattle_dog": 0,
+            "pothole": 9429,
+            "speed_breaker": 0
+          }
+        },
+        "val": {
+          "images": 698,
+          "boxes": {
+            "vehicle": 0,
+            "2w_3w": 0,
+            "pedestrian": 0,
+            "animal_cattle_dog": 0,
+            "pothole": 2130,
+            "speed_breaker": 0
+          }
+        },
+        "test": {
+          "images": 697,
+          "boxes": {
+            "vehicle": 0,
+            "2w_3w": 0,
+            "pedestrian": 0,
+            "animal_cattle_dog": 0,
+            "pothole": 2161,
+            "speed_breaker": 0
+          }
+        }
+      },
+      "d4": "BLOCKED",
+      "ip011": "QUARANTINE",
+      "kaggle": false,
+      "reason": "Upstream rights and excluded-source lineage unresolved. Converted polygons and removed invalid boxes. Empty labels excluded."
+    },
+    {
+      "file": "archive (2).zip",
+      "bytes": 23338744,
+      "sha256": "4f62a62e012329c5c2963c830c35af40ac47611ac5eb988d1b1afd83c8da1406",
+      "source": "rickshaw",
+      "raw_and_repairs": {
+        "images": 663,
+        "raw_boxes": 808,
+        "polygon": 0,
+        "boundary_clips": 0,
+        "old_cross_split_hashes": 0,
+        "removed_perceptual": 22,
+        "removed_boxes": 29
+      },
+      "retained": {
+        "train": {
+          "images": 449,
+          "boxes": {
+            "vehicle": 0,
+            "2w_3w": 540,
+            "pedestrian": 0,
+            "animal_cattle_dog": 0,
+            "pothole": 0,
+            "speed_breaker": 0
+          }
+        },
+        "val": {
+          "images": 96,
+          "boxes": {
+            "vehicle": 0,
+            "2w_3w": 112,
+            "pedestrian": 0,
+            "animal_cattle_dog": 0,
+            "pothole": 0,
+            "speed_breaker": 0
+          }
+        },
+        "test": {
+          "images": 96,
+          "boxes": {
+            "vehicle": 0,
+            "2w_3w": 127,
+            "pedestrian": 0,
+            "animal_cattle_dog": 0,
+            "pothole": 0,
+            "speed_breaker": 0
+          }
+        }
+      },
+      "d4": "BLOCKED",
+      "ip011": "QUARANTINE",
+      "kaggle": false,
+      "reason": "Rickshaws mapped to 2w_3w. Image rights, labels and redaction unverified."
+    },
+    {
+      "file": "archive (3).zip",
+      "bytes": 3236597185,
+      "sha256": "cfcfd8d293ba9c17bf47244879c52df5784dfd810ce602682f9dc31392966f86",
+      "source": "depth",
+      "raw_and_repairs": {
+        "out2/depth": 400000,
+        "out2/images": 400000,
+        "out2/masks": 400000
+      },
+      "retained": {
+        "train": {
+          "images": 0,
+          "boxes": {
+            "vehicle": 0,
+            "2w_3w": 0,
+            "pedestrian": 0,
+            "animal_cattle_dog": 0,
+            "pothole": 0,
+            "speed_breaker": 0
+          }
+        },
+        "val": {
+          "images": 0,
+          "boxes": {
+            "vehicle": 0,
+            "2w_3w": 0,
+            "pedestrian": 0,
+            "animal_cattle_dog": 0,
+            "pothole": 0,
+            "speed_breaker": 0
+          }
+        },
+        "test": {
+          "images": 0,
+          "boxes": {
+            "vehicle": 0,
+            "2w_3w": 0,
+            "pedestrian": 0,
+            "animal_cattle_dog": 0,
+            "pothole": 0,
+            "speed_breaker": 0
+          }
+        }
+      },
+      "d4": "BLOCKED",
+      "ip011": "QUARANTINE",
+      "kaggle": false,
+      "reason": "Counts from archive metadata only. No 2D labels used. No clearance for RGB, masks or depth."
+    },
+    {
+      "file": "archive.zip",
+      "bytes": 9699955,
+      "sha256": "6f8a8625ebd45f3b544e9b1f3cd7c84ab223d947026d54c3f3ebf457b05eb778",
+      "source": "voc",
+      "raw_and_repairs": {
+        "images": 179,
+        "boxes": 1246,
+        "renamed": 179,
+        "boxes_clamped": 18
+      },
+      "retained": {
+        "train": {
+          "images": 125,
+          "boxes": {
+            "vehicle": 0,
+            "2w_3w": 0,
+            "pedestrian": 901,
+            "animal_cattle_dog": 0,
+            "pothole": 0,
+            "speed_breaker": 0
+          }
+        },
+        "val": {
+          "images": 27,
+          "boxes": {
+            "vehicle": 0,
+            "2w_3w": 0,
+            "pedestrian": 187,
+            "animal_cattle_dog": 0,
+            "pothole": 0,
+            "speed_breaker": 0
+          }
+        },
+        "test": {
+          "images": 27,
+          "boxes": {
+            "vehicle": 0,
+            "2w_3w": 0,
+            "pedestrian": 158,
+            "animal_cattle_dog": 0,
+            "pothole": 0,
+            "speed_breaker": 0
+          }
+        }
+      },
+      "d4": "BLOCKED",
+      "ip011": "QUARANTINE",
+      "kaggle": false,
+      "reason": "Decoded JPEG payloads and normalized filenames. Corrected one-pixel overflows. Source and cloud rights unverified."
+    },
+    {
+      "file": "datamumbai.zip",
+      "bytes": 968599073,
+      "sha256": "337419c4e300784cde092ffa29e54850c01277e2b436d98916d21470ff4e749b",
+      "source": "mumbai",
+      "raw_and_repairs": {
+        "stills": 5951,
+        "videos": 4,
+        "review_only": 500
+      },
+      "retained": {
+        "train": {
+          "images": 0,
+          "boxes": {
+            "vehicle": 0,
+            "2w_3w": 0,
+            "pedestrian": 0,
+            "animal_cattle_dog": 0,
+            "pothole": 0,
+            "speed_breaker": 0
+          }
+        },
+        "val": {
+          "images": 0,
+          "boxes": {
+            "vehicle": 0,
+            "2w_3w": 0,
+            "pedestrian": 0,
+            "animal_cattle_dog": 0,
+            "pothole": 0,
+            "speed_breaker": 0
+          }
+        },
+        "test": {
+          "images": 0,
+          "boxes": {
+            "vehicle": 0,
+            "2w_3w": 0,
+            "pedestrian": 0,
+            "animal_cattle_dog": 0,
+            "pothole": 0,
+            "speed_breaker": 0
+          }
+        }
+      },
+      "d4": "BLOCKED",
+      "ip011": "QUARANTINE",
+      "kaggle": false,
+      "reason": "No box labels. Local review and replay only. Never treat unlabelled scenes as negatives. Faces and plates unverified."
+    },
+    {
+      "file": "Indian-Pedestrian-Intention-Dataset-main.zip",
+      "bytes": 160719116,
+      "sha256": "aeda948b9e3350caaedec151181d1294c051d6b8b7590e694cfadf1f9120a5f7",
+      "source": "ipid",
+      "raw_and_repairs": {
+        "tracks": 124,
+        "raw_boxes": 13658,
+        "clips": 17,
+        "sampled_frames": 1157,
+        "sampled_boxes": 2752,
+        "empty_unverified": 277,
+        "removed_perceptual": 142,
+        "removed_boxes": 579
+      },
+      "retained": {
+        "train": {
+          "images": 513,
+          "boxes": {
+            "vehicle": 0,
+            "2w_3w": 0,
+            "pedestrian": 1439,
+            "animal_cattle_dog": 0,
+            "pothole": 0,
+            "speed_breaker": 0
+          }
+        },
+        "val": {
+          "images": 104,
+          "boxes": {
+            "vehicle": 0,
+            "2w_3w": 0,
+            "pedestrian": 179,
+            "animal_cattle_dog": 0,
+            "pothole": 0,
+            "speed_breaker": 0
+          }
+        },
+        "test": {
+          "images": 121,
+          "boxes": {
+            "vehicle": 0,
+            "2w_3w": 0,
+            "pedestrian": 555,
+            "animal_cattle_dog": 0,
+            "pothole": 0,
+            "speed_breaker": 0
+          }
+        }
+      },
+      "d4": "BLOCKED",
+      "ip011": "QUARANTINE",
+      "kaggle": false,
+      "reason": "Group by clip. No approved grant for footage, participant privacy or annotations."
+    },
+    {
+      "file": "indian-road-obstacle-detection-dataset-main.zip",
+      "bytes": 460677377,
+      "sha256": "5ad37202c9e8d9ced352f99afbe6b6f47a63c559c385ac8792eee4bded556f19",
+      "source": "obstacle",
+      "raw_and_repairs": {
+        "images": 1034,
+        "raw_boxes": 2679,
+        "polygon": 0,
+        "boundary_clips": 48,
+        "empty_unverified": 5,
+        "barriers_sidecar": 276,
+        "barrier_only_frames": 201,
+        "old_cross_split_hashes": 1,
+        "removed_sha256": 46,
+        "removed_boxes": 961,
+        "removed_perceptual": 112
+      },
+      "retained": {
+        "train": {
+          "images": 469,
+          "boxes": {
+            "vehicle": 184,
+            "2w_3w": 250,
+            "pedestrian": 0,
+            "animal_cattle_dog": 309,
+            "pothole": 300,
+            "speed_breaker": 0
+          }
+        },
+        "val": {
+          "images": 101,
+          "boxes": {
+            "vehicle": 36,
+            "2w_3w": 58,
+            "pedestrian": 0,
+            "animal_cattle_dog": 54,
+            "pothole": 51,
+            "speed_breaker": 0
+          }
+        },
+        "test": {
+          "images": 100,
+          "boxes": {
+            "vehicle": 27,
+            "2w_3w": 49,
+            "pedestrian": 0,
+            "animal_cattle_dog": 53,
+            "pothole": 71,
+            "speed_breaker": 0
+          }
+        }
+      },
+      "d4": "BLOCKED",
+      "ip011": "QUARANTINE",
+      "kaggle": false,
+      "reason": "Mixed upstream lineage requires review. Thela maps to vehicle. Barricades retained in sidecar only."
+    }
+  ],
+  "ingestion_checks": {
+    "file_hash_overlap": 0,
+    "pixel_hash_overlap": 0,
+    "exact_phash_overlap": 0,
+    "video_group_overlap": 0,
+    "invalid_boxes": 0
+  },
+  "partitions": {
+    "train": {
+      "images": 4811,
+      "boxes": 13352,
+      "classes": {
+        "vehicle": [
+          142,
+          184
+        ],
+        "2w_3w": [
+          631,
+          790
+        ],
+        "pedestrian": [
+          638,
+          2340
+        ],
+        "animal_cattle_dog": [
+          128,
+          309
+        ],
+        "pothole": [
+          3297,
+          9729
+        ],
+        "speed_breaker": [
+          0,
+          0
+        ]
+      },
+      "sources": {
+        "voc": 125,
+        "potholes": 3255,
+        "obstacle": 469,
+        "ipid": 513,
+        "rickshaw": 449
+      },
+      "labels_sha256": "ce42137c30192a9ccfd4506728877a63ebb214a5b4cbefc06b9dd2a232649b78"
+    },
+    "val": {
+      "images": 1026,
+      "boxes": 2807,
+      "classes": {
+        "vehicle": [
+          32,
+          36
+        ],
+        "2w_3w": [
+          141,
+          170
+        ],
+        "pedestrian": [
+          131,
+          366
+        ],
+        "animal_cattle_dog": [
+          24,
+          54
+        ],
+        "pothole": [
+          706,
+          2181
+        ],
+        "speed_breaker": [
+          0,
+          0
+        ]
+      },
+      "sources": {
+        "voc": 27,
+        "potholes": 698,
+        "obstacle": 101,
+        "ipid": 104,
+        "rickshaw": 96
+      },
+      "labels_sha256": "f5b2b259267e4754094aa8fffa8adf23deaa24196e604489b34172ef88b51f34"
+    },
+    "test": {
+      "images": 1041,
+      "boxes": 3201,
+      "classes": {
+        "vehicle": [
+          25,
+          27
+        ],
+        "2w_3w": [
+          136,
+          176
+        ],
+        "pedestrian": [
+          148,
+          713
+        ],
+        "animal_cattle_dog": [
+          28,
+          53
+        ],
+        "pothole": [
+          705,
+          2232
+        ],
+        "speed_breaker": [
+          0,
+          0
+        ]
+      },
+      "sources": {
+        "voc": 27,
+        "potholes": 697,
+        "obstacle": 100,
+        "ipid": 121,
+        "rickshaw": 96
+      },
+      "labels_sha256": "9e63d2c1d6af8054a607eecf64da22a2b4f8b55ab09db2862eaca7643098ac7c"
+    }
+  },
+  "video_stride": 5,
+  "removed_duplicates": 3592,
+  "total_bytes": 6866335022,
+  "commercial_release": false,
+  "local_manifest_sha256": "242fa2c33fd76acecdf8134b08e8c5c952dde1eeecaf7c170502643042531a83",
+  "local_inputs_only": true
+}
