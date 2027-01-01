@@ -1,3 +1,94 @@
+# Run 10E-R2 college ANSYS Workbench verification
+
+Draft PR #47 targets main `e784559`. SpaceClaim verified the revised geometry. The Fluent and MAPDL release gates remain open. HFSS remains `BLOCKED_SOLVER_UNAVAILABLE`.
+
+Before the new ANSYS runs, pytest returned 1331 passed, 5 failed and 5 skipped. The five failures were three release gates and two Windows symlink fixtures (WinError 1314).
+
+## Revised CAD
+
+Native version: ANSYS SpaceClaim 2026.1.0.0 / file 2026.1.53248.53377 / API V261. The AZ91D brow and TR90 temples remain. The temple roots use integral 1.5 mm-radius shoulders, and the source envelopes move forward within the cavities. The pod uses integral crossed ribs over four mount reaction points. SpaceClaim built the ribs after cutting the cavity.
+
+| Assembly | Closed bodies | Mass estimate, g | Bounds, mm | CAD gate |
+|---|---:|---:|---|---|
+| pod | 58 | 338.2753 | 115.000 × 66.421 × 41.200 | PASS |
+| glasses | 21 | 38.5853 | 144.000 × 147.584 × 36.000 | PASS |
+
+[Native CAD evidence](../mechanical/ansys/run10e/outputs/r2_cad.sha256.json) · [Glasses STEP](../mechanical/cad/spaceclaim/outputs/run10e_r2_glasses.step) · [Pod STEP](../mechanical/cad/spaceclaim/outputs/run10e_r2_pod.step)
+
+## Thermal screening
+
+The STEP and native SCDOCX imports both failed at Apply Share Topology. The native import logs a mesh topology corruption and unmatched overlap boundaries. The fallback is a conformal rectilinear conjugate heat-transfer model with wall-clustered spacing and a simplified frame. A first pair uses a bare brow nose proxy. The next pair includes the separate TR90 pads and thin stems (85,956 hexahedra). The full-geometry prism-layer and actual skin-contact requirements remain open. The 0.65 W load is split 0.325 W per side. The AZ91D path uses 72 W/m·K and the TR90 sleeve 0.22 W/m·K. The 5 W/m²·K mixed convection condition is on the air enclosure. S2S uses 0.90 internal and 0.80 external emissivity. Published reductions in ear temperature rise informed the configuration. [Matsuhashi et al.](https://doi.org/10.3390/s20051446)
+
+Fluent 26.1.0 ran in double precision. The pod rerun starts from the archived 55°C, 9.5 W, 120 km/h case and data. It retains that geometry and package-envelope model. Junction limits, mass balance, and updated aerodynamic loads need separate evidence.
+
+| Native case | Iteration | Continuity | Momentum X / Y / Z | Energy residual | Energy imbalance % | Max surface +0.30°C | Last 100 drift °C | Convergence |
+|---|---:|---:|---|---:|---:|---:|---:|---|
+| [Proxy 25°C](../mechanical/ansys/run10e/outputs/r2_glasses_25_fluent.sha256.json) | 520 | 8.96525e-05 | 9.01379e-08 / 1.48246e-07 / 1.42499e-07 | 4.53642e-10 | 0.332309 | 60.437 | 0.0005 | NATIVE_SCREEN_CONVERGED |
+| [Proxy 40°C](../mechanical/ansys/run10e/outputs/r2_glasses_40_fluent.sha256.json) | 540 | 9.40843e-05 | 4.28997e-07 / 6.94454e-07 / 6.3276e-07 | 1.69126e-09 | 0.578838 | 74.546 | 0.0022 | NATIVE_SCREEN_CONVERGED |
+| [Pads 25°C](../mechanical/ansys/run10e/outputs/r2_glasses_25_pads_fluent.sha256.json) | 520 | 8.59226e-05 | 7.80672e-08 / 1.26502e-07 / 1.21206e-07 | 3.18743e-10 | 0.24925 | 60.419 | 0.0006 | NATIVE_SCREEN_CONVERGED |
+| [Pads 40°C](../mechanical/ansys/run10e/outputs/r2_glasses_40_pads_fluent.sha256.json) | 540 | 8.48021e-05 | 3.46315e-07 / 5.55091e-07 / 5.06694e-07 | 1.15366e-09 | 0.127208 | 74.532 | 0.0020 | NATIVE_SCREEN_CONVERGED |
+| [Pod 55°C](../mechanical/ansys/run10e/outputs/r2_pod_fluent.sha256.json) | 1100 | 0.0434916 | 7.98206e-07 / 2.69669e-06 / 9.84469e-07 | 5.3727e-08 | 0.832291 | Unavailable | Unavailable | NATIVE_SOLVER_FAIL |
+
+Pod 55°C blocker: Stopped after completed native monitor blocks to release memory for refined MAPDL. Continuity remained above tolerance on the archived pod geometry. A new case/data checkpoint was not written.
+
+
+| Glasses | Rear-ear/nose upper maximum, °C | Screening limit, °C | Margin below limit, °C | Comparison | Min. orthogonal quality |
+|---|---:|---:|---:|---|---:|
+| Proxy 25°C | 33.519 | 41 | 7.481 | PASS | 1.000000 |
+| Proxy 40°C | 48.011 | 43 | -5.011 | FAIL | 1.000000 |
+| Pads 25°C | 26.306 | 41 | 14.694 | PASS | 1.000000 |
+| Pads 40°C | 41.266 | 43 | 1.734 | PASS | 1.000000 |
+
+Glasses temperatures are surrogate surface diagnostics. The nominal target is 41.0°C including uncertainty, and 43.0°C is the stress comparison. Convergence requires all residual thresholds, verified input heat, <1% net energy imbalance and ≤0.05°C monitor range across 100 iterations. Whole-surface maxima still exceed those comparison limits near the heat sources.
+
+| Pod component | Native envelope maximum, °C |
+|---|---:|
+| awr2944_2p2w_bga_envelope | 104.534 |
+| imx8mp_3p5w | 133.170 |
+| hailo8l_2p0w_envelope | 128.327 |
+| main_pcb_envelope | 129.434 |
+
+The i.MX8MP and Hailo envelope readings exceed the 105°C and 85°C project comparisons. Junction-to-case models are unqualified. AWR2944 (140°C operating junction ceiling), ICM-42688-P and Hailo (85°C project comparisons) remain open. The archived pod lacks a modeled RPi5. [TI AWR2944 datasheet](https://www.ti.com/lit/ds/symlink/awr2944.pdf)
+
+## Structural screening
+
+[Five archived hotspot elements per assembly](../mechanical/ansys/run10e/outputs/r2_hotspots.sha256.json) were recovered from the original modal stress tensors and coordinates at peak time. The glasses hotspots cluster at the rigid nose-pad boundary. Pod hotspots cluster at the PCB standoffs while the housing governs FoS.
+
+MAPDL 2026 R1 (Build 26.1, UP20260202) ran the linear model with distributed provisional head springs and 30 g equivalent static loads on the signed axes. Pulse duration and the ISO PSD response remain outside this rerun. The pod includes gravity and the 3.9445 N analytical drag envelope. Candidate yield values are provisional.
+
+| Model | Coarse/refined elements | Min candidate FoS, coarse/refined | Refined governing body | Largest peak stress change % | Mesh / FoS gates |
+|---|---:|---:|---|---:|---|
+| [glasses](../mechanical/ansys/run10e/outputs/r2_glasses_mapdl.sha256.json) | 7070 / 27687 | 0.0937 / 0.0909 | `TR90_NOSE_PAD_-5` | 24.791 | FAIL / FAIL |
+| [pod](../mechanical/ansys/run10e/outputs/r2_pod_mapdl.sha256.json) | 25487 / 153239 | 0.6365 / 0.8422 | `D5_KEYED_QUICK_RELEASE` | 50.127 | FAIL / FAIL |
+
+Full-assembly MAPDL acceptance remains `OPEN_MODEL_SCOPE / BLOCKED_MISSING_INPUT`. The >1,000 Hz PSD extension, exact BGA inputs and physical retention remain open.
+
+## Verification and preserved evidence
+
+Final pytest returned **1331 passed, 5 failed, 5 skipped and 0 errors**. The unfiltered log retains any Windows symlink privilege failures. The Linux tests remain intact.
+
+| Check | Exit code |
+|---|---:|
+| pytest | 1 |
+| ctest | 0 |
+| ruff | 0 |
+| mypy | 0 |
+| license_firewall | 0 |
+| staged_artifacts | 0 |
+| protected_sources | 0 |
+| git_diff_check | 0 |
+| git_staged_diff_check | 0 |
+
+The standalone suite returned 5/5 virtual gates. Overall scoreboard: FAIL, shielded RL. Virtual gate badge: `VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)`. Physical acceptance remains open for every stage. D4 registries and the IP-011 firewall match main.
+
+The R2 source entry points are `mechanical.cad.spaceclaim.run10e --r2`, `mechanical.ansys.run10e.r2_thermal_mesh`, `r2_fluent`, `r2_thermal_fields` and `r2_structural`. Each launcher creates a separate local work directory.
+
+Native transcripts, binaries and project files are under ignored build directories. [SHA-256 ledger](../mechanical/ansys/run10e/outputs/r2_artifacts.sha256.json). Source reports link to additional native artifact hashes.
+
+<!-- end-native-run10e-r2 -->
+
+## Archived Run 10E-R1 report
+
 # Run 10E - College native ANSYS Workbench verification
 
 **RELEASE BLOCKED.** SpaceClaim CAD checks pass. Native Fluent screening failed thermal/convergence acceptance. Native full-geometry MAPDL screening executed; full-assembly acceptance stays **OPEN_MODEL_SCOPE / BLOCKED_MISSING_INPUT**. HFSS stays **BLOCKED_SOLVER_UNAVAILABLE**. HFSS is not the only failing virtual release gate.

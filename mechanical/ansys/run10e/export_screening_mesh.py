@@ -77,12 +77,13 @@ def bond_graph(names: list[str], product: str) -> list[tuple[str, str]]:
     return pairs
 
 
-def main(cad: Path, product: str, work: Path) -> None:
+def main(cad: Path, product: str, work: Path, element_mm: float = 2.5, refine_mm: float | None = None) -> None:
     work.mkdir(parents=True, exist_ok=False)
     native_cad: dict[str, Any] = json.loads((cad.parent / "native-result.json").read_text())
     parts = native_cad["products"][product]["parts"]
     pairs = bond_graph([p["name"] for p in parts], product)
     config = {"product": product, "bonds": pairs, "parts": parts,
+              "element_mm": element_mm, "refine_mm": refine_mm,
               "qualification": "SCREENING_ASSUMPTION",
               "radar_reference_board_link": "Equivalent support to main PCB; detailed antenna-board attachments unavailable"}
     write(work / "config.json", config)
@@ -127,5 +128,7 @@ if __name__ == "__main__":
     parser.add_argument("--cad", type=Path, required=True)
     parser.add_argument("--product", choices=["pod", "glasses"], required=True)
     parser.add_argument("--work", type=Path, required=True)
+    parser.add_argument("--element-mm", type=float, default=2.5)
+    parser.add_argument("--refine-mm", type=float)
     args = parser.parse_args()
-    main(args.cad.resolve(), args.product, args.work.resolve())
+    main(args.cad.resolve(), args.product, args.work.resolve(), args.element_mm, args.refine_mm)

@@ -11,13 +11,15 @@ from typing import Any
 
 from mechanical.ansys.run10e.common import EXES, PHYSICAL, ROOT, sha, version, write
 from mechanical.cad.spaceclaim.run10e_design import design
+from mechanical.cad.spaceclaim.run10e_r2_design import design_r2
 
 HERE = Path(__file__).resolve().parent
 
 
-def run(work: Path) -> None:
+def run(work: Path, r2: bool = False) -> None:
     work.mkdir(parents=True, exist_ok=False)
-    write(work / "design-input.json", design())
+    config = design_r2() if r2 else design()
+    write(work / "design-input.json", config)
     script = (HERE / "build_run10e.scscript").read_text("utf8").replace("__WORK__", repr(str(work)))
     (work / "build_run10e.scscript").write_text(script, encoding="utf8", newline="\n")
     bootstrap = ("# Python Script, API Version = V261\nimport json, traceback\n"
@@ -37,8 +39,9 @@ def run(work: Path) -> None:
     raw: dict[str, Any] = json.loads(raw_file.read_text("utf8")) if raw_file.exists() else {
         "native_script_completed": False, "products": {}, "errors": ["Native result missing"]}
     products = {}
-    config = design()
-    out = HERE / "outputs"
+    if r2:
+        shutil.copyfile(HERE / "run10e_r2_design.py", work / "run10e_r2_design.py")
+    out = work / "verified-exports" if r2 else HERE / "outputs"
     out.mkdir(exist_ok=True)
     for name, product in raw["products"].items():
         parts = product["parts"]
@@ -92,5 +95,6 @@ def run(work: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", type=Path, required=True)
+    parser.add_argument("--r2", action="store_true")
     args = parser.parse_args()
-    run(args.work.resolve())
+    run(args.work.resolve(), args.r2)

@@ -29,7 +29,14 @@ try:
         connection.PinballRegion=ContactPinballType.Radius
         connection.PinballRadius=Quantity('20 [mm]' if source=='RADAR_PATCH_REFERENCE_BOARD_AIRGAP_1P900MM' else '0.75 [mm]')
         contact_names.append(str(connection.Name))
-    model.Mesh.ElementSize=Quantity('2.5 [mm]')
+    model.Mesh.ElementSize=Quantity(str(config['element_mm'])+' [mm]')
+    if config['refine_mm'] is not None:
+        prefixes=('TR90_NOSE_PAD_','TI_SPRING_HINGE_','TR90_CURVED_TEMPLE_') if config['product']=='glasses' else ('M2P5_STANDOFF_','D5_KEYED_QUICK_RELEASE','IP67_HOUSING_PROPOSAL')
+        local=model.Mesh.AddSizing()
+        loc=ExtAPI.SelectionManager.CreateSelectionInfo(SelectionTypeEnum.GeometryEntities)
+        loc.Ids=[body.GetGeoBody().Id for name,body in byname.items() if name.startswith(prefixes)]
+        local.Location=loc
+        local.ElementSize=Quantity(str(config['refine_mm'])+' [mm]')
     model.Mesh.GenerateMesh()
     mesh=ExtAPI.DataModel.MeshDataByName('Global')
     mapped=[]

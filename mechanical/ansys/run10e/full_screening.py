@@ -83,7 +83,7 @@ def nearest(nodes: dict[int, list[float]], ids: list[int], center: list[float], 
     return sorted(ids, key=lambda nid: sum((a-b)**2 for a, b in zip(nodes[nid], center, strict=True)))[:count]
 
 
-def setup(mesh_dir: Path, work: Path, product: str) -> dict[str, Any]:
+def setup(mesh_dir: Path, work: Path, product: str, elastic_head: bool = False) -> dict[str, Any]:
     native = json.loads((mesh_dir / "export.json").read_text())
     assert native["status"] == "NATIVE_MESH_EXPORT_COMPLETED" and native["unit_system"] == "StandardMKS"
     text = (mesh_dir / "native-mesh.dat").read_text("ascii")
@@ -169,7 +169,10 @@ def setup(mesh_dir: Path, work: Path, product: str) -> dict[str, Any]:
             elif name.startswith("TR90_NOSE_PAD_"):
                 supports += nearest(nodes, ids, [0, .005, -.01], 6)
         assert len(set(supports)) > 12
-        rows += [f"D,{nid},ALL,0" for nid in sorted(set(supports))]
+        if elastic_head:
+            rows += elastic_supports(nodes, body_nodes)
+        else:
+            rows += [f"D,{nid},ALL,0" for nid in sorted(set(supports))]
     # CHECK must see the complete model, including beam-connected fixture nodes.
     rows += ["ALLSEL,ALL", "CHECK", "FINISH", "SAVE,rvmodel,db"]
     deck = "\n".join(rows)+"\n"
@@ -178,9 +181,40 @@ def setup(mesh_dir: Path, work: Path, product: str) -> dict[str, Any]:
               "mesh_sha256": sha(mesh_dir / "native-mesh.dat"), "body_map_sha256": sha(mesh_dir / "body-map.json"),
               "payload_mass_g": sum(p[1] for p in payloads), "payload_allocation": list(zip(payloads, hosts, strict=True)),
               "mesh_work_local_only": mesh_dir.relative_to(ROOT).as_posix()}
+    result["elastic_head_support_screen"] = elastic_head
     write(work / "model-metadata.json", result)
     execute(work, "prepare", deck)
     return result
+
+
+def elastic_supports(nodes: dict[int, list[float]], body_nodes: dict[str, list[int]]) -> list[str]:
+    """Distributed linear springs with distinct normal and tangent stiffnesses."""
+    rows = ["*GET,rv_nbase,NODE,0,NUM,MAX", "rv_nbase=rv_nbase+1000"]
+    for axis in range(3):
+        rows += [f"ET,{9030+axis},COMBIN14", f"KEYOPT,{9030+axis},2,{axis+1}"]
+    count = 0
+    for name, ids in body_nodes.items():
+        if name.startswith("TR90_NOSE_PAD_"):
+            bottom = min(nodes[n][2] for n in ids)
+            selected = [n for n in ids if abs(nodes[n][2]-bottom) < 1e-7]
+            stiffness = [300, 300, 6000]
+        elif name.startswith("TR90_CURVED_TEMPLE_"):
+            selected = [n for n in ids if nodes[n][1] > .135]
+            stiffness = [4000, 200, 1000]
+        else:
+            continue
+        assert selected
+        real = 9100 + count * 3
+        for axis, value in enumerate(stiffness):
+            rows.append(f"R,{real+axis},{value/len(selected):.12g},0")
+        for nid in selected:
+            count += 1
+            anchor = f"rv_nbase+{count}"
+            rows += [f"N,{anchor}," + ",".join(f"{p:.12g}" for p in nodes[nid]),
+                     f"D,{anchor},UX,0", f"D,{anchor},UY,0", f"D,{anchor},UZ,0"]
+            for axis in range(3):
+                rows += [f"TYPE,{9030+axis}", f"REAL,{real+axis}", f"E,{anchor},{nid}"]
+    return rows
 
 
 def post_macro(materials: list[dict[str, Any]], stem: str) -> str:

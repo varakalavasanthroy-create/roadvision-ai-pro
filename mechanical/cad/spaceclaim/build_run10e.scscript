@@ -83,6 +83,8 @@ try:
                 shape.Unite(Array[Body]([primitive(tool)]))
             for tool in spec['cuts']:
                 shape.Subtract(Array[Body]([primitive(tool)]))
+            for tool in spec.get('post_cut_unions', []):
+                shape.Unite(Array[Body]([primitive(tool)]))
             body = DesignBody.Create(GetRootPart(),spec['name'],shape)
             bodies.append(body)
             group = List[IDocObject]()

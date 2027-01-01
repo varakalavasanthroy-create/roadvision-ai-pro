@@ -12,7 +12,7 @@ from typing import Any
 from mechanical.ansys.run10e.common import EXES, ROOT, sha, write
 
 
-def main(geometry: Path, work: Path, air_regions: int) -> None:
+def main(geometry: Path, work: Path, air_regions: int, inflation: bool = False) -> None:
     work.mkdir(parents=True, exist_ok=False)
     session = import_module("ansys.fluent.core").launch_fluent(
         product_version="26.1.0", fluent_path=str(EXES["fluent"]), mode="meshing",
@@ -51,7 +51,13 @@ def main(geometry: Path, work: Path, air_regions: int) -> None:
         execute("Create Regions", {"NumberOfFlowVolumes": air_regions})
         write(work / "region-state.json", tasks["Update Regions"].Arguments.get_state())
         execute("Update Regions")
-        execute("Add Boundary Layers", {"AddChild": "no"})
+        if inflation:
+            layer = tasks["Add Boundary Layers"]
+            write(work / "boundary-layer-defaults.json", layer.Arguments.get_state())
+            execute("Add Boundary Layers", {"AddChild": "yes"})
+            write(work / "boundary-layer-state.json", session.workflow.get_state())
+        else:
+            execute("Add Boundary Layers", {"AddChild": "no"})
         execute("Generate the Volume Mesh")
         session.tui.mesh.check_mesh()
         session.tui.file.write_mesh(str(work / "cad.msh.h5"))
@@ -72,5 +78,6 @@ if __name__ == "__main__":
     parser.add_argument("--geometry", type=Path, required=True)
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--air-regions", type=int, required=True)
+    parser.add_argument("--inflation", action="store_true")
     args = parser.parse_args()
-    main(args.geometry.resolve(), args.work.resolve(), args.air_regions)
+    main(args.geometry.resolve(), args.work.resolve(), args.air_regions, args.inflation)
