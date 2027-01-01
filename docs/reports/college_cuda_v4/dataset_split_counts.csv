@@ -1,0 +1,9 @@
+partition,label,images_in_partition,images_with_class,annotation_count,used_as_training_target
+train,D00,6362,898,1237,False
+train,D10,6362,55,62,False
+train,D20,6362,1435,1648,True
+train,D40,6362,1273,2608,True
+validation,D00,1344,211,318,False
+validation,D10,1344,5,6,False
+validation,D20,1344,323,373,True
+validation,D40,1344,257,579,True

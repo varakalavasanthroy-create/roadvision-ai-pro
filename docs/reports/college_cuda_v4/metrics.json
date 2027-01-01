@@ -1,5 +1,5 @@
 {
-  "captured_utc": "2027-01-01T12:25:14.813098+00:00",
+  "captured_utc": "2027-01-01T12:35:13.157731+00:00",
   "candidate_id": "rtdetrv2_r34vd_thirdeye_rdd2022_realphysics_v4",
   "status": "RESEARCH_DIAGNOSTIC_IN_PROGRESS",
   "full_mixed_corpus_status": "BLOCKED_MISSING_LOCAL_DATA",
@@ -26,9 +26,9 @@
   "progress": {
     "epochs_completed": 1,
     "active_epoch": 2,
-    "batches_completed": 1,
+    "batches_completed": 751,
     "batches_in_epoch": 1591,
-    "loss": 87.47721099853516,
+    "loss": 26.039663314819336,
     "scope": "INDIA_ONLY_RESEARCH_DIAGNOSTIC"
   },
   "per_epoch_metrics": [

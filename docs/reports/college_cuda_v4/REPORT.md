@@ -4,6 +4,8 @@ The RTX A400 is running a two-class RDD2022-India research diagnostic. ThirdEye 
 
 Epoch 1 completed training and validation and saved local `best.pt` and `last.pt` checkpoints. It measured mAP@50 of 0.0000466 and mAP@50:95 of 0.00000826 on the internal India validation split. D40 recall was 0% and D20 recall was 2.95% at confidence 0.25 and IoU 0.50. These early metrics do not satisfy any detector acceptance gate. The 522 stress false-positive comparator remains unmeasured on its paired evaluation set.
 
+The downloadable tables contain aggregate dataset label counts by partition, sampled batch losses, and completed epoch metrics. The SHA-256 index records their digests and those of the local checkpoints and split record. Source images, annotations, archives, full logs, and checkpoints remain in the isolated lab storage. [Dataset counts](dataset_split_counts.csv) · [Batch telemetry](training_batches.csv) · [Epoch metrics](training_epochs.csv) · [SHA-256 index](results_index.sha256.json)
+
 | Check | Result |
 |---|---|
 | GPU and driver | NVIDIA RTX A400, 4,094 MiB, driver 596.71 |
