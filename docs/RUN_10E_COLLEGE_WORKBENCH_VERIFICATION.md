@@ -43,16 +43,19 @@ The R3 nose-pad minimum is 2.56 and clears the local 2.5 comparison. Whole-assem
 |---|---:|---:|---:|---:|---:|---|
 | [glasses_40_contact](../mechanical/ansys/run10e/outputs/r4_glasses_40_contact.sha256.json) | 680 | 8.3127e-05 | 2.7192e-09 | 0.18948 | 40.967 | `NATIVE_SCREEN_CONVERGED` |
 | [pod_s2s_setup_attempt](../mechanical/ansys/run10e/outputs/r4_pod_s2s_setup_attempt.sha256.json) | OPEN | OPEN | OPEN | OPEN | OPEN | `NATIVE_SOLVER_FAIL` |
+| [pod_s2s](../mechanical/ansys/run10e/outputs/r4_pod_s2s.sha256.json) | 900 | 0.0014743 | 3.8376e-09 | 0.79139 | OPEN | `NATIVE_SCREEN_CONVERGED` |
 
 The 40 °C contact proxy ≤43 °C comparison **PASS**. The field readback covers the two pad undersides and rear temples. Skin coupling and physical qualification remain open.
 
 `pod_s2s_setup_attempt`. ValueError: Fluent did not expose an energy relaxation factor for the coupled pseudo-transient solve
 
+Pod envelope maxima were `awr2944_2p2w_bga_envelope` 96.75 °C, `imx8mp_3p5w` 122.11 °C, `hailo8l_2p0w_envelope` 110.17 °C, `main_pcb_envelope` 117.38 °C. The 85 °C Hailo and 105 °C i.MX8MP comparisons apply to envelope screening values. Junction calibration, ICM-42688-P and RPi5 coverage remain open.
+
+`pod_s2s` read back Coupled coupling, body-force-weighted pressure, fluid and solid time-scale factors of 0.2 and 1.0, and energy relaxation 0.95. [Fluent 2026 R1 energy controls](https://ansyshelp.ansys.com/public/Views/Secured/corp/v261/en/flu_ug/flu_ug_sec_hxfer.html)
+
 The pod retry read back fluid/solid pseudo scales 0.2 / 1.0 and the temperature relaxation factor 0.95. Fluent started S2S ray tracing with 269,509 native surface clusters. [pod_s2s_setup](../mechanical/ansys/run10e/outputs/r4_pod_s2s_setup.sha256.json)
 
 The native transcript verified that Fluent computed and read the S2S view factors. [pod_s2s_view_factor_readback](../mechanical/ansys/run10e/outputs/r4_pod_s2s_view_factor_readback.sha256.json)
-
-The R4 pod S2S continuation is pending a terminal native report. Pod convergence and junction checks remain open.
 
 The 25 °C glasses contact result of 25.95 °C and the R3 shared-topology meshes remain the prior verified screens. The R4 glasses comparison uses the 43 °C project screening limit. Product safety qualification requires the physical touch-temperature test. [IEC 62368-1](https://webstore.iec.ch/en/publication/69308) · [TI AWR2944 datasheet](https://www.ti.com/lit/ds/symlink/awr2944.pdf) · [Fluent S2S mesh limitations](https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/flu_ug/flu_ug_sec_radiation.html)
 
