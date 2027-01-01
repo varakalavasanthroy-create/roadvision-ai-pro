@@ -253,6 +253,9 @@ async def run(n: int = 1024, *, model: str = YOLO) -> dict[str, Any]:
 
 
 if __name__ == "__main__":
+    from pod.bench.scheduling import bench_writer
+
     # More 80-frame cycles retain >=400 visible frames per model even with
     # mandatory blanking throughout single-IMU isolation and requalification.
-    print(json.dumps([asyncio.run(run(1344)), asyncio.run(run(1360, model=RT))], indent=2))
+    with bench_writer():
+        print(json.dumps([asyncio.run(run(1344)), asyncio.run(run(1360, model=RT))], indent=2))

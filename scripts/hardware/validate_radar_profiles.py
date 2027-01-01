@@ -63,7 +63,7 @@ def validate(path: Path) -> dict[str, Any]:
     long_range = tx == 1
     need = warning_policy(80, 0.35)
     if not (
-        76 <= start < start + bandwidth <= 81
+        77 <= start < start + bandwidth <= 81
         and 0 < bandwidth <= 4
         and 0 < rate <= 37500
         and delay + time_us + 1 <= ramp

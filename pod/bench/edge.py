@@ -113,11 +113,26 @@ def decode(model: str, outputs: Sequence[Tensor], threshold: float = 0.25) -> li
     return result
 
 
-def detect(rgb: Rgb, model: str, engine: Engine) -> list[Detection]:
+def detect(
+    rgb: Rgb, model: str, engine: Engine, *, scratch: Tensor | None = None
+) -> list[Detection]:
+    """A synchronous worker may lend its private tensor until this call returns."""
     if rgb.shape != (SIDE, SIDE, 3) or rgb.dtype != np.uint8:
         raise ValueError("calibrated 640 square RGB required")
-    pixels = np.ascontiguousarray(rgb.transpose(2, 0, 1)[None], dtype=np.float32) / np.float32(255)
+    shape = (1, 3, SIDE, SIDE)
+    pixels = np.empty(shape, np.float32) if scratch is None else scratch
+    if (
+        pixels.shape != shape
+        or pixels.dtype != np.float32
+        or not pixels.flags.c_contiguous
+        or not pixels.flags.writeable
+        or not pixels.flags.owndata
+        or np.shares_memory(rgb, pixels)
+    ):
+        raise ValueError("dedicated inference tensor required")
     try:
+        np.copyto(pixels[0], rgb.transpose(2, 0, 1))
+        pixels /= np.float32(255)
         return decode(model, engine(pixels))
     finally:
         pixels.fill(0)

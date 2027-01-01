@@ -1,6 +1,5 @@
 """Wall-paced radar and 25 Hz ICD-07 deadlines with isolated, stalled vision."""
 
-import gc
 import multiprocessing as mp
 import os
 import sys
@@ -56,37 +55,40 @@ def _writer_cpu(
     )
 
 
+def _wake_guard_ns(probes: list[int]) -> int:
+    """Bound busy waiting on a shared vCPU. Never move the absolute deadline."""
+    # A single deschedule cannot be recovered by spinning for milliseconds on
+    # every subsequent radar and heartbeat tick. Use the local P95 sleep tail.
+    tail = sorted(probes)[(95 * len(probes) - 1) // 100]
+    return min(500_000, max(100_000, 2 * tail))
+
+
 if sys.platform == "linux":
 
     def reserve_writer(cpus: set[int], preferred: int) -> tuple[int, int]:
-        """Probe wake jitter before starting either clock. Restore affinity on failed setup."""
-        probes = {}
+        """Sample wake jitter across cores before either clock starts."""
+        candidates = [preferred, *sorted(cpus - {min(cpus), preferred})[:3]]
+        probes: dict[int, list[int]] = {cpu: [] for cpu in candidates}
         before = _cpu_ticks()
-        # Bound setup even on many-core hosts. Keep the camera CPU free.
         try:
-            for cpu in [preferred, *sorted(cpus - {min(cpus), preferred})[:3]]:
-                os.sched_setaffinity(0, {cpu})
-                worst = 0
-                for _ in range(24):
-                    due = perf_counter_ns() + 1_000_000
-                    sleep(0.001)
-                    worst = max(worst, perf_counter_ns() - due)
-                probes[cpu] = worst
+            # Interleave probes so a brief steal burst does not bias every
+            # sample on a single core. Never share the camera's reserved CPU.
+            for _ in range(4):
+                for cpu in candidates:
+                    os.sched_setaffinity(0, {cpu})
+                    for _ in range(8):
+                        due = perf_counter_ns() + 2_000_000
+                        sleep(0.002)
+                        probes[cpu].append(perf_counter_ns() - due)
             after = _cpu_ticks()
-            # Prefer a core that can actually run while deadlines are pending.
-            # Measure recent host contention, not lifetime steal accumulated at boot.
+
             def rank(cpu: int) -> tuple[int, int]:
                 lost = after.get(cpu, (0, 0))[1] - before.get(cpu, (0, 0))[1]
-                return max(0, lost), probes[cpu]
+                return max(probes[cpu]), max(0, lost)
 
-            chosen = min(probes, key=rank)
+            chosen = min(candidates, key=rank)
             os.sched_setaffinity(0, {chosen})
-            # Keep one fixed wake reserve across the run. A short idle probe can
-            # badly underestimate VM sleep tails under inference. Budget extra
-            # scheduling time on a virtual CPU with recorded steal, before due.
-            stolen = after.get(chosen, (0, 0))[1]
-            floor = 3_000_000 if stolen else 200_000
-            return chosen, min(4_000_000, max(floor, 2 * probes[chosen]))
+            return chosen, _wake_guard_ns(probes[chosen])
         except BaseException:
             os.sched_setaffinity(0, cpus)
             raise
@@ -148,27 +150,45 @@ def _vision(mailbox: Mailbox, ready: Any, go: Any, stop: Any, start: Any, counts
         return mock_head(x)
 
     pod = PodRuntime(TimeSync(), scenario()[0], YOLO, slow_engine, Session())
+    # One synchronous consumer releases both captures before the next pair.
+    # Fault in private pages before the start signal, keeping every timed copy.
+    captures = [np.full((640, 640, 3), 255, np.uint8) for _ in range(2)]
+    scratch = np.empty((1, 3, 640, 640), np.float32)
+    scratch.fill(0)
     ready.set()
     if not go.wait(30):
         raise TimeoutError("writer startup")
     while not stop.is_set():
         began = perf_counter_ns()
-        for _ in range(2):
-            pixels = np.full((640, 640, 3), 255, np.uint8)
+        for pixels in captures:
+            pixels.fill(255)
             frames.offer(local(), pixels)
         try:
-            pod.infer_latest(frames, local)
+            pod.infer_latest(frames, local, scratch=scratch)
         except TimeoutError:
             continue
         mailbox.offer(pod.vision.pop())
         counts[2] += 1
         counts[3] = frames.dropped
-        stop.wait(max(0, 1 / 60 - (perf_counter_ns() - began) / 1e9))
+        delay = max(0, 1 / 60 - (perf_counter_ns() - began) / 1e9)
+        if sys.platform == "win32":
+            # Event.wait can round a camera period to two Windows timer ticks.
+            # Use Python's high-resolution sleep and check stop at the loop head.
+            sleep(delay)
+        else:
+            stop.wait(delay)
     frames.clear()
 
 
 async def loaded_packets(count: int = 250) -> dict[str, Any]:
     """Keep every due time, including scheduler lateness. Do not rebase the timer."""
+    from pod.bench.scheduling import bench_writer
+
+    with bench_writer():
+        return await _loaded_packets(count)
+
+
+async def _loaded_packets(count: int) -> dict[str, Any]:
     if count < 1:
         raise ValueError("positive repeat count required")
     fusion, scenes = scenario()
@@ -200,7 +220,6 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
     guard_ns = 2_000_000
     worker.start()
     original: set[int] | None = None
-    collect = gc.isenabled()
     try:
         if not ready.wait(30):
             raise TimeoutError("vision startup")
@@ -214,10 +233,6 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
                     original = cpus
             except OSError:
                 pass
-        # No cyclic collector traversal of the entire test process on this
-        # bounded interval. Refcount release stays active and caller state is restored.
-        gc.collect()
-        gc.disable()
         start.value = perf_counter_ns()
         link = WallLink(peer, start.value, timers)
         go.set()
@@ -272,8 +287,6 @@ async def loaded_packets(count: int = 250) -> dict[str, Any]:
             visible += int(peer.visible)
     finally:
         finished = _cpu_ticks()
-        if collect:
-            gc.enable()
         stop.set()
         if sys.platform == "linux" and original is not None:
             os.sched_setaffinity(0, original)

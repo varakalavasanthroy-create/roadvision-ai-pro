@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from importlib import import_module
 from math import isfinite
 from pathlib import Path
+from threading import local
 
 import numpy as np
 
@@ -67,10 +68,24 @@ def load(path: Path, sha256: str) -> Proposal:
     ):
         raise ValueError("wrong policy contract")
 
+    # The tiny CPU network always consumes and returns fixed-shape float32.
+    # Bind once per calling thread, keeping both arrays alive for the binding.
+    # https://onnxruntime.ai/docs/api/python/api_summary.html#iobinding
+    buffers = local()
+
     def propose(e: Evidence) -> bool:
-        (q,) = session.run([out.name], {inp.name: np.asarray([e.vector()], dtype=np.float32)})
-        if not np.isfinite(q).all():
+        if not hasattr(buffers, "io"):
+            x = np.empty((1, 5), dtype=np.float32)
+            q = np.empty((1, 2), dtype=np.float32)
+            io = session.io_binding()
+            io.bind_cpu_input(inp.name, x)
+            io.bind_output(out.name, "cpu", 0, np.float32, q.shape, q.ctypes.data)
+            buffers.x, buffers.q, buffers.io = x, q, io
+        buffers.x[0] = e.vector()
+        session.run_with_iobinding(buffers.io)
+        reject, retain = float(buffers.q[0, 0]), float(buffers.q[0, 1])
+        if not isfinite(reject) or not isfinite(retain):
             raise ValueError("invalid policy result")
-        return bool(q[0, 1] > q[0, 0])
+        return retain > reject
 
     return propose

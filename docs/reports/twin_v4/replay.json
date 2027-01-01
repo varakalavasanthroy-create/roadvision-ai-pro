@@ -1,0 +1,388 @@
+{
+  "scope": "Paced Windows C and WSL Zephyr CPU replay of MATLAB plant outputs. No physical sensors or radio. One-second windows. FPR is per negative scenario, not a detector benchmark.",
+  "plant_sha256": "33c40c6146fa08c12b0c75ef2afe3852819ccf734d23c6eefce59641ffddec36",
+  "native_elf_sha256": "b21de935412202c1823e8409e4ca9290620a2c9a306994b168595b93dae91be9",
+  "backend": {
+    "host C": {
+      "frames": 300,
+      "host_round_trip": {
+        "mean_ms": 0.61821,
+        "p95_ms": 0.8146,
+        "max_ms": 13.9697,
+        "over_10ms": 1
+      },
+      "scheduled_to_reply": {
+        "mean_ms": 1.09645,
+        "p95_ms": 2.0522,
+        "max_ms": 14.2279,
+        "over_10ms": 1
+      },
+      "model_radio": {
+        "mean_ms": 4.23333,
+        "p95_ms": 4.0,
+        "max_ms": 9.0,
+        "over_10ms": 0
+      },
+      "central_stroke_intersections": 0
+    },
+    "Zephyr native_sim": {
+      "frames": 300,
+      "host_round_trip": {
+        "mean_ms": 1.72017,
+        "p95_ms": 2.3261,
+        "max_ms": 2.5843,
+        "over_10ms": 0
+      },
+      "scheduled_to_reply": {
+        "mean_ms": 2.30009,
+        "p95_ms": 3.4276,
+        "max_ms": 5.5521,
+        "over_10ms": 0
+      },
+      "model_radio": {
+        "mean_ms": 4.23333,
+        "p95_ms": 4.0,
+        "max_ms": 9.0,
+        "over_10ms": 0
+      },
+      "central_stroke_intersections": 0
+    }
+  },
+  "cases": [
+    {
+      "id": 1,
+      "checks": {
+        "fcw": true,
+        "lock": true,
+        "fovea": true,
+        "modality": true,
+        "rf": true,
+        "night": true
+      },
+      "first_fcw_us": 250000,
+      "ttc_s": 5.399999892000002,
+      "horizon_s": 5.233947872592772,
+      "wet_extra_s": 0,
+      "thermal_c": 38,
+      "vlt": 0.8662099999999999,
+      "psf_leak": 0.658224852071006,
+      "negative_fcws": null,
+      "radar_ticks": 40,
+      "process_startup_ms": 38.1476,
+      "native_max_service_ms": 2.5843,
+      "model_bearers": [
+        "wifi-udp"
+      ],
+      "chime_packets": 18,
+      "z100_max_nits": 0
+    },
+    {
+      "id": 2,
+      "checks": {
+        "fcw": true,
+        "lock": true,
+        "fovea": true,
+        "modality": true,
+        "rf": true,
+        "radar_only": true
+      },
+      "first_fcw_us": 250000,
+      "ttc_s": 5.399999892000002,
+      "horizon_s": 5.233947872592772,
+      "wet_extra_s": 0,
+      "thermal_c": 38,
+      "vlt": 0.8662099999999999,
+      "psf_leak": 0,
+      "negative_fcws": null,
+      "radar_ticks": 40,
+      "process_startup_ms": 45.5225,
+      "native_max_service_ms": 2.5792,
+      "model_bearers": [
+        "wifi-udp"
+      ],
+      "chime_packets": 18,
+      "z100_max_nits": 15.0
+    },
+    {
+      "id": 3,
+      "checks": {
+        "fcw": true,
+        "lock": true,
+        "fovea": true,
+        "modality": true,
+        "rf": true,
+        "inhibit": true
+      },
+      "first_fcw_us": null,
+      "ttc_s": 5.684210502382272,
+      "horizon_s": 8.332589315842023,
+      "wet_extra_s": 0.8,
+      "thermal_c": 39.59083014304599,
+      "vlt": 0.8662099999999999,
+      "psf_leak": 0,
+      "negative_fcws": 0,
+      "radar_ticks": 40,
+      "process_startup_ms": 48.9357,
+      "native_max_service_ms": 2.4332,
+      "model_bearers": [
+        "wifi-udp"
+      ],
+      "chime_packets": 0,
+      "z100_max_nits": 0.0
+    },
+    {
+      "id": 4,
+      "checks": {
+        "fcw": true,
+        "lock": true,
+        "fovea": true,
+        "modality": true,
+        "rf": true
+      },
+      "first_fcw_us": null,
+      "ttc_s": 6.4,
+      "horizon_s": 5.230460904444579,
+      "wet_extra_s": 0,
+      "thermal_c": 39.59083014304599,
+      "vlt": 0.8662099999999999,
+      "psf_leak": 0,
+      "negative_fcws": 0,
+      "radar_ticks": 40,
+      "process_startup_ms": 310.3363,
+      "native_max_service_ms": 1.8372,
+      "model_bearers": [
+        "wifi-udp"
+      ],
+      "chime_packets": 0,
+      "z100_max_nits": 15.0
+    },
+    {
+      "id": 5,
+      "checks": {
+        "fcw": true,
+        "lock": true,
+        "fovea": true,
+        "modality": true,
+        "rf": true
+      },
+      "first_fcw_us": 350000,
+      "ttc_s": 4.75,
+      "horizon_s": 5.230460904444579,
+      "wet_extra_s": 0,
+      "thermal_c": 39.59083014304599,
+      "vlt": 0.8662099999999999,
+      "psf_leak": 0,
+      "negative_fcws": null,
+      "radar_ticks": 40,
+      "process_startup_ms": 239.7725,
+      "native_max_service_ms": 2.5023,
+      "model_bearers": [
+        "wifi-udp"
+      ],
+      "chime_packets": 16,
+      "z100_max_nits": 15.0
+    },
+    {
+      "id": 6,
+      "checks": {
+        "fcw": true,
+        "lock": true,
+        "fovea": true,
+        "modality": true,
+        "rf": true,
+        "surface": true,
+        "shock": true
+      },
+      "first_fcw_us": null,
+      "ttc_s": 2.2500000225000005,
+      "horizon_s": 6.088597163457029,
+      "wet_extra_s": 0,
+      "thermal_c": 39.59083014304599,
+      "vlt": 0.8662099999999999,
+      "psf_leak": 0,
+      "negative_fcws": 0,
+      "radar_ticks": 40,
+      "surface_cues": [
+        null,
+        null
+      ],
+      "process_startup_ms": 117.5072,
+      "native_max_service_ms": 2.0325,
+      "model_bearers": [
+        "wifi-udp"
+      ],
+      "chime_packets": 0,
+      "z100_max_nits": 0.0
+    },
+    {
+      "id": 7,
+      "checks": {
+        "fcw": true,
+        "lock": true,
+        "fovea": true,
+        "modality": true,
+        "rf": true,
+        "shutdown": true
+      },
+      "first_fcw_us": null,
+      "ttc_s": null,
+      "horizon_s": 4,
+      "wet_extra_s": 0,
+      "thermal_c": 46.13194699014871,
+      "vlt": 0.8662099999999999,
+      "psf_leak": 0,
+      "negative_fcws": 0,
+      "radar_ticks": 40,
+      "process_startup_ms": 78.4378,
+      "native_max_service_ms": 1.749,
+      "model_bearers": [
+        "wifi-udp"
+      ],
+      "chime_packets": 0,
+      "z100_max_nits": 0
+    },
+    {
+      "id": 8,
+      "checks": {
+        "fcw": true,
+        "lock": true,
+        "fovea": true,
+        "modality": true,
+        "rf": true,
+        "power": true
+      },
+      "first_fcw_us": null,
+      "ttc_s": null,
+      "horizon_s": 4,
+      "wet_extra_s": 0,
+      "thermal_c": 38,
+      "vlt": 0.8662099999999999,
+      "psf_leak": 0,
+      "negative_fcws": 0,
+      "radar_ticks": 40,
+      "reserve_s": 53.59987699974605,
+      "remaining_j": 1194.8716174938472,
+      "process_startup_ms": 271.5334,
+      "native_max_service_ms": 2.2719,
+      "model_bearers": [
+        "wifi-udp"
+      ],
+      "chime_packets": 0,
+      "z100_max_nits": 0.0
+    },
+    {
+      "id": 9,
+      "checks": {
+        "fcw": true,
+        "lock": true,
+        "fovea": true,
+        "modality": true,
+        "rf": true,
+        "remount": true
+      },
+      "first_fcw_us": null,
+      "ttc_s": 7.200000072000001,
+      "horizon_s": 5.279298581728514,
+      "wet_extra_s": 0,
+      "thermal_c": 38,
+      "vlt": 0.8662099999999999,
+      "psf_leak": 0,
+      "negative_fcws": 0,
+      "radar_ticks": 40,
+      "relock_s": 11.0,
+      "process_startup_ms": 309.5091,
+      "native_max_service_ms": 2.3026,
+      "model_bearers": [
+        "wifi-udp"
+      ],
+      "chime_packets": 0,
+      "z100_max_nits": 0.0
+    },
+    {
+      "id": 10,
+      "checks": {
+        "fcw": true,
+        "lock": true,
+        "fovea": true,
+        "modality": true,
+        "rf": true,
+        "failover": true
+      },
+      "first_fcw_us": 50000,
+      "ttc_s": 6.750000067500001,
+      "horizon_s": 5.4135971634570295,
+      "wet_extra_s": 0,
+      "thermal_c": 38,
+      "vlt": 0.8662099999999999,
+      "psf_leak": 0,
+      "negative_fcws": null,
+      "radar_ticks": 40,
+      "process_startup_ms": 62.515,
+      "native_max_service_ms": 2.4044,
+      "model_bearers": [
+        "ble",
+        "wifi-udp"
+      ],
+      "chime_packets": 23,
+      "z100_max_nits": 15.0
+    },
+    {
+      "id": 11,
+      "checks": {
+        "fcw": true,
+        "lock": true,
+        "fovea": true,
+        "modality": true,
+        "rf": true,
+        "rf_floor": true
+      },
+      "first_fcw_us": null,
+      "ttc_s": 5.399999892000002,
+      "horizon_s": 5.233947872592772,
+      "wet_extra_s": 0,
+      "thermal_c": 38,
+      "vlt": 0.8662099999999999,
+      "psf_leak": 0,
+      "negative_fcws": 0,
+      "radar_ticks": 40,
+      "process_startup_ms": 86.4696,
+      "native_max_service_ms": 2.2433,
+      "model_bearers": [
+        "wifi-udp"
+      ],
+      "chime_packets": 0,
+      "z100_max_nits": 0.0
+    },
+    {
+      "id": 12,
+      "checks": {
+        "fcw": true,
+        "lock": true,
+        "fovea": true,
+        "modality": true,
+        "rf": true,
+        "ota_pair": true
+      },
+      "first_fcw_us": null,
+      "ttc_s": null,
+      "horizon_s": 4,
+      "wet_extra_s": 0,
+      "thermal_c": 38,
+      "vlt": 0.8662099999999999,
+      "psf_leak": 0,
+      "negative_fcws": 0,
+      "radar_ticks": 40,
+      "process_startup_ms": 47.1962,
+      "native_max_service_ms": 1.7616,
+      "model_bearers": [
+        "wifi-udp"
+      ],
+      "chime_packets": 0,
+      "z100_max_nits": 0.0
+    }
+  ],
+  "firmware_equal_frames": 300,
+  "negative_cases": 8,
+  "false_alert_cases": 0,
+  "status": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+}

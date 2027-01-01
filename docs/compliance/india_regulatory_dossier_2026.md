@@ -16,12 +16,19 @@ Applicant signatures, test evidence and decisions remain outstanding.
 
 ## DoT WPC · 77–81 GHz
 
-[11 June 2026, G.S.R. 468(E), rules 3–5 and Schedule](https://www.dot.gov.in/static/uploads/2026/06/d44ff2aec0505d538d9f3d51eba88936.pdf)
+[11 June 2026, G.S.R. 468(E), rules 3–5 and Schedule, pp. 6–9](https://www.dot.gov.in/static/uploads/2026/06/d44ff2aec0505d538d9f3d51eba88936.pdf#page=6)
 provides a conditional licence exemption for short-range automotive radar systems.
 Use is non-exclusive, without interference or protection. Apply for equipment
 type approval (ETA) under Rule 4(3) for each applicable type or document
-existing coverage. Confirm the removable installation, applicant and variant
-with WPC. Use the [application schedule](../../validation/eol/wpc_eta_schedule.json).
+existing coverage. For the exception, retain the portal's published approval
+for a similar type and an independent comparison to the actual installation.
+Check standards under Rule 4(4) and record who will act on interference
+directions under Rule 4(5), including any order to stop operation.
+Check notified safety requirements and the fallback national or international
+standards under [Rule 5, p. 7](https://www.dot.gov.in/static/uploads/2026/06/d44ff2aec0505d538d9f3d51eba88936.pdf#page=7).
+Confirm the removable installation, applicant and
+variant with WPC. Use the [application schedule](../../validation/eol/wpc_eta_schedule.json)
+for A1–4 applicant, B5–20 transmitter and C21–30 receiver, plus declaration.
 Include BLE, Wi-Fi and co-location in separate reviews.
 
 | Profile | Programmed sweep GHz | Span GHz |
@@ -122,36 +129,61 @@ Each row below remains **PHYSICAL_GATE_OPEN**. The [software tests](../../tests/
 
 ### BIS categories and vehicle applicability
 
-[BIS Reg/2026/G-01, 13 August 2026, paragraphs 2–4](https://drive.google.com/file/d/1F3LZkcb5Kb34jerIPWyetJBeTklbb6yc/view) requires separate licences for the specified product names. Classify wireless audio-only glasses under Wireless Earphones and Headphones. Camera glasses go under Digital Camera for stills or Video Camera for photo and video capability. An overlay visible through the lens is an XR product, including AR Glasses even without a camera. Do not transfer a licence from Audio Glasses or Smart Glasses. Verify Sl. 20 lithium registrations separately under IS 16046 (Part 2):2018.
+[BIS Reg/2026/G-01, 13 August 2026, paragraphs 2–4](https://www.crsbis.in/BIS/app_srv/tdc/gl/docs/Guidance_on_product_categories_under_Compulsory_Registration_Scheme_%28CRS%29.pdf) requires separate licences for the specified product names. Under [MeitY FAQ 85–86](https://www.meity.gov.in/static/uploads/2026/10/8c8f6f301ae3f9b6b069d0b382d104b3.pdf#page=14) review each functional variant and the exterior camera separately, including whether the camera supports remote video monitoring.
 
-The [MoRTH notification index](https://morth.gov.in/backend/api/gazettes-notifications?per_page=500) and the [G.S.R. 184(E) draft of 20 March 2025](https://morth.nic.in/backend/old_files/notifications_document/1-GSR%20184%28E%29%20dated%20the%2020th%20March%202025%20reg%20advanced%20driver%20assistance%20systems%20applicable%20to%20MHCVs.pdf) support this engineering crosswalk for commercial vehicle categories M2, M3, N2 and N3. The reported **G.S.R. 834(E), 11 November 2025** remains **PRIMARY_TEXT_PENDING**. The ministry index search did not produce a signed final PDF. [eGazette](https://egazette.gov.in/) requires manual retrieval after the online lookup failed. Search Part II, section 3(i), Ministry of Road Transport and Highways, by number and date. Archive the signed PDF, publication identifier, SHA-256, subsequent amendments and category exceptions. Have the regulatory reviewer compare each commencement provision with the applicable model and date of manufacture before recording any mandate.
+| Glasses as supplied | Filing path and release check |
+|---|---|
+| Through-lens advisory overlay, with or without camera | Extended Reality Products → AR Glasses → AR Glasses. Retain the AR filing when C-10 or darkness temporarily disables the display. |
+| Separate wireless audio model with microphone, speaker and qualifying audio functions | Wireless Earphones and Headphones → Audio Glasses → Audio Glasses. Require a separate licence. Confirm an alert-only design with BIS before assigning this category. |
+| Camera glasses without overlay | Smart Glasses under Digital Camera for stills only or Video Camera for photos and video. No substitution for the AR licence. |
 
-**Draft dates only.** For M2, M3, N2 and N3 the March draft proposes 1 April 2026 for new models and 1 October 2026 for all models under the AEBS provision, or existing models for LDWS, DDAWS, BSIS and MOIS. See draft clauses 9, 10 and 12. Effective dates for all five remain unverified. A removable advisory aid cannot be credited as an OEM compliance system.
+### CMVR vehicle obligations
 
-| AIS reference | Function | RoadVision boundary |
-|---|---|---|
-| AIS-162 | Advanced emergency braking | FCW advice only. No brake actuation |
-| AIS-184 | Driver drowsiness and attention warning | No qualified driver-state monitoring |
-| AIS-186 | Blind spot information | No credited side coverage |
-| AIS-187 | Moving off information | No credited near-field coverage |
-| AIS-188 | Lane departure warning | Advisory cues require independent tests |
+Use the final [MoRTH G.S.R. 834(E), 11 November 2025, pp. 5–6](https://egazette.gov.in/WriteReadData/2025/267610.pdf#page=6) together with [corrigendum G.S.R. 862(E), 21 November 2025, p. 2](https://egazette.gov.in/WriteReadData/2025/268009.pdf#page=2). The earlier G.S.R. 184(E) was a draft. The five rows below apply to **M2, M3, N2 and N3**. Dates are manufacturing thresholds. Check model status, amendments and any subsequent BIS replacement with the vehicle manufacturer and test agency for each application.
+
+| CMVR provision and vehicle function | New models | Later phase | Boundary for RoadVision |
+|---|---|---|---|
+| 96(12) as corrected · IS 11852:2019 vehicle stability function **and** AIS-162 advanced emergency braking | 1 Jan 2027 | 1 Oct 2027, all models | C-06/C-11 measure FCW timing. No stability or braking actuator. |
+| 98(6) · AIS-188 lane departure warning | 1 Oct 2027 | 1 Jan 2028, existing models | C-12 logs eligibility and lane loss. No certified LDWS. |
+| 125Q(1) · AIS-184 driver drowsiness and attention warning | 1 Oct 2027 | 1 Jan 2028, existing models | D6 reports head motion only. No qualified driver-state inference. |
+| 125Q(2) · AIS-186 blind spot information | 1 Oct 2027 | 1 Jan 2028, existing models | G4 must quantify side blind zones. Frontal tracks confer no side coverage. |
+| 125Q(3) · AIS-187 moving off information | 1 Oct 2027 | 1 Jan 2028, existing models | G4 must measure near-field gaps. No accredited moving-off function. |
+
+Corrected Rule 93(1)(B)(i) addresses overall-width measurement for specified equipment, including ADAS sensors with casing, subject to any dimensions in the applicable standards. Obtain a fitment assessment for the actual pod and bracket. This provision alone cannot authorize mounting, establish retrofit duties or approve use on a passenger car. Keep OEM systems intact. Document unsupported functions explicitly in the [fleet record](../DAY1_FLEET.md).
 
 ### Accident data and local reporting
 
-| Crash year | National counts | Fatality categories and denominator |
-|---|---|---|
-| CY 2022 | 4,61,312 accidents, 1,68,491 deaths, 4,43,366 injured | Two-wheelers 44.5% plus pedestrians 19.5% = 64.0% of deaths using the published rounded shares. Bicycles are a separate 2.9%. |
-| CY 2024 | 4,87,707 accidents, 1,77,175 deaths, 4,71,441 injured | Two-wheelers 81,780 plus pedestrians 36,526 = 1,18,306 (66.8%). Including 4,161 bicycles gives 1,22,467 / 1,77,175 = 69.1%. |
+The [source inventory](../../research/analysis/corpus_coverage_report.json) records the local editions and SHA-256 digests. Use these distinct denominators when designing S01/S03/S05 exposure.
 
-Sources are the [MoRTH Annual Report 2024–25, Road Accidents in India and Appendix 12](https://morth.gov.in/backend/documents/uploaded/1755600919_Annual-Report-English-with-Cover.pdf), [2022 crash report](https://morth.gov.in/backend/documents/uploaded/1755600426_RA_2022_30_Oct.pdf) and [2024 crash report, national totals and Table 4.4](https://morth.gov.in/backend/documents/uploaded/Road%20Accidents%20in%20India%20-%202024.pdf). Use the same categories for comparisons. The 64.0% and 69.1% shares use different definitions.
+| Evidence | Interpretation |
+|---|---|
+| REG-004 · MoRTH, *Road Accidents in India 2024*, PDF pp. 28, 34–35 and Table 4.4. [Lok Sabha question 6401](https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU6401_nGr7Bk.pdf?source=lsapps#page=1) corroborates crashes and deaths. | Calendar 2024 recorded **4,87,707 accidents, 1,77,175 deaths and 4,71,441 injuries**. The sum of pedestrian (36,526), bicycle (4,161) and two-wheeler (81,780) deaths is 122,467, or 69.1% of all deaths. This three-group share is a project calculation. |
+| REG-005 · MoRTH, *Annual Report 2024–25*, PDF pp. 17, 76 and 84. See also [MoRTH 2023–24 annual report, PDF p. 83](https://morth.gov.in/backend/documents/uploaded/1755600919_AR-MoRTH_Annual%20Report_2023-24_English.pdf#page=83). | **64.0%** adds two-wheelers (44.5%) and pedestrians (19.5%) among **2022 deaths**. The 71.2% overspeeding share is a separate attribution for 2022. Avoid projecting either percentage onto 2024 counts or adding overlapping groups. |
+| [MoRTH, Rajya Sabha question 2008, 17 December 2025](https://sansad.in/getFile/annex/269/AU2008_xBnoNR.pdf?source=pqars#page=1) | **13,795 NH blackspots** identified, with short-term work completed at 12,289. The inventory count supplies no coordinates, directions or current hazard status. |
+
+For a reviewed route, the 50 m match is advisory only. Require map currency, direction, location confidence, visibility and priority checks. Keep live outputs suppressed in G5. Never record coordinates or use proximity to confirm FCW. The [S12 context schema](../incident_context.schema.json) covers weather and coarse proximity only. Keep it separate from the [encrypted incident envelope](../../pod/telemetry/incident.schema.json). Follow the [fleet procedure](../DAY1_FLEET.md#local-incident-review) for human review against [iRAD/eDAR terminology](https://edardemo.parivahan.gov.in/downloads/iRAD_MANUAL_May_2024.pdf#page=13). A braking sample alone cannot establish an accident. No automatic filing, enforcement evidence or transfer is authorized. Review [G.S.R. 575(E) on electronic monitoring](https://morth.gov.in/sites/default/files/notifications_document/GSR%20575%20Electronic%20Monitoring.pdf#page=7) and any AIS-100/140/145 applicability separately with the authority before expanding the product scope.
 
 **NH inventory as reported in FY 2024–25.** Annual Report §2.16 and printed p. 74 record 13,795 identified, 9,525 with short-term measures and 4,777 with permanent rectification. These measures may overlap. The inventory is separate from the CY 2022 and CY 2024 crash totals. No coordinates or counts were seeded into the software.
 
 A reviewed local landmark can raise an advisory within the existing 50 m map radius when the fix is fresh, visibility is adequate and no higher-priority warning is present. Never record coordinates or use the geofence to confirm FCW. The [encrypted JSON schema](../../pod/telemetry/incident.schema.json) carries only an authenticated frozen record. Authorized local review can prefill duration, speed, braking, FCW level and glare for eDAR/iRAD reconciliation. Require human verification of actual event, time, place, case identity and lawful disclosure in the authorized system. The project has no verified government submission API or automatic reporting. A braking sample alone cannot establish an accident.
 
+### Deployment context and programme review
+
+REG-007, [NITI Aayog, *Scenarios Towards Viksit Bharat and Net Zero*, Transport, vol. 3, PDF pp. 69 and 86–89](https://www.niti.gov.in/sites/default/files/2026-02/Scenarios-Towards-Viksit-Bharat-and-Net-Zero-Sectoral-Insights-Transport.pdf#page=69), distinguishes vehicle types and powertrains. For S08 compare authorized combustion and electric hosts across supported car, taxi, bus and freight installations. Record the actual low-voltage supply, converter behaviour, cabin and bracket geometry. Projections supply neither a fleet sampling weight nor evidence that a particular installation is safe.
+
+REG-008, *Startup Schemes Playbook*, June 2026, is indexed by [Startup India](https://www.startupindia.gov.in/) and identified by digest in the source inventory. Use [synthesis §07](../RESEARCH_SYNTHESIS_35_PAPERS.md) for the programme shortlist. These are review leads only.
+
+| Reference | Action before relying on a programme or facility |
+|---|---|
+| RV-02 | Review NIDHI-PRAYAS 2.0, SISFS and SAMRIDH for prototype or validation support. Preserve the independent C-06 timing trial. |
+| RV-15 | Review C2S for chip design, NM-ICPS for cyber-physical systems and SIPP for IP support. Check eligibility, ownership, disclosure terms, supplier licences and D4/IP-011 restrictions. |
+| RV-23 | Obtain written confirmation of the CTL scope below. Record the accredited method, configuration, severity and independent witness. |
+
+Verify each live call, eligibility route and obligations independently. No application, award, clearance or new HARA risk ID follows from this directory.
+
 ### ICAT Manesar environmental plan · RV-23
 
-[ICAT Component Test Lab brochure, pp. 2–3](https://drive.google.com/file/d/1kI7kB3r7z6Dh_skNBj6P-KVWeBjP6KMM/view) lists a 1,000 kgf combined shaker with thermal chamber, dust chamber with IP55/65 references, water spray chamber, salt spray chamber and Atlas Ci4000 Xenon Arc Weather-O-Meter. Confirm current accreditation, fixtures, simultaneous chamber capability and severity with the lab.
+REG-006, *ICAT Manesar Component Test Lab (CTL)*, scanned PDF pp. 2–3, lists a 1,000 kgf shaker with a 1 m × 1 m × 1 m chamber (−60 to +200 °C), a separate cyclic temperature/humidity chamber (−40 to +180 °C), dust chamber with IP55/65 references, water and salt spray chambers and an Atlas Ci4000 xenon weathering instrument. Confirm current accreditation, fixtures, simultaneous capability and severity directly with [ICAT](https://icat.in/). Use the [G2 evidence plan](../VALIDATION_5GATES.md).
 
 | Sequence | Collect before and after exposure |
 |---|---|

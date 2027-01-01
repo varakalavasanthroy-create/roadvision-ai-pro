@@ -1,0 +1,166 @@
+{
+  "tool": "kicad-cli 10.0.9",
+  "status": "REVIEW_REQUIRED",
+  "physical_gate": "PHYSICAL_GATE_OPEN",
+  "fabrication_authorized": false,
+  "review": "docs/KICAD_DATASHEET_AUDIT.md",
+  "boards": {
+    "pod_awr2944_ro4350b": {
+      "components": 13,
+      "pins": 82,
+      "passive_pins": 82,
+      "schematic_nets": 32,
+      "xml_net_records": 33,
+      "no_connect": [
+        "unconnected-(J1-CAN_NC-Pad3)"
+      ],
+      "pcb": {
+        "net_records": 34,
+        "named_nets": 33,
+        "zones": 2,
+        "footprints": 0,
+        "tracks": 0,
+        "vias": 0
+      },
+      "pcb_only_after_removing_sheet_prefix": [
+        "CAN_NC"
+      ],
+      "schematic_only_after_removing_sheet_prefix": [],
+      "bom_rows": 13,
+      "unassigned_footprints": 13,
+      "bom_only_references": [
+        "R_PPS_1K"
+      ],
+      "schematic_only_references": [
+        "R1"
+      ],
+      "constraints_endpoint_mismatches": [
+        "PPS",
+        "TIMEPULSE_RAW"
+      ],
+      "constraints_outside_named_nets": [
+        "CAN_NC"
+      ],
+      "class_mismatches_in_xml": [
+        "ANT_RF",
+        "CSI2_N",
+        "CSI2_P",
+        "GNSS_RF",
+        "PCIE_N",
+        "PCIE_P",
+        "RF_77G"
+      ],
+      "erc": {
+        "exit_code": 0,
+        "status": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)",
+        "ignored": [
+          "footprint_filter",
+          "four_way_junction",
+          "simulation_model_issue",
+          "single_global_label"
+        ],
+        "severity": {},
+        "types": {},
+        "count": 0
+      },
+      "drc": {
+        "exit_code": 5,
+        "ignored": [
+          "footprint_filters_mismatch",
+          "footprint_type_mismatch",
+          "missing_courtyard",
+          "track_not_centered_on_via",
+          "tuning_profile_track_geometries"
+        ],
+        "geometry": {
+          "severity": {},
+          "types": {},
+          "count": 0
+        },
+        "unconnected": {
+          "severity": {},
+          "types": {},
+          "count": 0
+        },
+        "parity": {
+          "severity": {
+            "warning": 13
+          },
+          "types": {
+            "missing_footprint": 13
+          },
+          "count": 13
+        }
+      }
+    },
+    "glasses_rigid_flex": {
+      "components": 12,
+      "pins": 65,
+      "passive_pins": 65,
+      "schematic_nets": 18,
+      "xml_net_records": 18,
+      "no_connect": [],
+      "pcb": {
+        "net_records": 19,
+        "named_nets": 18,
+        "zones": 3,
+        "footprints": 0,
+        "tracks": 0,
+        "vias": 0
+      },
+      "pcb_only_after_removing_sheet_prefix": [],
+      "schematic_only_after_removing_sheet_prefix": [],
+      "bom_rows": 12,
+      "unassigned_footprints": 12,
+      "bom_only_references": [],
+      "schematic_only_references": [],
+      "constraints_endpoint_mismatches": [],
+      "constraints_outside_named_nets": [],
+      "class_mismatches_in_xml": [
+        "ANT_RF"
+      ],
+      "erc": {
+        "exit_code": 0,
+        "status": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)",
+        "ignored": [
+          "footprint_filter",
+          "four_way_junction",
+          "simulation_model_issue",
+          "single_global_label"
+        ],
+        "severity": {},
+        "types": {},
+        "count": 0
+      },
+      "drc": {
+        "exit_code": 5,
+        "ignored": [
+          "footprint_filters_mismatch",
+          "footprint_type_mismatch",
+          "missing_courtyard",
+          "track_not_centered_on_via",
+          "tuning_profile_track_geometries"
+        ],
+        "geometry": {
+          "severity": {},
+          "types": {},
+          "count": 0
+        },
+        "unconnected": {
+          "severity": {},
+          "types": {},
+          "count": 0
+        },
+        "parity": {
+          "severity": {
+            "warning": 12
+          },
+          "types": {
+            "missing_footprint": 12
+          },
+          "count": 12
+        }
+      }
+    }
+  }
+}

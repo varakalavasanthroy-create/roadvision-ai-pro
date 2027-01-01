@@ -107,6 +107,47 @@ def radii(bitmap: bytes) -> np.ndarray[Any, np.dtype[np.float64]]:
     return distances
 
 
+def disk_leak(pupil_mm: float, mask_radius_mm: float) -> float:
+    """Centered opaque disk, uniform defocus PSF. Analysis only, no active dimmer.
+
+    Hu et al., eqs. 7–8 https://arxiv.org/pdf/2304.07013
+    Integrating the unmasked part of the disk gives the residual fraction.
+    """
+    if not (math.isfinite(pupil_mm) and pupil_mm > 0 and 0 <= mask_radius_mm < math.inf):
+        raise ValueError("invalid aperture")
+    return 1 - min(1.0, 2 * mask_radius_mm / pupil_mm) ** 2
+
+
+def retinal_acr(
+    pupil_mm: float, ambient_nits: float, transmittance: float, *, reference_nits: float
+) -> float:
+    """Rutz eq. 17, https://arxiv.org/pdf/2412.00831.
+
+    Constant captured scan flux, referenced to a 4 mm pupil. Limit this
+    comparison to the paper's pupil range. It does not qualify a waveguide.
+    """
+    if not (
+        2.5 <= pupil_mm <= 4
+        and 0 < ambient_nits < math.inf
+        and 0 < transmittance <= 1
+        and 0 <= reference_nits < math.inf
+    ):
+        raise ValueError("outside retinal comparison range")
+    return reference_nits * (4 / pupil_mm) ** 2 / (transmittance * ambient_nits)
+
+
+def visual_permitted(*, display: str, light: str, vlt: float, yellow_tint: bool) -> bool:
+    """Candidate screening only. Model 515 restriction applies even at full VLT.
+
+    See docs/ARCH_C_FIELD_READINESS.md and https://pubmed.ncbi.nlm.nih.gov/31369054/
+    """
+    if yellow_tint is not False or not 0.85 <= vlt <= 1:
+        return False
+    if display == "Z100-515":
+        return light == "day"
+    return display == "gen2-sil" and light in {"day", "twilight", "night"}
+
+
 def optics() -> dict[str, Any]:
     rings = []
     for n in range(1, 5):
@@ -155,6 +196,15 @@ def optics() -> dict[str, Any]:
     ]
     return dict(
         layouts=len(rings),
+        centered_psf_leak=disk_leak(3.8, 0.95),
+        retinal_acr=[retinal_acr(p, 2, vlt, reference_nits=15) for p in (2.5, 3, 3.5, 4)],
+        model515_evening_block=all(
+            not visual_permitted(display="Z100-515", light=t, vlt=vlt, yellow_tint=False)
+            for t in ("twilight", "night")
+        ),
+        tint_rejected=not visual_permitted(
+            display="gen2-sil", light="night", vlt=vlt, yellow_tint=True
+        ),
         surface_layouts=len(surface_rings),
         vlt=vlt,
         min_weber=min(contrast),
@@ -197,6 +247,10 @@ def run() -> dict[str, Any]:
             and "off" in full[-1]["transitions_s"],
             cutoff=0 < circuit["worst_ms"] <= 8 and 0 < circuit["rail_trip_ms"] <= 8,
             vlt=light["vlt"] >= 0.85,
+            visibility_floor=light["vlt"] >= 0.75,
+            optical_restrictions=light["model515_evening_block"] and light["tint_rejected"]
+            and 0 < light["centered_psf_leak"] < 1
+            and min(light["retinal_acr"]) > 0,
             glyphs=6 <= light["inner_deg"] <= light["outer_deg"] <= 10
             and light["min_weber"] >= 1
             and light["foveal_px"] == 0,

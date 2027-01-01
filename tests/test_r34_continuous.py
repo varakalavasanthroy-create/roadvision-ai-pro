@@ -200,3 +200,40 @@ def test_r34_static_hailo_contract(tmp_path: Path, fault: str) -> None:
     else:
         with pytest.raises(ValueError):
             r34.static_check(path)
+
+
+def test_policy_reuses_distinct_per_thread_buffers(tmp_path: Path) -> None:
+    """Exercise the same bound ORT session concurrently without a PyTorch dependency."""
+    from concurrent.futures import ThreadPoolExecutor
+    from hashlib import sha256
+    from threading import Barrier
+
+    from pod.bench.rl_policy import load
+
+    onnx = pytest.importorskip("onnx")
+    pytest.importorskip("onnxruntime")
+    helper = onnx.helper
+    fp = onnx.TensorProto.FLOAT
+    graph = helper.make_graph(
+        [helper.make_node("Gather", ["state", "index"], ["q"], axis=1)],
+        "two_scores",
+        [helper.make_tensor_value_info("state", fp, [1, 5])],
+        [helper.make_tensor_value_info("q", fp, [1, 2])],
+        initializer=[helper.make_tensor("index", onnx.TensorProto.INT64, [2], [0, 1])],
+    )
+    model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 17)], ir_version=9)
+    path = tmp_path / "scores.onnx"
+    onnx.save(model, path)
+    policy = load(path, sha256(path.read_bytes()).hexdigest())
+    sync = Barrier(2, timeout=10)
+
+    def check(invert: bool) -> None:
+        for i in range(16):
+            glare = bool(i % 2) != invert
+            sync.wait()
+            assert policy(Evidence(0.5, glare, True, False)) is glare
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        list(pool.map(check, [False, True]))
+    with pytest.raises(ValueError, match="confidence"):
+        policy(Evidence(float("nan"), False, True, True))

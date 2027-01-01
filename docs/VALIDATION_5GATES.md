@@ -28,3 +28,23 @@ screen-fixed HUD is the MVP configuration. Deactivate optional world lock for
 link latency 120–150 ms or IMU drift >2°. Disable visual road-defect alerts in
 standing water, heavy rain, or above 45 km/h. Any gate failure blocks advancement
 until the relevant case passes after corrective action.
+
+## India evidence required at each gate
+
+**PHYSICAL_GATE_OPEN**. Record measured results, uncertainty, configuration, reviewer and report references against the [RTM](RTM_V2.csv). Use the [India dossier](compliance/india_regulatory_dossier_2026.md) for authority and variant checks. A virtual pass cannot advance these gates.
+
+| Gate | Companion evidence and stop conditions |
+|---|---|
+| G1 · S01/S04 | Measure the aged clear Rx stack, glare, leakage and foveal exclusion with pupil offsets. Keep yellow tint out of night testing. Require independent LFI exposure and calibration review before any Gen-2 study. Verify C-10 fallback and D2 using a photodiode. Record the AR product and separate Audio Glasses filing status. |
+| G2 · S03/S08–S11 | Require the RV-23 exposure series below. Verify the G.S.R. 468(E) installed mask and WPC ETA scope, G.S.R. 47(E) project exclusion, co-located radios, cold crank, accessory rails, secure fallback and invalid remount inhibition. Include multiple approved 12/24 V host configurations. |
+| G3 · S01/S04/S05 | Follow the [preregistration proposal](G3_HFE_PREREGISTERED_PROTOCOL.md). Resolve ethics, power, margins, exclusions and calibrated glance measurement before enrollment. Test priority conflicts, independent sound, glare and maximum glance separately. |
+| G4 · S05/S06/S09 | Instrument cut-ins, lane loss, side approaches, close-in pedestrians, moving-off blind zones and remounts. Record unobservable regions and the host OEM configuration. Use the CMVR crosswalk to separate advisory timing from mandated vehicle functions. |
+| G5 · S05/S12 | Verify [fleet custody](DAY1_FLEET.md), lawful processing, privacy failures, GNSS/map uncertainty, prohibited metadata and consent withdrawal. Check the disabled HUD and alert outputs on each run. No live road warning or incident transmission. |
+
+### RV-23 · ICAT Manesar Component Test Lab (CTL)
+
+Obtain the laboratory's current scope, method, fixture mass and limits before exposure. Confirm simultaneous thermal and vibration capability, excitation axes, waveform, frequency, acceleration, duration and chamber uniformity. The brochure's 1,000 kgf rating describes equipment capacity. Do not use it as a pod load.
+
+* Establish dry optical and radar baselines and a powered functional check. Repeat after combined vibration/thermal cycling, dust, water spray, salt spray and xenon weathering. Use matched controls to separate ageing effects from test sequence. Inspect seals, corrosion, alignment, connectors, D5 retention, D6 drift and [coating performance](COATING_VERIFICATION.md).
+* Record whether each claimed IP method is accredited. IP55/65 references do not demonstrate IP67. Obtain separate assembled dust-tight and immersion evidence, and repeat the RF, optical and safety checks after conditioning.
+* Archive calibration, specimen and lot IDs, pre/post traces, exposure logs, deviations and failure disposition. If the facility lacks a required scope, obtain independent laboratory evidence. No lab appointment, test, approval or release is implied.

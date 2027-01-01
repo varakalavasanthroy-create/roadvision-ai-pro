@@ -1,0 +1,126 @@
+{
+  "passed": true,
+  "failed": [],
+  "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)",
+  "gates": {
+    "1V": {
+      "passed": true,
+      "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+    },
+    "2V": {
+      "passed": true,
+      "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+    },
+    "3V": {
+      "passed": true,
+      "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+    },
+    "4V": {
+      "passed": true,
+      "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+    },
+    "5V": {
+      "passed": true,
+      "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+    }
+  },
+  "link": {
+    "count": 1000,
+    "mean_ms": 0.0299351,
+    "p95_ms": 0.0355,
+    "p99_ms": 0.0496,
+    "max_ms": 0.748,
+    "over_10ms": 0,
+    "fifo": false
+  },
+  "loaded": {
+    "count": 250,
+    "mean_ms": 0.1223776,
+    "p95_ms": 0.1804,
+    "p99_ms": 0.2207,
+    "max_ms": 0.2827,
+    "over_10ms": 0,
+    "inferences": 517,
+    "dropped": 517,
+    "inference_stalls": 18,
+    "radar_ticks": 399,
+    "pps_edges": 10,
+    "nominal": 103,
+    "visible": 45,
+    "event_writes": 179,
+    "event_max_ms": 0.207,
+    "timer_to_sink_max_ms": 0.5683,
+    "timer_over_10ms": 0,
+    "timer": {
+      "count": 250,
+      "mean_ms": 0.259576,
+      "p95_ms": 0.3688,
+      "p99_ms": 0.5277,
+      "max_ms": 0.5683,
+      "over_10ms": 0
+    },
+    "wake_lateness": {
+      "count": 250,
+      "mean_ms": 0.0018028,
+      "p95_ms": 0.0037,
+      "p99_ms": 0.0121,
+      "max_ms": 0.0316,
+      "over_10ms": 0
+    },
+    "writer_cpu": {
+      "count": 250,
+      "mean_ms": 0.3125,
+      "p95_ms": 0.0,
+      "p99_ms": 15.625,
+      "max_ms": 15.625,
+      "over_10ms": 5
+    },
+    "writer_cpu_id": null,
+    "scheduling_guard_us": 2000.0,
+    "writer_vcpu_steal_ticks": null,
+    "watchdog_us": 150000,
+    "watchdog_expirations": 0,
+    "max_observation_age_ms": 75.179
+  },
+  "rl": {
+    "episodes": 1000,
+    "seed": 8161,
+    "counts": {
+      "genuine": 567,
+      "retained_genuine": 562,
+      "fcw_before": 1000,
+      "fcw_after": 1000,
+      "violations": 0,
+      "before_genuine": 181,
+      "after_genuine": 181,
+      "other_false": 243,
+      "retained_other_false": 65,
+      "before_other_false": 0,
+      "after_other_false": 0,
+      "glare_false": 190,
+      "retained_glare_false": 7,
+      "before_glare_false": 0,
+      "after_glare_false": 0
+    },
+    "genuine_retention": 0.9911816578483245,
+    "glare_false_reduction": 0.9631578947368421,
+    "eligible_retention": 1.0,
+    "shield_violations": 0,
+    "foveal_px": 0,
+    "cutoff_us": 8000,
+    "latency_p95_ms": 0.105805,
+    "latency_max_ms": 0.2247,
+    "passed": true,
+    "bytes": 2946,
+    "sha256": "424dd1b009cfcaf5396d1decaaf6a073fafd76aa7db9a13c76964c995a027437",
+    "parity": 6,
+    "training_seed": 2944,
+    "scope": "SIL_ONLY",
+    "physical": "PHYSICAL_GATE_OPEN"
+  },
+  "stage4": "OPEN",
+  "hef": "BLOCKED_SDK_UNAVAILABLE",
+  "release": "PHYSICAL_GATE_OPEN",
+  "world_passed": true,
+  "scope": "Windows CPU SIL on main 69dabb8 plus v4. Separate monsoon stress and host replay deadlines remain open."
+}
