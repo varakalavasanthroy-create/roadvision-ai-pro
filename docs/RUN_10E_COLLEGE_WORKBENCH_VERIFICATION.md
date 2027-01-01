@@ -1,6 +1,6 @@
 # Run 10E-R4 college ANSYS Workbench verification
 
-Draft PR #47 includes `origin/main` `69dabb8`. Architecture C, D1–D6 and IP-011 remain in force. HFSS is `BLOCKED_SOLVER_UNAVAILABLE` and all physical gates are `PHYSICAL_GATE_OPEN`.
+Draft PR #47 includes `origin/main` `621ad99`. Architecture C, D1–D6 and IP-011 remain in force. HFSS is `BLOCKED_SOLVER_UNAVAILABLE` and all physical gates are `PHYSICAL_GATE_OPEN`.
 
 ## SpaceClaim and D5 structural screening
 
@@ -50,13 +50,15 @@ The 40 °C contact proxy ≤43 °C comparison **PASS**. The field readback cover
 
 The pod retry read back fluid/solid pseudo scales 0.2 / 1.0 and the temperature relaxation factor 0.95. Fluent started S2S ray tracing with 269,509 native surface clusters. [pod_s2s_setup](../mechanical/ansys/run10e/outputs/r4_pod_s2s_setup.sha256.json)
 
+The native transcript verified that Fluent computed and read the S2S view factors. [pod_s2s_view_factor_readback](../mechanical/ansys/run10e/outputs/r4_pod_s2s_view_factor_readback.sha256.json)
+
 The R4 pod S2S continuation is pending a terminal native report. Pod convergence and junction checks remain open.
 
 The 25 °C glasses contact result of 25.95 °C and the R3 shared-topology meshes remain the prior verified screens. The R4 glasses comparison uses the 43 °C project screening limit. Product safety qualification requires the physical touch-temperature test. [IEC 62368-1](https://webstore.iec.ch/en/publication/69308) · [TI AWR2944 datasheet](https://www.ti.com/lit/ds/symlink/awr2944.pdf) · [Fluent S2S mesh limitations](https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/flu_ug/flu_ug_sec_radiation.html)
 
 ## Repository verification
 
-Pytest returned 1358 passed, 3 failed, 7 skipped and 0 errors.
+Pytest returned 1373 passed, 3 failed, 9 skipped and 0 errors.
 
 | Check | Exit code |
 |---|---:|

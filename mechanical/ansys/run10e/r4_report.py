@@ -3,6 +3,7 @@
 import csv
 import json
 import shutil
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -35,8 +36,9 @@ def run() -> None:
         record(destination)
         return data, f"[{name}]({LINK}{destination.name})"
 
+    base = subprocess.check_output(["git", "merge-base", "HEAD", "origin/main"], cwd=ROOT, text=True).strip()
     lines = ["# Run 10E-R4 college ANSYS Workbench verification", "",
-             "Draft PR #47 includes `origin/main` `69dabb8`. Architecture C, D1–D6 and IP-011 remain in force. "
+             f"Draft PR #47 includes `origin/main` `{base[:7]}`. Architecture C, D1–D6 and IP-011 remain in force. "
              "HFSS is `BLOCKED_SOLVER_UNAVAILABLE` and all physical gates are `PHYSICAL_GATE_OPEN`.", "",
              "## SpaceClaim and D5 structural screening", ""]
     def publish_cad(cad_path: Path, name: str, step_name: str) -> tuple[dict[str, Any], str, str | None]:
@@ -196,6 +198,12 @@ def run() -> None:
                   f"{scales['time_solid_scale_factor']} and the temperature relaxation factor "
                   f"{controls['energy_under_relaxation']['value']}. Fluent started S2S ray tracing with "
                   f"{setup['surface_clusters']:,} native surface clusters. {link}"]
+    view_factors = BUILD / "r4_s2s_view_factor_readback.json"
+    if view_factors.exists():
+        data, link = evidence(view_factors, "pod_s2s_view_factor_readback")
+        record(ROOT / data["view_factor_file_local_only"], data["view_factor_file_sha256"])
+        record(ROOT / data["transcript_snapshot_local_only"], data["transcript_snapshot_sha256"])
+        notes += ["", f"The native transcript verified that Fluent computed and read the S2S view factors. {link}"]
     if not (BUILD / "r4_pod_s2s_retry_result.json").exists():
         notes += ["", "The R4 pod S2S continuation is pending a terminal native report. Pod convergence and junction checks remain open."]
     lines += [*notes, "", "The 25 °C glasses contact result of 25.95 °C and the R3 shared-topology meshes remain the prior verified screens. "
@@ -214,7 +222,9 @@ def run() -> None:
         lines += ["## Repository verification", "", f"Pytest returned {counts['passed']} passed, {counts['failed']} failed, "
                   f"{counts['skipped']} skipped and {counts['errors']} errors.", "", "| Check | Exit code |", "|---|---:|"]
         lines.extend(f"| {name} | {check['exit_code']} |" for name, check in checks.items())
-    scoreboard = BUILD / "r4-virtual/scoreboard.json"
+    scoreboard = BUILD / "r4-virtual-post52/scoreboard.json"
+    if not scoreboard.exists():
+        scoreboard = BUILD / "r4-virtual/scoreboard.json"
     if scoreboard.exists():
         data, link = evidence(scoreboard, "virtual")
         count = sum(row["passed"] for row in data.get("gates", {}).values())

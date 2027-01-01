@@ -79,7 +79,8 @@ def radiation(settings: Any, work: Path, ray_tracing: bool = False) -> dict[str,
         walls[name].radiation.internal_emissivity.value.set_state(.9)
     factors = work / "pod.s2s.h5"
     models.s2s.compute_write_vf(file_name=str(factors))
-    models.s2s.read_vf_file(file_name=str(factors))
+    if not ray_tracing:
+        models.s2s.read_vf_file(file_name=str(factors))
     with factors.open("rb") as source, gzip.open(work / "pod.s2s.h5.gz", "wb") as compressed:
         shutil.copyfileobj(source, compressed)
     return {"model": models.model.get_state(), "clustering": clusters, "emissivity_wall_count": len(emissivity_walls),

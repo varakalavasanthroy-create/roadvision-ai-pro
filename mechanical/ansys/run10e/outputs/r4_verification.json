@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "FAIL",
-  "completed_utc": "2027-01-01T12:53:36.781027+00:00",
+  "completed_utc": "2027-01-01T13:30:16.189005+00:00",
   "checks": {
     "pytest": {
       "exit_code": 1,
@@ -10,16 +10,16 @@
         "-m",
         "pytest",
         "-q",
-        "--junitxml=D:\\roadvision-ai-pro\\build\\run10e\\verification_r4\\pytest.xml"
+        "--junitxml=D:\\roadvision-ai-pro\\build\\run10e\\verification_r4_post52\\pytest.xml"
       ],
-      "log_local_only": "build/run10e/verification_r4/pytest.log",
-      "sha256": "e7430450662c44d01de40e2656bc429b2fbf7dd1293c16cdab0d1378712f6d14",
+      "log_local_only": "build/run10e/verification_r4_post52/pytest.log",
+      "sha256": "0ef68f64085fab915bd5aebf4b7bace899352ba62aff87f07192cd582d4e17f0",
       "counts": {
-        "total": 1368,
-        "passed": 1358,
+        "total": 1385,
+        "passed": 1373,
         "failed": 3,
         "errors": 0,
-        "skipped": 7
+        "skipped": 9
       },
       "failed_test_ids": [
         "validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[fluent]",
@@ -48,6 +48,14 @@
           "reason": "C11 compiler unavailable"
         },
         {
+          "test_id": "tests.test_r34_fp32_replay::test_fp32_compensation_preserves_parameters_and_residuals",
+          "reason": "could not import 'torch': No module named 'torch'"
+        },
+        {
+          "test_id": "tests.test_r34_fp32_replay::test_pinned_exports_and_cross_graph_parity",
+          "reason": "requires offline pinned R34 files"
+        },
+        {
           "test_id": "tests.test_road_conversion::test_bad_inputs[symlink]",
           "reason": "WinError 1314: Windows lab account lacks symlink privilege"
         },
@@ -65,9 +73,9 @@
         "D:\\roadvision-ai-pro\\build\\run10e\\firmware_r3_post50",
         "--output-on-failure"
       ],
-      "log_local_only": "build/run10e/verification_r4/ctest.log",
-      "sha256": "e73b8be77a88575e8619556ed780f109ec86a08d2344d1a4dcfe2b70971851ed",
-      "output": "Test project D:/roadvision-ai-pro/build/run10e/firmware_r3_post50\n    Start 1: glasses_safety\n1/4 Test #1: glasses_safety ...................   Passed    0.02 sec\n    Start 2: native_cycle_host\n2/4 Test #2: native_cycle_host ................   Passed    0.01 sec\n    Start 3: phase2_display_hal\n3/4 Test #3: phase2_display_hal ...............   Passed    0.04 sec\n    Start 4: field_sensor_and_radio_guards\n4/4 Test #4: field_sensor_and_radio_guards ....   Passed    0.03 sec\n\n100% tests passed out of 4\n\nTotal Test time (real) =   0.16 sec\n",
+      "log_local_only": "build/run10e/verification_r4_post52/ctest.log",
+      "sha256": "a1242bcd8143d744e30744ab04640c348fc4971cb74df8b6533fc91dc6404f07",
+      "output": "Test project D:/roadvision-ai-pro/build/run10e/firmware_r3_post50\n    Start 1: glasses_safety\n1/4 Test #1: glasses_safety ...................   Passed    0.05 sec\n    Start 2: native_cycle_host\n2/4 Test #2: native_cycle_host ................   Passed    0.01 sec\n    Start 3: phase2_display_hal\n3/4 Test #3: phase2_display_hal ...............   Passed    0.03 sec\n    Start 4: field_sensor_and_radio_guards\n4/4 Test #4: field_sensor_and_radio_guards ....   Passed    0.03 sec\n\n100% tests passed out of 4\n\nTotal Test time (real) =   0.27 sec\n",
       "counts": {
         "total": 4,
         "failed": 0,
@@ -83,7 +91,7 @@
         "check",
         "."
       ],
-      "log_local_only": "build/run10e/verification_r4/ruff.log",
+      "log_local_only": "build/run10e/verification_r4_post52/ruff.log",
       "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
     },
     "mypy": {
@@ -93,8 +101,8 @@
         "-m",
         "mypy"
       ],
-      "log_local_only": "build/run10e/verification_r4/mypy.log",
-      "sha256": "5fc4bc027ac12d4e18540bd726818ed98c597bf2df678a2253353a842465c185"
+      "log_local_only": "build/run10e/verification_r4_post52/mypy.log",
+      "sha256": "67ed179b2e0e4a7aaba660fdaf25efe080c00b23a5658ba334121f424d5b7195"
     },
     "license_firewall": {
       "exit_code": 0,
@@ -103,7 +111,7 @@
         "scripts/check_license_firewall.py",
         "--strict"
       ],
-      "log_local_only": "build/run10e/verification_r4/license_firewall.log",
+      "log_local_only": "build/run10e/verification_r4_post52/license_firewall.log",
       "sha256": "f9543544865760cdeebcfeeb9c88eb22e707e6f9fdc120daf26f606f7304ccc2",
       "output": "Commercial License Firewall: PASS (0 findings)\n"
     },
@@ -114,8 +122,8 @@
         "-m",
         "mechanical.ansys.run10e.audit"
       ],
-      "log_local_only": "build/run10e/verification_r4/staged_artifacts.log",
-      "sha256": "b3981171205348bf73ec274cae604eb4988ee5ce4a675ba3b7fe3c9e432c0c98"
+      "log_local_only": "build/run10e/verification_r4_post52/staged_artifacts.log",
+      "sha256": "1b48846ca2f93a0fb86fc771ba2ad3c4bea6874c8d68fe0f6350eea1fd3df6a3"
     },
     "protected_sources": {
       "exit_code": 0,
@@ -129,7 +137,7 @@
         "docs/ROADVISION_AI_PRO_MASTER_PLAN_V2.0.md",
         "scripts/check_license_firewall.py"
       ],
-      "log_local_only": "build/run10e/verification_r4/protected_sources.log",
+      "log_local_only": "build/run10e/verification_r4_post52/protected_sources.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "git_diff_check": {
@@ -139,7 +147,7 @@
         "diff",
         "--check"
       ],
-      "log_local_only": "build/run10e/verification_r4/git_diff_check.log",
+      "log_local_only": "build/run10e/verification_r4_post52/git_diff_check.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "git_staged_diff_check": {
@@ -150,12 +158,12 @@
         "--cached",
         "--check"
       ],
-      "log_local_only": "build/run10e/verification_r4/git_staged_diff_check.log",
+      "log_local_only": "build/run10e/verification_r4_post52/git_staged_diff_check.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   },
-  "verified_git_head": "53dd59b9c36f3ce536119dc3097aaa8cf7f21750",
-  "verified_origin_main": "69dabb843b0bfdc9099e171c54cd4b3abb95238f",
+  "verified_git_head": "9bd6f6dbaa4067b50abe439f1374cc32f0c3e197",
+  "verified_origin_main": "621ad994af4caf0e2f6cebd8ae1a57cddbd99c56",
   "nonrelease_test_failures": [],
   "firmware": {
     "build_directory_local_only": "build/run10e/firmware_r3_post50",
