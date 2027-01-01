@@ -2,10 +2,10 @@
   "scope": "INDIA_ONLY_RESEARCH_DIAGNOSTIC",
   "commercial_corpus_inclusion": false,
   "artifacts_sha256": {
-    "metrics.json": "21a285acb9798f777d525d6ee3690735e1ae88f40426fc46084b6e6497cc1a89",
+    "metrics.json": "99017de29a053755151cf73de22c982c9e1c812bd89e23f9e9f95f7998dcfde2",
     "dataset_split_counts.csv": "8d0d02f23d6d611e6d56ce74af60e13c7ba0dda22281b62594149acd4df79d40",
-    "training_batches.csv": "7cdd54a744e4625408b1bbd6bcbd392e7a5f1cb12cc4977410f368d2ee679757",
-    "training_epochs.csv": "c60468f4d6dff6eceb9d254c8781b6359b239f5721cfeb43fba8cddef9221d95",
+    "training_batches.csv": "9247f2e77935f397b4b263888b23cfd1ff00916058852595d11daa4dd66d5b5a",
+    "training_epochs.csv": "5ba737b22fd81a8143d97286809bd673c951506860304bc10c32bda0f5500c66",
     "research_authorization.json": "16583d12a776b251be065554f1156e7ac8148db0158ee23c6017a12a9b313809",
     "research_data_inventory.json": "4530157851b7918c5de03fb22f0f8640cbca0c178a8b6328f53b6a7b8691b2c1",
     "research_diagnostic.yaml": "3ab079db42699570c2b66c83c05d056a86034f56e18f584c48366f8095d0cfb7",
@@ -14,10 +14,10 @@
     "verification_post50.json": "c45f3e784f05aabd5b6c603b41f4f665403f9af8fc1366082ddd51fd841a8024"
   },
   "local_split_sha256": "be6a90a0ae0d18f67f78e1b716ea904e9a201ecd6ec198455bc9a5085e075432",
-  "local_batch_log_snapshot_sha256": "d5ab3e071c0e5dd1bbe93b81dab666cd098d261cc016a65fb26f7afb65709314",
+  "local_batch_log_snapshot_sha256": "669ce8282fe7a0d849fe1da76bffc373660bc010424d044be6df5fdd5b72f009",
   "local_checkpoint_hashes": {
-    "last.pt": "1cc9783280bae7d320b0ddcbc90ab6919817b5349ead095e082c9dcc06b79699",
-    "best.pt": "539ef8e496a5381cbff924f435ca4dbf396e7d53f82d47f5463de87d4bad7c98"
+    "last.pt": "b6416d9aa713c24575c77515d865452a877a324dc5c25424753009b008e24453",
+    "best.pt": "63381368cdce938e41ede874703ce09ba33e50d9023d5c6d72adaa078b56d3b8"
   },
   "retained_locally": [
     "source archives",

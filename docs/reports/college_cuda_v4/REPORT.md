@@ -6,6 +6,8 @@ Epoch 1 completed training and validation and saved local `best.pt` and `last.pt
 
 The downloadable tables contain aggregate dataset label counts by partition, sampled batch losses, and completed epoch metrics. The SHA-256 index records their digests and those of the local checkpoints and split record. Source images, annotations, archives, full logs, and checkpoints remain in the isolated lab storage. [Dataset counts](dataset_split_counts.csv) · [Batch telemetry](training_batches.csv) · [Epoch metrics](training_epochs.csv) · [SHA-256 index](results_index.sha256.json)
 
+The resumed run has completed three epochs and started epoch 4. Epoch 3 measured mAP@50 of 0.0000822 and mAP@50:95 of 0.0000178 on the same internal validation split. The 40-epoch results, research export and candidate acceptance are still pending. [Checkpointed results](metrics.json)
+
 | Check | Result |
 |---|---|
 | GPU and driver | NVIDIA RTX A400, 4,094 MiB, driver 596.71 |
