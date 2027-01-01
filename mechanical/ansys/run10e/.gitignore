@@ -11,6 +11,10 @@ outputs/*
 !outputs/mapdl_cases.csv
 !outputs/*_shock_screening.csv
 !outputs/*.sha256.json
+!outputs/publication/
+outputs/publication/*
+!outputs/publication/*.csv
+!outputs/publication/*.json
 *.scdoc*
 *.msh
 *.cas*

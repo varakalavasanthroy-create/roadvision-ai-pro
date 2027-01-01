@@ -4,6 +4,12 @@ Draft PR #47 was rebased onto `origin/main` `69dabb8` after PR #50 merged. The p
 
 The R2 mass and convergence evidence is preserved below. Its 0.832% energy imbalance was measured on the pod continuation. The separately modeled glasses pads met their screening comparisons at 25°C and 40°C.
 
+## Download the result data
+
+The published tables contain 4,170 per-body MAPDL case rows from the R2 and R3 static studies, 173 Fluent monitor samples, and 80 Fluent component-envelope readings. The SHA-256 index lists the published files and the source result digests. It also covers four sets of compact SpaceClaim geometry and views. The 40 °C cold-restart snapshot records 340 iterations and 9.881% energy imbalance with convergence still open. [MAPDL case data](../mechanical/ansys/run10e/outputs/publication/mapdl_static_cases.csv) · [Fluent monitors](../mechanical/ansys/run10e/outputs/publication/fluent_monitors.csv) · [Component temperatures](../mechanical/ansys/run10e/outputs/publication/fluent_component_temperatures.csv) · [40 °C snapshot](../mechanical/ansys/run10e/outputs/publication/fluent_glasses_40c_retry.json) · [SHA-256 index](../mechanical/ansys/run10e/outputs/publication/index.sha256.json)
+
+The lab retains the native solver databases, computational meshes, case and data files, and full transcripts. [CUDA training and dataset summaries](https://github.com/varakalavasanthroy-create/roadvision-ai-pro/pull/49)
+
 ## R2 stress locations read back in MAPDL
 
 | Assembly | Element | Node | X / Y / Z, mm | von Mises, MPa | Body |
