@@ -29,8 +29,8 @@ The export checker requires an opset 17 graph with static FP32 640×640 input, t
 |---|---|
 | Full pytest | 1,304 passed, 6 failed, 5 skipped, 0 errors |
 | CTest | 4/4 passed |
-| Virtual gates | 5/5 passed. Standalone scoreboard failed the loaded link timing check at 48.8643 ms versus <10 ms |
-| Shielded RL | Software-in-the-loop check passed. Its six parity comparisons concern the RL policy |
+| Virtual gates | 5/5 passed. The standalone retry passed with loaded timer-to-sink maximum 0.2365 ms against <10 ms. The earlier attempt measured 48.8643 ms |
+| Shielded RL | Software-in-the-loop check passed with 0.0622 ms p95 and six RL policy parity comparisons |
 | Ruff and mypy | Passed |
 | IP-011 firewall | 0 findings |
 
