@@ -1,6 +1,6 @@
 # Run 10E-R5 college ANSYS Workbench verification
 
-Draft PR #47 includes `origin/main` `ce4448b`. Architecture C, D1–D6 and IP-011 apply. HFSS remains `BLOCKED_SOLVER_UNAVAILABLE`. All physical gates remain `PHYSICAL_GATE_OPEN`.
+Draft PR #47 includes `origin/main` `ebb73b8`. Architecture C, D1–D6 and IP-011 apply. HFSS remains `BLOCKED_SOLVER_UNAVAILABLE`. All physical gates remain `PHYSICAL_GATE_OPEN`.
 
 ## D5 insert and housing bearing seat
 
@@ -49,7 +49,7 @@ The supplied Drive folder contained eight items. The catalog review read the ZIP
 
 ## Local verification
 
-Pytest returned 1418 passed, 3 failed, 9 skipped and 0 errors. [Verification JSON](../mechanical/ansys/run10e/outputs/r5_verification.json)
+Pytest returned 1421 passed, 3 failed, 9 skipped and 0 errors. [Verification JSON](../mechanical/ansys/run10e/outputs/r5_verification.json)
 
 The hosted suite checks the committed MAPDL attestation and published hashes. Full workstation pytest also verifies the original native solver files and their hashes.
 
@@ -70,6 +70,8 @@ Release tests with failed checks are `validation.virtual_lab.test_release_accept
 Standalone virtual suite **FAIL**, 5/5 numbered stages. Loaded timer-to-sink maximum 122.84 ms. Watchdog expirations 1. [Scoreboard](../mechanical/ansys/run10e/outputs/r5_virtual.sha256.json)
 
 Standalone virtual suite repeat **PASS**, 5/5 numbered stages. Loaded timer-to-sink maximum 0.6561 ms. Watchdog expirations 0. [Scoreboard](../mechanical/ansys/run10e/outputs/r5_virtual_retry.sha256.json)
+
+Standalone virtual suite after PR #55 **PASS**, 5/5 numbered stages. Loaded timer-to-sink maximum 0.6265 ms. Watchdog expirations 0. [Scoreboard](../mechanical/ansys/run10e/outputs/r5_virtual_post55.sha256.json)
 
 [R5 artifact SHA-256 index](../mechanical/ansys/run10e/outputs/r5_artifacts.sha256.json)
 

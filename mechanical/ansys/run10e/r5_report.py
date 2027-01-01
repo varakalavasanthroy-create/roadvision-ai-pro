@@ -168,7 +168,8 @@ def run() -> None:
         lines.extend(f"| {name} | {check['exit_code']} |" for name, check in checks.items())
         lines += ["", "Release tests with failed checks are " + ", ".join(f"`{name}`" for name in checks["pytest"]["failed_test_ids"]) + ".", ""]
     for run_dir, name, title in (("r5-virtual", "virtual", "Standalone virtual suite"),
-                                 ("r5-virtual-retry", "virtual_retry", "Standalone virtual suite repeat")):
+                                 ("r5-virtual-retry", "virtual_retry", "Standalone virtual suite repeat"),
+                                 ("r5-virtual-post55", "virtual_post55", "Standalone virtual suite after PR #55")):
         scoreboard = BUILD / run_dir / "scoreboard.json"
         if scoreboard.exists():
             virtual = publish(scoreboard, name)
