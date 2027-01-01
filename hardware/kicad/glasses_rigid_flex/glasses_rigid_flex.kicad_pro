@@ -46,7 +46,7 @@
     ],
     "netclass_patterns": [
       {
-        "pattern": "ANT_RF",
+        "pattern": "/ANT_RF",
         "netclass": "RF50"
       }
     ]

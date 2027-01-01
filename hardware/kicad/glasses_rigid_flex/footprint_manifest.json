@@ -1,0 +1,93 @@
+{
+  "board": "glasses_rigid_flex",
+  "fabrication_authorized": false,
+  "physical_gate": "PHYSICAL_GATE_OPEN",
+  "references": {
+    "AE1": {
+      "status": "UNASSIGNED"
+    },
+    "BT1": {
+      "status": "UNASSIGNED"
+    },
+    "Q1": {
+      "status": "UNASSIGNED"
+    },
+    "U1": {
+      "status": "UNASSIGNED"
+    },
+    "U2": {
+      "status": "UNASSIGNED"
+    },
+    "U3": {
+      "status": "UNASSIGNED"
+    },
+    "U4": {
+      "status": "UNASSIGNED"
+    },
+    "U5": {
+      "footprint": "RV:TI_DRL0006A_SOT563",
+      "library_sha256": "afa55b7eea9c2d238a9cde7c58be95ded756c1d3dc74f12fd721d6858aeaf84c",
+      "mpn": "TMP112AIDRLR",
+      "nets_by_pad": {
+        "1": "/I2C_SCL",
+        "2": "/GND",
+        "3": "/THERM_L",
+        "4": "/GND",
+        "5": "/VDD",
+        "6": "/I2C_SDA"
+      },
+      "status": "CANDIDATE"
+    },
+    "U6": {
+      "footprint": "RV:TI_DRL0006A_SOT563",
+      "library_sha256": "afa55b7eea9c2d238a9cde7c58be95ded756c1d3dc74f12fd721d6858aeaf84c",
+      "mpn": "TMP112AIDRLR",
+      "nets_by_pad": {
+        "1": "/I2C_SCL",
+        "2": "/GND",
+        "3": "/THERM_R",
+        "4": "/VDD",
+        "5": "/VDD",
+        "6": "/I2C_SDA"
+      },
+      "status": "CANDIDATE"
+    },
+    "U7": {
+      "footprint": "RV:Vishay_VEML7700_TT",
+      "library_sha256": "d80d789b0758718c3f6308b8bcd94759f51b1f3e0cf853107d8092ad2aee4d1a",
+      "mpn": "VEML7700-TT",
+      "nets_by_pad": {
+        "1": "/I2C_SCL",
+        "2": "/VDD",
+        "3": "/GND",
+        "4": "/I2C_SDA"
+      },
+      "status": "CANDIDATE"
+    },
+    "U8": {
+      "footprint": "RV:TDK_ICM-42688-P_LGA14",
+      "library_sha256": "59bb64f85e30d08d3b82efecbe4b3176e68f66b741eea625fcc0cb97d6b22c3f",
+      "mpn": "ICM-42688-P",
+      "nets_by_pad": {
+        "1": "/BROW_SPI_MISO",
+        "10": "unconnected-(U8-RESV10-Pad10)",
+        "11": "unconnected-(U8-RESV11-Pad11)",
+        "12": "/BROW_SPI_CS_N",
+        "13": "/BROW_SPI_SCLK",
+        "14": "/BROW_SPI_MOSI",
+        "2": "unconnected-(U8-RESV2-Pad2)",
+        "3": "unconnected-(U8-RESV3-Pad3)",
+        "4": "unconnected-(U8-INT1-Pad4)",
+        "5": "/VDD",
+        "6": "/GND",
+        "7": "/GND",
+        "8": "/VDD",
+        "9": "/IMU_CLKIN_32K"
+      },
+      "status": "CANDIDATE"
+    },
+    "U9": {
+      "status": "UNASSIGNED"
+    }
+  }
+}
