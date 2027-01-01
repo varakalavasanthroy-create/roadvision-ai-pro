@@ -13,7 +13,13 @@
 
 The proposed PekingU checkpoint declares Apache-2.0. The existing repo pin identifies its exact revision and expected SHA-256. D4 also requires the separate checkpoint and upstream-data review before transfer training. [Pinned model card](https://huggingface.co/PekingU/rtdetr_v2_r34vd/blob/5d60d8fb5eb2a3ee5575bf200ecbce4e2cfa420c/README.md)
 
-IP-011 keeps RDD2022 and N-RDD2024 quarantined. No requested restricted images or derivatives entered this workflow. ThirdEye stays evaluation only under a separate review, and IndiaScene365 v2 stays quarantined. ACDC, GLARE and RoadscapesQA were not ingested because no approved evaluation package was available. An Apache-2.0 model card cannot grant rights to those evaluation images.
+IP-011 keeps RDD2022 and N-RDD2024 quarantined. ThirdEye stays evaluation only under a separate review, and IndiaScene365 v2 stays quarantined. No external evaluation images were ingested.
+
+| Held-out source | Declared terms and disposition |
+|---|---|
+| ACDC | ETH restricts it to noncommercial research. Excluded from the commercial experiment. [ETH license](https://acdc.vision.ee.ethz.ch/license) |
+| GLARE | The authors declare CC BY 4.0 for the dataset. That license falls outside this run's Apache-2.0, MIT and BSD list, and the labels cover US traffic signs. [Author repository](https://github.com/NicholasCG/GLARE_Dataset) |
+| RoadscapesQA | The repository code is MIT and the dataset is limited to noncommercial use. Its requested evaluation-only scope remains separate from this branch. [Author license statement](https://github.com/vijpandaturtle/roadscapes#license) |
 
 The existing deployment graph uses six logits for vehicle, 2W/3W, pedestrian, animal, pothole and speed breaker. Separate two-wheeler, auto-rickshaw, car, truck/bus and alligator-crack logits would require an explicit ontology and accelerator contract change. The branch preserves the current class mapping. [CUDA and intake preflight](preflight.json) · [Requested recipe targets](recipe.yaml)
 
