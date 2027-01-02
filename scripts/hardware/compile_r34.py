@@ -44,7 +44,7 @@ def verify_pack(folder: Path, model: Path, recipe: Path, pin: str) -> Row:
     return data
 
 
-def measure(engine: edge.Engine, rows: list[Row]) -> Row:
+def measure(engine: edge.Engine, rows: list[Row], *, threshold: float = 0.25) -> Row:
     results = []
     times = []
     for row in rows:
@@ -53,7 +53,7 @@ def measure(engine: edge.Engine, rows: list[Row]) -> Row:
         image, _ = example(row)
         try:
             start = perf_counter_ns()
-            boxes = edge.detect(image, edge.R34, engine)
+            boxes = edge.detect(image, edge.R34, engine, threshold=threshold)
             times.append((perf_counter_ns() - start) / 1e6)
             results.append(
                 [
@@ -63,11 +63,11 @@ def measure(engine: edge.Engine, rows: list[Row]) -> Row:
             )
         finally:
             image.fill(0)
-    stats = recall(rows, results)
+    stats = recall(rows, results, threshold=threshold)
     if not all(stats["targets"]):
         raise ValueError("missing evaluation class")
     mean = sum(times) / len(times)
-    return dict(**stats, mean_ms=mean, fps=1000 / mean, max_ms=max(times))
+    return dict(**stats, confidence=threshold, mean_ms=mean, fps=1000 / mean, max_ms=max(times))
 
 
 def validate_export(report: bytes, graph_sha: str) -> None:
@@ -84,7 +84,7 @@ def validate_export(report: bytes, graph_sha: str) -> None:
         raise ValueError("exact deployment graph parity required")
 
 
-def execute(a: argparse.Namespace) -> dict[str, Any]:
+def execute(a: argparse.Namespace, *, deployment: Row | None = None) -> dict[str, Any]:
     m = yaml.safe_load((ROOT / "deploy/hailo/r34vd_calib_manifest.yaml").read_bytes())
     if m["model"] != PRIMARY or m["precision"] != "INT8" or m["arch"] != "hailo8l":
         raise ValueError("unexpected target")
@@ -103,7 +103,23 @@ def execute(a: argparse.Namespace) -> dict[str, Any]:
         (a.recipe, a.pack, a.pin, a.data, a.registry, a.approval, a.out, a.heads, a.export_report)
     ):
         raise ValueError("complete D4, recipe, calibration, heads and holdout inputs required")
+    from ml.hailo.compile_hef_harness import paired_screen, preflight
+
+    if deployment is None:
+        deployment = preflight(a.model, a.pack)
     pack = verify_pack(a.pack, a.model, a.recipe, a.pin)
+    if (
+        deployment["graph_sha256"] != graph["sha256"]
+        or deployment["records_sha256"]
+        != digest(json.dumps(pack["records"], sort_keys=True, separators=(",", ":")).encode())
+        or (
+            deployment["reference_confidence"],
+            deployment["device_confidence"],
+            deployment["confidence_offset"],
+        )
+        != (0.25, 0.20, -0.05)
+    ):
+        raise ValueError("deployment preflight drift")
     from datasets.commercial.public_detection import original_review
 
     records = original_review(a.registry.read_bytes(), a.pin)
@@ -126,6 +142,17 @@ def execute(a: argparse.Namespace) -> dict[str, Any]:
         r["input_sha256"] for r in pack["records"] if r["source"] == "indian"
     }:
         raise ValueError("calibration split drift")
+    # Match reviewed originals through the actual letterbox transform, not
+    # just a self-reported SHA in a local calibration index.
+    files = {r["input_sha256"]: r["file"] for r in pack["records"] if r["source"] == "indian"}
+    for row in parts["calibration"]:
+        expected, _ = example(row)
+        try:
+            with Image.open(a.pack / "png" / files[row["sha"]]) as photo:
+                if photo.tobytes() != expected.tobytes():
+                    raise ValueError("calibration pixels differ from reviewed input")
+        finally:
+            expected.fill(0)
     subprocess.run(
         [
             *command,
@@ -146,6 +173,8 @@ def execute(a: argparse.Namespace) -> dict[str, Any]:
     baseline = measure(edge.onnx(a.model, graph["sha256"], edge.R34), parts["evaluation"])
     with edge.hef(hef, sha, edge.R34, a.heads) as infer:
         quant = measure(infer, parts["evaluation"])
+        # Preserve the original .25 comparison as an independent veto.
+        offset = measure(infer, parts["evaluation"], threshold=deployment["device_confidence"])
     ok = (
         quant["mean_ms"] < 30
         and quant["fps"] >= 25
@@ -155,6 +184,12 @@ def execute(a: argparse.Namespace) -> dict[str, Any]:
     result = dict(
         onnx=baseline, hef=quant, hef_sha256=sha, screen_passed=ok, status="PHYSICAL_GATE_OPEN"
     )
+    ok = ok and paired_screen(baseline, offset)
+    result.update(device_offset=offset, screen_passed=ok)
+    if ok:
+        (a.out / "deployment.json").write_text(
+            json.dumps(dict(**deployment, hef_sha256=sha), indent=2)
+        )
     (a.out / "verification.json").write_text(json.dumps(result, indent=2))
     if not ok:
         raise RuntimeError("throughput or held-out regression")
