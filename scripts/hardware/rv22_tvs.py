@@ -60,6 +60,84 @@ FAMILY = {
 }
 
 
+# ADI LTC4364 Rev B pp. 2–3, 12 and 18. Only the #W ordering table is automotive.
+ADI = "https://www.analog.com/media/en/technical-documentation/data-sheets/ltc4364-1-4364-2.pdf"
+FET = "https://www.st.com/resource/en/datasheet/std105n10f7ag.pdf#page=3"
+BLOCKER = "https://www.st.com/resource/en/datasheet/stth802sfy.pdf#page=2"
+REVERSE_V = 24  # Magnitude of the existing iso7637_power_protection.cir reversal
+STOPPER_POS_V = 100
+STOPPER_NEG_V = 40  # Magnitude. Never use the positive absolute max for reversal.
+FET_VDS_V = 100
+WAVES = ("10_1000_us", "8_20_us")
+
+
+def hot_pair(part: Rating) -> tuple[float, float]:
+    return part.long_v * part.factor(HOT_C), part.short_v * part.factor(HOT_C)
+
+
+def opposed_candidates(reverse_v: float) -> list[tuple[str, str]]:
+    """Necessary voltage tests only. Each conducting mate actually adds VF >= 0."""
+    # AY and CAY share Table 2 avalanche data. Use AY devices in series opposition.
+    return [
+        (p.replace("CAY", "AY"), n.replace("CAY", "AY"))
+        for p, pos in FAMILY.items()
+        for n, neg in FAMILY.items()
+        if pos.vrm >= RAIL_MAX_V
+        and neg.vrm >= reverse_v
+        and max(hot_pair(pos)) < min(STOPPER_POS_V, FET_VDS_V)
+        and max(hot_pair(neg)) < STOPPER_NEG_V
+        and max(hot_pair(neg)) + RAIL_MAX_V < FET_VDS_V
+    ]
+
+
+def feedback_limits() -> tuple[float, float]:
+    """Proposed OUT-to-FB 27k / FB-to-GND 1k, ±0.1% total, ±1 µA FB bias."""
+    lo, hi = 0.999, 1.001
+    return (
+        1.22 * (1 + 27 * lo / hi) - 27e3 * lo * 1e-6,
+        1.28 * (1 + 27 * hi / lo) + 27e3 * hi * 1e-6,
+    )
+
+
+def stopper_review() -> dict[str, Any]:
+    """Evaluate direct exposure and a passive pair before any isolation credit.
+
+    A negative pulse can place the charged OUT above VCC by OUT + |VIN|.
+    Use that full span for the off-state reverse FET screen too, without
+    relying on a series body diode drop. Positive stress assumes OUT = 0.
+    """
+    pos = FAMILY["SM15T39CAY"]
+    neg = min((d for d in FAMILY.values() if d.vrm >= REVERSE_V), key=lambda d: d.vrm)
+    pulses = {}
+    for name, high, low in zip(WAVES, hot_pair(pos), hot_pair(neg), strict=True):
+        pulses[name] = {
+            "positive_limit_margin_v": round(STOPPER_POS_V - high, 5),
+            "off_fet_positive_margin_v": round(FET_VDS_V - high, 5),
+            "symmetric_negative_limit_margin_v": round(STOPPER_NEG_V - high, 5),
+            "symmetric_held_32v_differential_margin_v": round(100 - RAIL_MAX_V - high, 5),
+            "symmetric_held_32v_fet_margin_v": round(FET_VDS_V - RAIL_MAX_V - high, 5),
+            "opposed_negative_v_before_forward_drop": round(-low, 5),
+            "opposed_negative_margin_upper_v": round(STOPPER_NEG_V - low, 5),
+            "opposed_held_32v_fet_margin_upper_v": round(FET_VDS_V - RAIL_MAX_V - low, 5),
+        }
+    lo, hi = feedback_limits()
+    return {
+        "status": "SURGE_HOLD",
+        "sources": [ADI, FET, BLOCKER, ST],
+        "review_only": ["LTC4364HMS-2#WPBF", "STD105N10F7AG", "STTH802SFY"],
+        "symmetric": "SM15T39CAY",
+        "opposed": ["SM15T39AY", "SM15T30AY"],
+        "opposed_reverse_standoff_margin_v": round(neg.vrm - REVERSE_V, 5),
+        "opposed_pairs_at_minus_24v": opposed_candidates(REVERSE_V),
+        "opposed_pairs_at_minus_32v": opposed_candidates(RAIL_MAX_V),
+        "pulses": pulses,
+        "static_feedback_limits_v": [round(lo, 5), round(hi, 5)],
+        "buck_overshoot_budget_v": round(BUCK_SCREEN_V - hi, 5),
+        "isolation_recovery_and_pin_transients_verified": False,
+        "pulse_energy_and_linear_soa_verified": False,
+    }
+
+
 def screen(mpn: str) -> dict[str, Any]:
     """Keep a failed design visible even when its package passes geometric DRC."""
     part = FAMILY[mpn]
@@ -91,4 +169,5 @@ def screen(mpn: str) -> dict[str, Any]:
         "family_size": len(FAMILY),
         "voltage_candidates": [n for n, r in FAMILY.items() if r.within_voltage_limits()],
         "pulse_energy_qualified": False,
+        "stopper_review": stopper_review(),
     }

@@ -1,11 +1,22 @@
 """RV-22 electrical release holds are independent of footprint and routing checks."""
 
 import json
+import shutil
 from pathlib import Path
 
 import pytest
 
-from scripts.hardware.rv22_tvs import FAMILY, RAIL_MAX_V, Rating, screen
+from scripts.hardware.rv22_ngspice import ROOT, run
+from scripts.hardware.rv22_tvs import (
+    FAMILY,
+    RAIL_MAX_V,
+    WAVES,
+    Rating,
+    feedback_limits,
+    opposed_candidates,
+    screen,
+    stopper_review,
+)
 
 POD = Path(__file__).resolve().parents[1] / "hardware/kicad/pod_awr2944_ro4350b"
 
@@ -72,3 +83,63 @@ def test_d1_hold_and_evidence_match_reviewed_circuit() -> None:
         assert '(property "Value" "SM15T39CAY [SURGE HOLD]"' in (POD / file).read_text(
             encoding="utf-8"
         )
+
+
+def test_asymmetric_dc_standoff_and_hot_reverse_boundary() -> None:
+    review = stopper_review()
+    assert feedback_limits()[0] > 32
+    assert review["buck_overshoot_budget_v"] == 4.06378
+    assert review["opposed_reverse_standoff_margin_v"] == 1.6
+    assert review["opposed_pairs_at_minus_24v"] == []
+    assert review["opposed_pairs_at_minus_32v"] == []
+    assert ("SM15T39AY", "SM15T18AY") in opposed_candidates(15.3)
+    assert not opposed_candidates(15.301)
+    assert review["status"] == "SURGE_HOLD"
+    assert not review["isolation_recovery_and_pin_transients_verified"]
+    assert not review["pulse_energy_and_linear_soa_verified"]
+
+
+@pytest.mark.parametrize(
+    ("wave", "positive", "negative", "opposed", "fet"),
+    [("10_1000_us", 40.71, -19.29, -5.5255, 8.71), ("8_20_us", 23.33, -36.67, -18.6895, -8.67)],
+)
+def test_stop_voltage_boundaries(
+    wave: str, positive: float, negative: float, opposed: float, fet: float
+) -> None:
+    pulse = stopper_review()["pulses"][wave]
+    assert pulse["positive_limit_margin_v"] == positive
+    assert pulse["off_fet_positive_margin_v"] == positive
+    assert pulse["symmetric_negative_limit_margin_v"] == negative
+    assert pulse["opposed_negative_margin_upper_v"] == opposed
+    assert pulse["symmetric_held_32v_differential_margin_v"] == fet
+    assert pulse["symmetric_held_32v_fet_margin_v"] == fet
+
+
+def test_hot_clamp_evidence() -> None:
+    report = json.loads((ROOT / "docs/reports/twin_v4/rv22_surge.json").read_bytes())
+    assert report["physical_gate"] == "PHYSICAL_GATE_OPEN"
+    assert report["status"] == "SURGE_HOLD"
+    assert set(report["waves"]) == set(WAVES)
+    for key, row in report["waves"].items():
+        pulse = stopper_review()["pulses"][key]
+        assert row["pos_v"] == pytest.approx(100 - pulse["positive_limit_margin_v"])
+        assert row["neg_v"] == -row["pos_v"]
+        assert row["opposed_v"] == pulse["opposed_negative_v_before_forward_drop"]
+        assert row["held_span_v"] == pytest.approx(32 - row["neg_v"])
+        assert row["isolated_dc_v"] == row["isolated_min_v"] == 0
+        assert row["dc_v"] == -24 and row["ay_short_a"] == -12
+        assert 32 < row["servo_peak_v"] <= feedback_limits()[1] < 40 < row["failed_peak_v"]
+    assert report["automotive_fixture_80v_shunt"]["dump_current_a"] == pytest.approx(47, abs=0.03)
+
+
+def test_hot_clamp_native_if_available() -> None:
+    binary = shutil.which("ngspice_con") or shutil.which("ngspice")
+    if not binary:
+        pytest.skip("ngspice unavailable")
+    actual = run(binary)
+    expected = json.loads((ROOT / "docs/reports/twin_v4/rv22_surge.json").read_bytes())
+    for wave in WAVES:
+        assert actual["waves"][wave] == pytest.approx(expected["waves"][wave], abs=0.02)
+    assert actual["automotive_fixture_80v_shunt"] == pytest.approx(
+        expected["automotive_fixture_80v_shunt"], abs=0.01
+    )

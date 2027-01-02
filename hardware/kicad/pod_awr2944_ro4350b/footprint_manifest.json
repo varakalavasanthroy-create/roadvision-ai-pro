@@ -78,6 +78,57 @@
           "https://www.ti.com/lit/ds/symlink/lm74700-q1.pdf#page=5"
         ],
         "standoff_margin_v": 1.3,
+        "stopper_review": {
+          "buck_overshoot_budget_v": 4.06378,
+          "isolation_recovery_and_pin_transients_verified": false,
+          "opposed": [
+            "SM15T39AY",
+            "SM15T30AY"
+          ],
+          "opposed_pairs_at_minus_24v": [],
+          "opposed_pairs_at_minus_32v": [],
+          "opposed_reverse_standoff_margin_v": 1.6,
+          "pulse_energy_and_linear_soa_verified": false,
+          "pulses": {
+            "10_1000_us": {
+              "off_fet_positive_margin_v": 40.71,
+              "opposed_held_32v_fet_margin_upper_v": 22.4745,
+              "opposed_negative_margin_upper_v": -5.5255,
+              "opposed_negative_v_before_forward_drop": -45.5255,
+              "positive_limit_margin_v": 40.71,
+              "symmetric_held_32v_differential_margin_v": 8.71,
+              "symmetric_held_32v_fet_margin_v": 8.71,
+              "symmetric_negative_limit_margin_v": -19.29
+            },
+            "8_20_us": {
+              "off_fet_positive_margin_v": 23.33,
+              "opposed_held_32v_fet_margin_upper_v": 9.3105,
+              "opposed_negative_margin_upper_v": -18.6895,
+              "opposed_negative_v_before_forward_drop": -58.6895,
+              "positive_limit_margin_v": 23.33,
+              "symmetric_held_32v_differential_margin_v": -8.67,
+              "symmetric_held_32v_fet_margin_v": -8.67,
+              "symmetric_negative_limit_margin_v": -36.67
+            }
+          },
+          "review_only": [
+            "LTC4364HMS-2#WPBF",
+            "STD105N10F7AG",
+            "STTH802SFY"
+          ],
+          "sources": [
+            "https://www.analog.com/media/en/technical-documentation/data-sheets/ltc4364-1-4364-2.pdf",
+            "https://www.st.com/resource/en/datasheet/std105n10f7ag.pdf#page=3",
+            "https://www.st.com/resource/en/datasheet/stth802sfy.pdf#page=2",
+            "https://www.st.com/resource/en/datasheet/sm15t39cay.pdf#page=3"
+          ],
+          "static_feedback_limits_v": [
+            34.06721,
+            35.93622
+          ],
+          "status": "SURGE_HOLD",
+          "symmetric": "SM15T39CAY"
+        },
         "vbr_125c_v": [
           40.81,
           45.1
