@@ -1,0 +1,173 @@
+{
+  "captured_utc": "2027-01-01T13:09:30.750948+00:00",
+  "candidate_id": "rtdetrv2_r34vd_thirdeye_rdd2022_realphysics_v4",
+  "status": "RESEARCH_DIAGNOSTIC_IN_PROGRESS",
+  "full_mixed_corpus_status": "BLOCKED_MISSING_LOCAL_DATA",
+  "provenance_tag": "RESEARCH_SANDBOX_CANDIDATE",
+  "gpu": {
+    "name": "NVIDIA RTX A400",
+    "driver": "596.71",
+    "memory_mib": 4094,
+    "pytorch": "2.11.0+cu128"
+  },
+  "probe": {
+    "physical_batch": 4,
+    "grad_accumulation": 8,
+    "effective_batch": 32,
+    "amp": "torch.bfloat16",
+    "probe_loss": 1392.892578125,
+    "peak_vram_bytes": 1301591040,
+    "training_images": 6362,
+    "validation_images": 1344,
+    "scope": "INDIA_ONLY_RESEARCH_DIAGNOSTIC"
+  },
+  "epochs_requested": 40,
+  "epochs_completed": 3,
+  "progress": {
+    "epochs_completed": 3,
+    "active_epoch": 4,
+    "batches_completed": 1,
+    "batches_in_epoch": 1591,
+    "loss": 30.540298461914062,
+    "scope": "INDIA_ONLY_RESEARCH_DIAGNOSTIC"
+  },
+  "per_epoch_metrics": [
+    {
+      "epoch": 1,
+      "train_loss": 404.64927437888383,
+      "peak_vram_bytes": 1933199872,
+      "duration_s": 1519.5929999999935,
+      "validation_loss": 618.1237787292117,
+      "map50": 4.6582214471650735e-05,
+      "map50_95": 8.292520721070888e-06,
+      "recall_at_025_iou50": {
+        "D40": 0.0,
+        "D20": 0.02949061617255211
+      },
+      "mixed_precision_validation_threshold_sweep_iou50": {
+        "0.20": {
+          "D40": {
+            "precision": 6.993006993006993e-05,
+            "recall": 0.0017271157167530224,
+            "false_positives": 14299
+          },
+          "D20": {
+            "precision": 0.0002914782362916902,
+            "recall": 0.08847184986595175,
+            "false_positives": 113183
+          }
+        },
+        "0.25": {
+          "D40": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "false_positives": 6137
+          },
+          "D20": {
+            "precision": 0.00031556601067186875,
+            "recall": 0.029490616621983913,
+            "false_positives": 34847
+          }
+        }
+      }
+    },
+    {
+      "epoch": 2,
+      "train_loss": 53.02887208532193,
+      "peak_vram_bytes": 1937474048,
+      "duration_s": 1306.9219999999914,
+      "validation_loss": 380.9595448176066,
+      "map50": 3.930748035113504e-05,
+      "map50_95": 7.56946714424781e-06,
+      "recall_at_025_iou50": {
+        "D40": 0.0,
+        "D20": 0.013404825702309608
+      },
+      "mixed_precision_validation_threshold_sweep_iou50": {
+        "0.20": {
+          "D40": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "false_positives": 10770
+          },
+          "D20": {
+            "precision": 0.0004039662137348513,
+            "recall": 0.058981233243967826,
+            "false_positives": 54438
+          }
+        },
+        "0.25": {
+          "D40": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "false_positives": 4486
+          },
+          "D20": {
+            "precision": 0.0004372922861640721,
+            "recall": 0.013404825737265416,
+            "false_positives": 11429
+          }
+        }
+      }
+    },
+    {
+      "epoch": 3,
+      "train_loss": 38.79698216458074,
+      "peak_vram_bytes": 1937474048,
+      "duration_s": 1328.75,
+      "validation_loss": 216.3616099698203,
+      "map50": 8.216359226927019e-05,
+      "map50_95": 1.783689123945459e-05,
+      "recall_at_025_iou50": {
+        "D40": 0.0,
+        "D20": 0.010723860934376717
+      },
+      "mixed_precision_validation_threshold_sweep_iou50": {
+        "0.20": {
+          "D40": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "false_positives": 8362
+          },
+          "D20": {
+            "precision": 0.0006579488444773419,
+            "recall": 0.04289544235924933,
+            "false_positives": 24302
+          }
+        },
+        "0.25": {
+          "D40": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "false_positives": 3120
+          },
+          "D20": {
+            "precision": 0.000663680106188817,
+            "recall": 0.010723860589812333,
+            "false_positives": 6023
+          }
+        }
+      }
+    }
+  ],
+  "initial_pre_migration_progress": {
+    "epochs_completed": 0,
+    "active_epoch": 1,
+    "batches_completed": 151,
+    "batches_in_epoch": 1591,
+    "loss": 1328.4053955078125,
+    "scope": "INDIA_ONLY_RESEARCH_DIAGNOSTIC"
+  },
+  "local_progress_path": "D:/roadvision-college-research/college_cuda_v4/india_only_40ep_external/progress.json",
+  "local_stdout": "D:/roadvision-college-research/college_cuda_v4/external-training.log",
+  "local_stderr": "D:/roadvision-college-research/college_cuda_v4/external-training.stderr.log",
+  "training_process_id_at_launch": 23068,
+  "checkpoint_hashes": {
+    "last.pt": "b6416d9aa713c24575c77515d865452a877a324dc5c25424753009b008e24453",
+    "best.pt": "63381368cdce938e41ede874703ce09ba33e50d9023d5c6d72adaa078b56d3b8"
+  },
+  "stress_false_positives": null,
+  "vru_recall": null,
+  "pytorch_cuda_inference_latency_ms": null,
+  "candidate_closed_loop_replay_completed": false
+}

@@ -1,0 +1,192 @@
+{
+  "pytest": {
+    "tests": 1315,
+    "failures": 6,
+    "errors": 0,
+    "skipped": 5,
+    "passed": 1304
+  },
+  "failed_tests": [
+    "tests.test_road_conversion::test_bad_inputs[symlink]",
+    "tests.test_run10g::test_no_implicit_permission[symlink]",
+    "validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[fluent]",
+    "validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[mapdl]",
+    "validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[hfss]",
+    "validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[fusion360]"
+  ],
+  "skipped_tests": [
+    {
+      "id": "tests.test_arch_c_stack::test_kernel_edges",
+      "reason": "Linux kernel ioctl ABI"
+    },
+    {
+      "id": "tests.test_arch_c_stack::test_v4l2_controls_and_erase",
+      "reason": "Linux kernel ioctl ABI"
+    },
+    {
+      "id": "tests.test_day1::test_process_slot",
+      "reason": "Linux service ABI"
+    },
+    {
+      "id": "tests.test_day1::test_scheduler_setup_restores_affinity_on_fault",
+      "reason": "Linux affinity"
+    },
+    {
+      "id": "tests.test_hardening_review::test_board_rf_overrides_must_be_complete_and_legal",
+      "reason": "C11 compiler unavailable"
+    }
+  ],
+  "virtual": {
+    "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)",
+    "gates": {
+      "1V": {
+        "passed": true,
+        "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+      },
+      "2V": {
+        "passed": true,
+        "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+      },
+      "3V": {
+        "passed": true,
+        "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+      },
+      "4V": {
+        "passed": true,
+        "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+      },
+      "5V": {
+        "passed": true,
+        "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+      }
+    },
+    "passed": true,
+    "failed": [],
+    "stage4": "OPEN",
+    "hef": "BLOCKED_SDK_UNAVAILABLE",
+    "release": "PHYSICAL_GATE_OPEN",
+    "rl": {
+      "episodes": 1000,
+      "seed": 8161,
+      "counts": {
+        "genuine": 567,
+        "retained_genuine": 562,
+        "fcw_before": 1000,
+        "fcw_after": 1000,
+        "violations": 0,
+        "before_genuine": 181,
+        "after_genuine": 181,
+        "other_false": 243,
+        "retained_other_false": 65,
+        "before_other_false": 0,
+        "after_other_false": 0,
+        "glare_false": 190,
+        "retained_glare_false": 7,
+        "before_glare_false": 0,
+        "after_glare_false": 0
+      },
+      "genuine_retention": 0.9911816578483245,
+      "glare_false_reduction": 0.9631578947368421,
+      "eligible_retention": 1.0,
+      "shield_violations": 0,
+      "foveal_px": 0,
+      "cutoff_us": 8000,
+      "latency_p95_ms": 0.0622,
+      "latency_max_ms": 0.2036,
+      "passed": true,
+      "bytes": 2947,
+      "sha256": "7a13a2ade8332854c4b4b0e75c4e7a011d21c9aa2ef7bba545993f9354a0c74f",
+      "parity": 6,
+      "training_seed": 2944,
+      "scope": "SIL_ONLY",
+      "physical": "PHYSICAL_GATE_OPEN"
+    }
+  },
+  "max_loaded_timer_to_sink_ms": 0.2365,
+  "ctest": {
+    "passed": 4,
+    "total": 4
+  },
+  "ruff": "PASS",
+  "mypy": "PASS (257 sources)",
+  "license_firewall_findings": 0,
+  "local_evidence_sha256": {
+    "build/college-v4/pytest.xml": "1e3b679479ffa90d7efaaea9de92bc7dafc66d18173c170df6f8ff00346c3aad",
+    "build/college-v4/pytest.log": "8e8c055403de147a908070325116a515a4b0e41c9897b34d11950410729591cb",
+    "build/college-v4/virtual.log": "5c5f841297ea7f474f346d2c97124cfe1cf756dede7852e749bb79f62463cf94",
+    "build/college-v4/virtual/scoreboard.json": "ea610879b5982214a5b70c73a1f022ee2668d1897b22da14e2ac08dd506764ea",
+    "build/college_cuda_v4_virtual_idle/scoreboard.json": "2cbf976de14c3cfa6277bdabe34bcb0fea953ce4a48c981c51221b62360fd2a7"
+  },
+  "prior_virtual_timing": {
+    "virtual": {
+      "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)",
+      "gates": {
+        "1V": {
+          "passed": true,
+          "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+        },
+        "2V": {
+          "passed": true,
+          "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+        },
+        "3V": {
+          "passed": true,
+          "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+        },
+        "4V": {
+          "passed": true,
+          "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+        },
+        "5V": {
+          "passed": true,
+          "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+        }
+      },
+      "passed": false,
+      "failed": [
+        "link.loaded",
+        "loaded"
+      ],
+      "stage4": "OPEN",
+      "hef": "BLOCKED_SDK_UNAVAILABLE",
+      "release": "PHYSICAL_GATE_OPEN",
+      "rl": {
+        "episodes": 1000,
+        "seed": 8161,
+        "counts": {
+          "genuine": 567,
+          "retained_genuine": 562,
+          "fcw_before": 1000,
+          "fcw_after": 1000,
+          "violations": 0,
+          "before_genuine": 181,
+          "after_genuine": 181,
+          "other_false": 243,
+          "retained_other_false": 65,
+          "before_other_false": 0,
+          "after_other_false": 0,
+          "glare_false": 190,
+          "retained_glare_false": 7,
+          "before_glare_false": 0,
+          "after_glare_false": 0
+        },
+        "genuine_retention": 0.9911816578483245,
+        "glare_false_reduction": 0.9631578947368421,
+        "eligible_retention": 1.0,
+        "shield_violations": 0,
+        "foveal_px": 0,
+        "cutoff_us": 8000,
+        "latency_p95_ms": 0.19613999999999998,
+        "latency_max_ms": 0.4158,
+        "passed": true,
+        "bytes": 2947,
+        "sha256": "7a13a2ade8332854c4b4b0e75c4e7a011d21c9aa2ef7bba545993f9354a0c74f",
+        "parity": 6,
+        "training_seed": 2944,
+        "scope": "SIL_ONLY",
+        "physical": "PHYSICAL_GATE_OPEN"
+      }
+    },
+    "max_loaded_timer_to_sink_ms": 48.8643
+  }
+}

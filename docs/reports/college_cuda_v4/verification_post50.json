@@ -1,0 +1,95 @@
+{
+  "origin_main": "69dabb843b0bfdc9099e171c54cd4b3abb95238f",
+  "pytest": {
+    "passed": 1331,
+    "failed": 4,
+    "skipped": 7,
+    "errors": 0,
+    "failed_tests": [
+      "validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[fluent]",
+      "validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[mapdl]",
+      "validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[hfss]",
+      "validation.virtual_lab.test_release_acceptance::test_native_architecture_c_acceptance[fusion360]"
+    ]
+  },
+  "ctest": {
+    "passed": 4,
+    "total": 4,
+    "native_log_sha256": "3d49dd63d94670404c4b7ca62ad14ee50d19ef4d730f3d9e4eecbffa1e801cae"
+  },
+  "ruff": "All checks passed!",
+  "mypy": "Success: no issues found in 260 source files",
+  "firewall": "Commercial License Firewall: PASS (0 findings)",
+  "virtual_suite": {
+    "passed": true,
+    "gates": {
+      "1V": {
+        "passed": true,
+        "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+      },
+      "2V": {
+        "passed": true,
+        "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+      },
+      "3V": {
+        "passed": true,
+        "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+      },
+      "4V": {
+        "passed": true,
+        "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+      },
+      "5V": {
+        "passed": true,
+        "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+      }
+    },
+    "failed": [],
+    "loaded_timer_to_sink_max_ms": 1.3455,
+    "shielded_rl": {
+      "episodes": 1000,
+      "seed": 8161,
+      "counts": {
+        "genuine": 567,
+        "retained_genuine": 562,
+        "fcw_before": 1000,
+        "fcw_after": 1000,
+        "violations": 0,
+        "before_genuine": 181,
+        "after_genuine": 181,
+        "other_false": 243,
+        "retained_other_false": 65,
+        "before_other_false": 0,
+        "after_other_false": 0,
+        "glare_false": 190,
+        "retained_glare_false": 7,
+        "before_glare_false": 0,
+        "after_glare_false": 0
+      },
+      "genuine_retention": 0.9911816578483245,
+      "glare_false_reduction": 0.9631578947368421,
+      "eligible_retention": 1.0,
+      "shield_violations": 0,
+      "foveal_px": 0,
+      "cutoff_us": 8000,
+      "latency_p95_ms": 0.06052999999999997,
+      "latency_max_ms": 0.3375,
+      "passed": true,
+      "bytes": 2947,
+      "sha256": "7a13a2ade8332854c4b4b0e75c4e7a011d21c9aa2ef7bba545993f9354a0c74f",
+      "parity": 6,
+      "training_seed": 2944,
+      "scope": "SIL_ONLY",
+      "physical": "PHYSICAL_GATE_OPEN"
+    },
+    "scoreboard_sha256": "dd57e19449e7660ae8c102fd3e33990d61279017f5381f945e7188369ef25e99",
+    "early_attempt_exception": {
+      "passed": false,
+      "error": "ModuleNotFoundError",
+      "detail": "No module named 'torch'"
+    },
+    "early_attempt_scoreboard_sha256": "6e7507154fc7e0f1312b47c18ef331cbc0a160ad941bb16924b031c9d985d689",
+    "scope": "Repository software-in-the-loop checks independent of the research model"
+  },
+  "physical_acceptance": "PHYSICAL_GATE_OPEN"
+}

@@ -244,3 +244,9 @@ to pothole and D20 to an advisory outside IN-1, and rejects unsupported codes.
 `validate_surface_annotation` checks individual zero-origin pixel boxes
 and returns excluded review proposals without category IDs. Neither function
 adds a source to the converter.
+
+### College CUDA isolated research authorization
+
+Vasanth (`varakalavasanthroy-create`) authorized local research training and evaluation on 2027-01-01 for the college candidate. The local wrapper of the India road-damage source matched the Drive SHA-256 above. The research intake checks the nested publisher file against the separate publisher inventory and keeps the assets, training state and outputs in the ignored research sandbox. The commercial corpus flag and IP-011 quarantine remain in force. [Local research grant](reports/college_cuda_v4/research_authorization.json)
+
+ThirdEye Labs declares CC BY 4.0 for the Indian Road Driving Dataset and controls access to its files. Its annotations are machine-generated. The separately published benchmark has a different evaluation purpose. The college desktop inventory did not locate the authorized local ThirdEye corpus, so it has no membership in this run or its holdout. [Indian Road Driving Dataset](https://huggingface.co/datasets/thirdeyelabs/indian-road-dataset) · [Indian Road Detection Benchmark](https://huggingface.co/datasets/thirdeyelabs/indian-road-benchmark)

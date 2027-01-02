@@ -1,0 +1,44 @@
+candidate_id: rtdetrv2_r34vd_thirdeye_rdd2022_realphysics_v4
+run_scope: INDIA_ONLY_RESEARCH_DIAGNOSTIC
+provenance: RESEARCH_SANDBOX_CANDIDATE
+candidate_release_eligible: false
+model: PekingU/rtdetr_v2_r34vd
+revision: 5d60d8fb5eb2a3ee5575bf200ecbce4e2cfa420c
+pretrained_weights_sha256: d67528a6c4bbaece03d65feefbba94052894aa6520aa1f65c083cd0f7b92d612
+target_classes:
+  D40: pothole
+  D20: alligator_crack
+split:
+  validation_fraction_target: 0.17
+  groups: consecutive blocks of 64 sorted annotation IDs
+  seed_key: r34-20270101
+  exact_image_hash_overlap_required: 0
+  official_unlabeled_test_used_for_metrics: false
+training:
+  epochs: 40
+  image_size: 640
+  physical_batch: 4
+  gradient_accumulation: 8
+  effective_batch: 32
+  amp: bf16
+  fp16_fallback: true
+  gradient_checkpointing: true
+  workers: 2
+  pin_memory: true
+  optimizer: AdamW
+  learning_rate: 0.00001
+  objective: RT-DETRv2 native varifocal, L1 and generalized IoU
+  warmup_epochs: 3
+  schedule: cosine
+  max_gradient_norm: 0.1
+  ema: true
+  heavy_mosaic_mixup: false
+  approximations:
+    - Koschmieder fog with ground-plane range proxy and MOR between 13 and 150 m
+    - directional rain streaks with low-contrast veil and optical blur
+    - Poisson-Gaussian low-light noise
+    - Gaussian headlight and sun-glare bloom
+    - short-exposure motion blur and windshield reflection ghost
+  calibration_limits:
+    - Weather effects lack measured camera response, rain rate, lux and headlight intensity.
+    - VRU targets, approved hard negatives, and real adverse-weather validation are absent from this run.
