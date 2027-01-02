@@ -114,7 +114,7 @@ def decode(model: str, outputs: Sequence[Tensor], threshold: float = 0.25) -> li
 
 
 def detect(
-    rgb: Rgb, model: str, engine: Engine, *, scratch: Tensor | None = None
+    rgb: Rgb, model: str, engine: Engine, *, scratch: Tensor | None = None, threshold: float = 0.25
 ) -> list[Detection]:
     """A synchronous worker may lend its private tensor until this call returns."""
     if rgb.shape != (SIDE, SIDE, 3) or rgb.dtype != np.uint8:
@@ -133,7 +133,7 @@ def detect(
     try:
         np.copyto(pixels[0], rgb.transpose(2, 0, 1))
         pixels /= np.float32(255)
-        return decode(model, engine(pixels))
+        return decode(model, engine(pixels), threshold)
     finally:
         pixels.fill(0)
 
@@ -218,7 +218,8 @@ def onnx(path: Path, sha256: str, model: str) -> Engine:
     ort = import_module("onnxruntime")
     graph = checked(path, sha256)
     session = (
-        r34_session(graph) if model == R34
+        r34_session(graph)
+        if model == R34
         else ort.InferenceSession(graph, providers=["CPUExecutionProvider"])
     )
     (entry,) = session.get_inputs()

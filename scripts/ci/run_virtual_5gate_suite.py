@@ -59,6 +59,7 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", type=Path, default=Path("build/continuous-5gate"))
     p.add_argument("--native", type=Path)
+    p.add_argument("--fifo", action="store_true", help="Opt in on a dedicated Linux bench only")
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
     result: dict[str, Any]
@@ -81,7 +82,7 @@ def main() -> int:
         os.environ["ROADVISION_C_TEST_EXE"] = str(
             host / ("test_glasses_safety.exe" if os.name == "nt" else "test_glasses_safety")
         )
-        evidence = evaluate(args.out / "virtual", args.native)
+        evidence = evaluate(args.out / "virtual", args.native, fifo=args.fifo)
         try:
             rl = run(args.out / "rl")
         except Exception as exc:

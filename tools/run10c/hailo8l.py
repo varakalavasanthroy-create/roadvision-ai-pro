@@ -126,11 +126,18 @@ def main() -> None:
     record = json.loads(args.approval.read_text())
     if not approved(record, info["sha256"], args.recipe, images):
         parser.error("unverified provenance")
+    # Retain the 3.34.0 default. Later releases require an explicit exact
+    # version in the independently reviewed approval, never a range.
+    import re
+
+    version = metadata.version("hailo-dataflow-compiler")
     if (
-        metadata.version("hailo-dataflow-compiler") != "3.34.0"
+        version != record.get("dfc_version", "3.34.0")
+        or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version)
+        or tuple(map(int, version.split("."))) < (3, 34, 0)
         or metadata.version("hailo-model-zoo") != "2.20.0"
     ):
-        parser.error("require DFC 3.34.0 and Model Zoo 2.20.0")
+        parser.error("require reviewed DFC >=3.34.0 and Model Zoo 2.20.0")
     args.out.mkdir(parents=True)
     subprocess.run(cmd, check=True, cwd=args.out)
     if not any(p.stat().st_size for p in args.out.glob("*.hef")):

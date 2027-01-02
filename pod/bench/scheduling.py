@@ -4,6 +4,7 @@ import gc
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
+from pathlib import Path
 
 if sys.platform == "win32":
     import ctypes
@@ -37,6 +38,16 @@ def bench_writer() -> Iterator[None]:
     Reference counting stays active. Do not change a caller's pre-existing
     GC suppression. Every measured interval still includes OS preemption.
     """
+    # Minimize timer coalescing only for the current Linux writer thread.
+    slack: int | None = None
+    timer = Path("/proc/thread-self/timerslack_ns")
+    if sys.platform == "linux":
+        try:
+            saved = int(timer.read_text())
+            timer.write_text("1")
+            slack = saved
+        except (OSError, ValueError):
+            pass
     collecting = gc.isenabled()
     if collecting:
         gc.collect()
@@ -47,3 +58,5 @@ def bench_writer() -> Iterator[None]:
     finally:
         if collecting:
             gc.enable()
+        if slack is not None:
+            timer.write_text(str(slack))

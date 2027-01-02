@@ -51,8 +51,8 @@ def infer(torch: Any, model: Any, rows: list[Row], device: int) -> list[list[lis
     return result
 
 
-def recall(rows: list[Row], outputs: list[list[list[float]]]) -> Row:
-    """One-to-one matches at confidence .25, IoU .50. Count each false detection."""
+def recall(rows: list[Row], outputs: list[list[list[float]]], *, threshold: float = 0.25) -> Row:
+    """One-to-one matches at the selected confidence and IoU .50. Count each false detection."""
     totals = [0] * len(CLASSES)
     hits = totals.copy()
     extras = 0
@@ -61,7 +61,7 @@ def recall(rows: list[Row], outputs: list[list[list[float]]]) -> Row:
         for k, *_ in targets:
             totals[int(k)] += 1
         for x, y, r, b, score, k in detections:
-            if score < 0.25:
+            if score < threshold:
                 continue
             iou, index = max(
                 ((overlap([x, y, r, b], t[1:]), i) for i, t in enumerate(targets) if t[0] == k),

@@ -23,7 +23,7 @@ def evaluate(
 ) -> dict[str, Any]:
     out.mkdir(parents=True, exist_ok=False)
     jitter = asyncio.run(repeat_packets(fifo=fifo))
-    loaded = asyncio.run(loaded_packets())
+    loaded = asyncio.run(loaded_packets(realtime=fifo))
     gates = {
         "1V": gate1v_optics_heat.run(),
         "2V": gate2v_pod_radio.run(native),
@@ -60,7 +60,7 @@ def main() -> int:
     parser.add_argument(
         "--native", type=Path, help="optional Zephyr 4.5.1 RV_NATIVE_LINK executable"
     )
-    parser.add_argument("--fifo", action="store_true", help="isolated Linux bench thread only")
+    parser.add_argument("--fifo", action="store_true", help="dedicated Linux bench only")
     parser.add_argument(
         "--baseline", type=Path, help="03bf707 shadow.jsonl for a paired comparison"
     )

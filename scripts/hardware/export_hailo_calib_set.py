@@ -102,6 +102,27 @@ def _pack(
     return result
 
 
+def reviewed_records(records: list[dict[str, Any]], review: bytes) -> list[dict[str, Any]]:
+    """Join an offline review by original digest before the record list is pinned."""
+    from datasets.commercial.public_detection import _fields
+    from pod.perception.quantization_eval import validate_calibration_manifest
+
+    index = json.loads(review, object_pairs_hook=_fields)
+    originals = {r["input_sha256"] for r in records if r["source"] == "indian"}
+    if not isinstance(index, dict) or set(index) != originals:
+        raise ValueError("review must cover exactly the real calibration split")
+    joined = []
+    for row in records:
+        if row["source"] == "indian":
+            tags = index[row["input_sha256"]]
+            if not isinstance(tags, dict) or set(tags) != {"split", "edge_redacted", "strata"}:
+                raise ValueError("require only split, edge_redacted and strata")
+            row = {**row, **tags}
+        joined.append(row)
+    validate_calibration_manifest([r for r in joined if r["source"] == "indian"])
+    return joined
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("data", "registry", "out", "model", "recipe", "zoo"):
@@ -110,7 +131,10 @@ def main() -> None:
     p.add_argument("--model-sha256", required=True)
     p.add_argument("--recipe-sha256", required=True)
     p.add_argument("--fleet",action="store_true")
+    p.add_argument("--calibration-review", type=Path, help="D4 fleet review indexed by input SHA-256")
     a = p.parse_args()
+    if a.calibration_review and not a.fleet:
+        p.error("calibration review requires --fleet")
     if a.fleet:
         from datasets.commercial.public_detection import original_review
         from ml.training.r34_data import fleet
@@ -130,6 +154,10 @@ def main() -> None:
     with tempfile.TemporaryDirectory(dir=a.out.parent) as tmp:
         pending = Path(tmp) / "package"
         record = _pack(rows, pending, a.model, a.recipe, a.pin)
+        if a.calibration_review:
+            record["records"] = reviewed_records(
+                record["records"], a.calibration_review.read_bytes()
+            )
         replay_review(a.registry, a.pin, "int8_calibration", record["replay_sha256"])
         result = subprocess.check_output(
             [

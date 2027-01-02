@@ -1,0 +1,66 @@
+{
+  "track": "RND_PREHARDWARE_UNVERIFIED_D4_NO_RELEASE",
+  "status": "LOCAL_ONLY",
+  "policy_sha256": "c4d3c10e5bc4b38e260eaded91dba2dc8ec6171e7e7eec007912958e586217e2",
+  "observed": {
+    "package_cloud_upload_authorized": false,
+    "public_registry_pins": 0,
+    "fleet_registry_pins": 0
+  },
+  "registry_evidence": {
+    "required_splits": [
+      "train",
+      "calibration",
+      "evaluation"
+    ],
+    "flags": [
+      "image_rights",
+      "annotation_rights",
+      "commercial_training",
+      "model_distribution",
+      "privacy_review",
+      "redaction_verified",
+      "original_capture_verified",
+      "all_six_exhaustively_checked",
+      "ip011_reviewed",
+      "kaggle_processing_permitted"
+    ],
+    "records": [
+      "release",
+      "attribution_record",
+      "privacy_record",
+      "label_lineage",
+      "origin_record",
+      "grouping_record"
+    ],
+    "urls": [
+      "source_url",
+      "image_license_url",
+      "annotation_license_url"
+    ]
+  },
+  "raw_archive_matches": {
+    "archive (1).zip": true,
+    "archive (2).zip": true,
+    "archive (3).zip": true,
+    "archive.zip": true,
+    "datamumbai.zip": true,
+    "Indian-Pedestrian-Intention-Dataset-main.zip": true,
+    "indian-road-obstacle-detection-dataset-main.zip": true
+  },
+  "reviewed_training_sources": {
+    "ipid": 70,
+    "voc": 14,
+    "obstacle": 195,
+    "rickshaw": 60,
+    "potholes": 81
+  },
+  "submitted_files": [
+    "kernel-metadata.json",
+    "rt5.py"
+  ],
+  "remote_inputs": "SYNTHETIC_ONLY",
+  "commercial_release": false,
+  "local_manifest_sha256": "242fa2c33fd76acecdf8134b08e8c5c952dde1eeecaf7c170502643042531a83",
+  "local_inputs_only": true
+}

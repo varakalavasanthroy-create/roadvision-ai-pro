@@ -40,3 +40,10 @@ else()
     target_compile_options(test_field PRIVATE -Wall -Wextra -Werror -pedantic -UNDEBUG)
 endif()
 add_test(NAME field_sensor_and_radio_guards COMMAND test_field)
+
+# Host SIL only. No shared-memory code is linked into the wearable image.
+add_library(rv_slot_ring SHARED ../../pod/bench/slot_ring.c)
+set_target_properties(rv_slot_ring PROPERTIES PREFIX "")
+if(NOT MSVC)
+    target_compile_options(rv_slot_ring PRIVATE -Wall -Wextra -Werror -pedantic)
+endif()
