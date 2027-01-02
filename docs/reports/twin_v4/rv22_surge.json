@@ -1,0 +1,38 @@
+{
+  "automotive_fixture_80v_shunt": {
+    "dump_charge_c": 2.95858,
+    "dump_current_a": 46.9765,
+    "peak_source_v": 174.0,
+    "reverse_source_v": -138.0
+  },
+  "model": "125 C voltage screen only. Ideal reverse isolation and instantaneous FB limit.",
+  "physical_gate": "PHYSICAL_GATE_OPEN",
+  "solver": "ngspice-47",
+  "status": "SURGE_HOLD",
+  "waves": {
+    "10_1000_us": {
+      "ay_short_a": -12.0,
+      "dc_v": -24.0,
+      "failed_peak_v": 59.1025,
+      "held_span_v": 91.29,
+      "isolated_dc_v": 0.0,
+      "isolated_min_v": 0.0,
+      "neg_v": -59.29,
+      "opposed_v": -45.5255,
+      "pos_v": 59.29,
+      "servo_peak_v": 35.9272
+    },
+    "8_20_us": {
+      "ay_short_a": -12.0,
+      "dc_v": -24.0,
+      "failed_peak_v": 70.1236,
+      "held_span_v": 108.67,
+      "isolated_dc_v": 0.0,
+      "isolated_min_v": 0.0,
+      "neg_v": -76.67,
+      "opposed_v": -58.6895,
+      "pos_v": 76.67,
+      "servo_peak_v": 35.9272
+    }
+  }
+}
