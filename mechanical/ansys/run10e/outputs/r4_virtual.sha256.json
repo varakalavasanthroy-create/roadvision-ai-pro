@@ -1,0 +1,250 @@
+{
+  "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)",
+  "gates": {
+    "1V": {
+      "passed": true,
+      "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+    },
+    "2V": {
+      "passed": true,
+      "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+    },
+    "3V": {
+      "passed": true,
+      "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+    },
+    "4V": {
+      "passed": true,
+      "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+    },
+    "5V": {
+      "passed": true,
+      "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)"
+    }
+  },
+  "passed": true,
+  "failed": [],
+  "link": {
+    "count": 1000,
+    "mean_ms": 0.0222367,
+    "p95_ms": 0.0385,
+    "p99_ms": 0.0892,
+    "max_ms": 0.6504,
+    "over_10ms": 0,
+    "fifo": false
+  },
+  "loaded": {
+    "count": 250,
+    "mean_ms": 0.0734408,
+    "p95_ms": 0.1133,
+    "p99_ms": 0.1877,
+    "max_ms": 0.3468,
+    "over_10ms": 0,
+    "inferences": 429,
+    "dropped": 429,
+    "inference_stalls": 15,
+    "radar_ticks": 399,
+    "pps_edges": 10,
+    "nominal": 62,
+    "visible": 17,
+    "event_writes": 214,
+    "event_max_ms": 0.3244,
+    "timer_to_sink_max_ms": 0.7559,
+    "timer_over_10ms": 0,
+    "timer": {
+      "count": 250,
+      "mean_ms": 0.1578144,
+      "p95_ms": 0.2478,
+      "p99_ms": 0.4243,
+      "max_ms": 0.7559,
+      "over_10ms": 0
+    },
+    "wake_lateness": {
+      "count": 250,
+      "mean_ms": 0.0029216,
+      "p95_ms": 0.0023,
+      "p99_ms": 0.0728,
+      "max_ms": 0.1095,
+      "over_10ms": 0
+    },
+    "writer_cpu": {
+      "count": 250,
+      "mean_ms": 0.25,
+      "p95_ms": 0.0,
+      "p99_ms": 15.625,
+      "max_ms": 15.625,
+      "over_10ms": 4
+    },
+    "writer_cpu_id": null,
+    "scheduling_guard_us": 2000.0,
+    "writer_vcpu_steal_ticks": null,
+    "watchdog_us": 150000,
+    "watchdog_expirations": 0,
+    "max_observation_age_ms": 69.134
+  },
+  "rl": {
+    "episodes": 1000,
+    "seed": 8161,
+    "counts": {
+      "genuine": 567,
+      "retained_genuine": 562,
+      "fcw_before": 1000,
+      "fcw_after": 1000,
+      "violations": 0,
+      "before_genuine": 181,
+      "after_genuine": 181,
+      "other_false": 243,
+      "retained_other_false": 65,
+      "before_other_false": 0,
+      "after_other_false": 0,
+      "glare_false": 190,
+      "retained_glare_false": 7,
+      "before_glare_false": 0,
+      "after_glare_false": 0
+    },
+    "genuine_retention": 0.9911816578483245,
+    "glare_false_reduction": 0.9631578947368421,
+    "eligible_retention": 1.0,
+    "shield_violations": 0,
+    "foveal_px": 0,
+    "cutoff_us": 8000,
+    "latency_p95_ms": 0.04210499999999999,
+    "latency_max_ms": 0.1021,
+    "passed": true,
+    "bytes": 2947,
+    "sha256": "7a13a2ade8332854c4b4b0e75c4e7a011d21c9aa2ef7bba545993f9354a0c74f",
+    "parity": 6,
+    "training_seed": 2944,
+    "scope": "SIL_ONLY",
+    "physical": "PHYSICAL_GATE_OPEN"
+  },
+  "stage4": "OPEN",
+  "hef": "BLOCKED_SDK_UNAVAILABLE",
+  "release": "PHYSICAL_GATE_OPEN",
+  "world": {
+    "passed": true,
+    "badge": "VIRTUAL_PREQUALIFIED (PHYSICAL_GATE_OPEN)",
+    "cases": [
+      {
+        "droplets_m3": 23502517.307997134,
+        "transmission": 0.30170881682725814,
+        "film_mm": 0.1,
+        "wet_mud_db": 14.162794179693703,
+        "radar_total_db": 17.164147900109402,
+        "lux": 50000.0,
+        "veil_cd_m2": 13888.888888888889,
+        "contrast_ratio": 0.0007194819729794548,
+        "blur_deg": 0.14323937417889618,
+        "dry_m": 94.19104807682287,
+        "wet_m": 130.1598739314235,
+        "wet_s": 7.032194326914058,
+        "shock_g": [
+          0.0,
+          3.5355339059327378,
+          5.0,
+          3.5355339059327378,
+          6.123233995736766e-16
+        ],
+        "gnss_speed_mps": 22.22222222222222,
+        "temple_upper_c": 39.727787467926134,
+        "clamp_v": 45.271599647708086
+      },
+      {
+        "droplets_m3": 30822973.518684767,
+        "transmission": 0.2077267666969538,
+        "film_mm": 0.2,
+        "wet_mud_db": 18.69164170906967,
+        "radar_total_db": 21.69299542948537,
+        "lux": 50000.0,
+        "veil_cd_m2": 13888.888888888889,
+        "contrast_ratio": 0.0007194819729794548,
+        "blur_deg": 0.1539823147613427,
+        "dry_m": 94.19104807682287,
+        "wet_m": 130.1598739314235,
+        "wet_s": 7.032194326914058,
+        "shock_g": [
+          0.0,
+          5.303300858899107,
+          7.5,
+          5.303300858899107,
+          9.18485099360515e-16
+        ],
+        "gnss_speed_mps": null,
+        "temple_upper_c": 39.90441703264013,
+        "clamp_v": 45.271599647708086
+      },
+      {
+        "droplets_m3": 44766699.63428026,
+        "transmission": 0.10203262288651377,
+        "film_mm": 0.30000000000000004,
+        "wet_mud_db": 24.110161076227683,
+        "radar_total_db": 27.111514796643384,
+        "lux": 50000.0,
+        "veil_cd_m2": 13888.888888888889,
+        "contrast_ratio": 0.0007194819729794548,
+        "blur_deg": 0.164725252637077,
+        "dry_m": 94.19104807682287,
+        "wet_m": 130.1598739314235,
+        "wet_s": 7.032194326914058,
+        "shock_g": [
+          0.0,
+          7.0710678118654755,
+          10.0,
+          7.0710678118654755,
+          1.2246467991473533e-15
+        ],
+        "gnss_speed_mps": 22.22222222222222,
+        "temple_upper_c": 41.30386666075913,
+        "clamp_v": 45.271599647708086
+      },
+      {
+        "droplets_m3": 81747886.2886857,
+        "transmission": 0.015483577434215901,
+        "film_mm": 0.4,
+        "wet_mud_db": 30.762800686889026,
+        "radar_total_db": 33.76415440730472,
+        "lux": 50000.0,
+        "veil_cd_m2": 13888.888888888889,
+        "contrast_ratio": 0.0007194819729794548,
+        "blur_deg": 0.17546818761726024,
+        "dry_m": 94.19104807682287,
+        "wet_m": 130.1598739314235,
+        "wet_s": 7.032194326914058,
+        "shock_g": [
+          0.0,
+          8.838834764831844,
+          12.5,
+          8.838834764831844,
+          1.5308084989341915e-15
+        ],
+        "gnss_speed_mps": null,
+        "temple_upper_c": 42.70331628887805,
+        "clamp_v": 45.271599647708086
+      },
+      {
+        "droplets_m3": 470050346.1599427,
+        "transmission": 3.9062500000000046e-11,
+        "film_mm": 0.5,
+        "wet_mud_db": 37.50190740158881,
+        "radar_total_db": 40.50326112200451,
+        "lux": 50000.0,
+        "veil_cd_m2": 13888.888888888889,
+        "contrast_ratio": 0.0007194819729794548,
+        "blur_deg": 0.1862111195130538,
+        "dry_m": 94.19104807682287,
+        "wet_m": 130.1598739314235,
+        "wet_s": 7.032194326914058,
+        "shock_g": [
+          0.0,
+          10.606601717798213,
+          15.0,
+          10.606601717798213,
+          1.83697019872103e-15
+        ],
+        "gnss_speed_mps": 22.22222222222222,
+        "temple_upper_c": 44.10276591699705,
+        "clamp_v": 45.271599647708086
+      }
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "case": "screen_y_p",
+  "scope": "Governing body. Five solid elements with the largest elemental-nodal von Mises stress in the governing FoS case",
+  "source_result": "build/run10e/r3_struct_glasses_01/coarse/solution/r3screen.rst",
+  "source_result_sha256": "2ff24dec38dc475d507390211ef29b39f007b46e4b120c83c7de023cd8bb24ed",
+  "source_database_sha256": "03ce816e7ab1375941f7c3ff56e72d720d10441861b04b9cff3e992d39858151",
+  "work_local_only": "build/run10e/r3_candidate_hotspots/glasses",
+  "native": {
+    "exit_code": 0,
+    "error_count": 0,
+    "warning_count": 6,
+    "software_version": "2026 R1            Build: 26.1       Update: UP20260202",
+    "clean_native_exit": true,
+    "input_sha256": "2be7cfa31e4b3955314a95e9955f96faf7865828cb1f850bf4f62acaedff11b9",
+    "transcript_sha256": "bfa3c5a3c59eb3403119d9ddcd98d680fc1391f11d123fddb4ca2c61e2788a7e"
+  },
+  "extraction_csv_sha256": "475aa86418b1cfbea5161580f9a380291ac7b71e407ee03a1cdada3958196793",
+  "top_five": [
+    {
+      "element": 5096,
+      "node": 13724,
+      "body": "TR90_CURVED_TEMPLE_1",
+      "xyz_mm": [
+        68.0,
+        15.0,
+        2.0
+      ],
+      "element_max_pa": 31064561.9021,
+      "node_von_mises_pa": 31064561.9021
+    },
+    {
+      "element": 5084,
+      "node": 13724,
+      "body": "TR90_CURVED_TEMPLE_1",
+      "xyz_mm": [
+        68.0,
+        15.0,
+        2.0
+      ],
+      "element_max_pa": 27234154.154,
+      "node_von_mises_pa": 27234154.154
+    },
+    {
+      "element": 5402,
+      "node": 13724,
+      "body": "TR90_CURVED_TEMPLE_1",
+      "xyz_mm": [
+        68.0,
+        15.0,
+        2.0
+      ],
+      "element_max_pa": 27004649.1165,
+      "node_von_mises_pa": 27004649.1165
+    },
+    {
+      "element": 5079,
+      "node": 13724,
+      "body": "TR90_CURVED_TEMPLE_1",
+      "xyz_mm": [
+        68.0,
+        15.0,
+        2.0
+      ],
+      "element_max_pa": 26942370.9727,
+      "node_von_mises_pa": 26942370.9727
+    },
+    {
+      "element": 4153,
+      "node": 13724,
+      "body": "TR90_CURVED_TEMPLE_1",
+      "xyz_mm": [
+        68.0,
+        15.0,
+        2.0
+      ],
+      "element_max_pa": 25669328.1871,
+      "node_von_mises_pa": 25669328.1871
+    }
+  ]
+}

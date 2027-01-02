@@ -1,0 +1,5 @@
+*.step -text whitespace=cr-at-eol
+*.json -text whitespace=cr-at-eol
+*.png binary
+*.py text eol=lf
+*.scscript text eol=lf

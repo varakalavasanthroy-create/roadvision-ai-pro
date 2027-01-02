@@ -1,0 +1,110 @@
+# Native Mechanical IronPython, executed through Workbench 2026 R1.
+import json,traceback,os
+from System.IO import File
+work=__WORK__
+info={'analysis_executed':False,'qualification':'SCREENING_ASSUMPTION'}
+
+def faces_at_z(body,z):
+    result=[]
+    for face in body.GetGeoBody().Faces:
+        bounds=face.GetBoundingBox()
+        if abs(bounds[2]-z) < 5.e-7 and abs(bounds[5]-z) < 5.e-7:
+            result.append((face,bounds))
+    return result
+
+try:
+    config=json.load(open(os.path.join(work,'config.json')))
+    ExtAPI.Application.ActiveUnitSystem=MechanicalUnitSystem.StandardMKS
+    model=ExtAPI.DataModel.Project.Model
+    bodies=model.Geometry.GetChildren(DataModelObjectCategory.Body,True)
+    byname=dict((str(body.Name).split('\\')[-1],body) for body in bodies)
+    # The native body meshes remain distinct; explicit bonded MPC contacts carry loads.
+    for child in list(model.Connections.Children):
+        child.Delete()
+    contact_names=[]
+    r5=config.get('d5_fastener_xy_mm',[])
+    for index,pair in enumerate(config['bonds']):
+        source,target=pair
+        connection=model.Connections.AddContactRegion()
+        connection.Name='SCREEN_BOND_'+str(index)+'_'+source
+        connection.ContactType=ContactType.Bonded
+        insert_pair=bool(r5 and source=='D5_KEYED_QUICK_RELEASE' and target=='IP67_HOUSING_PROPOSAL')
+        connection.ContactFormulation=ContactFormulation.PurePenalty if insert_pair else ContactFormulation.MPC
+        connection.Behavior=ContactBehavior.Asymmetric
+        source_selection=ExtAPI.SelectionManager.CreateSelectionInfo(SelectionTypeEnum.GeometryEntities)
+        source_selection.Ids=([face.Id for face,bounds in faces_at_z(byname[source],.004)] if insert_pair else
+                              [face.Id for face in byname[source].GetGeoBody().Faces])
+        target_selection=ExtAPI.SelectionManager.CreateSelectionInfo(SelectionTypeEnum.GeometryEntities)
+        target_selection.Ids=([face.Id for face,bounds in faces_at_z(byname[target],.004)] if insert_pair else
+                              [face.Id for face in byname[target].GetGeoBody().Faces])
+        if insert_pair:
+            if not source_selection.Ids or not target_selection.Ids:
+                raise RuntimeError('The insert and housing must both have actual z=4 mm mating faces')
+            info['d5_insert_contact']={'formulation':str(connection.ContactFormulation),
+                                       'source_faces':list(source_selection.Ids),'target_faces':list(target_selection.Ids)}
+        connection.SourceLocation=source_selection
+        connection.TargetLocation=target_selection
+        connection.PinballRegion=ContactPinballType.Radius
+        connection.PinballRadius=Quantity('20 [mm]' if source=='RADAR_PATCH_REFERENCE_BOARD_AIRGAP_1P900MM' else '0.75 [mm]')
+        contact_names.append(str(connection.Name))
+    model.Mesh.ElementSize=Quantity(str(config['element_mm'])+' [mm]')
+    if config['refine_mm'] is not None:
+        prefixes=('TR90_NOSE_PAD_','TI_SPRING_HINGE_','TR90_CURVED_TEMPLE_') if config['product']=='glasses' else ('M2P5_STANDOFF_','D5_KEYED_QUICK_RELEASE','IP67_HOUSING_PROPOSAL')
+        local=model.Mesh.AddSizing()
+        loc=ExtAPI.SelectionManager.CreateSelectionInfo(SelectionTypeEnum.GeometryEntities)
+        loc.Ids=[body.GetGeoBody().Id for name,body in byname.items() if name.startswith(prefixes)]
+        local.Location=loc
+        local.ElementSize=Quantity(str(config['refine_mm'])+' [mm]')
+    model.Mesh.GenerateMesh()
+    mesh=ExtAPI.DataModel.MeshDataByName('Global')
+    missing=[name for name,body in byname.items() if not list(mesh.MeshRegionById(body.GetGeoBody().Id).NodeIds)]
+    if missing:
+        info['initial_unmeshed_bodies']=missing
+        loc=ExtAPI.SelectionManager.CreateSelectionInfo(SelectionTypeEnum.GeometryEntities)
+        loc.Ids=[byname[name].GetGeoBody().Id for name in missing]
+        repair=model.Mesh.AddSizing()
+        repair.Location=loc
+        repair.ElementSize=Quantity(str(min(1.35,config['refine_mm'] or 1.35))+' [mm]')
+        model.Mesh.ClearGeneratedData()
+        model.Mesh.GenerateMesh()
+        mesh=ExtAPI.DataModel.MeshDataByName('Global')
+    mapped=[]
+    for name,body in byname.items():
+        region=mesh.MeshRegionById(body.GetGeoBody().Id)
+        ids=[int(n) for n in region.NodeIds]
+        if not ids:
+            raise RuntimeError('The native mesh has no solid nodes for '+name)
+        mapped.append({'name':name,'node_ids':ids})
+    coords=[]
+    for nid in mesh.NodeIds:
+        node=mesh.NodeById(nid)
+        coords.append([int(nid),float(node.X),float(node.Y),float(node.Z)])
+    result={'bodies':mapped,'nodes':coords}
+    if r5:
+        pads=[]
+        for x,y in r5:
+            faces=[face for face,bb in faces_at_z(byname['D5_KEYED_QUICK_RELEASE'],0.)
+                   if bb[0]-5.e-7 <= x/1000. <= bb[3]+5.e-7 and bb[1]-5.e-7 <= y/1000. <= bb[4]+5.e-7]
+            if len(faces)!=1:
+                raise RuntimeError('Expected one native bearing face at ({},{}) mm'.format(x,y))
+            face=faces[0]
+            ids=list(mesh.MeshRegionById(face.Id).NodeIds)
+            if len(ids)<4:
+                raise RuntimeError('Bearing face has insufficient mesh nodes')
+            pads.append({'center_xy_mm':[x,y],'face_id':face.Id,'area_m2':face.Area,'nodes':ids})
+        result['d5_bearing_faces']=pads
+    File.WriteAllText(os.path.join(work,'body-map.json'),json.dumps(result))
+    # Temporary export support is deleted from the MAPDL database before real screening fixtures.
+    analysis=model.Analyses[0]
+    fixed=analysis.AddFixedSupport()
+    selection=ExtAPI.SelectionManager.CreateSelectionInfo(SelectionTypeEnum.GeometryEntities)
+    host='D5_KEYED_QUICK_RELEASE' if config['product']=='pod' else 'AZ91D_BROW_D6_DATUM'
+    selection.Ids=[byname[host].GetGeoBody().Faces[0].Id]
+    fixed.Location=selection
+    analysis.WriteInputFile(os.path.join(work,'native-mesh.dat'))
+    info.update({'status':'NATIVE_MESH_EXPORT_COMPLETED','nodes':mesh.NodeCount,'elements':mesh.ElementCount,
+                 'bodies':len(bodies),'contacts':contact_names,'unit_system':str(ExtAPI.Application.ActiveUnitSystem)})
+except Exception:
+    info['status']='BLOCKED_NATIVE_MESH_EXPORT'
+    info['error']=traceback.format_exc()
+File.WriteAllText(os.path.join(work,'export.json'),json.dumps(info,indent=2))

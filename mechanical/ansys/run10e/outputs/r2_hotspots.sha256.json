@@ -1,0 +1,124 @@
+{
+  "glasses": {
+    "assembly": "glasses",
+    "direction": "+X",
+    "time_s": 0.01212269,
+    "stress_statistic": "Maximum six-component element-average tensor von Mises at archived peak time",
+    "top_five": [
+      {
+        "element": 6776,
+        "body": "TR90_NOSE_PAD_5",
+        "von_mises_pa": 104097822.37925161
+      },
+      {
+        "element": 6697,
+        "body": "TR90_NOSE_PAD_-5",
+        "von_mises_pa": 102276435.28752582
+      },
+      {
+        "element": 6683,
+        "body": "TR90_NOSE_PAD_-5",
+        "von_mises_pa": 100444490.38353948
+      },
+      {
+        "element": 6783,
+        "body": "TR90_NOSE_PAD_5",
+        "von_mises_pa": 99644696.72926761
+      },
+      {
+        "element": 6790,
+        "body": "TR90_NOSE_PAD_5",
+        "von_mises_pa": 97708942.30914736
+      }
+    ],
+    "source_sha256": {
+      "build/run10e/baseline_fields_glasses_01/baseline-stress.csv": "95ee44eb10060988c6077a47ac983b2569276758aae59032cb232fb5c41d06fe",
+      "build/run10e/dynamics_glasses_01/shock_x_p/shock_x_p.mcf": "5d080affbcb713cbdf838bf63b7be8ec26d69b12ec92c0690608c453f4a17efa",
+      "build/run10e/dynamics_glasses_01/mode_stress_001.csv": "8deb24aac23e40d4ab04803b784ebb0aae4e3eed958453f53bb31d5239d9f6e2",
+      "build/run10e/dynamics_glasses_01/mode_stress_002.csv": "ee503af9b8a142a86d7349ce2929d0b6e0456121126c34153b52d0846de8ca7c",
+      "build/run10e/dynamics_glasses_01/mode_stress_003.csv": "b3485289edcca4ebb00884b21f2d38790308596962a876f264981ac1070c54f8",
+      "build/run10e/dynamics_glasses_01/mode_stress_004.csv": "d30d2ee240dbe5b0ea81c04c1891d325dccee04c04d57c96e8ce2a0d23195f61",
+      "build/run10e/dynamics_glasses_01/mode_stress_005.csv": "0044dccb7f12967d9da635d2f1a49bd15deea0724bce327ccc4138b0b559332b",
+      "build/run10e/dynamics_glasses_01/mode_stress_006.csv": "d7edb05931e0348bf47f3eb98e4f9cb7cd45546b34f485a31a398e882a808554",
+      "build/run10e/dynamics_glasses_01/mode_stress_007.csv": "80166d35df5a859f8b9467f374477ec1ad0c9730cb747a31fb15e0ee6da877fc",
+      "build/run10e/dynamics_glasses_01/mode_stress_008.csv": "f582e645ec4d058ba6f676359d5676d00d527abda95829d3085c339531f9240e",
+      "build/run10e/dynamics_glasses_01/mode_stress_009.csv": "49608dd88e79a5741a64a40032d78593b35cfc4443099149a4e378d6def47fc4",
+      "build/run10e/dynamics_glasses_01/mode_stress_010.csv": "68d26942d099b029178266ccf990f04143847496f91400f23b8a8ce212383c22",
+      "build/run10e/dynamics_glasses_01/mode_stress_011.csv": "2763545d4e2d2a9db00468de1810a43bf3beeabd80cf62b38564b0c3736039f8",
+      "build/run10e/dynamics_glasses_01/mode_stress_012.csv": "7916f2516f29e09e56ed53992db4d6e5aa139bcd6ee4eb1ccc5e58f1b2eae01d",
+      "build/run10e/dynamics_glasses_01/mode_stress_013.csv": "7abb42ef106c6e417eb00798e440936239abd023621543d5b7f1ba27e945966c",
+      "build/run10e/dynamics_glasses_01/mode_stress_014.csv": "6666337264eae2eeb2ba3d6988d30bbbe4821a037e346c65a91cd98f70180704",
+      "build/run10e/dynamics_glasses_01/mode_stress_015.csv": "123a1a6fcea8d95d5f572b2bdd4698582a5692281b1c02f3ccdaebb466da190d",
+      "build/run10e/dynamics_glasses_01/mode_stress_016.csv": "dd48460caeec41458d9451d06fb0da6907dc02bcfa361b9458bf131b089488af",
+      "build/run10e/dynamics_glasses_01/mode_stress_017.csv": "4790d5ae5d4f16bde00584f4a4de193b53c05f6fbf06e939af8072db12dbfbf2",
+      "build/run10e/dynamics_glasses_01/mode_stress_018.csv": "8ccb7e678cc203ecd16096e41bcaca4b8e66b8a598dc5a16839a0af6a5203301",
+      "build/run10e/dynamics_glasses_01/mode_stress_019.csv": "22f1e9a050d25d4d78ec22702901534137902113b77547af7edc5b9965289ff1",
+      "build/run10e/dynamics_glasses_01/mode_stress_020.csv": "a2b5f3c25eb23942aa63bad301b3b571800237e1d9a32d4b7450716a80a3e756",
+      "build/run10e/dynamics_glasses_01/mode_stress_021.csv": "d0681adaf50d338c485d8f1c1c3c7080df8b21f95c1d2bb8f8c887909225b76c",
+      "build/run10e/dynamics_glasses_01/mode_stress_022.csv": "ed83f4661b55950dfbe94750ab581b25c371704384245a64407d1795303652ce",
+      "build/run10e/dynamics_glasses_01/mode_stress_023.csv": "3c5bde9350eafd75d3215b3eb5915e35d70c54f76c2a1becf9831dd6af6b405d",
+      "build/run10e/dynamics_glasses_01/mode_stress_024.csv": "7a924428bb13912672e3e98624a7671345b4b18ee77ca16143c0d866ed10bfc0",
+      "build/run10e/dynamics_glasses_01/mode_stress_025.csv": "09c7cd5a6715216eba4666516ba1885ed64b3ef8c901d8eacf7a1ae59019ba84",
+      "build/run10e/dynamics_glasses_01/mode_stress_026.csv": "99eca3d31e315de28423eb4fb4f666e25289763952ee1eb72ee240cdc7535d44",
+      "build/run10e/dynamics_glasses_01/mode_stress_027.csv": "e64b3d19d4bfcb37a3837f1f7a9b93d4d6bf6f05e7105b61913ad484472cc140",
+      "build/run10e/dynamics_glasses_01/mode_stress_028.csv": "ddc699d9405ae54b75b146fdd761e1b7d806b7c44e967266060d071b75d3d9b9",
+      "build/run10e/dynamics_glasses_01/mode_stress_029.csv": "c9d380106c2b289de3755963c6cd1d1606028d60c7c0bb1eda3a79779cb41c07",
+      "build/run10e/dynamics_glasses_01/mode_stress_030.csv": "a8c92029d71313095f33354f58f147c57bbfe357b0c8fa65ed5ee4804f80614a",
+      "build/run10e/dynamics_glasses_01/mode_stress_031.csv": "97eb2ae9f94ba373a01869c3fe887ea0ef13b284e85d0d647350c44c2f09098f",
+      "build/run10e/dynamics_glasses_01/mode_stress_032.csv": "81c7377df8c4438ea56b8d7bb440b3e9ed191f9caa2d8460d615fee5b6abd617",
+      "build/run10e/dynamics_glasses_01/mode_stress_033.csv": "bb08089d0223b6c3cd86f5e88bd44c70b60e2c26d314c0d510857db16d6fde4a",
+      "build/run10e/dynamics_glasses_01/mode_stress_034.csv": "583f10c9608f717097e4d29b640f25df47c39fc836c67a0f631a5607f37b76a1",
+      "build/run10e/dynamics_glasses_01/mode_stress_035.csv": "684deb2950fd8ee55ecf30c4b356826402392f87ae9ac0b6f22fcf6b4b317758"
+    }
+  },
+  "pod": {
+    "assembly": "pod",
+    "direction": "-Y",
+    "time_s": 0.005093213,
+    "stress_statistic": "Maximum six-component element-average tensor von Mises at archived peak time",
+    "top_five": [
+      {
+        "element": 24729,
+        "body": "M2P5_STANDOFF_88_25",
+        "von_mises_pa": 74811084.47350016
+      },
+      {
+        "element": 24805,
+        "body": "M2P5_STANDOFF_88_50",
+        "von_mises_pa": 67600107.70715255
+      },
+      {
+        "element": 24711,
+        "body": "M2P5_STANDOFF_20_50",
+        "von_mises_pa": 63448696.55301339
+      },
+      {
+        "element": 24832,
+        "body": "M2P5_STANDOFF_88_50",
+        "von_mises_pa": 61745087.47797781
+      },
+      {
+        "element": 24754,
+        "body": "M2P5_STANDOFF_88_25",
+        "von_mises_pa": 55297215.29761223
+      }
+    ],
+    "source_sha256": {
+      "build/run10e/baseline_fields_pod_02/baseline-stress.csv": "79099d2bd6ac8c7c1914c6003a765540df3807eafe267aeb4b7a72b38fca6f4e",
+      "build/run10e/dynamics_pod_shock_06/shock_y_m/shock_y_m.mcf": "602a8591c3ad67c1fab0dc7aa654cf3b59febcf8acea8a2ed903e8b9fc69aefa",
+      "build/run10e/dynamics_pod_02/mode_stress_001.csv": "67fe791d8a494ee66bb650cdfadfdf58259f1b286d14700714cf9b17abf13ea4",
+      "build/run10e/dynamics_pod_02/mode_stress_002.csv": "0b3d81de97334976dbd4afacb7d564e19b8c4b6437481f2d1a5c6fe7645b9dd1",
+      "build/run10e/dynamics_pod_02/mode_stress_003.csv": "0f00662927c57481060655d7c85d95ce68d776f0864914aaf30369af21908323",
+      "build/run10e/dynamics_pod_02/mode_stress_004.csv": "178cd94067e27c749984dad72d2088ac287a70964aaf7f3f69dcf7f772e5a2d5",
+      "build/run10e/dynamics_pod_02/mode_stress_005.csv": "272b22d7677fb048f0e64e06a188f2b170c0ad075936d7a22b640f09c1a2da20",
+      "build/run10e/dynamics_pod_02/mode_stress_006.csv": "676fb8d651e08cdde1c09c741e820ad572cea9ab82973b8790b37a586a461afd",
+      "build/run10e/dynamics_pod_02/mode_stress_007.csv": "97a729253d0fdba4a38d2fbc1ddc3af7453f37a857de9a53e73f3c97523414b3",
+      "build/run10e/dynamics_pod_02/mode_stress_008.csv": "e4c51587d6b3fc12ef28f7cd3404d67c4a9799070282e3a1f20a50fecf547023",
+      "build/run10e/dynamics_pod_02/mode_stress_009.csv": "ac53a62d71811dad13bc3427bb42047db76679c758260e215026092fa7d7ea34",
+      "build/run10e/dynamics_pod_02/mode_stress_010.csv": "c697d6eec261c01dacfd58c8a7346085deefdf0a00ee9a7b5e59ec67ec70a1b4",
+      "build/run10e/dynamics_pod_02/mode_stress_011.csv": "f771e08bf230b77250bae9b08e5935a11f5c3dd23fd8124669d331d3e6b085ba",
+      "build/run10e/dynamics_pod_02/mode_stress_012.csv": "9943fce4cc0be91aaf39204d9164cc343e89cd9855c65b799f748e3e3087c416",
+      "build/run10e/dynamics_pod_02/mode_stress_013.csv": "a6f67645f6f637144f916acea2a97f235bdfdbd0ed09f9b179d2255871669c9a"
+    }
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "case": "screen_z_p",
+  "scope": "D5_KEYED_QUICK_RELEASE. Five solid elements with the largest elemental-nodal von Mises stress in the governing FoS case",
+  "source_result": "build/run10e/r4_struct_pod_02/medium/solution/r3screen.rst",
+  "source_result_sha256": "e9a6e80d4e69b9372580be396c84dffeeff0d50a683e1f80d03626e3219f6d20",
+  "source_database_sha256": "da1122405bed35ea6ab5663c8457e8bfdf75711570cf1a906ccceec7fa3d5f92",
+  "work_local_only": "build/run10e/r4_pod_mapdl_result_02_medium_hotspots/pod/d5_keyed_quick_release",
+  "native": {
+    "exit_code": 0,
+    "error_count": 0,
+    "warning_count": 6,
+    "software_version": "2026 R1            Build: 26.1       Update: UP20260202",
+    "clean_native_exit": true,
+    "input_sha256": "992c1356da0e8dfb2fd86b1c737f0cbbbc29079746896e525d883d3ec2238ecb",
+    "transcript_sha256": "84795579ca06103fbbe80ba01e9c2373f9ae789de0a4177aa0cb1db7e4edfe06"
+  },
+  "extraction_csv_sha256": "37ed189164f32da71562c1002b810029445df644e4e1f452d1ea7acf8ce429d9",
+  "top_five": [
+    {
+      "element": 45935,
+      "node": 104507,
+      "body": "D5_KEYED_QUICK_RELEASE",
+      "xyz_mm": [
+        35.0,
+        29.5,
+        4.0
+      ],
+      "element_max_pa": 189226732.478,
+      "node_von_mises_pa": 189226732.478
+    },
+    {
+      "element": 45741,
+      "node": 104967,
+      "body": "D5_KEYED_QUICK_RELEASE",
+      "xyz_mm": [
+        37.142521810000005,
+        29.0,
+        3.5
+      ],
+      "element_max_pa": 163493029.827,
+      "node_von_mises_pa": 163493029.827
+    },
+    {
+      "element": 45934,
+      "node": 104507,
+      "body": "D5_KEYED_QUICK_RELEASE",
+      "xyz_mm": [
+        35.0,
+        29.5,
+        4.0
+      ],
+      "element_max_pa": 163247545.161,
+      "node_von_mises_pa": 163247545.161
+    },
+    {
+      "element": 45714,
+      "node": 105795,
+      "body": "D5_KEYED_QUICK_RELEASE",
+      "xyz_mm": [
+        43.529199919999996,
+        20.0,
+        3.443397375
+      ],
+      "element_max_pa": 150472553.769,
+      "node_von_mises_pa": 150472553.769
+    },
+    {
+      "element": 45716,
+      "node": 105795,
+      "body": "D5_KEYED_QUICK_RELEASE",
+      "xyz_mm": [
+        43.529199919999996,
+        20.0,
+        3.443397375
+      ],
+      "element_max_pa": 140257318.331,
+      "node_von_mises_pa": 140257318.331
+    }
+  ],
+  "distinct_node_csv_sha256": "f95cd49b73c50f9a8181791e35f35e60dd618e5f38fb241efe98f1907ebbe450",
+  "top_five_distinct_nodes": [
+    {
+      "element": 45935,
+      "node": 104507,
+      "body": "D5_KEYED_QUICK_RELEASE",
+      "xyz_mm": [
+        35.0,
+        29.5,
+        4.0
+      ],
+      "element_max_pa": 189226732.478,
+      "node_von_mises_pa": 104942327.173
+    },
+    {
+      "element": 45714,
+      "node": 104706,
+      "body": "D5_KEYED_QUICK_RELEASE",
+      "xyz_mm": [
+        43.5,
+        20.0,
+        4.0
+      ],
+      "element_max_pa": 150472553.769,
+      "node_von_mises_pa": 68468618.0051
+    },
+    {
+      "element": 45714,
+      "node": 104726,
+      "body": "D5_KEYED_QUICK_RELEASE",
+      "xyz_mm": [
+        44.074277689999995,
+        20.0,
+        4.0
+      ],
+      "element_max_pa": 150472553.769,
+      "node_von_mises_pa": 61899101.2352
+    },
+    {
+      "element": 44775,
+      "node": 104518,
+      "body": "D5_KEYED_QUICK_RELEASE",
+      "xyz_mm": [
+        35.0,
+        31.59187555,
+        4.0
+      ],
+      "element_max_pa": 138641820.303,
+      "node_von_mises_pa": 60328541.6081
+    },
+    {
+      "element": 45932,
+      "node": 105779,
+      "body": "D5_KEYED_QUICK_RELEASE",
+      "xyz_mm": [
+        35.0,
+        29.93632081,
+        3.499664273
+      ],
+      "element_max_pa": 124115794.259,
+      "node_von_mises_pa": 55350910.8228
+    }
+  ],
+  "distinct_node_stress_definition": "Nodal averaged von Mises, with highest-stress incident solid element ID"
+}

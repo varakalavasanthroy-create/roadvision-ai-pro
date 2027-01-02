@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "probed_utc": "2026-12-31T17:09:11.436750+00:00",
+  "base_origin_main": "74f82cc89dd44daae6b9200baa5c4a62ac4ea0ac",
+  "branch": "feat/run10e-college-ansys-spaceclaim",
+  "software": {
+    "spaceclaim": {
+      "installed": true,
+      "executable": "C:\\Program Files\\ANSYS Inc\\v261\\scdm\\SpaceClaim.exe",
+      "executable_sha256": "de983e9beefa95e9780c2eebc43efb1c13e1c89eb9a1c75720fe380ad965b9c1",
+      "FileName": "C:\\Program Files\\ANSYS Inc\\v261\\scdm\\SpaceClaim.exe",
+      "ProductName": "SpaceClaim",
+      "ProductVersion": "2026.1.0.0",
+      "FileVersion": "2026.1.53248.53377"
+    },
+    "workbench": {
+      "installed": true,
+      "executable": "C:\\Program Files\\ANSYS Inc\\v261\\Framework\\bin\\Win64\\RunWB2.exe",
+      "executable_sha256": "f18048ea6aefc1a37a80b41a97c69919b33752a88503e9b3acca5c89c0ed1177",
+      "FileName": "C:\\Program Files\\ANSYS Inc\\v261\\Framework\\bin\\Win64\\RunWB2.exe",
+      "ProductName": "Ansys Workbench Products",
+      "ProductVersion": "26.1",
+      "FileVersion": "26,01,00,2026020218"
+    },
+    "fluent": {
+      "installed": true,
+      "executable": "C:\\Program Files\\ANSYS Inc\\v261\\fluent\\ntbin\\win64\\fluent.exe",
+      "executable_sha256": "93df11b61c28071a20819a6556939f186ff935e174b1a858d69911dbf6495388",
+      "FileName": "C:\\Program Files\\ANSYS Inc\\v261\\fluent\\ntbin\\win64\\fluent.exe",
+      "ProductName": "Fluent",
+      "ProductVersion": "26.1.0",
+      "FileVersion": "26.1.0",
+      "native_query": "26.1.0"
+    },
+    "mapdl": {
+      "installed": true,
+      "executable": "C:\\Program Files\\ANSYS Inc\\v261\\ansys\\bin\\winx64\\ANSYS261.exe",
+      "executable_sha256": "6c6327f6b906db8e6dd498bd38c97685d7e3e4acf52fccbf243b2dff7ed7af1b",
+      "FileName": "C:\\Program Files\\ANSYS Inc\\v261\\ansys\\bin\\winx64\\ANSYS261.exe",
+      "ProductName": null,
+      "ProductVersion": null,
+      "FileVersion": null,
+      "native_banner": "2026 R1            Build: 26.1       Update: UP20260202",
+      "native_worker": {
+        "installed": true,
+        "executable": "C:\\Program Files\\ANSYS Inc\\v261\\ansys\\bin\\winx64\\ANSYS.exe",
+        "executable_sha256": "1d34f6c20dfd5ef7d378963d6ad248ebecdffba38640b211e32f0aa936b01050",
+        "FileName": "C:\\Program Files\\ANSYS Inc\\v261\\ansys\\bin\\winx64\\ANSYS.exe",
+        "ProductName": "ANSYS Mechanical APDL",
+        "ProductVersion": "ANSYS Release 26.1",
+        "FileVersion": "Mechanical APDL Release 2026 R1"
+      }
+    }
+  },
+  "hfss": {
+    "status": "BLOCKED_SOLVER_UNAVAILABLE",
+    "executables_found": [],
+    "reason": "No ansysedt.exe in the installed ANSYS v261 tree; prior ANSYS/AnsysEM roots also absent",
+    "checked_installation": "C:\\Program Files\\ANSYS Inc\\v261",
+    "additional_roots_present": {
+      "C:\\Program Files\\AnsysEM": false,
+      "C:\\AnsysEM": false
+    }
+  },
+  "frozen_bundle": {
+    "path": "D:\\roadvision-ai-pro\\build\\run10\\college",
+    "status": "BLOCKED_MISSING_INPUT",
+    "expected_files": 17,
+    "verified_files": 0,
+    "blocker": "Frozen college bundle/manifest absent from latest origin/main and this checkout"
+  },
+  "physical_gates": {
+    "Stage 1.5": "PHYSICAL_GATE_OPEN",
+    "Stage 4.5": "PHYSICAL_GATE_OPEN",
+    "Stage 7.5": "PHYSICAL_GATE_OPEN",
+    "Stage 8/8.5": "PHYSICAL_GATE_OPEN",
+    "Stage 9": "PHYSICAL_GATE_OPEN",
+    "G1-G5": "PHYSICAL_GATE_OPEN",
+    "GOV-01": "PHYSICAL_GATE_OPEN",
+    "Stage 8": "PHYSICAL_GATE_OPEN",
+    "Stage 8.5": "PHYSICAL_GATE_OPEN",
+    "G1": "PHYSICAL_GATE_OPEN",
+    "G2": "PHYSICAL_GATE_OPEN",
+    "G3": "PHYSICAL_GATE_OPEN",
+    "G4": "PHYSICAL_GATE_OPEN",
+    "G5": "PHYSICAL_GATE_OPEN",
+    "Stage 12 BIS/WPC": "PHYSICAL_GATE_OPEN",
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  },
+  "thermal_limits": {
+    "frozen_architecture_c": 41.0,
+    "requested_run10e_comparison": 41.1,
+    "uncertainty_c": 0.3,
+    "ambient_c": 38
+  },
+  "regenerated_inputs": {
+    "schema_version": 1,
+    "status": "DETERMINISTIC_INPUTS_VERIFIED",
+    "source_ref": "1935ffeb774149194699e8d08b7adc6890991ed8",
+    "handoff_path": "docs/RUN_10_COLLEGE_DESKTOP_CODEX_PROMPT.md",
+    "handoff_sha256": "96b025520225c06f85e771286531912f4cc4f60298f8fe154c6dcdf18d904aaf",
+    "generator_path": "mechanical/ansys/thermal_cfd/generate_fluent_mesh.py",
+    "generator_sha256": "13f3b73629b8d95b56a1f3061993e8661fbc543a3c27dbe6a15987d001c9f27a",
+    "generated_directory_local_only": "build/run10/college",
+    "cells": 6528,
+    "generated_files": 14,
+    "matching_repeat_files": 14,
+    "sha256_lf": {
+      "25C_5625.jou": "befe4d31898996f44cd7f1042a1582542d0bb46ef8b46ce9d0f11dc32d4930c5",
+      "25C_6500.jou": "01cbc90aa168a0d605423037cb40a23c76b3fbff609979a6f3ca616904e73dcf",
+      "38C_5000.jou": "0745975888790fef6ddee2a8e3a09b8b252ab34b32e7b122aef4470721fffbdd",
+      "38C_5625.jou": "f89d154567a3d34121b5e4f13c46f04c9cd4a56f11fe29cdfbbc691d7ae8042d",
+      "38C_6500.jou": "17d544c93d9c66fddb95c0f1768ceb5857b3c65423461dd9a2e60196805776e0",
+      "45C_5625.jou": "6f2794ca6a225d0dac31beb699cd09ab79740697a7cea5778882619b9aa58608",
+      "45C_6500.jou": "1729166dab54ae1a9855326be7b06acee74fc858b22e9f7e9c23eb108728a0e3",
+      "60C_0.jou": "717b9f6172bde7ede7868485894fc1c9a0981103b759e619c3bf2639076ec8eb",
+      "65C_0.jou": "321be5e5cfa2666fb210ec9f72761b00bfaf8d61b9cf9eada9145946b8bac890",
+      "70C_0.jou": "089949e76b9c834139e91bf749af8e261d2d816fec24eefeacb9402cb955d271",
+      "75C_0.jou": "a8f511e486942e64467c11318477459ac7e77542be4f2ea9fd87bc367e73a2b4",
+      "glasses_cht.msh": "874dead0d005cc54468df5ee635d5b8f4d8ac4fa930f9b33cc51031817c93627",
+      "thermal.csv": "a96dd735b212339b0d0b0c2280ec50196bf1a77fbed94b55718a59c5291a59f9",
+      "thermal_profiles.c": "160d245dad4943a06ca725d063586fba68618142d988629203992e730e74935e"
+    },
+    "original_17_file_bundle": {
+      "status": "BLOCKED_MISSING_INPUT",
+      "expected_files": 17,
+      "verified_files": 0,
+      "reason": "Neither origin/main nor the supplied 1935ffe handoff contains that frozen manifest; 14 regenerated files are not a 17/17 verification"
+    }
+  },
+  "native_execution_base_origin_main": "74f82cc89dd44daae6b9200baa5c4a62ac4ea0ac",
+  "integration_origin_main": "e11593caf9af7030317896e33b972f57e1cbc4af"
+}

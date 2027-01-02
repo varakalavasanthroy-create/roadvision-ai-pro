@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "input_authority": "User-provided Run 10E baseline clarification; recorded without modifying frozen Architecture C/D1-D6",
+  "glasses": {
+    "power_w": 0.65,
+    "ambient_c": 38.0,
+    "requested_skin_comparison_c": 41.1,
+    "frozen_c03_limit_c": 41.0,
+    "measurement_allowance_c": 0.30,
+    "project_hard_limit_c": 43.0,
+    "hard_limit_attribution": "User described IEC 62368-1; universal standard applicability is not asserted by this virtual model"
+  },
+  "pod": {
+    "ambient_c": 55.0,
+    "total_heat_w": 9.5,
+    "heat_sources_w": {"AWR2944": 2.2, "IMX8MP": 3.5, "HAILO8L": 2.0, "camera_GNSS_DCDC": 1.8},
+    "component_limits_c": {"AWR2944_Tj": 125.0, "IMX8MP_Tj": 105.0, "HAILO8L_Tc": 85.0, "IMX585": 85.0},
+    "source": "USER_BASELINE",
+    "junction_to_case_models": "Not supplied; a package-envelope temperature is not automatically junction temperature"
+  },
+  "aerodynamics": {
+    "vehicle_speed_kmh": 120.0,
+    "airflow_ms": 33.333333333333336,
+    "tilt_deg": 15.0,
+    "asa_mm": 0.900,
+    "ptfe_mm": 0.350,
+    "drip_edge_mm": 1.0,
+    "air_gap_mm": 1.900,
+    "source": "USER_BASELINE"
+  },
+  "structural": {
+    "shock_peak_g": 50.0,
+    "shock_duration_s": 0.011,
+    "shock_shape": "half_sine",
+    "shock_source": "USER_BASELINE",
+    "requested_random_band_hz": [10.0, 2000.0],
+    "standard_reference": "ISO 16750-3:2012 Test IV passenger-car sprung masses, public preview Table 7",
+    "standard_psd_frequency_hz": [10.0, 400.0, 1000.0],
+    "standard_psd_m2_s4_per_hz": [30.0, 0.2, 0.2],
+    "standard_source_url": "https://cdn.standards.iteh.ai/samples/58049/7b18ead72b7f4b4e97f72f4b8fd8d185/ISO-16750-3-2012.pdf",
+    "standard_profile_status": "STANDARD_DERIVED_REFERENCE_NOT_CERTIFICATION",
+    "extension_1000_to_2000_hz": "Not specified by the cited Test IV profile; do not fabricate ISO values or silently extrapolate",
+    "edition_and_extended_psd_acceptance": "OPEN_INPUT_QUALIFICATION",
+    "bga_package_mm": [12.0, 12.0],
+    "bga_pitch_mm": 0.65,
+    "board_attachment": "4 x M2.5 standoffs",
+    "coupler_datum_limit_mm": 0.05,
+    "pcb_stackup_ball_map_solder_and_damping": "UNASSIGNED/UNPROVIDED in source BOM"
+  }
+}

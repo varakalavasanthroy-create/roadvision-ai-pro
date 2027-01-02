@@ -1,0 +1,9 @@
+{
+  "status": "NATIVE_S2S_VIEW_FACTORS_COMPUTED_AND_READ",
+  "software_version": "26.1.0",
+  "view_factor_file_local_only": "build/run10e/r4_pod_s2s_02/pod.s2s.h5",
+  "view_factor_file_sha256": "ddb6011754f267ca71caf53deb81be44183b5092fcabde4f34d318a3fc84ff1b",
+  "view_factor_file_bytes": 234458067,
+  "transcript_snapshot_local_only": "build/run10e/r4_s2s_view_factor_readback.log",
+  "transcript_snapshot_sha256": "236d874ceb4944fa98a2804e8095e4dfd3fc1428c572c5325388047e8601f934"
+}

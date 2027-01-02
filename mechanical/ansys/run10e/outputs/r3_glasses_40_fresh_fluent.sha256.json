@@ -1,0 +1,56 @@
+{
+  "status": "NATIVE_SOLVER_FAIL",
+  "requirements_status": "OPEN_MODEL_SCOPE",
+  "work_local_only": "build/run10e/r3_fl_glasses_40_fresh_01",
+  "input_sha256": "a2900a105365a381ce1bda5d19aca9c4b2ab3d35e824ce211da73b70ea80978d",
+  "ambient_c": 40.0,
+  "native_run_attempted": true,
+  "physical_gates": {
+    "Stage 1.5": "PHYSICAL_GATE_OPEN",
+    "Stage 4.5": "PHYSICAL_GATE_OPEN",
+    "Stage 7.5": "PHYSICAL_GATE_OPEN",
+    "Stage 8/8.5": "PHYSICAL_GATE_OPEN",
+    "Stage 9": "PHYSICAL_GATE_OPEN",
+    "G1-G5": "PHYSICAL_GATE_OPEN",
+    "GOV-01": "PHYSICAL_GATE_OPEN",
+    "Stage 8": "PHYSICAL_GATE_OPEN",
+    "Stage 8.5": "PHYSICAL_GATE_OPEN",
+    "G1": "PHYSICAL_GATE_OPEN",
+    "G2": "PHYSICAL_GATE_OPEN",
+    "G3": "PHYSICAL_GATE_OPEN",
+    "G4": "PHYSICAL_GATE_OPEN",
+    "G5": "PHYSICAL_GATE_OPEN",
+    "Stage 12 BIS/WPC": "PHYSICAL_GATE_OPEN",
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  },
+  "software_version": "26.1.0",
+  "scope": "Full SpaceClaim CAD mesh CHT in a buoyant air enclosure. Whole temple/nose maxima bound contact patches.",
+  "cad_interface": "spaceclaim",
+  "s2s_radiation": false,
+  "solver_settings": {
+    "pressure_velocity": "Coupled",
+    "pseudo_time": "global-time-step",
+    "pressure": "body-force-weighted"
+  },
+  "sources_w": {
+    "left_mcu_board_envelope": 0.325,
+    "microled_525nm_peripheral_module": 0.325
+  },
+  "blocker": "The 40 \u00b0C fresh-start diagnostic hit native AMG out-of-memory during its first iteration block while the fine MAPDL solve was running. The two Fluent compute ranks reported memory allocation failure before a completed monitor sample.",
+  "artifacts_sha256": {
+    "boundary-evidence.json": "5b8021ca90a943e7efcbc373411c2ffa452c8aa17e6c290a7019285aad1a36c4",
+    "console.log": "080f5936b3d37b825a053efd770b6897f2e2098a380708e0faf6370b9e45634e",
+    "driver.py": "42cee99a4dba2586a596f598ba2075ad840f831ac41067392882528be842707e",
+    "fluent-0-error.log": "9ba6d1ac5695c627fa71224e4f81a3b2817a8af517420e19bd6975858f9f885a",
+    "fluent-1-error.log": "d7c6d25e5b0c660f1a38a17edaeb72549ed23ce749e653169554a1192f603266",
+    "native-interfaces.json": "474a4da1da44e1be0e411ffea2650aec0ffc51d3a4778110b2d5c46feeae7d00",
+    "outer-walls.json": "fc71e087ed5c917c469e680d7dddab8a6c3429e1d6caeca1666c3794814b8ee2",
+    "skin-temperature.txt": "7e1394e6171181fa4fb50da8590eb08dc3195696f2c3a3f768d4d9f28981160b",
+    "source-volume-left_mcu_board_envelope.txt": "f9fa2da840f764a0269b7d0f2828268a3d761fd9dc5fca013a02693a83bb4df6",
+    "source-volume-microled_525nm_peripheral_module.txt": "532392cfd2a1d1eac7e593d2eb0063cfbdf0062cdb43084db57bd844ffac7f4e"
+  },
+  "native_exit_status": "OUT_OF_MEMORY_BEFORE_MONITOR_SAMPLE"
+}

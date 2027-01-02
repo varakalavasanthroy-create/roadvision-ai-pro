@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "authority": "User-authorized Run 10E screening clarification; acceptance stays OPEN_MODEL_SCOPE / BLOCKED_MISSING_INPUT",
+  "random_vibration": {
+    "standard": "ISO 16750-3:2012 Test IV sprung mass",
+    "frequency_hz": [10.0, 400.0, 1000.0],
+    "psd_m2_s4_per_hz": [30.0, 0.2, 0.2],
+    "axes": ["X", "Y", "Z"],
+    "reference_exposure_hours_per_axis": 8,
+    "modal_damping_ratio": 0.02,
+    "damping_qualification": "SCREENING_ASSUMPTION",
+    "extension_above_1000_hz": "BLOCKED_MISSING_INPUT",
+    "fatigue_life_claim": false
+  },
+  "shock": {
+    "peak_g": 30.0,
+    "duration_s": 0.011,
+    "shape": "half_sine",
+    "directions": ["+X", "-X", "+Y", "-Y", "+Z", "-Z"],
+    "qualification": "USER_AUTHORIZED_SCREENING_ENVELOPE",
+    "prior_50g_acceptance_case": "Not replaced or claimed closed by the 30 g screening"
+  },
+  "pcb": {
+    "carrier_thickness_mm": 1.6,
+    "representation": "Equivalent hybrid FR-4/RO3003 carrier, bonded equivalent package",
+    "package": "AWR2944 ALT0266 FCBGA, 12 x 12 mm, 0.65 mm pitch",
+    "package_source": "https://www.ti.com/lit/ds/symlink/awr2944.pdf",
+    "device_operating_tj_max_c": 140.0,
+    "prior_project_thermal_screen_limit_c": 125.0,
+    "exact_altium_stackup_and_solder_fatigue_acceptance": "BLOCKED_MISSING_INPUT"
+  },
+  "mount": {
+    "boss_fastener_equivalents": "4 x M3 to chassis bracket",
+    "fastener_xy_mm": [[46, 30], [71, 30], [46, 43], [71, 43]],
+    "effective_m3_tensile_area_mm2": 5.03,
+    "equivalent_grip_length_mm": 6.0,
+    "preload_target_n_per_fastener": 100.0,
+    "radome_joint": "Bonded perimeter with compliant EPDM/silicone equivalent layer",
+    "qualification": "SCREENING_ASSUMPTION",
+    "fastener_dimensions_preload_and_materials": "Provisional screening values; no fastener certificate or joint qualification"
+  },
+  "linear_materials_and_contacts": "SCREENING_ASSUMPTION; no plasticity, debonding, gasket compression qualification or solder-life claim",
+  "auxiliary_screening_assumptions": {
+    "mesh": "2.5 mm global native tetrahedral mesh; not mesh-converged qualification",
+    "contacts": "Asymmetric bonded MPC; 0.75 mm pinball, with 20 mm equivalent remote antenna-board support to the main carrier",
+    "boss_bearing_stiffness_n_per_m": 100000000.0,
+    "boss_bearing_directions": "Linear bonded X/Y/Z equivalents in parallel with M3 beam shanks",
+    "preload_method": "Equivalent thermal prestrain; report solved bolt forces rather than substituting the nominal 100 N target",
+    "payload": "Conservative existing CAD budget allowances added by distributed native MASS21 nodal masses to the modeled solid mass; nearest-host-node distribution is provisional",
+    "glasses_fixture": "Rear temple nodes beyond y=135 mm and nose-pad contact nodes on a rigid worn-fixture equivalent",
+    "aero_screen": "Inherited 3.9445 N analytical drag envelope at 120 km/h; not relabeled as a converged CFD force",
+    "gravity_m_s2": 9.80665
+  },
+  "thermal_stress_screen": {
+    "stress_free_reference_c": 20.0,
+    "glasses_uniform_c": 38.0,
+    "pod_uniform_c": 55.0,
+    "source": "SCREENING_ASSUMPTION; ambient uniform thermal strain, not a qualified imported CFD junction field"
+  },
+  "requirements_status": "OPEN_MODEL_SCOPE",
+  "full_scope_gate": "BLOCKED_MISSING_INPUT"
+}

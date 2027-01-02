@@ -1,0 +1,592 @@
+{
+  "product": "glasses",
+  "cad_sha256": "8ae47714991eb5cfb7fbf01c5c014ef514c3b0faa0c0d47dbb77f12cb920376b",
+  "physical_gates": {
+    "Stage 1.5": "PHYSICAL_GATE_OPEN",
+    "Stage 4.5": "PHYSICAL_GATE_OPEN",
+    "Stage 7.5": "PHYSICAL_GATE_OPEN",
+    "Stage 8/8.5": "PHYSICAL_GATE_OPEN",
+    "Stage 9": "PHYSICAL_GATE_OPEN",
+    "G1-G5": "PHYSICAL_GATE_OPEN",
+    "GOV-01": "PHYSICAL_GATE_OPEN",
+    "Stage 8": "PHYSICAL_GATE_OPEN",
+    "Stage 8.5": "PHYSICAL_GATE_OPEN",
+    "G1": "PHYSICAL_GATE_OPEN",
+    "G2": "PHYSICAL_GATE_OPEN",
+    "G3": "PHYSICAL_GATE_OPEN",
+    "G4": "PHYSICAL_GATE_OPEN",
+    "G5": "PHYSICAL_GATE_OPEN",
+    "Stage 12 BIS/WPC": "PHYSICAL_GATE_OPEN",
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  },
+  "requirements_status": "OPEN_MODEL_SCOPE",
+  "densities": {
+    "coarse": {
+      "elements": 7705,
+      "nodes": 21816,
+      "local_mm": null,
+      "support_patches": [
+        {
+          "body": "TR90_CURVED_TEMPLE_1",
+          "node_count": 96,
+          "stiffness_n_m": [
+            4000.0,
+            200.0,
+            1000.0
+          ]
+        },
+        {
+          "body": "TR90_CURVED_TEMPLE_-1",
+          "node_count": 96,
+          "stiffness_n_m": [
+            4000.0,
+            200.0,
+            1000.0
+          ]
+        },
+        {
+          "body": "TR90_NOSE_PAD_5",
+          "node_count": 69,
+          "stiffness_n_m": [
+            300.0,
+            300.0,
+            6000.0
+          ]
+        },
+        {
+          "body": "TR90_NOSE_PAD_-5",
+          "node_count": 63,
+          "stiffness_n_m": [
+            300.0,
+            300.0,
+            6000.0
+          ]
+        }
+      ],
+      "mesh_sha256": "48b2c1b089839b307435d03f91a6f5bcebf533a480fc74fec9b04e8b7bef85c2",
+      "work_local_only": "build/run10e/r3_struct_glasses_01/coarse/solution",
+      "native": {
+        "exit_code": 0,
+        "error_count": 0,
+        "warning_count": 2,
+        "software_version": "2026 R1            Build: 26.1       Update: UP20260202",
+        "clean_native_exit": true,
+        "input_sha256": "d0a816e8010ee3a38cc969f9ccd6476e1be65d32063bfe066451d5ce3b92c807",
+        "transcript_sha256": "4905e6a62f5abe4332d0ee6221d47d0993ab3052b1ccd1a9973de07e0f42b22f"
+      },
+      "result_sha256": "2ff24dec38dc475d507390211ef29b39f007b46e4b120c83c7de023cd8bb24ed",
+      "cases": {
+        "screen_x_p": {
+          "candidate_fos": 1.6821003411709543,
+          "governing_body": "TR90_CURVED_TEMPLE_-1",
+          "peak_von_mises_pa": 58646978.88764,
+          "csv_sha256": "238a78ad7e739811822fa2ee217a2bfce61f903fc1a1aedeff33560fabd39373",
+          "material_fos": {
+            "TR90_CURVED_TEMPLE_-1": 1.6821003411709543,
+            "TR90_CURVED_TEMPLE_1": 1.993861085990472,
+            "TR90_NOSE_PAD_-5": 5.444626686892057,
+            "TR90_NOSE_PAD_5": 5.822634459472727,
+            "TI_SPRING_HINGE_1": 9.137831898758169,
+            "AZ91D_BROW_D6_DATUM": 12.847613722419737,
+            "TI_SPRING_HINGE_-1": 15.362888917650277,
+            "BROW_IMU_ALS_HOUSING": 33.34969703696628,
+            "TR90_LENS_RIM_1": 51.83218410819472,
+            "MAGNETIC_RX_CLIP": 58.64495898129476,
+            "TR90_LENS_RIM_-1": 87.29491938715546,
+            "CLEAR_LENS_ENVELOPE_1": 125.85907736175028,
+            "CLEAR_LENS_ENVELOPE_-1": 196.32915583383405
+          }
+        },
+        "screen_x_m": {
+          "candidate_fos": 1.680522932985678,
+          "governing_body": "TR90_CURVED_TEMPLE_-1",
+          "peak_von_mises_pa": 55490009.320291,
+          "csv_sha256": "0ec737cf2e5efd93bd9ea9701d1a2243c765cf74a7113da83f074d4761e87f95",
+          "material_fos": {
+            "TR90_CURVED_TEMPLE_-1": 1.680522932985678,
+            "TR90_CURVED_TEMPLE_1": 2.0182750809264904,
+            "TR90_NOSE_PAD_-5": 5.6505251453839085,
+            "TR90_NOSE_PAD_5": 5.736675561784141,
+            "TI_SPRING_HINGE_1": 9.387273008145241,
+            "AZ91D_BROW_D6_DATUM": 12.887865565799535,
+            "TI_SPRING_HINGE_-1": 15.248156343191145,
+            "BROW_IMU_ALS_HOUSING": 36.150202701821655,
+            "TR90_LENS_RIM_1": 58.91177785155183,
+            "MAGNETIC_RX_CLIP": 60.29528775196303,
+            "TR90_LENS_RIM_-1": 90.13955332685262,
+            "CLEAR_LENS_ENVELOPE_1": 143.70052094289932,
+            "CLEAR_LENS_ENVELOPE_-1": 205.17189370022936
+          }
+        },
+        "screen_y_p": {
+          "candidate_fos": 1.2876408856498085,
+          "governing_body": "TR90_CURVED_TEMPLE_1",
+          "peak_von_mises_pa": 58709663.734187,
+          "csv_sha256": "434e2c53e4a2f6310095fe4d8393e58b145e6e0d887b4ea039f245f32dea48fe",
+          "material_fos": {
+            "TR90_CURVED_TEMPLE_1": 1.2876408856498085,
+            "TR90_CURVED_TEMPLE_-1": 2.3228909962188102,
+            "TR90_NOSE_PAD_-5": 3.8227445950940497,
+            "TR90_NOSE_PAD_5": 4.223366905599711,
+            "TI_SPRING_HINGE_1": 6.788611598795936,
+            "AZ91D_BROW_D6_DATUM": 8.618448271656698,
+            "TI_SPRING_HINGE_-1": 10.201985303483523,
+            "BROW_IMU_ALS_HOUSING": 16.54412364440583,
+            "TR90_LENS_RIM_1": 18.615729060631544,
+            "TR90_LENS_RIM_-1": 29.574096003050773,
+            "CLEAR_LENS_ENVELOPE_1": 46.412237832634204,
+            "CLEAR_LENS_ENVELOPE_-1": 47.91597848144058,
+            "MAGNETIC_RX_CLIP": 48.25659130682167
+          }
+        },
+        "screen_y_m": {
+          "candidate_fos": 1.2976550802159872,
+          "governing_body": "TR90_CURVED_TEMPLE_1",
+          "peak_von_mises_pa": 60132402.845105,
+          "csv_sha256": "838df42b23206f211a7180ca7fbd5f1e91211c05952ede780139b598d9976ddf",
+          "material_fos": {
+            "TR90_CURVED_TEMPLE_1": 1.2976550802159872,
+            "TR90_CURVED_TEMPLE_-1": 2.293569227448246,
+            "TR90_NOSE_PAD_-5": 3.97653580564652,
+            "TR90_NOSE_PAD_5": 4.266938514985587,
+            "TI_SPRING_HINGE_1": 6.923404467841942,
+            "AZ91D_BROW_D6_DATUM": 8.615582022111496,
+            "TI_SPRING_HINGE_-1": 10.349012061869113,
+            "BROW_IMU_ALS_HOUSING": 17.227879009776434,
+            "TR90_LENS_RIM_1": 18.695715471122867,
+            "TR90_LENS_RIM_-1": 32.16106072155997,
+            "CLEAR_LENS_ENVELOPE_1": 47.27411749846822,
+            "CLEAR_LENS_ENVELOPE_-1": 48.76384694126716,
+            "MAGNETIC_RX_CLIP": 51.09099742108021
+          }
+        },
+        "screen_z_p": {
+          "candidate_fos": 1.9407522038997411,
+          "governing_body": "TR90_CURVED_TEMPLE_-1",
+          "peak_von_mises_pa": 71355172.827858,
+          "csv_sha256": "5f3c96f8536196d5cd7f20f7917e3c825d04801e10173b57e8a5d0b335f4a07b",
+          "material_fos": {
+            "TR90_CURVED_TEMPLE_-1": 1.9407522038997411,
+            "TR90_NOSE_PAD_-5": 3.413941050277391,
+            "TR90_CURVED_TEMPLE_1": 9.994838260758181,
+            "AZ91D_BROW_D6_DATUM": 12.335580970070286,
+            "TR90_NOSE_PAD_5": 18.117037924812223,
+            "BROW_IMU_ALS_HOUSING": 20.424600303250898,
+            "TR90_LENS_RIM_-1": 21.143213023069254,
+            "TI_SPRING_HINGE_1": 22.12247043294177,
+            "TR90_LENS_RIM_1": 27.523049192618668,
+            "MAGNETIC_RX_CLIP": 36.55513351135239,
+            "TI_SPRING_HINGE_-1": 45.18385366047544,
+            "CLEAR_LENS_ENVELOPE_-1": 56.73586323948325,
+            "CLEAR_LENS_ENVELOPE_1": 65.34615442482608
+          }
+        },
+        "screen_z_m": {
+          "candidate_fos": 2.074597135831712,
+          "governing_body": "TR90_CURVED_TEMPLE_-1",
+          "peak_von_mises_pa": 66751614.448109,
+          "csv_sha256": "9ecbdf9fd2c13e0fb5de4fc207f60f75d6c9a4721989373ad99c8a8fe98f6018",
+          "material_fos": {
+            "TR90_CURVED_TEMPLE_-1": 2.074597135831712,
+            "TR90_NOSE_PAD_-5": 3.6493852211101583,
+            "TR90_CURVED_TEMPLE_1": 10.684137558571258,
+            "AZ91D_BROW_D6_DATUM": 13.186311304822974,
+            "TR90_NOSE_PAD_5": 19.366488577860025,
+            "BROW_IMU_ALS_HOUSING": 21.83319342170154,
+            "TR90_LENS_RIM_-1": 22.60136534389731,
+            "TI_SPRING_HINGE_1": 23.6481572267386,
+            "TR90_LENS_RIM_1": 29.421189859014984,
+            "MAGNETIC_RX_CLIP": 39.076177488998255,
+            "TI_SPRING_HINGE_-1": 48.299981526143,
+            "CLEAR_LENS_ENVELOPE_-1": 60.648681231279845,
+            "CLEAR_LENS_ENVELOPE_1": 69.85278591793667
+          }
+        }
+      }
+    },
+    "medium": {
+      "elements": 13527,
+      "nodes": 32068,
+      "local_mm": 1.8,
+      "support_patches": [
+        {
+          "body": "TR90_CURVED_TEMPLE_1",
+          "node_count": 129,
+          "stiffness_n_m": [
+            4000.0,
+            200.0,
+            1000.0
+          ]
+        },
+        {
+          "body": "TR90_CURVED_TEMPLE_-1",
+          "node_count": 129,
+          "stiffness_n_m": [
+            4000.0,
+            200.0,
+            1000.0
+          ]
+        },
+        {
+          "body": "TR90_NOSE_PAD_5",
+          "node_count": 103,
+          "stiffness_n_m": [
+            300.0,
+            300.0,
+            6000.0
+          ]
+        },
+        {
+          "body": "TR90_NOSE_PAD_-5",
+          "node_count": 103,
+          "stiffness_n_m": [
+            300.0,
+            300.0,
+            6000.0
+          ]
+        }
+      ],
+      "mesh_sha256": "580a2c1ba5dd2719a5549c5eb53d7fbf0af893f789ad7d1e4d37110c75e7e3c6",
+      "work_local_only": "build/run10e/r3_struct_glasses_01/medium/solution",
+      "native": {
+        "exit_code": 0,
+        "error_count": 0,
+        "warning_count": 1,
+        "software_version": "2026 R1            Build: 26.1       Update: UP20260202",
+        "clean_native_exit": true,
+        "input_sha256": "d0a816e8010ee3a38cc969f9ccd6476e1be65d32063bfe066451d5ce3b92c807",
+        "transcript_sha256": "2a356c43bc6489834a95583beaf718efe93bc8ba3dc8ec5335b06896e9ea4861"
+      },
+      "result_sha256": "104c851dfaaa9e3a9095811d91349f87f75f00b846a0fa304e25014975effd13",
+      "cases": {
+        "screen_x_p": {
+          "candidate_fos": 1.2742888282273361,
+          "governing_body": "TR90_CURVED_TEMPLE_-1",
+          "peak_von_mises_pa": 39329512.647174,
+          "csv_sha256": "97c4f589d21a26c14c87a5052cab2ed05ae6b7446a41d238225d4c51d85c0dd9",
+          "material_fos": {
+            "TR90_CURVED_TEMPLE_-1": 1.2742888282273361,
+            "TR90_CURVED_TEMPLE_1": 1.5476700583430987,
+            "TR90_NOSE_PAD_-5": 5.245859755610927,
+            "TR90_NOSE_PAD_5": 5.437736651214124,
+            "TI_SPRING_HINGE_1": 9.114254561265746,
+            "AZ91D_BROW_D6_DATUM": 12.498460555996216,
+            "TI_SPRING_HINGE_-1": 15.195946740965852,
+            "BROW_IMU_ALS_HOUSING": 32.8589023451818,
+            "TR90_LENS_RIM_1": 52.724404364756204,
+            "MAGNETIC_RX_CLIP": 66.64106957119338,
+            "TR90_LENS_RIM_-1": 86.87469663649657,
+            "CLEAR_LENS_ENVELOPE_1": 126.1788053301556,
+            "CLEAR_LENS_ENVELOPE_-1": 194.95319061552448
+          }
+        },
+        "screen_x_m": {
+          "candidate_fos": 1.2269047497191263,
+          "governing_body": "TR90_CURVED_TEMPLE_-1",
+          "peak_von_mises_pa": 38087833.036075,
+          "csv_sha256": "6673047a969945ba63669b28737c40db69d6fb263bfa93c6f1fb818ce42b083a",
+          "material_fos": {
+            "TR90_CURVED_TEMPLE_-1": 1.2269047497191263,
+            "TR90_CURVED_TEMPLE_1": 1.5682437818608455,
+            "TR90_NOSE_PAD_5": 5.359276836637811,
+            "TR90_NOSE_PAD_-5": 5.492332824326826,
+            "TI_SPRING_HINGE_1": 9.380275279812519,
+            "AZ91D_BROW_D6_DATUM": 12.514701294709448,
+            "TI_SPRING_HINGE_-1": 15.05686384729731,
+            "BROW_IMU_ALS_HOUSING": 35.64286097990516,
+            "TR90_LENS_RIM_1": 60.218989172278235,
+            "MAGNETIC_RX_CLIP": 71.62173945739003,
+            "TR90_LENS_RIM_-1": 89.63358171611712,
+            "CLEAR_LENS_ENVELOPE_1": 144.3426038248889,
+            "CLEAR_LENS_ENVELOPE_-1": 203.56105806972386
+          }
+        },
+        "screen_y_p": {
+          "candidate_fos": 0.999971953325813,
+          "governing_body": "TR90_CURVED_TEMPLE_1",
+          "peak_von_mises_pa": 50448522.249017,
+          "csv_sha256": "2365da095b9d41142176955b08b913075a629d91def64b4ffd2c49722dcfbeca",
+          "material_fos": {
+            "TR90_CURVED_TEMPLE_1": 0.999971953325813,
+            "TR90_CURVED_TEMPLE_-1": 2.012097345841679,
+            "TR90_NOSE_PAD_-5": 2.5586761971796217,
+            "TR90_NOSE_PAD_5": 2.895609714267796,
+            "TI_SPRING_HINGE_1": 6.843809006920494,
+            "AZ91D_BROW_D6_DATUM": 8.63370139109807,
+            "TI_SPRING_HINGE_-1": 10.267843026024883,
+            "BROW_IMU_ALS_HOUSING": 16.63016032587734,
+            "TR90_LENS_RIM_1": 18.675121297909303,
+            "TR90_LENS_RIM_-1": 29.7646806551486,
+            "CLEAR_LENS_ENVELOPE_1": 46.71745298958217,
+            "CLEAR_LENS_ENVELOPE_-1": 47.92056160004328,
+            "MAGNETIC_RX_CLIP": 53.22037271339603
+          }
+        },
+        "screen_y_m": {
+          "candidate_fos": 1.008430876704325,
+          "governing_body": "TR90_CURVED_TEMPLE_1",
+          "peak_von_mises_pa": 51662448.457448,
+          "csv_sha256": "d65308937c159a6a5c7a116671492e29cb8024ab06679dd945878e8a232365a1",
+          "material_fos": {
+            "TR90_CURVED_TEMPLE_1": 1.008430876704325,
+            "TR90_CURVED_TEMPLE_-1": 1.9279801163165233,
+            "TR90_NOSE_PAD_-5": 2.6838542497485314,
+            "TR90_NOSE_PAD_5": 2.9289554453899007,
+            "TI_SPRING_HINGE_1": 6.9905190427073745,
+            "AZ91D_BROW_D6_DATUM": 8.639038300339525,
+            "TI_SPRING_HINGE_-1": 10.413849483727773,
+            "BROW_IMU_ALS_HOUSING": 17.328820819689764,
+            "TR90_LENS_RIM_1": 18.75129344801653,
+            "TR90_LENS_RIM_-1": 32.39395262268533,
+            "CLEAR_LENS_ENVELOPE_1": 47.583406616077546,
+            "CLEAR_LENS_ENVELOPE_-1": 48.77497597257818,
+            "MAGNETIC_RX_CLIP": 56.76279665735846
+          }
+        },
+        "screen_z_p": {
+          "candidate_fos": 1.4311959951418871,
+          "governing_body": "TR90_CURVED_TEMPLE_-1",
+          "peak_von_mises_pa": 58041451.802844,
+          "csv_sha256": "868ed1f069118ab0d2e391981aaaae3a8954675b3409fae3834d94b263e7e487",
+          "material_fos": {
+            "TR90_CURVED_TEMPLE_-1": 1.4311959951418871,
+            "TR90_NOSE_PAD_-5": 3.057088347644585,
+            "TR90_CURVED_TEMPLE_1": 7.014650112379753,
+            "AZ91D_BROW_D6_DATUM": 15.742053711452249,
+            "TR90_NOSE_PAD_5": 16.311475460984006,
+            "BROW_IMU_ALS_HOUSING": 20.08441189152285,
+            "TI_SPRING_HINGE_1": 20.674240875866353,
+            "TR90_LENS_RIM_-1": 21.018669419292287,
+            "TR90_LENS_RIM_1": 27.055621880571312,
+            "MAGNETIC_RX_CLIP": 36.40116664293444,
+            "TI_SPRING_HINGE_-1": 46.16057427450627,
+            "CLEAR_LENS_ENVELOPE_-1": 56.61486374480175,
+            "CLEAR_LENS_ENVELOPE_1": 64.65021355165578
+          }
+        },
+        "screen_z_m": {
+          "candidate_fos": 1.5298991738764458,
+          "governing_body": "TR90_CURVED_TEMPLE_-1",
+          "peak_von_mises_pa": 54296841.9433,
+          "csv_sha256": "4ca5f0d7978db922717dce30e799ac5b0c3a7f3f54f458679a6d10e55ff02348",
+          "material_fos": {
+            "TR90_CURVED_TEMPLE_-1": 1.5298991738764458,
+            "TR90_NOSE_PAD_-5": 3.267921968528596,
+            "TR90_CURVED_TEMPLE_1": 7.498419334765683,
+            "AZ91D_BROW_D6_DATUM": 16.82771351835899,
+            "TR90_NOSE_PAD_5": 17.436405725005308,
+            "BROW_IMU_ALS_HOUSING": 21.469543423858777,
+            "TI_SPRING_HINGE_1": 22.10005007735937,
+            "TR90_LENS_RIM_-1": 22.46823325633292,
+            "TR90_LENS_RIM_1": 28.921527517835557,
+            "MAGNETIC_RX_CLIP": 38.911590083479126,
+            "TI_SPRING_HINGE_-1": 49.34406183355657,
+            "CLEAR_LENS_ENVELOPE_-1": 60.51933866426225,
+            "CLEAR_LENS_ENVELOPE_1": 69.10885093332176
+          }
+        }
+      }
+    },
+    "fine": {
+      "elements": 29225,
+      "nodes": 59481,
+      "local_mm": 1.25,
+      "support_patches": [
+        {
+          "body": "TR90_CURVED_TEMPLE_1",
+          "node_count": 258,
+          "stiffness_n_m": [
+            4000.0,
+            200.0,
+            1000.0
+          ]
+        },
+        {
+          "body": "TR90_CURVED_TEMPLE_-1",
+          "node_count": 258,
+          "stiffness_n_m": [
+            4000.0,
+            200.0,
+            1000.0
+          ]
+        },
+        {
+          "body": "TR90_NOSE_PAD_5",
+          "node_count": 171,
+          "stiffness_n_m": [
+            300.0,
+            300.0,
+            6000.0
+          ]
+        },
+        {
+          "body": "TR90_NOSE_PAD_-5",
+          "node_count": 171,
+          "stiffness_n_m": [
+            300.0,
+            300.0,
+            6000.0
+          ]
+        }
+      ],
+      "mesh_sha256": "e3be28aff7623356d7affe143d0e3baa609bdc293f5b43a7609b67e0fbb45bcf",
+      "work_local_only": "build/run10e/r3_struct_glasses_01/fine/solution",
+      "native": {
+        "exit_code": 0,
+        "error_count": 0,
+        "warning_count": 1,
+        "software_version": "2026 R1            Build: 26.1       Update: UP20260202",
+        "clean_native_exit": true,
+        "input_sha256": "d0a816e8010ee3a38cc969f9ccd6476e1be65d32063bfe066451d5ce3b92c807",
+        "transcript_sha256": "a3277ff209bd38cd4d36d3cabfcee08113ff60ba3991a48edba8f2908613da24"
+      },
+      "result_sha256": "7615edab58057248cb4cf412fdb321a764d20cc8eaa53bde8ed76c081e1ae2e0",
+      "cases": {
+        "screen_x_p": {
+          "candidate_fos": 0.8403946853633569,
+          "governing_body": "TR90_CURVED_TEMPLE_-1",
+          "peak_von_mises_pa": 47596683.673345,
+          "csv_sha256": "83f5daf47a22c0419a67b530b7044b1d5c62aade5c0826119658d5d0534b47d1",
+          "material_fos": {
+            "TR90_CURVED_TEMPLE_-1": 0.8403946853633569,
+            "TR90_CURVED_TEMPLE_1": 1.5521649889870504,
+            "TR90_NOSE_PAD_5": 3.790761861108954,
+            "TR90_NOSE_PAD_-5": 3.9100690722796134,
+            "TI_SPRING_HINGE_1": 9.96982013165398,
+            "TI_SPRING_HINGE_-1": 12.553884768265426,
+            "AZ91D_BROW_D6_DATUM": 22.90071868927122,
+            "BROW_IMU_ALS_HOUSING": 31.940973315614553,
+            "TR90_LENS_RIM_1": 50.480650823515475,
+            "MAGNETIC_RX_CLIP": 66.16027784317684,
+            "TR90_LENS_RIM_-1": 84.77290545083358,
+            "CLEAR_LENS_ENVELOPE_1": 126.158287572775,
+            "CLEAR_LENS_ENVELOPE_-1": 187.8456624835504
+          }
+        },
+        "screen_x_m": {
+          "candidate_fos": 0.8681768923102507,
+          "governing_body": "TR90_CURVED_TEMPLE_-1",
+          "peak_von_mises_pa": 46073559.840505,
+          "csv_sha256": "e98a89e16b39fd1b3584502026c5a22c9c0e038b06e1e65deaee903245e874fa",
+          "material_fos": {
+            "TR90_CURVED_TEMPLE_-1": 0.8681768923102507,
+            "TR90_CURVED_TEMPLE_1": 1.563345490703989,
+            "TR90_NOSE_PAD_5": 3.7498410410601624,
+            "TR90_NOSE_PAD_-5": 4.0924626525308865,
+            "TI_SPRING_HINGE_1": 10.273959314917132,
+            "TI_SPRING_HINGE_-1": 12.5477219015067,
+            "AZ91D_BROW_D6_DATUM": 23.176581507543954,
+            "BROW_IMU_ALS_HOUSING": 34.39796793122385,
+            "TR90_LENS_RIM_1": 57.31036896525226,
+            "MAGNETIC_RX_CLIP": 71.09471921153418,
+            "TR90_LENS_RIM_-1": 87.35402278912655,
+            "CLEAR_LENS_ENVELOPE_1": 144.38515808711006,
+            "CLEAR_LENS_ENVELOPE_-1": 195.73023887158124
+          }
+        },
+        "screen_y_p": {
+          "candidate_fos": 1.0455514534545378,
+          "governing_body": "TR90_CURVED_TEMPLE_1",
+          "peak_von_mises_pa": 44607409.382424,
+          "csv_sha256": "a770fe664fec00cecca5dccbb577146ab4937f043362a00bae348de122f1b7f8",
+          "material_fos": {
+            "TR90_CURVED_TEMPLE_1": 1.0455514534545378,
+            "TR90_CURVED_TEMPLE_-1": 1.355422222336593,
+            "TR90_NOSE_PAD_-5": 2.5958372403271377,
+            "TR90_NOSE_PAD_5": 2.9288434518804936,
+            "TI_SPRING_HINGE_1": 7.9558265785500035,
+            "TI_SPRING_HINGE_-1": 8.244272657848576,
+            "AZ91D_BROW_D6_DATUM": 12.341284114238626,
+            "BROW_IMU_ALS_HOUSING": 16.945361111509627,
+            "TR90_LENS_RIM_1": 18.75531808418192,
+            "TR90_LENS_RIM_-1": 29.723522949587455,
+            "CLEAR_LENS_ENVELOPE_1": 47.08321452838852,
+            "CLEAR_LENS_ENVELOPE_-1": 47.90477945625363,
+            "MAGNETIC_RX_CLIP": 51.812495393967026
+          }
+        },
+        "screen_y_m": {
+          "candidate_fos": 1.0543924960136482,
+          "governing_body": "TR90_CURVED_TEMPLE_1",
+          "peak_von_mises_pa": 45035511.331602,
+          "csv_sha256": "2e24c701a4f10b1d2ea04deeb440f18d766dfaadfad8f8b3065cc75d3632df05",
+          "material_fos": {
+            "TR90_CURVED_TEMPLE_1": 1.0543924960136482,
+            "TR90_CURVED_TEMPLE_-1": 1.411772298461672,
+            "TR90_NOSE_PAD_-5": 2.7331287557634654,
+            "TR90_NOSE_PAD_5": 2.9627440975864086,
+            "TI_SPRING_HINGE_1": 8.143866672704135,
+            "TI_SPRING_HINGE_-1": 8.211534324617109,
+            "AZ91D_BROW_D6_DATUM": 12.364217781368625,
+            "BROW_IMU_ALS_HOUSING": 17.659999269480682,
+            "TR90_LENS_RIM_1": 18.829579186730953,
+            "TR90_LENS_RIM_-1": 32.377878225512646,
+            "CLEAR_LENS_ENVELOPE_1": 47.954969229180236,
+            "CLEAR_LENS_ENVELOPE_-1": 48.76196188205876,
+            "MAGNETIC_RX_CLIP": 55.11118829522537
+          }
+        },
+        "screen_z_p": {
+          "candidate_fos": 1.0420467741283832,
+          "governing_body": "TR90_CURVED_TEMPLE_-1",
+          "peak_von_mises_pa": 52669342.436082,
+          "csv_sha256": "30ed89c148626bbdef74a3c2a0225f061ce2dbea607779ea20a6aa2bb5037509",
+          "material_fos": {
+            "TR90_CURVED_TEMPLE_-1": 1.0420467741283832,
+            "TR90_NOSE_PAD_-5": 2.910611224957391,
+            "TR90_CURVED_TEMPLE_1": 7.357164529608972,
+            "TR90_NOSE_PAD_5": 15.335031807886304,
+            "AZ91D_BROW_D6_DATUM": 16.104441754472536,
+            "BROW_IMU_ALS_HOUSING": 20.126893474387526,
+            "TR90_LENS_RIM_-1": 21.015553138869226,
+            "TI_SPRING_HINGE_1": 21.430909825178666,
+            "TR90_LENS_RIM_1": 27.00762010468313,
+            "MAGNETIC_RX_CLIP": 36.89526005742907,
+            "TI_SPRING_HINGE_-1": 53.321200815866206,
+            "CLEAR_LENS_ENVELOPE_-1": 56.473336980767805,
+            "CLEAR_LENS_ENVELOPE_1": 64.43781969450357
+          }
+        },
+        "screen_z_m": {
+          "candidate_fos": 1.1139119990286672,
+          "governing_body": "TR90_CURVED_TEMPLE_-1",
+          "peak_von_mises_pa": 49271321.184029,
+          "csv_sha256": "11e2b301983220a779d09bc1759ed46363e04e37b0e3c28cace4525726c08593",
+          "material_fos": {
+            "TR90_CURVED_TEMPLE_-1": 1.1139119990286672,
+            "TR90_NOSE_PAD_-5": 3.1113428717300513,
+            "TR90_CURVED_TEMPLE_1": 7.864555185549612,
+            "TR90_NOSE_PAD_5": 16.392619101438044,
+            "AZ91D_BROW_D6_DATUM": 17.215092911508783,
+            "BROW_IMU_ALS_HOUSING": 21.514955603348803,
+            "TR90_LENS_RIM_-1": 22.464902296993944,
+            "TI_SPRING_HINGE_1": 22.90890369473562,
+            "TR90_LENS_RIM_1": 28.870214416119676,
+            "MAGNETIC_RX_CLIP": 39.439762543523436,
+            "TI_SPRING_HINGE_-1": 56.99852631621305,
+            "CLEAR_LENS_ENVELOPE_-1": 60.36805365697556,
+            "CLEAR_LENS_ENVELOPE_1": 68.88180788359855
+          }
+        }
+      }
+    }
+  },
+  "status": "NATIVE_SCREEN_COMPLETED",
+  "scope": "Linear 30 g signed XYZ equivalent loads plus gravity; pod also includes inherited drag and nominal prestrain",
+  "active_density": "fine",
+  "medium_fine_peak_change_pct": {
+    "screen_x_p": 21.020273249597544,
+    "screen_x_m": 20.96660840974147,
+    "screen_y_p": 11.57836266791109,
+    "screen_y_m": 12.827377183457155,
+    "screen_z_p": 9.255642648309447,
+    "screen_z_m": 9.255640990168368
+  },
+  "acceptance_case_count": 12,
+  "medium_fine_min_candidate_fos": 0.8403946853633569,
+  "candidate_fos_pass": false,
+  "mesh_independence_pass": false
+}

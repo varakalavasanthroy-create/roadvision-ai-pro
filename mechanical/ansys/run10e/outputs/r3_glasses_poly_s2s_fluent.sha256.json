@@ -1,0 +1,36 @@
+{
+  "status": "NATIVE_SOLVER_FAIL",
+  "software_version": "26.1.0",
+  "requirements_status": "OPEN_MODEL_SCOPE",
+  "physical_gates": {
+    "Stage 1.5": "PHYSICAL_GATE_OPEN",
+    "Stage 4.5": "PHYSICAL_GATE_OPEN",
+    "Stage 7.5": "PHYSICAL_GATE_OPEN",
+    "Stage 8/8.5": "PHYSICAL_GATE_OPEN",
+    "Stage 9": "PHYSICAL_GATE_OPEN",
+    "G1-G5": "PHYSICAL_GATE_OPEN",
+    "GOV-01": "PHYSICAL_GATE_OPEN",
+    "Stage 8": "PHYSICAL_GATE_OPEN",
+    "Stage 8.5": "PHYSICAL_GATE_OPEN",
+    "G1": "PHYSICAL_GATE_OPEN",
+    "G2": "PHYSICAL_GATE_OPEN",
+    "G3": "PHYSICAL_GATE_OPEN",
+    "G4": "PHYSICAL_GATE_OPEN",
+    "G5": "PHYSICAL_GATE_OPEN",
+    "Stage 12 BIS/WPC": "PHYSICAL_GATE_OPEN",
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  },
+  "work_local_only": "build/run10e/r3_fl_glasses_25_02",
+  "native_run_attempted": true,
+  "blocker": "Native Fluent limited this polyhedral mesh to one face per surface cluster. The cluster-to-cluster view-factor calculation was stopped before thermal iteration. Continued with a separately labeled convection/conduction diagnostic.",
+  "artifacts_sha256": {
+    "console.log": "4e06306804677cfae5385820f78a058393734f152b31a88769c217534e90685b",
+    "driver.py": "27d2010c6f095d0a333702732b593547a5fe695335fc305c753b2bc6d6dcbced",
+    "native-interfaces.json": "474a4da1da44e1be0e411ffea2650aec0ffc51d3a4778110b2d5c46feeae7d00",
+    "outer-walls.json": "fc71e087ed5c917c469e680d7dddab8a6c3429e1d6caeca1666c3794814b8ee2",
+    "radiation-config.json": "999de47862ad563c2f3807f1b74f4a539000d4296cbf4b43311022db6ac29057"
+  }
+}

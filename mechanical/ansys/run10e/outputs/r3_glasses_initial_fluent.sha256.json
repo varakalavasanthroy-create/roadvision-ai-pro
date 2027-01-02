@@ -1,0 +1,35 @@
+{
+  "status": "NATIVE_SOLVER_FAIL",
+  "software_version": "26.1.0",
+  "requirements_status": "OPEN_MODEL_SCOPE",
+  "physical_gates": {
+    "Stage 1.5": "PHYSICAL_GATE_OPEN",
+    "Stage 4.5": "PHYSICAL_GATE_OPEN",
+    "Stage 7.5": "PHYSICAL_GATE_OPEN",
+    "Stage 8/8.5": "PHYSICAL_GATE_OPEN",
+    "Stage 9": "PHYSICAL_GATE_OPEN",
+    "G1-G5": "PHYSICAL_GATE_OPEN",
+    "GOV-01": "PHYSICAL_GATE_OPEN",
+    "Stage 8": "PHYSICAL_GATE_OPEN",
+    "Stage 8.5": "PHYSICAL_GATE_OPEN",
+    "G1": "PHYSICAL_GATE_OPEN",
+    "G2": "PHYSICAL_GATE_OPEN",
+    "G3": "PHYSICAL_GATE_OPEN",
+    "G4": "PHYSICAL_GATE_OPEN",
+    "G5": "PHYSICAL_GATE_OPEN",
+    "Stage 12 BIS/WPC": "PHYSICAL_GATE_OPEN",
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  },
+  "work_local_only": "build/run10e/r3_fl_glasses_25_01",
+  "native_run_attempted": true,
+  "blocker": "Stopped during default S2S view-factor calculation after the native mesh reported 121,019 clusters. Retried using explicit cluster-to-cluster settings. No completed thermal iterations in this attempt.",
+  "artifacts_sha256": {
+    "console.log": "7818a7b90fe7594672c54b9319d1df7da48833d20e2ab7b0c9510e804adfdf91",
+    "driver.py": "e9092dbd076b71e591285e93517d24666824da66aa73f4a8c573883f8f941134",
+    "native-interfaces.json": "46c317026764bf35dadeda50fa9b884e23df12f4523eaa4a151f43536ed7122b",
+    "outer-walls.json": "fc71e087ed5c917c469e680d7dddab8a6c3429e1d6caeca1666c3794814b8ee2"
+  }
+}

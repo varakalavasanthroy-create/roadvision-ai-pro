@@ -1,0 +1,104 @@
+{
+  "status": "NATIVE_SOLVER_FAIL",
+  "requirements_status": "OPEN_MODEL_SCOPE",
+  "work_local_only": "build/run10e/r2_fl_pod_01",
+  "input_sha256": "df74cbe31ff4692246bce5ced858bd7800518bc47228f62ecee74a035247d3db",
+  "ambient_c": 55.0,
+  "native_run_attempted": true,
+  "physical_gates": {
+    "Stage 1.5": "PHYSICAL_GATE_OPEN",
+    "Stage 4.5": "PHYSICAL_GATE_OPEN",
+    "Stage 7.5": "PHYSICAL_GATE_OPEN",
+    "Stage 8/8.5": "PHYSICAL_GATE_OPEN",
+    "Stage 9": "PHYSICAL_GATE_OPEN",
+    "G1-G5": "PHYSICAL_GATE_OPEN",
+    "GOV-01": "PHYSICAL_GATE_OPEN",
+    "Stage 8": "PHYSICAL_GATE_OPEN",
+    "Stage 8.5": "PHYSICAL_GATE_OPEN",
+    "G1": "PHYSICAL_GATE_OPEN",
+    "G2": "PHYSICAL_GATE_OPEN",
+    "G3": "PHYSICAL_GATE_OPEN",
+    "G4": "PHYSICAL_GATE_OPEN",
+    "G5": "PHYSICAL_GATE_OPEN",
+    "Stage 12 BIS/WPC": "PHYSICAL_GATE_OPEN",
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  },
+  "software_version": "26.1.0",
+  "scope": "Continued R1 sealed-pod flow/CHT mesh. Envelope maxima, not junction models. RPi5 absent.",
+  "solver_settings": {
+    "pressure_velocity": "Coupled",
+    "pseudo_time": "global-time-step",
+    "pressure": "body-force-weighted"
+  },
+  "sources_w": {
+    "awr2944_2p2w_bga_envelope": 2.2,
+    "imx8mp_3p5w": 3.5,
+    "hailo8l_2p0w_envelope": 2,
+    "main_pcb_envelope": 1.8
+  },
+  "last_residuals": {
+    "continuity": 0.04349160719778929,
+    "x-velocity": 7.982063654470323e-07,
+    "y-velocity": 2.696691470973199e-06,
+    "z-velocity": 9.844685706107148e-07,
+    "energy": 5.37269732531764e-08,
+    "k": 0.0009575210452299881,
+    "omega": 0.0001277774763660072
+  },
+  "source_power_verified": true,
+  "monitor_samples": [
+    {
+      "iteration": 1020,
+      "max_temperature_c": 132.72580000000005,
+      "energy_imbalance_pct": 5.202694315789474
+    },
+    {
+      "iteration": 1040,
+      "max_temperature_c": 132.93881000000005,
+      "energy_imbalance_pct": 2.7148952631578944
+    },
+    {
+      "iteration": 1060,
+      "max_temperature_c": 133.00685000000004,
+      "energy_imbalance_pct": 1.2531355789473684
+    },
+    {
+      "iteration": 1080,
+      "max_temperature_c": 133.02692000000002,
+      "energy_imbalance_pct": 0.3972124105263158
+    },
+    {
+      "iteration": 1100,
+      "max_temperature_c": 133.17006000000003,
+      "energy_imbalance_pct": 0.8322912947368422
+    }
+  ],
+  "energy_imbalance_pct": 0.8322912947368422,
+  "last_100_monitor_span_c": null,
+  "converged": false,
+  "blocker": "Stopped after completed native monitor blocks to release memory for refined MAPDL. Continuity remained above tolerance on the archived pod geometry. A new case/data checkpoint was not written.",
+  "native_exit_status": "INTERRUPTED_AFTER_NATIVE_MONITOR_BLOCK",
+  "component_temperature_c_diagnostic": {
+    "awr2944_2p2w_bga_envelope": 104.53432000000004,
+    "imx8mp_3p5w": 133.17006000000003,
+    "hailo8l_2p0w_envelope": 128.32666,
+    "main_pcb_envelope": 129.43421
+  },
+  "source_case_data_sha256": {
+    "build/run10e/pod_screen_04/pod.cas.h5": "df74cbe31ff4692246bce5ced858bd7800518bc47228f62ecee74a035247d3db",
+    "build/run10e/pod_screen_04/pod.dat.h5": "b4c1d1c2aeba4daf139ac3c5ca6fab15ff5ae2bb45bc0d81dc6ca02b5690e6c6"
+  },
+  "artifacts_sha256": {
+    "console.log": "566b4acc3126b7c681c379a9cbc11f2f6d8167a179877015cdffdf4fe89ab2c2",
+    "driver.py": "3add494defa53ba2a3e5f49068cd7b36bc5baa6c986f7667f1e3ec851424d0ff",
+    "net-energy.txt": "4684ffa62f9a8ec050b10229de9950cd8d24ddeb819fbc4b7b41233308d53780",
+    "progress.json": "4db802883c100852c1ad72b64937e2f80eab1134bd384ea448b9244e74cf4b65",
+    "temperature-awr2944_2p2w_bga_envelope.txt": "23b224b5c9ff5e7c99ebc9fca7ee5bcb981f052cc6d77b98245c572956a29770",
+    "temperature-hailo8l_2p0w_envelope.txt": "8c61aeb576ff77719dfe86bd5a8b9b03fc3893cbd15453acfc2e1ca2fdaf1f2b",
+    "temperature-imx8mp_3p5w.txt": "31a3f05b136dda9ba140663b136110cabc2ba98d354cfeed7d602c5efba9cf27",
+    "temperature-main_pcb_envelope.txt": "b70af63dc376ca03a670ab91658c433ff08daa5df6c2ff3738aa99e223cefda4"
+  }
+}

@@ -1,0 +1,12 @@
+outputs/*
+!outputs/run10e_cad_report.json
+!outputs/run10e_glasses.step
+!outputs/run10e_pod.step
+!outputs/run10e_*.png
+!outputs/run10e_r2_*.step
+!outputs/run10e_r3_*.step
+!outputs/run10e_r4_pod_d5_candidate.step
+!outputs/run10e_r4_pod_d5_mouth_candidate.step
+!outputs/run10e_r5_pod_d5_metal_key.step
+*.scdoc*
+*.scbak

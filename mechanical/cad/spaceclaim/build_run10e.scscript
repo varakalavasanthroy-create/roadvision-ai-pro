@@ -1,0 +1,206 @@
+# Python Script, API Version = V261
+# Executed only by the licensed SpaceClaim application. Units in JSON are mm.
+import json
+import math
+import os
+import traceback
+from System import Array
+from System.Collections.Generic import KeyValuePair, List
+from SpaceClaim.Api.V261 import DesignBody, Group, IDocObject, Window, WindowExportFormat
+from SpaceClaim.Api.V261.Modeler import Body, Edge, EdgeRound, FixedRadiusRound
+from SpaceClaim.Api.V261.Geometry import Point, Direction, Frame, Plane, Profile, CurveSegment, ITrimmedCurve, Circle, Matrix
+
+work = __WORK__
+result = {'native_script_completed': False, 'products': {}, 'errors': []}
+
+def point(values):
+    return Point.Create(*[float(v) / 1000 for v in values])
+
+def vector(values):
+    return Direction.Create(*[float(v) for v in values])
+
+def polygon(origin, u, v, values, depth):
+    pts = [point([origin[i] + u[i] * x + v[i] * y for i in range(3)]) for x, y in values]
+    curves = List[ITrimmedCurve]()
+    for i in range(len(pts)):
+        curves.Add(CurveSegment.Create(pts[i], pts[(i+1) % len(pts)]))
+    plane = Plane.Create(Frame.Create(point(origin), vector(u), vector(v)))
+    return Body.ExtrudeProfile(Profile(plane, curves), float(depth) / 1000)
+
+def primitive(spec):
+    kind = spec['kind']
+    if kind == 'box':
+        x, y, z, a, b, c = spec['dimensions']
+        return polygon([x,y,z], [1,0,0], [0,1,0], [[0,0],[a,0],[a,b],[0,b]], c)
+    if kind == 'prism':
+        return polygon(spec['origin'], spec['u'], spec['v'], spec['points'], spec['depth'])
+    if kind == 'cylinder':
+        axis = spec['axis']
+        a = vector(axis)
+        helper = Direction.DirZ if abs(axis[2]) < .9 else Direction.DirY
+        # Build orthonormal in-plane axes explicitly, avoiding camera/view state.
+        h = [helper.X, helper.Y, helper.Z]
+        cross = [h[1]*axis[2]-h[2]*axis[1], h[2]*axis[0]-h[0]*axis[2], h[0]*axis[1]-h[1]*axis[0]]
+        length = math.sqrt(sum(t*t for t in cross))
+        u = [t/length for t in cross]
+        v = [axis[1]*u[2]-axis[2]*u[1], axis[2]*u[0]-axis[0]*u[2], axis[0]*u[1]-axis[1]*u[0]]
+        frame = Frame.Create(point(spec['origin']), vector(u), vector(v))
+        circle = Circle.Create(frame, spec['radius']/1000.0)
+        curves = List[ITrimmedCurve]()
+        curves.Add(CurveSegment.Create(circle))
+        return Body.ExtrudeProfile(Profile(Plane.Create(frame), curves), spec['length']/1000.0)
+    if kind == 'curved_temple':
+        x, start, radius = spec['x'], spec['start_y'], spec['arc_radius']
+        half = spec['section_height']/2.0
+        bend = start + spec['centerline_length'] - math.pi/2 * radius
+        center = point([x,bend,-radius])
+        pts = [point(p) for p in ([x,start,half], [x,bend,half],
+               [x,bend+radius+half,-radius], [x,bend+radius-half,-radius],
+               [x,bend,-half], [x,start,-half])]
+        curves = List[ITrimmedCurve]()
+        curves.Add(CurveSegment.Create(pts[0],pts[1]))
+        curves.Add(CurveSegment.CreateArc(center,pts[1],pts[2],-Direction.DirX))
+        curves.Add(CurveSegment.Create(pts[2],pts[3]))
+        curves.Add(CurveSegment.CreateArc(center,pts[3],pts[4],Direction.DirX))
+        curves.Add(CurveSegment.Create(pts[4],pts[5]))
+        curves.Add(CurveSegment.Create(pts[5],pts[0]))
+        plane = Plane.Create(Frame.Create(point([x,0,0]),Direction.DirY,Direction.DirZ))
+        return Body.ExtrudeProfile(Profile(plane,curves),spec['width']/1000.0)
+    raise ValueError('Unknown primitive '+kind)
+
+def bounds(shape):
+    b = shape.GetBoundingBox(Matrix.Identity,True)
+    return [b.MinCorner.X,b.MinCorner.Y,b.MinCorner.Z], [b.MaxCorner.X,b.MaxCorner.Y,b.MaxCorner.Z]
+
+def round_edges(shape, specs):
+    pairs = List[KeyValuePair[Edge, EdgeRound]]()
+    for spec in specs:
+        target = spec['center_mm']
+        matches = []
+        for edge in shape.Edges:
+            low, high = bounds(edge)
+            mid = [(low[i]+high[i])*500 for i in range(3)]
+            if max(abs(a-b) for a,b in zip(mid,target)) < .025:
+                matches.append(edge)
+        if len(matches) != 1:
+            raise ValueError('Round edge target {} matched {} edges'.format(target, len(matches)))
+        pairs.Add(KeyValuePair[Edge, EdgeRound](matches[0],FixedRadiusRound(spec['radius_mm']/1000.0)))
+    if len(pairs):
+        faces = shape.RoundEdges(pairs)
+        if faces.Count < len(pairs):
+            raise ValueError('Native rounded face count {} for {} edges'.format(faces.Count,len(pairs)))
+        return {'requests':specs,'native_round_face_count':faces.Count}
+    return None
+
+def prepare_cfd():
+    operations = []
+    # Use the scripting commands from the installed V261 application. A
+    # missing command or an unsuccessful repair is retained as evidence.
+    for name, options_name in [('FixSplitEdges','FixSplitEdgesOptions'),('FixExtraEdges','FixExtraEdgesOptions'),
+                               ('FixSmallFaces','FixSmallFacesOptions'),('FixGaps','FixGapsOptions'),
+                               ('ShareTopology','ShareTopologyOptions')]:
+        try:
+            command = globals()[name]
+            options = globals()[options_name]()
+            for option in ('MaxGap','MaxGapWidth','SmallFaceWidth','MaximumWidth','Tolerance'):
+                if hasattr(options,option):
+                    setattr(options,option,0.0002 if name == 'FixSmallFaces' else 0.000005)
+            fixed = command.FindAndFix(options)
+            operations.append({'operation':name,'success':bool(fixed.Success),
+                               'result':str(fixed),'option_values':str(options)})
+        except Exception as error:
+            operations.append({'operation':name,'success':False,'error':str(error)})
+    return operations
+
+try:
+    data = json.load(open(os.path.join(work,'design-input.json')))
+    for name in data.get('native_products',['glasses','pod']):
+        ClearAll()
+        bodies, rows = [], []
+        for spec in data['products'][name]:
+            shape = primitive(spec['shape'])
+            for tool in spec['unions']:
+                shape.Unite(Array[Body]([primitive(tool)]))
+            for tool in spec['cuts']:
+                shape.Subtract(Array[Body]([primitive(tool)]))
+            for tool in spec.get('post_cut_unions', []):
+                shape.Unite(Array[Body]([primitive(tool)]))
+            fillets = round_edges(shape,spec.get('rounds',[]))
+            body = DesignBody.Create(GetRootPart(),spec['name'],shape)
+            bodies.append(body)
+            group = List[IDocObject]()
+            group.Add(body)
+            Group.Create(GetRootPart(),spec['name'],group)
+            # A closed manifold shell has two fins at each edge, including seams.
+            naked = sum(1 for edge in body.Shape.Edges if edge.Fins.Count != 2)
+            low, high = bounds(body.Shape)
+            center = body.MassProperties.PrincipleAxes.Origin
+            rows.append({'name':spec['name'], 'volume_mm3':body.Shape.Volume*1e9,
+                         'density_g_cm3':spec['density_g_cm3'],
+                         'mass_g':body.Shape.Volume*1e6*spec['density_g_cm3'],
+                         'centroid_mm':[center.X*1000,center.Y*1000,center.Z*1000],
+                         'minimum_mm':[t*1000 for t in low], 'maximum_mm':[t*1000 for t in high],
+                         'is_closed':body.Shape.IsClosed,'is_manifold':body.Shape.IsManifold,
+                         'naked_edge_count':naked, 'fillets':fillets})
+        interferences, failures = [], []
+        for i in range(len(bodies)):
+            for j in range(i+1,len(bodies)):
+                alo, ahi = bounds(bodies[i].Shape)
+                blo, bhi = bounds(bodies[j].Shape)
+                overlaps = [min(ahi[k],bhi[k])-max(alo[k],blo[k]) for k in range(3)]
+                if min(overlaps) <= 1e-10:
+                    continue
+                try:
+                    intersection = bodies[i].Shape.Copy()
+                    intersection.Intersect(Array[Body]([bodies[j].Shape.Copy()]))
+                    volume = intersection.Volume*1e9
+                    if volume > 1e-4:
+                        interferences.append({'a':rows[i]['name'],'b':rows[j]['name'],'volume_mm3':volume})
+                except Exception as error:
+                    # The kernel reports an empty boolean using this explicit result.
+                    # All other errors remain unresolved, never interpreted as separation.
+                    if str(error).strip() != 'Inputs do not intersect.':
+                        failures.append({'a':rows[i]['name'],'b':rows[j]['name'],'error':traceback.format_exc()})
+        for extension in ['scdocx','step','igs','x_t']:
+            saved = DocumentSave.Execute(os.path.join(work,'run10e_'+name+'.'+extension),ExportOptions.Create())
+            if not saved.Success:
+                raise RuntimeError('Native export failed '+extension)
+        center = Point.Create(*[(min(r['minimum_mm'][a] for r in rows)+max(r['maximum_mm'][a] for r in rows))/2000 for a in range(3)])
+        size = max(max(r['maximum_mm'][a] for r in rows)-min(r['minimum_mm'][a] for r in rows) for a in range(3))/1000*1.3
+        view_errors = []
+        for label,u,v in [('front',Direction.DirX,Direction.DirZ),('top',Direction.DirX,Direction.DirY),('right',Direction.DirY,Direction.DirZ)]:
+            try:
+                Window.ActiveWindow.SetProjection(Frame.Create(center,u,v),size)
+                Window.ActiveWindow.Export(WindowExportFormat.Png,os.path.join(work,'run10e_'+name+'_'+label+'.png'))
+            except Exception:
+                view_errors.append({'view':label,'error':traceback.format_exc()})
+        result['products'][name] = {'parts':rows,'interferences':interferences,'interference_check_errors':failures,
+                                    'named_groups':GetRootPart().Groups.Count,'optional_render_errors':view_errors}
+        with open(os.path.join(work,'native-result.json'),'w') as handle:
+            handle.write(json.dumps(result,indent=2))
+        # A separate computational export preserves the original product-only CAD.
+        domain = [-110,-60,-60,220,270,120] if name == 'glasses' else [-200,-300,0,515,800,250]
+        air = primitive({'kind':'box','dimensions':domain})
+        for body in bodies:
+            air.Subtract(Array[Body]([body.Shape.Copy()]))
+        air_rows = []
+        for index,piece in enumerate(air.SeparatePieces()):
+            fluid = DesignBody.Create(GetRootPart(),'AIR_REGION_'+str(index),piece)
+            selection = List[IDocObject]()
+            selection.Add(fluid)
+            Group.Create(GetRootPart(),'AIR_REGION_'+str(index),selection)
+            air_rows.append({'name':fluid.Name,'volume_mm3':fluid.Shape.Volume*1e9,
+                             'closed':fluid.Shape.IsClosed,'manifold':fluid.Shape.IsManifold})
+        if data.get('computational_repair'):
+            result['products'][name]['computational_repair'] = prepare_cfd()
+        for extension in ['scdocx','step']:
+            saved = DocumentSave.Execute(os.path.join(work,'run10e_'+name+'_cht.'+extension),ExportOptions.Create())
+            if not saved.Success:
+                raise RuntimeError('Computational geometry export failed')
+        result['products'][name]['computational_air_regions'] = air_rows
+    result['native_script_completed'] = True
+except Exception:
+    result['errors'].append(traceback.format_exc())
+finally:
+    with open(os.path.join(work,'native-result.json'),'w') as handle:
+        handle.write(json.dumps(result,indent=2))

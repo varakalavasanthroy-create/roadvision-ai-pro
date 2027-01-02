@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "status": "DETERMINISTIC_INPUTS_VERIFIED",
+  "source_ref": "1935ffeb774149194699e8d08b7adc6890991ed8",
+  "handoff_path": "docs/RUN_10_COLLEGE_DESKTOP_CODEX_PROMPT.md",
+  "handoff_sha256": "96b025520225c06f85e771286531912f4cc4f60298f8fe154c6dcdf18d904aaf",
+  "generator_path": "mechanical/ansys/thermal_cfd/generate_fluent_mesh.py",
+  "generator_sha256": "13f3b73629b8d95b56a1f3061993e8661fbc543a3c27dbe6a15987d001c9f27a",
+  "generated_directory_local_only": "build/run10/college",
+  "cells": 6528,
+  "generated_files": 14,
+  "matching_repeat_files": 14,
+  "sha256_lf": {
+    "25C_5625.jou": "befe4d31898996f44cd7f1042a1582542d0bb46ef8b46ce9d0f11dc32d4930c5",
+    "25C_6500.jou": "01cbc90aa168a0d605423037cb40a23c76b3fbff609979a6f3ca616904e73dcf",
+    "38C_5000.jou": "0745975888790fef6ddee2a8e3a09b8b252ab34b32e7b122aef4470721fffbdd",
+    "38C_5625.jou": "f89d154567a3d34121b5e4f13c46f04c9cd4a56f11fe29cdfbbc691d7ae8042d",
+    "38C_6500.jou": "17d544c93d9c66fddb95c0f1768ceb5857b3c65423461dd9a2e60196805776e0",
+    "45C_5625.jou": "6f2794ca6a225d0dac31beb699cd09ab79740697a7cea5778882619b9aa58608",
+    "45C_6500.jou": "1729166dab54ae1a9855326be7b06acee74fc858b22e9f7e9c23eb108728a0e3",
+    "60C_0.jou": "717b9f6172bde7ede7868485894fc1c9a0981103b759e619c3bf2639076ec8eb",
+    "65C_0.jou": "321be5e5cfa2666fb210ec9f72761b00bfaf8d61b9cf9eada9145946b8bac890",
+    "70C_0.jou": "089949e76b9c834139e91bf749af8e261d2d816fec24eefeacb9402cb955d271",
+    "75C_0.jou": "a8f511e486942e64467c11318477459ac7e77542be4f2ea9fd87bc367e73a2b4",
+    "glasses_cht.msh": "874dead0d005cc54468df5ee635d5b8f4d8ac4fa930f9b33cc51031817c93627",
+    "thermal.csv": "a96dd735b212339b0d0b0c2280ec50196bf1a77fbed94b55718a59c5291a59f9",
+    "thermal_profiles.c": "160d245dad4943a06ca725d063586fba68618142d988629203992e730e74935e"
+  },
+  "original_17_file_bundle": {
+    "status": "BLOCKED_MISSING_INPUT",
+    "expected_files": 17,
+    "verified_files": 0,
+    "reason": "Neither origin/main nor the supplied 1935ffe handoff contains that frozen manifest; 14 regenerated files are not a 17/17 verification"
+  }
+}

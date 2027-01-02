@@ -1,0 +1,510 @@
+{
+  "schema_version": 1,
+  "status": "NATIVE_SCREEN_COMPLETED",
+  "requirements_status": "OPEN_INPUT_QUALIFICATION",
+  "native_run_attempted": true,
+  "physical_gates": {
+    "Stage 1.5": "PHYSICAL_GATE_OPEN",
+    "Stage 4.5": "PHYSICAL_GATE_OPEN",
+    "Stage 7.5": "PHYSICAL_GATE_OPEN",
+    "Stage 8/8.5": "PHYSICAL_GATE_OPEN",
+    "Stage 9": "PHYSICAL_GATE_OPEN",
+    "G1-G5": "PHYSICAL_GATE_OPEN",
+    "GOV-01": "PHYSICAL_GATE_OPEN",
+    "Stage 8": "PHYSICAL_GATE_OPEN",
+    "Stage 8.5": "PHYSICAL_GATE_OPEN",
+    "G1": "PHYSICAL_GATE_OPEN",
+    "G2": "PHYSICAL_GATE_OPEN",
+    "G3": "PHYSICAL_GATE_OPEN",
+    "G4": "PHYSICAL_GATE_OPEN",
+    "G5": "PHYSICAL_GATE_OPEN",
+    "Stage 12 BIS/WPC": "PHYSICAL_GATE_OPEN",
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  },
+  "work_local_only": "build/run10e/pod_screen_04",
+  "mesh_sha256": "a288120b2f8b054a83b003e1ed5a257437763359144976fa16c50094a9568144",
+  "source_power_w": 9.5,
+  "ambient_c": 55,
+  "speed_kmh": 120,
+  "junction_to_case_models_qualified": false,
+  "design_acceptance": false,
+  "software_version": "26.1.0",
+  "setup": {
+    "materials": {
+      "aluminum_fin_10": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_04": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_02": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_07": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "m2p5_standoff_20_50": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_00": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_09": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_06": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_08": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "m2p5_standoff_20_25": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "awr2944_tim_pad": {
+        "density_kg_m3": 2300,
+        "cp_j_kg_k": 1000,
+        "k_w_m_k": 3,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "awr2944_2p2w_bga_envelope": {
+        "density_kg_m3": 2000,
+        "cp_j_kg_k": 700,
+        "k_w_m_k": 2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "imx8mp_al_heat_pedestal": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_03": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_05": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "awr2944_al_heat_pedestal": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "imx8mp_3p5w": {
+        "density_kg_m3": 2000,
+        "cp_j_kg_k": 700,
+        "k_w_m_k": 2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "imx8mp_tim_pad": {
+        "density_kg_m3": 2300,
+        "cp_j_kg_k": 1000,
+        "k_w_m_k": 3,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "magnet_18": {
+        "density_kg_m3": 7500,
+        "cp_j_kg_k": 450,
+        "k_w_m_k": 8,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "suction_pad_18": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_01": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "recessed_hdr_camera_barrel": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "camera_barrel_to_housing_seal": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "camera_radial_sealing_ring": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "hdr_camera_lens_envelope": {
+        "density_kg_m3": 2450,
+        "cp_j_kg_k": 840,
+        "k_w_m_k": 1,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_16": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "d6_chassis_imu": {
+        "density_kg_m3": 2000,
+        "cp_j_kg_k": 700,
+        "k_w_m_k": 2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "m2p5_standoff_88_50": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "hailo8l_al_heat_pedestal": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "rear_316ss_safety_tether_lug": {
+        "density_kg_m3": 8000,
+        "cp_j_kg_k": 500,
+        "k_w_m_k": 16,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_14": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_11": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_19": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_17": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_18": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_12": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "hailo8l_2p0w_envelope": {
+        "density_kg_m3": 2000,
+        "cp_j_kg_k": 700,
+        "k_w_m_k": 2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_15": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "m2p5_standoff_88_25": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "suction_pad_97": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "aluminum_fin_13": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "magnet_97": {
+        "density_kg_m3": 7500,
+        "cp_j_kg_k": 450,
+        "k_w_m_k": 8,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "hailo8l_tim_pad": {
+        "density_kg_m3": 2300,
+        "cp_j_kg_k": 1000,
+        "k_w_m_k": 3,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "ip68_m8_gland_envelope": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "gland_cable_4mm_sealing_envelope": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "gland_to_housing_radial_seal": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "d5_keyed_quick_release": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "main_pcb_envelope": {
+        "density_kg_m3": 1900,
+        "cp_j_kg_k": 1100,
+        "k_w_m_k": 0.3,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "radar_patch_reference_board_airgap_1p900mm": {
+        "density_kg_m3": 1900,
+        "cp_j_kg_k": 1100,
+        "k_w_m_k": 0.3,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "perimeter_1mm_45deg_drip_edge": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "ptfe_liner_0p350mm": {
+        "density_kg_m3": 2200,
+        "cp_j_kg_k": 1000,
+        "k_w_m_k": 0.25,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "cnc_aluminum_top_heatsink": {
+        "density_kg_m3": 2700,
+        "cp_j_kg_k": 900,
+        "k_w_m_k": 167,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "radome_perimeter_gasket": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "ip67_housing_proposal": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      },
+      "asa_radome_0p900mm_15deg": {
+        "density_kg_m3": 1200,
+        "cp_j_kg_k": 1500,
+        "k_w_m_k": 0.2,
+        "qualification": "PROVISIONAL_SCREENING_ASSUMPTION"
+      }
+    },
+    "boundaries": {
+      "farfield_0_0.315": {
+        "type": "symmetry",
+        "min_m": [
+          0.3149999976158142,
+          -0.30000001192092896,
+          0.0
+        ],
+        "max_m": [
+          0.3149999976158142,
+          0.5,
+          0.25
+        ]
+      },
+      "farfield_2_0.250": {
+        "type": "symmetry",
+        "min_m": [
+          -0.20000000298023224,
+          -0.30000001192092896,
+          0.25
+        ],
+        "max_m": [
+          0.3149999976158142,
+          0.5,
+          0.25
+        ]
+      },
+      "inlet_55c_120kmh": {
+        "type": "velocity-inlet",
+        "min_m": [
+          -0.20000000298023224,
+          -0.30000001192092896,
+          0.0
+        ],
+        "max_m": [
+          0.3149999976158142,
+          -0.30000001192092896,
+          0.25
+        ]
+      },
+      "outlet_55c": {
+        "type": "pressure-outlet",
+        "min_m": [
+          -0.20000000298023224,
+          0.5,
+          0.0
+        ],
+        "max_m": [
+          0.3149999976158142,
+          0.5,
+          0.25
+        ]
+      },
+      "roof_55c": {
+        "type": "wall",
+        "min_m": [
+          -0.20000000298023224,
+          -0.30000001192092896,
+          0.0
+        ],
+        "max_m": [
+          0.3149999976158142,
+          0.5,
+          0.0
+        ]
+      },
+      "farfield_0_-0.200": {
+        "type": "symmetry",
+        "min_m": [
+          -0.20000000298023224,
+          -0.30000001192092896,
+          0.0
+        ],
+        "max_m": [
+          -0.20000000298023224,
+          0.5,
+          0.25
+        ]
+      },
+      "roof_55c_6": {
+        "type": "wall",
+        "min_m": [
+          0.10300000011920929,
+          0.06199999898672104,
+          0.0
+        ],
+        "max_m": [
+          0.10899999737739563,
+          0.06499999761581421,
+          0.0
+        ]
+      }
+    },
+    "heat_sources_w": {
+      "awr2944_2p2w_bga_envelope": 2.2,
+      "imx8mp_3p5w": 3.5,
+      "hailo8l_2p0w_envelope": 2,
+      "main_pcb_envelope": 1.8
+    },
+    "unclassified_exposed_air_walls": [],
+    "unqualified_heat_map": "camera/GNSS/DC-DC 1.8 W distributed in main PCB envelope",
+    "water_film_model": "No resolved liquid film; dry airflow on tilted multilayer face"
+  },
+  "last_residuals": {
+    "continuity": 0.006516335170498293,
+    "x-velocity": 1.537769203216527e-06,
+    "y-velocity": 3.015035318620693e-06,
+    "z-velocity": 1.33857635118494e-06,
+    "energy": 2.204854568448394e-08,
+    "k": 0.0001954577488315051,
+    "omega": 1.212124947519728e-05
+  },
+  "iteration": 1000,
+  "package_envelope_temperatures_c_diagnostic_only": {
+    "awr2944_2p2w_bga_envelope": 101.39459000000005,
+    "imx8mp_3p5w": 129.97040000000004,
+    "hailo8l_2p0w_envelope": 125.45024000000001,
+    "main_pcb_envelope": 126.30635000000001
+  },
+  "energy_imbalance_fraction": 0.5254408526315789,
+  "net_mass_imbalance_kg_s": 5.2301508e-07,
+  "drag_report_local_only": "build/run10e/pod_screen_04/drag.txt",
+  "pressure_facet_count": 70174,
+  "solver_iterations_completed": true,
+  "artifacts_sha256": {
+    "console.log": "b7197052991b9c5b5d3230efd85117daf7982d678ec497e8c05cbf7ff4c713a3",
+    "drag.txt": "e709e44b2bb161169b9fbacd3daf47bb8232d4f7b43d3e9397920419d9584872",
+    "driver.py": "adc460633949d8535647754d9dcb21558ffdaf461394bf418711cb42164fd99f",
+    "energy.txt": "b41ec3785e07217c5eff4c7decc12efc75e036696312d7f73c498802eeeff826",
+    "mass.txt": "7c87119d09b21d75b4983e0b61f4a7c57b4b104825f8eea4b45fdbe4931fabc9",
+    "pod.cas.h5": "df74cbe31ff4692246bce5ced858bd7800518bc47228f62ecee74a035247d3db",
+    "pod.dat.h5": "b4c1d1c2aeba4daf139ac3c5ca6fab15ff5ae2bb45bc0d81dc6ca02b5690e6c6",
+    "setup.cas.h5": "a6807814d0e52c318c8cbc48f58b800a9b6d6ac1ace24f3ae49fb5085fee22fc",
+    "temperature-awr2944_2p2w_bga_envelope.txt": "825d0553ec54b5e34e529f1cd90af4b686182c5996bb73e6ecc320055bb0b296",
+    "temperature-hailo8l_2p0w_envelope.txt": "cf98b0d557660f6709483667a7920e671ee47b6547ace70b7f790fe73002c3e9",
+    "temperature-imx8mp_3p5w.txt": "96baa23db240f8cc423a8df617ff8eb51ab11e81b22a15038ce635929d532eb9",
+    "temperature-main_pcb_envelope.txt": "b055d24373517434561c5ad8fd5517733f75b6b0636f46f590295d8f5ef7634b",
+    "volume-awr2944_2p2w_bga_envelope.txt": "ce13e5337d16aa1cb1b5bf516629e989a52504876976f1f186cd97956ecd5ddd",
+    "volume-hailo8l_2p0w_envelope.txt": "447673bb74b2a80c3fc89f93dc5866d418d3d869b2da33181c59b567a5e09c06",
+    "volume-imx8mp_3p5w.txt": "95a577fe5e27a0da9b166407e077079b9b8e180fbb31b75c70ae87e9c4a477ce",
+    "volume-main_pcb_envelope.txt": "e20c11da509fa47ae0b11cb6ce016761b83f51bdaba4e8eea004ca9152c19ea6"
+  }
+}

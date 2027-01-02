@@ -1,0 +1,65 @@
+{
+  "status": "NATIVE_SOLVER_FAIL",
+  "requirements_status": "OPEN_MODEL_SCOPE",
+  "scope": "55\u00b0C and 120 km/h sealed-pod continuation on the preserved R1 mesh",
+  "physical_gates": {
+    "Stage 1.5": "PHYSICAL_GATE_OPEN",
+    "Stage 4.5": "PHYSICAL_GATE_OPEN",
+    "Stage 7.5": "PHYSICAL_GATE_OPEN",
+    "Stage 8/8.5": "PHYSICAL_GATE_OPEN",
+    "Stage 9": "PHYSICAL_GATE_OPEN",
+    "G1-G5": "PHYSICAL_GATE_OPEN",
+    "GOV-01": "PHYSICAL_GATE_OPEN",
+    "Stage 8": "PHYSICAL_GATE_OPEN",
+    "Stage 8.5": "PHYSICAL_GATE_OPEN",
+    "G1": "PHYSICAL_GATE_OPEN",
+    "G2": "PHYSICAL_GATE_OPEN",
+    "G3": "PHYSICAL_GATE_OPEN",
+    "G4": "PHYSICAL_GATE_OPEN",
+    "G5": "PHYSICAL_GATE_OPEN",
+    "Stage 12 BIS/WPC": "PHYSICAL_GATE_OPEN",
+    "hardware": "PHYSICAL_GATE_OPEN",
+    "EMC": "PHYSICAL_GATE_OPEN",
+    "optical_lab": "PHYSICAL_GATE_OPEN",
+    "BIS_WPC": "PHYSICAL_GATE_OPEN"
+  },
+  "work_local_only": "build/run10e/r3_pod_fluent_02",
+  "source_sha256": {
+    "build/run10e/pod_screen_04/pod.cas.h5": "df74cbe31ff4692246bce5ced858bd7800518bc47228f62ecee74a035247d3db",
+    "build/run10e/pod_screen_04/pod.dat.h5": "b4c1d1c2aeba4daf139ac3c5ca6fab15ff5ae2bb45bc0d81dc6ca02b5690e6c6"
+  },
+  "power_w": {
+    "awr2944_2p2w_bga_envelope": 2.2,
+    "imx8mp_3p5w": 3.5,
+    "hailo8l_2p0w_envelope": 2.0,
+    "main_pcb_envelope": 1.8
+  },
+  "samples": [],
+  "new_iterations": 0,
+  "junction_temperature_qualified": false,
+  "native_run_attempted": true,
+  "requested_iteration_cap": 800,
+  "software_version": "26.1.0",
+  "numerics": {
+    "pressure_velocity": "Coupled",
+    "pseudo_time": "global-time-step",
+    "pressure": "body-force-weighted",
+    "automatic_pseudo_time_readback": {
+      "time_step_method": "automatic",
+      "length_scale_methods": "conservative",
+      "time_step_size_scale_factor": 0.5,
+      "verbosity": 0,
+      "auto_time_size_calc_solid_zone": true,
+      "time_solid_scale_factor": 0.5
+    },
+    "density_readback": {
+      "option": "incompressible-ideal-gas"
+    }
+  },
+  "blocker": "RuntimeError: ASSQ: invalid argument [2]: improper list\nError Object: 30",
+  "artifacts_sha256": {
+    "console.log": "f99646c088d0b31691f008ed5494b1e99fd4b318257cae1d611d1617cea5eb54",
+    "driver.py": "1dd6d4a2239ed1f63e00effe2a2ea1aeebb9765d04b6212b04a1c14004529ce4",
+    "progress.json": "5616d795567871410cd78400c6586ae95d0cb5961f6abd3a6889f58aa03727be"
+  }
+}
