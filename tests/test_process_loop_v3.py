@@ -12,7 +12,8 @@ import pytest
 from pod.bench.edge import R34, SIDE
 from pod.bench.loop import scenario
 from pod.bench.process_loop import SafetyRuntime, bench_window, deadlines
-from pod.bench.vision_worker import Mailbox, Prediction, VisionWorker
+from pod.bench.shm_ring import Mailbox
+from pod.bench.vision_worker import Prediction, VisionWorker
 from protocol.hazard_packet import HazardPacket, State
 
 
@@ -43,23 +44,31 @@ def test_cadence_and_latest() -> None:
     times = list(deadlines(250))
     assert [n for n, r, _ in times if r] == list(range(0, 10_000_000, 25000))
     assert [n for n, _, p in times if p] == list(range(0, 10_000_000, 40000))
-    slot = Mailbox(get_context("spawn"), 64)
-    assert slot.offer(1, memoryview(b"discard"))
-    assert slot.offer(2, memoryview(b"fresh"))
-    assert slot.overwrites == 1 and slot.take() == (2, bytearray(b"fresh"))
-    assert slot.take() is None
-    slot.wipe()
+    with Mailbox(64) as slot:
+        assert slot.offer(1, memoryview(b"discard"))
+        assert slot.offer(2, memoryview(b"fresh"))
+        i = slot.borrow()
+        assert slot.overwrites == 1 and i >= 0
+        assert slot.slots[i].header[2] == 2
+        assert bytes(slot.slots[i].payload[:5]) == b"fresh"
+        assert slot.borrow() == -1
 
     # Exercise the actual NumPy handoff without starting inference or loading a model.
     worker = VisionWorker(Path("unused"), "0" * 64, R34)
-    rgb = np.zeros((SIDE, SIDE, 3), dtype=np.uint8)
-    rgb[0, 0] = (7, 13, 29)
-    rgb[-1, -1] = (17, 23, 31)
-    expected = bytearray(rgb.tobytes())
-    assert worker.offer(3, rgb)
-    assert not rgb.any()
-    assert worker.frames.take() == (3, expected)
-    assert worker.frames.take() is None
+    try:
+        rgb = np.zeros((SIDE, SIDE, 3), dtype=np.uint8)
+        rgb[0, 0] = (7, 13, 29)
+        rgb[-1, -1] = (17, 23, 31)
+        expected = bytearray(rgb.tobytes())
+        assert worker.offer(3, rgb)
+        assert not rgb.any()
+        index = worker.frames.borrow()
+        assert index >= 0
+        assert worker.frames.slots[index].header[2] == 3
+        assert worker.frames.slots[index].payload == expected
+        assert worker.frames.borrow() == -1
+    finally:
+        worker.close()
 
 
 def test_stale_and_wet() -> None:
@@ -107,12 +116,15 @@ def test_unavailable_camera_must_have_no_image_or_detections(bad_field: str) -> 
 def test_malformed_mailbox_cannot_replay_previous_threat() -> None:
     fusion, frames = scenario()
     worker = VisionWorker(Path("unused"), "0" * 64, R34)
-    sender = SafetyRuntime(fusion, worker)
-    frame = frames[0]
-    assert worker.results.offer(frame.at_us, memoryview(b"short"))
-    sender.radar_tick(frame, frame.at_us)
-    packet = sender.packet_tick(frame.at_us)
-    assert sender.invalid == 1 and not packet.threats and packet.state == State.CRITICAL_FAULT
+    try:
+        sender = SafetyRuntime(fusion, worker)
+        frame = frames[0]
+        assert worker.results.offer(frame.at_us, memoryview(b"short"))
+        sender.radar_tick(frame, frame.at_us)
+        packet = sender.packet_tick(frame.at_us)
+        assert sender.invalid == 1 and not packet.threats and packet.state == State.CRITICAL_FAULT
+    finally:
+        worker.close()
 
 
 def test_pinned_r34_worker_matches_direct_decode(tmp_path: Path) -> None:
@@ -237,3 +249,162 @@ def test_distinct_exposures_independent_of_tx(hz: int, monkeypatch: pytest.Monke
     if hz == 40:
         assert runtime.fresh == 15
         assert any(p.threats for _, p in writes)
+
+
+def _publish_sentinels(ring: Mailbox) -> None:
+    import time
+
+    try:
+        for index in range(1, 3001):
+            target = ring.begin()
+            half = bytes([index % 251]) * 512
+            target[:512] = half
+            if index % 7 == 0:
+                time.sleep(0.0001)
+            target[512:] = half
+            ring.commit(index, 1024)
+    finally:
+        ring.close()
+
+
+def test_slot_pin_and_torn_write_across_processes() -> None:
+    import time
+    from multiprocessing.shared_memory import SharedMemory
+
+    with Mailbox(1024) as ring:
+        reader = get_context("spawn")
+        writer = reader.Process(target=_publish_sentinels, args=(ring,))
+        writer.start()
+        count = last = 0
+        deadline = time.monotonic() + 15
+        try:
+            while last < 3000 and time.monotonic() < deadline:
+                i = ring.borrow()
+                if i < 0:
+                    time.sleep(0.0001)
+                    continue
+                slot = ring.slots[i]
+                stamp = slot.header[2]
+                assert stamp > last
+                assert slot.header[0] == slot.header[1] and slot.header[0] % 2 == 0
+                time.sleep(0.0003)  # producer can lap a paused reader
+                assert slot.payload == bytes([stamp % 251]) * 1024
+                last = stamp
+                count += 1
+            assert last == 3000 and count >= 2
+            writer.join(5)
+            assert writer.exitcode == 0
+        finally:
+            if writer.is_alive():
+                writer.terminate()
+                writer.join()
+    with pytest.raises(FileNotFoundError):
+        SharedMemory(name=ring.name)
+
+
+@pytest.mark.parametrize("field", [0, 1])
+def test_torn_generation_is_never_consumed(field: int) -> None:
+    with Mailbox(8) as ring:
+        ring.offer(8, memoryview(b"data"))
+        slot = next(s for s in ring.slots if s.header[4])
+        slot.header[field] -= 1
+        assert ring.borrow() == -2
+        assert ring.offer(10, memoryview(b"next"))
+        i = ring.borrow()
+        assert i >= 0 and ring.slots[i].header[2] == 10
+
+
+def test_worker_cleanup_before_spawn_and_on_start_failure(tmp_path: Path) -> None:
+    from multiprocessing.shared_memory import SharedMemory
+
+    for start in (False, True):
+        worker = VisionWorker(tmp_path / "missing.onnx", "0" * 64, R34)
+        if start:
+            with pytest.raises(RuntimeError, match="startup"):
+                worker.start(timeout=10)
+        worker.close()
+        worker.close()
+        for ring in (worker.frames, worker.results):
+            with pytest.raises(FileNotFoundError):
+                SharedMemory(name=ring.name)
+
+
+@pytest.mark.parametrize(
+    ("label", "score", "x"), [(6, 0.4, 3), (2, float("nan"), 3), (1, 0.5, 640)]
+)
+def test_native_view_rejects_corrupt_boxes(label: int, score: float, x: int) -> None:
+    import struct
+
+    worker = VisionWorker(Path("unused"), "0" * 64, R34)
+    try:
+        raw = struct.pack("=4Q5d", 1, 2, 1, label, score, x, 3, 18, 19)
+        worker.results.offer(1, memoryview(raw))
+        with pytest.raises(ValueError, match="prediction"):
+            worker.borrow_prediction()
+    finally:
+        worker.close()
+
+
+def test_spawned_predictions_reach_fusion() -> None:
+    pytest.importorskip("onnx")
+    pytest.importorskip("onnxruntime")
+    from pod.bench.process_replay import measure
+
+    stats = measure(32)
+    assert stats["fresh_vision_frames"] > 0 and stats["invalid"] == 0
+    ipc = stats["ipc_ms"]
+    assert 0 <= ipc["p50"] <= ipc["p95"] <= ipc["p99"] <= 35
+
+
+def test_fifo_fallback_and_restore(monkeypatch: pytest.MonkeyPatch) -> None:
+    import os
+    import sys
+    from unittest.mock import Mock
+
+    from protocol.link_transport import fifo_priority
+
+    if sys.platform == "linux":
+        policy, params = os.sched_getscheduler(0), os.sched_getparam(0)
+        change = Mock(side_effect=PermissionError)
+        monkeypatch.setattr(os, "sched_setscheduler", change)
+        with fifo_priority() as enabled:
+            assert not enabled
+        assert not change.called
+        with fifo_priority(True) as enabled:
+            assert not enabled
+        change.side_effect = None
+        with pytest.raises(RuntimeError), fifo_priority(True) as enabled:
+            assert enabled
+            raise RuntimeError("abort")
+        change.assert_called_with(0, policy, params)
+    else:
+        with fifo_priority(True) as enabled:
+            assert not enabled
+
+
+@pytest.mark.parametrize("delta,expected", [(150_000, 0), (150_001, 1)])
+def test_watchdog_charges_actual_arrival(
+    monkeypatch: pytest.MonkeyPatch, delta: int, expected: int
+) -> None:
+    import time
+
+    from pod.bench import process_replay
+    from pod.bench.companion import Companion
+    from protocol.link_transport import PacketBuffer, Session
+
+    session = Session(42)
+    peer = Companion(session, lambda _: None)
+    link = process_replay.ArrivalLink(peer, 0)
+    packet = PacketBuffer()
+    now = 1_000_000
+    monkeypatch.setattr(time, "perf_counter_ns", lambda: now * 1000)
+    packet.pack(
+        HazardPacket(1, now, State.NOMINAL_FUSION, session_id=42, observed_us=now), session
+    )
+    link.write_buffer(packet)
+    now += delta
+    packet.pack(
+        HazardPacket(2, now, State.CRITICAL_FAULT, session_id=42, observed_us=now), session
+    )
+    link.write_buffer(packet)
+    assert link.expirations == expected and not peer.visible

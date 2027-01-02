@@ -3,6 +3,7 @@
 import multiprocessing as mp
 import os
 import sys
+from contextlib import ExitStack
 from dataclasses import replace
 from pathlib import Path
 from time import perf_counter_ns, sleep
@@ -19,7 +20,7 @@ from pod.bench.runtime import Capture, PodRuntime
 from pod.bench.sil import Loopback
 from pod.time_sync import TimeSync
 from protocol.hazard_packet import State
-from protocol.link_transport import HEARTBEAT_US, WATCHDOG_US, PacketBuffer, Session
+from protocol.link_transport import HEARTBEAT_US, WATCHDOG_US, PacketBuffer, Session, fifo_priority
 
 EPOCH = 1_100_000
 
@@ -70,21 +71,29 @@ if sys.platform == "linux":
         candidates = [preferred, *sorted(cpus - {min(cpus), preferred})[:3]]
         probes: dict[int, list[int]] = {cpu: [] for cpu in candidates}
         before = _cpu_ticks()
+        probe_start = perf_counter_ns()
         try:
             # Interleave probes so a brief steal burst does not bias every
             # sample on a single core. Never share the camera's reserved CPU.
-            for _ in range(4):
+            for _ in range(16):
                 for cpu in candidates:
                     os.sched_setaffinity(0, {cpu})
                     for _ in range(8):
-                        due = perf_counter_ns() + 2_000_000
-                        sleep(0.002)
+                        due = perf_counter_ns() + 4_000_000
+                        sleep(0.004)
                         probes[cpu].append(perf_counter_ns() - due)
             after = _cpu_ticks()
 
+            # /proc/stat uses USER_HZ. Compare the expected stolen share
+            # over one 40 ms heartbeat to the observed tail in nanoseconds.
+            span = max(1, perf_counter_ns() - probe_start)
+            tick_ns = 1_000_000_000 // os.sysconf("SC_CLK_TCK")
+
             def rank(cpu: int) -> tuple[int, int]:
                 lost = after.get(cpu, (0, 0))[1] - before.get(cpu, (0, 0))[1]
-                return max(probes[cpu]), max(0, lost)
+                # Charge recent stolen time as well as the worst timer wake.
+                penalty = max(0, lost) * tick_ns * (HEARTBEAT_US * 1000) // span
+                return max(probes[cpu]) + penalty, max(probes[cpu])
 
             chosen = min(candidates, key=rank)
             os.sched_setaffinity(0, {chosen})
@@ -180,15 +189,15 @@ def _vision(mailbox: Mailbox, ready: Any, go: Any, stop: Any, start: Any, counts
     frames.clear()
 
 
-async def loaded_packets(count: int = 250) -> dict[str, Any]:
+async def loaded_packets(count: int = 250, *, realtime: bool = False) -> dict[str, Any]:
     """Keep every due time, including scheduler lateness. Do not rebase the timer."""
     from pod.bench.scheduling import bench_writer
 
     with bench_writer():
-        return await _loaded_packets(count)
+        return await _loaded_packets(count, realtime)
 
 
-async def _loaded_packets(count: int) -> dict[str, Any]:
+async def _loaded_packets(count: int, realtime: bool) -> dict[str, Any]:
     if count < 1:
         raise ValueError("positive repeat count required")
     fusion, scenes = scenario()
@@ -218,6 +227,7 @@ async def _loaded_packets(count: int) -> dict[str, Any]:
     before = _cpu_ticks()
     writer_cpu: int | None = None
     guard_ns = 2_000_000
+    scheduling = ExitStack()
     worker.start()
     original: set[int] | None = None
     try:
@@ -233,6 +243,7 @@ async def _loaded_packets(count: int) -> dict[str, Any]:
                     original = cpus
             except OSError:
                 pass
+        fifo = scheduling.enter_context(fifo_priority(realtime))
         start.value = perf_counter_ns()
         link = WallLink(peer, start.value, timers)
         go.set()
@@ -286,14 +297,17 @@ async def _loaded_packets(count: int) -> dict[str, Any]:
             valid += int(packet.state == State.NOMINAL_FUSION)
             visible += int(peer.visible)
     finally:
-        finished = _cpu_ticks()
-        stop.set()
-        if sys.platform == "linux" and original is not None:
-            os.sched_setaffinity(0, original)
-        worker.join(3)
-        if worker.is_alive():
-            worker.terminate()
-            worker.join()
+        try:
+            scheduling.close()
+            finished = _cpu_ticks()
+            if sys.platform == "linux" and original is not None:
+                os.sched_setaffinity(0, original)
+        finally:
+            stop.set()
+            worker.join(3)
+            if worker.is_alive():
+                worker.terminate()
+                worker.join()
     if worker.exitcode != 0:
         raise RuntimeError("vision worker failed")
     return dict(
@@ -313,6 +327,7 @@ async def _loaded_packets(count: int) -> dict[str, Any]:
         wake_lateness=latency_stats(late),
         writer_cpu=latency_stats(cpu),
         writer_cpu_id=writer_cpu,
+        fifo=fifo,
         scheduling_guard_us=guard_ns / 1000,
         writer_vcpu_steal_ticks=(
             finished[writer_cpu][1] - active[writer_cpu][1]

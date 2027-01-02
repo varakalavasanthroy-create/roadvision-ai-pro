@@ -4,31 +4,36 @@ import os
 import sys
 from collections.abc import Awaitable, Callable, Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from time import perf_counter_ns, sleep
 
 from pod.bench.fusion import Fusion, Snapshot
 from pod.bench.scheduling import bench_writer
 from pod.bench.vision_worker import VisionWorker
 from protocol.hazard_packet import HazardPacket, State
-from protocol.link_transport import HEARTBEAT_US
+from protocol.link_transport import HEARTBEAT_US, fifo_priority
 
 
 @contextmanager
-def bench_window() -> Iterator[None]:
+def bench_window(*, realtime: bool = False) -> Iterator[int]:
     """Reserve a writer CPU apart from the spawned worker during bounded replay."""
     with bench_writer():
         previous = None
+        guard = 2_000_000
         if sys.platform == "linux":
             try:
                 cpus = os.sched_getaffinity(0)
                 if len(cpus) > 1:
-                    os.sched_setaffinity(0, {max(cpus)})
+                    from pod.bench.loaded import reserve_writer
+
+                    _, probe = reserve_writer(cpus, max(cpus))
+                    guard = probe
                     previous = cpus
             except OSError:
                 pass
         try:
-            yield
+            with fifo_priority(realtime):
+                yield guard // 1000
         finally:
             if sys.platform == "linux" and previous is not None:
                 os.sched_setaffinity(0, previous)
@@ -59,6 +64,10 @@ class SafetyRuntime:
     fresh: int = 0
     stale: int = 0
     invalid: int = 0
+    wake_ns: list[int] = field(default_factory=list)
+    cpu: int | None = None
+    guard_us: int = 0
+    fifo: bool = False
 
     def withdraw(self, now: int) -> HazardPacket:
         return HazardPacket(
@@ -73,7 +82,11 @@ class SafetyRuntime:
         """A stale result is discarded. Radar can request reacquisition but cannot invent a class."""
         self.latest = None
         try:
-            p = self.worker.poll()
+            p = (
+                self.worker.borrow_prediction()
+                if isinstance(self.worker, VisionWorker)
+                else self.worker.poll()
+            )
             if p is not None and p.fresh(s.at_us, now, self.fusion.last_image):
                 self.fresh += 1
                 snap = replace(s, image_us=p.exposure_us, objects=p.objects, vision_available=True)
@@ -116,6 +129,7 @@ async def run_safety(
     camera: Callable[[int, int], None],
     *,
     camera_hz: int = 40,
+    realtime: bool = False,
 ) -> None:
     """Pace capture independently of the 25 Hz transmitter.
 
@@ -127,13 +141,25 @@ async def run_safety(
     if camera_hz not in (25, 40) or count <= 0:
         raise ValueError("expected a positive packet count and a 25 or 40 Hz source")
     camera_period = 25_000 if camera_hz == 40 else HEARTBEAT_US
-    with bench_window():
+    with bench_window(realtime=realtime) as guard:
+        runtime.guard_us = guard
+        runtime.wake_ns = [0] * count
+        if sys.platform == "linux":
+            try:
+                runtime.fifo = os.sched_getscheduler(0) == os.SCHED_FIFO
+                cpus = os.sched_getaffinity(0)
+                if len(cpus) == 1:
+                    runtime.cpu = next(iter(cpus))
+            except OSError:
+                pass
         start = perf_counter_ns() // 1000
         for offset, radar, packet in deadlines(count):
             due = start + offset
             while (left := due - perf_counter_ns() // 1000) > 0:
-                if left > 1700:
-                    sleep((left - 1500) / 1e6)
+                if left > guard:
+                    sleep((left - guard) / 1e6)
+            if packet:
+                runtime.wake_ns[offset // HEARTBEAT_US] = perf_counter_ns() - due * 1000
             if radar:
                 sample = acquire(offset // 25000, due)
                 runtime.radar_tick(sample, perf_counter_ns() // 1000)

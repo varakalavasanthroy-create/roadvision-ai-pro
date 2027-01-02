@@ -29,64 +29,13 @@ from pod.bench.edge import (
     detect,
     onnx,
 )
+from pod.bench.shm_ring import Mailbox, Slot
 
-_HEADER = struct.Struct("<QQI")
-_BOX = struct.Struct("<B5d")
+_HEADER = struct.Struct("=3Q")
+_BOX = struct.Struct("=Q5d")
+_INDEX = struct.Struct("=Q")
 _MAX_BOXES = 100
 _RGB_BYTES = SIDE * SIDE * 3
-
-
-class Mailbox:
-    """One volatile slot. Replace unread data. Never wait for a busy peer."""
-
-    maxsize = 1
-
-    def __init__(self, ctx: Any, capacity: int) -> None:
-        self._bytes = ctx.RawArray("B", capacity)
-        self._size = ctx.RawValue("i", 0)
-        self._stamp = ctx.RawValue("q", -1)
-        self._lock = ctx.Lock()
-        self.overwrites = 0
-        self.busy = 0
-
-    def offer(self, stamp: int, data: memoryview) -> bool:
-        if not 0 < data.nbytes <= len(self._bytes) or stamp < 0:
-            raise ValueError("invalid mailbox payload")
-        if not self._lock.acquire(False):
-            self.busy += 1
-            return False
-        try:
-            buf = memoryview(self._bytes).cast("B")
-            old = self._size.value
-            self.overwrites += int(old != 0)
-            if old > data.nbytes:
-                buf[data.nbytes : old] = bytes(old - data.nbytes)
-            buf[: data.nbytes] = data.cast("B")
-            self._stamp.value = stamp
-            self._size.value = data.nbytes
-            return True
-        finally:
-            self._lock.release()
-
-    def take(self) -> tuple[int, bytearray] | None:
-        if not self._lock.acquire(False):
-            return None
-        try:
-            n = self._size.value
-            if not n:
-                return None
-            buf = memoryview(self._bytes).cast("B")[:n]
-            copy = bytearray(buf)
-            np.frombuffer(buf, dtype=np.uint8).fill(0)
-            self._size.value = 0
-            return self._stamp.value, copy
-        finally:
-            self._lock.release()
-
-    def wipe(self) -> None:
-        """Owner only, after worker exit, even if a fault left the lock held."""
-        np.frombuffer(self._bytes, dtype=np.uint8).fill(0)
-        self._size.value = 0
 
 
 @dataclass(frozen=True)
@@ -103,12 +52,76 @@ class Prediction:
         )
 
 
-def _worker(
+class _BoxView(Detection):
+    """Read-only detection. Never escapes the synchronous fusion call."""
+
+    def __init__(self, words: memoryview, numbers: memoryview[float], offset: int):
+        self.words = words
+        self.numbers = numbers
+        self.offset = offset
+
+    @property
+    def label(self) -> str:
+        return CLASSES[self.words[self.offset]]
+
+    @property
+    def score(self) -> float:
+        return float(self.numbers[self.offset + 1])
+
+    @property
+    def xyxy(self) -> tuple[float, float, float, float]:
+        a, k = self.numbers, self.offset
+        return a[k + 2], a[k + 3], a[k + 4], a[k + 5]
+
+    def contains(self, pixel: tuple[float, float]) -> bool:
+        x, y = pixel
+        a, k = self.numbers, self.offset
+        return a[k + 2] <= x <= a[k + 4] and a[k + 3] <= y <= a[k + 5]
+
+
+class _View(Prediction):
+    """Prebind the bounded sets of detection views before the first deadline."""
+
+    def __init__(self, slot: Slot) -> None:
+        self.slot = slot
+        self.words = slot.payload.cast("Q")
+        self.numbers = slot.payload.cast("d")
+        boxes = tuple(_BoxView(self.words, self.numbers, 3 + 6 * i) for i in range(_MAX_BOXES))
+        self.sets = tuple(boxes[:n] for n in range(_MAX_BOXES + 1))
+
+    @property
+    def exposure_us(self) -> int:
+        return int(self.words[0])
+
+    @property
+    def completed_us(self) -> int:
+        return int(self.words[1])
+
+    @property
+    def objects(self) -> tuple[Detection, ...]:
+        return self.sets[self.words[2]]
+
+    def close(self) -> None:
+        self.numbers.release()
+        self.words.release()
+
+
+def _worker(frames: Mailbox, results: Mailbox, *args: Any) -> None:
+    try:
+        _infer(frames, results, *args)
+    finally:
+        try:
+            frames.close()
+        finally:
+            results.close()
+
+
+def _infer(
+    frames: Mailbox,
+    results: Mailbox,
     model: str,
     path: Path,
     digest: str,
-    frames: Mailbox,
-    results: Mailbox,
     stop: Any,
     ready: Any,
     counters: Any,
@@ -120,7 +133,7 @@ def _worker(
         try:
             cpus = os.sched_getaffinity(0)
             if len(cpus) > 1:
-                os.sched_setaffinity(0, cpus - {max(cpus)})
+                os.sched_setaffinity(0, {min(cpus)})
             os.nice(5)
         except OSError:
             pass
@@ -172,24 +185,33 @@ def _worker(
         prepare()
     ready.set()
     while not stop.is_set():
-        item = frames.take()
-        if item is None:
+        index = frames.borrow()
+        if index < 0:
             stop.wait(0.001)
             continue
-        stamp, raw = item
+        slot = frames.slots[index]
+        stamp, raw = slot.header[2], slot.payload
+        if slot.header[4] != frames.capacity:
+            raise ValueError("invalid camera slot")
         if load_frame is not None:
-            rgb = load_frame(struct.unpack("<Q", raw)[0])
+            rgb = load_frame(_INDEX.unpack(raw)[0])
         else:
             rgb = np.frombuffer(raw, dtype=np.uint8).reshape(SIDE, SIDE, 3)
         try:
             found = infer(rgb)
         finally:
             rgb.fill(0)
+            del rgb
         done = time.perf_counter_ns() // 1000
-        buf = bytearray(_HEADER.pack(stamp, done, len(found)))
+        if len(found) > _MAX_BOXES:
+            raise ValueError("prediction capacity exceeded")
+        buf = results.begin()
+        _HEADER.pack_into(buf, 0, stamp, done, len(found))
+        offset = _HEADER.size
         for b in found:
-            buf.extend(_BOX.pack(CLASSES.index(b.label), b.score, *b.xyxy))
-        results.offer(stamp, memoryview(buf))
+            _BOX.pack_into(buf, offset, CLASSES.index(b.label), b.score, *b.xyxy)
+            offset += _BOX.size
+        results.commit(stamp, offset)
         counters[0] += 1
         counters[1] += len(found)
         counters[2] = results.overwrites
@@ -212,19 +234,34 @@ class VisionWorker:
             raise ValueError("unknown head layout")
         ctx = mp.get_context("spawn")
         self.references = load_frame is not None
-        self.frames = Mailbox(ctx, 8 if self.references else _RGB_BYTES)
-        self.results = Mailbox(ctx, _HEADER.size + _BOX.size * _MAX_BOXES)
         self.stop = ctx.Event()
         self.ready = ctx.Event()
         self.stats = ctx.RawArray("q", 4)
+        self.frames = Mailbox(8 if self.references else _RGB_BYTES)
+        try:
+            self.results = Mailbox(_HEADER.size + _BOX.size * _MAX_BOXES)
+        except BaseException:
+            self.frames.close()
+            raise
+        self.ipc_ns = 0
+        self._views: list[_View] = []
+        try:
+            for slot in self.results.slots:
+                self._views.append(_View(slot))
+        except BaseException:
+            for view in self._views:
+                view.close()
+            self.results.close()
+            self.frames.close()
+            raise
         self.process = ctx.Process(
             target=_worker,
             args=(
+                self.frames,
+                self.results,
                 model,
                 path,
                 digest,
-                self.frames,
-                self.results,
                 self.stop,
                 self.ready,
                 self.stats,
@@ -236,7 +273,11 @@ class VisionWorker:
         )
 
     def start(self, timeout: float = 180) -> None:
-        self.process.start()
+        try:
+            self.process.start()
+        except BaseException:
+            self.close()
+            raise
         deadline = time.monotonic() + timeout
         while not self.ready.wait(0.1):
             if not self.process.is_alive() or time.monotonic() >= deadline:
@@ -245,7 +286,12 @@ class VisionWorker:
 
     def offer(self, exposure_us: int, rgb: Rgb) -> bool:
         try:
-            if rgb.dtype != np.uint8 or rgb.shape != (SIDE, SIDE, 3) or not rgb.flags.c_contiguous:
+            if (
+                self.references
+                or rgb.dtype != np.uint8
+                or rgb.shape != (SIDE, SIDE, 3)
+                or not rgb.flags.c_contiguous
+            ):
                 raise ValueError("expected contiguous RGB")
             return self.frames.offer(exposure_us, rgb.data)
         finally:
@@ -255,32 +301,45 @@ class VisionWorker:
         """Read-only SIL capture references let process B own decode and all RGB data."""
         if not self.references:
             raise ValueError("no frame loader")
-        return self.frames.offer(exposure_us, memoryview(struct.pack("<Q", index)))
+        _INDEX.pack_into(self.frames.begin(), 0, index)
+        return self.frames.commit(exposure_us, _INDEX.size)
+
+    def borrow_prediction(self) -> Prediction | None:
+        """Only for synchronous fusion. No new payload, box or tuple per read."""
+        i = self.results.borrow(prediction=True)
+        if i < 0:
+            return None
+        view = self._views[i]
+        self.ipc_ns = time.monotonic_ns() - view.slot.header[3]
+        if self.ipc_ns < 0:
+            raise ValueError("future publication")
+        return view
 
     def poll(self) -> Prediction | None:
-        item = self.results.take()
-        if item is None:
+        """Owned snapshot for callers that retain results beyond the next borrow."""
+        p = self.borrow_prediction()
+        if p is None:
             return None
-        tag, raw = item
-        if len(raw) < _HEADER.size:
-            raise ValueError("short prediction packet")
-        stamp, done, n = _HEADER.unpack_from(raw)
-        if tag != stamp or n > _MAX_BOXES or len(raw) != _HEADER.size + n * _BOX.size:
-            raise ValueError("invalid prediction packet")
-        detections = []
-        for i, score, x, y, u, v in _BOX.iter_unpack(raw[_HEADER.size :]):
-            if i >= len(CLASSES) or not (
-                0 <= score <= 1 and 0 <= x < u <= SIDE and 0 <= y < v <= SIDE
-            ):
-                raise ValueError("invalid detection")
-            detections.append(Detection(CLASSES[i], score, (x, y, u, v)))
-        return Prediction(stamp, done, tuple(detections))
+        return Prediction(
+            p.exposure_us,
+            p.completed_us,
+            tuple(Detection(b.label, b.score, b.xyxy) for b in p.objects),
+        )
 
     def close(self) -> None:
-        self.stop.set()
-        self.process.join(30)
-        if self.process.is_alive():
-            self.process.terminate()
-            self.process.join()
-        self.frames.wipe()
-        self.results.wipe()
+        if self.frames.closed:
+            return
+        try:
+            if self.process.pid is not None:
+                self.stop.set()
+                self.process.join(30)
+                if self.process.is_alive():
+                    self.process.terminate()
+                    self.process.join()
+        finally:
+            for view in self._views:
+                view.close()
+            try:
+                self.frames.close()
+            finally:
+                self.results.close()

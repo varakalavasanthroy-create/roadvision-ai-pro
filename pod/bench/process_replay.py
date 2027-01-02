@@ -16,6 +16,7 @@ import numpy as np
 from pod.bench.companion import Companion, send
 from pod.bench.edge import NAMES, R34, SHAPES, SIDE, Rgb
 from pod.bench.fusion import Snapshot
+from pod.bench.loaded import _cpu_ticks
 from pod.bench.loop import latency_stats, scenario
 from pod.bench.process_loop import SafetyRuntime, run_safety
 from pod.bench.sil import Loopback
@@ -52,17 +53,31 @@ def fixture(path: Path) -> None:
     onnx.save(h.make_model(graph, opset_imports=[h.make_opsetid("", 17)], ir_version=9), path)
 
 
-async def replay(worker: VisionWorker, count: int) -> dict[str, Any]:
+class ArrivalLink(Loopback):
+    """Check the watchdog at reception, including any stall during encoding."""
+
+    expirations = 0
+
+    def write_buffer(self, buffer: PacketBuffer) -> None:
+        self.now = time.perf_counter_ns() // 1000
+        if self.peer.receiver.packet is not None and self.peer.receiver.stale(self.now):
+            self.expirations += 1
+            self.peer.tick(self.now)
+        super().write_buffer(buffer)
+
+
+async def replay(worker: VisionWorker, count: int, realtime: bool) -> dict[str, Any]:
     fusion, frames = scenario()
     sample = frames[0]
     runtime = SafetyRuntime(fusion, worker)
     session = Session(42)
     peer = Companion(session, lambda b: None)
-    link = Loopback(peer, 0)
+    link = ArrivalLink(peer, 0)
     slot = PacketBuffer()
     service = [0] * count
     scheduled = [0] * count
-    accepted = visible = expirations = index = fresh = 0
+    ipc = [0] * (count * 2)
+    accepted = visible = index = fresh = 0
     last_image = fusion.last_image
     clock = time.perf_counter_ns
 
@@ -79,17 +94,14 @@ async def replay(worker: VisionWorker, count: int) -> dict[str, Any]:
     def camera(i: int, due: int) -> None:
         nonlocal last_image, fresh
         if fusion.last_image > last_image:
+            ipc[fresh] = worker.ipc_ns
             fresh += 1
             last_image = fusion.last_image
         worker.offer_reference(due, i)
 
     async def tx(packet: HazardPacket, due: int) -> None:
-        nonlocal accepted, visible, expirations, index
+        nonlocal accepted, visible, index
         now = clock()
-        link.now = now // 1000
-        if peer.receiver.packet is not None and peer.receiver.stale(link.now):
-            expirations += 1
-            peer.tick(link.now)
         await send(link, session, packet, slot)
         end = clock()
         service[index] = end - now
@@ -98,8 +110,21 @@ async def replay(worker: VisionWorker, count: int) -> dict[str, Any]:
         visible += int(peer.visible)
         index += 1
 
-    await run_safety(runtime, count, radar, tx, camera)
+    before = _cpu_ticks()
+    await run_safety(runtime, count, radar, tx, camera, realtime=realtime)
+    after = _cpu_ticks()
+    latencies = sorted(ipc[:fresh])
     return dict(
+        ipc_ms={f"p{p}": latencies[(p * fresh - 1) // 100] / 1e6 for p in (50, 95, 99)}
+        if fresh
+        else {},
+        writer_cpu=runtime.cpu,
+        fifo=runtime.fifo,
+        guard_us=runtime.guard_us,
+        steal_ticks=after[runtime.cpu][1] - before[runtime.cpu][1]
+        if runtime.cpu is not None and runtime.cpu in before and runtime.cpu in after
+        else None,
+        wake=latency_stats(runtime.wake_ns),
         packets=index,
         accepted=accepted,
         visible=visible,
@@ -108,13 +133,13 @@ async def replay(worker: VisionWorker, count: int) -> dict[str, Any]:
         service=latency_stats(service),
         timer=latency_stats(scheduled),
         watchdog_us=WATCHDOG_US,
-        watchdog_expirations=expirations,
+        watchdog_expirations=link.expirations,
         passed=(
             index == accepted == count
             and fresh > 0
             and visible > 0
             and not runtime.invalid
-            and not expirations
+            and not link.expirations
             and min(scheduled) >= 0
             and max(scheduled) < 10_000_000
             and max(service) < 10_000_000
@@ -122,7 +147,7 @@ async def replay(worker: VisionWorker, count: int) -> dict[str, Any]:
     )
 
 
-def measure(count: int = 250) -> dict[str, Any]:
+def measure(count: int = 250, *, realtime: bool = False) -> dict[str, Any]:
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "fixture.onnx"
         fixture(path)
@@ -131,7 +156,7 @@ def measure(count: int = 250) -> dict[str, Any]:
         )
         try:
             worker.start()
-            return asyncio.run(replay(worker, count))
+            return asyncio.run(replay(worker, count, realtime))
         finally:
             worker.close()
 
@@ -139,8 +164,11 @@ def measure(count: int = 250) -> dict[str, Any]:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument(
+        "--realtime", action="store_true", help="Request minimum Linux FIFO priority"
+    )
     args = parser.parse_args()
-    result = measure()
+    result = measure(realtime=args.realtime)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf8")
     print("Process replay", json.dumps(result))

@@ -58,6 +58,8 @@ jobs:
       - run: python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
       - run: python scripts/ci/run_virtual_5gate_suite.py
       - name: Two-process deadline and fresh vision probe
+        env:
+          ROADVISION_C_TEST_EXE: build/continuous-5gate/host/test_glasses_safety
         run: python -m pod.bench.process_replay --out build/continuous-5gate/process.json
       - name: Preserve scoreboard and gate evidence even on failure
         if: always()
