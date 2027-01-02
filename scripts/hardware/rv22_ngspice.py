@@ -11,6 +11,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
+from scripts.hardware.rv22_lm74800 import evaluate as evaluate_lm74800
 from scripts.hardware.rv22_tvs import (
     BUCK_SCREEN_V,
     FAMILY,
@@ -120,12 +121,14 @@ def run(binary: str) -> dict[str, Any]:
                 raise ValueError(f"{wave} isolation or buck comparison failed")
             waves[wave] = data
         dump = batch(binary, work, load_dump_deck())
+        lm74800 = evaluate_lm74800(binary, work, batch)
     return {
         "solver": ident[0],
         "model": "125 C voltage screen only. Ideal reverse isolation and instantaneous FB limit.",
         "status": stopper_review()["status"],
         "physical_gate": "PHYSICAL_GATE_OPEN",
         "waves": waves,
+        "lm74800": lm74800,
         "automotive_fixture_80v_shunt": dump,
     }
 

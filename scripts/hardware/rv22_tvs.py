@@ -171,3 +171,56 @@ def screen(mpn: str) -> dict[str, Any]:
         "pulse_energy_qualified": False,
         "stopper_review": stopper_review(),
     }
+
+
+# TI SNOSD95C §§7.1, 7.3, 10.3 and EVM SLVUBU3A §2.9 describe different
+# load cases. Use 65 V as the project positive design ceiling, below 70 V
+# absolute maximum. VS has its own -1 V absolute limit.
+LM7480 = "https://www.ti.com/lit/ds/symlink/lm7480-q1.pdf"
+LM7480_EVM = "https://www.ti.com/lit/ug/slvubu3a/slvubu3a.pdf"
+FET_250 = "https://www.st.com/resource/en/datasheet/std18nf25.pdf"
+VS_ZENER = "https://www.vishay.com/docs/86573/bzg03b-m-serie.pdf"
+SM8S = "https://www.vishay.com/docs/88387/sm8s.pdf"
+LM7480_POS_V = 65.0
+LM7480_A_MIN_V = -65.0
+LM7480_VS_MIN_V = -1.0
+LOAD_DUMP_V = 200.0
+Q1_CANDIDATE_VDS_V = 250.0
+# BZG03B62-M, Table 1: 63.24 V max at 10 mA, temperature coefficient
+# max +0.13%/K. This is a sensitivity at fixed current, not a hot macro-model.
+VS_KNEE_125_V = 63.24 * (1 + 0.0013 * (HOT_C - 25))
+
+
+def lm74800_review() -> dict[str, Any]:
+    """Screen standalone TVS endpoints before additional forward drop or ringing."""
+    pos = FAMILY["SM15T39CAY"]
+    pairs = {}
+    for key, part in (("SM15T30AY", FAMILY["SM15T30CAY"]), ("SM15T39AY", pos)):
+        pulses = {}
+        for wave, clamp in zip(WAVES, hot_pair(part), strict=True):
+            pulses[wave] = {
+                "clamp_v_before_mate_drop": round(-clamp, 5),
+                "direct_a_abs_margin_upper_v": round(clamp + LM7480_A_MIN_V, 5) * -1,
+                "q2_100v_held_32v_margin_upper_v": round(FET_VDS_V - RAIL_MAX_V - clamp, 5),
+            }
+        pairs[key] = {
+            "reverse_24v_margin_v": round(part.vrm - 24, 5),
+            "reverse_32v_margin_v": round(part.vrm - 32, 5),
+            "pulses": pulses,
+        }
+    return {
+        "controller": "LM74800QDRRRQ1",
+        "q1_voltage_candidate": "STD18NF25",
+        "q2_candidate": "STD105N10F7AG",
+        "vs_reference_zener": "BZG03B62-M",
+        "sources": [LM7480, LM7480_EVM, ST, FET, FET_250, VS_ZENER, SM8S],
+        "positive_39ay_standoff_margin_v": round(pos.vrm - RAIL_MAX_V, 5),
+        "positive_39ay_direct_65v_margin_upper_v": {
+            wave: round(LM7480_POS_V - clamp, 5)
+            for wave, clamp in zip(WAVES, hot_pair(pos), strict=True)
+        },
+        "negative": pairs,
+        "vs_fixed_test_current_hot_sensitivity_v": round(VS_KNEE_125_V, 5),
+        "q1_100v_full_dump_margin_v": FET_VDS_V - LOAD_DUMP_V,
+        "q1_250v_full_dump_margin_v": Q1_CANDIDATE_VDS_V - LOAD_DUMP_V,
+    }

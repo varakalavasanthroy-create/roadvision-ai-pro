@@ -1,0 +1,59 @@
+RV-22 LM74800-Q1 common source, envelope comparison at 125 C
+.include case.inc
+.temp 125
+* External fixture and piecewise TVS avalanche. Clamp thresholds in the
+* include file omit the opposing forward drop. No thermal energy credit.
+* The 50 ohm Pulse 1 generator applies during negative injection. Otherwise
+* a low-impedance feed charges the load before the pulse.
+Bsource source raw I={v(source,raw)/(rbase+(rs-rbase)*(0.5+0.5*tanh(-v(source))))}
+Btvs raw 0 I={max(0,(v(raw)-zp)/rp)+min(0,(v(raw)+zn)/rn)}
+* Figure 10-25 VS branch. Zener knee and dynamic resistance are sensitivity
+* values. Negative forward characteristic is illustrative and is included.
+Rvs raw vs 10k
+Cvs vs 0 1u
+Bz vs 0 I={max(0,(v(vs)-zk)/80)+min(0,(v(vs)+0.85)/0.5)}
+Bov ov 0 V={v(raw)*3.48/103.48}
+Ben en 0 V={v(vs)}
+* The comparator and RC represent assumed turn-off delays. The sample bins
+* do not model actual LM74800 gate current/load, D2, or package parasitics.
+Btrip trip 0 V={u(v(ov)-ovthreshold)}
+Rtrip trip delay 1k
+Ctrip delay 0 {lag/1000}
+Bdrive gate a V={12*(1-(0.5+0.5*tanh((v(delay)-0.5)*50)))*(0.5+0.5*tanh(v(source)))}
+Bdrive2 gate2 a V={12*(0.5+0.5*tanh(v(source)))}
+Vq1 raw drain1 0
+S1 drain1 a gate a q1
+S2 buck a gate2 a q2
+.model q1 SW(Ron=0.3 Roff=1G Vt=6 Vh=0.1)
+.model q2 SW(Ron=0.02 Roff=1G Vt=6 Vh=0.1)
+Dbody1 a drain1 body
+Dbody2 a buck body
+.model body D(IS=1e-9 RS=0.02)
+Ccommon a 0 1u
+Cload buck 0 47u
+Rload buck 0 16
+Bvds1 stress1 0 V={abs(v(raw,a))}
+Bvds2 stress2 0 V={abs(v(buck,a))}
+Bp1 power1 0 V={max(0,v(raw,a)*i(Vq1))}
+.tran {step} {endtime} 0 {step}
+.meas tran raw_max_v max v(raw) from=1m
+.meas tran raw_min_v min v(raw) from=1m
+.meas tran a_max_v max v(a) from=1m
+.meas tran a_min_v min v(a) from=1m
+.meas tran vs_max_v max v(vs) from=1m
+.meas tran vs_min_v min v(vs) from=1m
+.meas tran ov_max_v max v(ov) from=1m
+.meas tran ov_min_v min v(ov) from=1m
+.meas tran en_max_v max v(en) from=1m
+.meas tran en_min_v min v(en) from=1m
+.meas tran buck_max_v max v(buck) from=1m
+.meas tran buck_min_v min v(buck) from=1m
+.meas tran buck_final_v find v(buck) at={faultend}
+.meas tran out_vs_min_v min par('v(a)-v(vs)') from=1m
+.meas tran out_vs_max_v max par('v(a)-v(vs)') from=1m
+.meas tran hg_min_v min par('v(gate)-v(a)') from=1m
+.meas tran q1_vds_max_v max v(stress1) from=1m
+.meas tran q2_vds_max_v max v(stress2) from=1m
+.meas tran q1_peak_w max v(power1) from=1m to={faultend}
+.meas tran q1_energy_j integ v(power1) from=1m to={faultend}
+.end
