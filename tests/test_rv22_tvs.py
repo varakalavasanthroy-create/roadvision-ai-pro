@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from scripts.hardware.rv22_lm74800 import cases as lm74800_cases
 from scripts.hardware.rv22_ngspice import ROOT, run
 from scripts.hardware.rv22_tvs import (
     FAMILY,
@@ -13,6 +14,7 @@ from scripts.hardware.rv22_tvs import (
     WAVES,
     Rating,
     feedback_limits,
+    lm74800_review,
     opposed_candidates,
     screen,
     stopper_review,
@@ -138,8 +140,42 @@ def test_hot_clamp_native_if_available() -> None:
         pytest.skip("ngspice unavailable")
     actual = run(binary)
     expected = json.loads((ROOT / "docs/reports/twin_v4/rv22_surge.json").read_bytes())
+    for name, metrics in expected["lm74800"]["cases"].items():
+        assert actual["lm74800"]["cases"][name] == pytest.approx(metrics, rel=0.06, abs=0.02)
     for wave in WAVES:
         assert actual["waves"][wave] == pytest.approx(expected["waves"][wave], abs=0.02)
     assert actual["automotive_fixture_80v_shunt"] == pytest.approx(
         expected["automotive_fixture_80v_shunt"], abs=0.01
     )
+
+
+def test_lm74800_voltage_boundaries() -> None:
+    review = lm74800_review()
+    assert review["positive_39ay_direct_65v_margin_upper_v"] == {
+        "10_1000_us": 5.71,
+        "8_20_us": -11.67,
+    }
+    assert review["negative"]["SM15T30AY"]["reverse_32v_margin_v"] == -6.4
+    wide = review["negative"]["SM15T39AY"]
+    assert wide["reverse_32v_margin_v"] == 1.3
+    assert wide["pulses"]["8_20_us"]["direct_a_abs_margin_upper_v"] == -11.67
+    assert wide["pulses"]["8_20_us"]["q2_100v_held_32v_margin_upper_v"] == -8.67
+    assert review["q1_100v_full_dump_margin_v"] == -100
+    assert review["q1_250v_full_dump_margin_v"] == 50
+
+
+def test_lm74800_native_evidence_keeps_blockers_visible() -> None:
+    report = json.loads((ROOT / "docs/reports/twin_v4/rv22_surge.json").read_bytes())
+    result = report["lm74800"]
+    assert set(result["cases"]) == set(lm74800_cases())
+    assert result["analytic"] == lm74800_review()
+    assert result["status"] == report["status"] == "SURGE_HOLD"
+    assert report["physical_gate"] == "PHYSICAL_GATE_OPEN"
+    assert result["hot_soa_margin"] is None
+    assert result["full_pin_and_pulse_rating_verified"] is False
+    dump = result["cases"]["unsuppressed_dump"]
+    assert dump["vs_positive_margin_v"] < 0
+    assert dump["buck_positive_margin_v"] > 0
+    assert dump["q1_100v_margin_v"] < 0 < dump["q1_250v_margin_v"]
+    assert dump["out_vs_min_v"] < -65
+    assert dump["q1_energy_j"] > 0.0

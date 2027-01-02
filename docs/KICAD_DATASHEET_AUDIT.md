@@ -127,6 +127,42 @@ Run `python -m scripts.hardware.rv22_ngspice` from the repo root with ngspice on
 
 The separate 174 V / 2 Ω automotive load-dump fixture needs **47 A** peak total sink current to cap the bus at 80 V. A 1 mΩ incremental shunt model gave 46.9765 A and 2.95858 C over that event. The ST 28 A, 10/1000 µs table point cannot establish survival here. Obtain a qualified load-dump clamp or specify an upstream disconnect rated for the raw transient. Verify both polarities at hot and cold corners with the actual wiring, charged output, MOSFET and buck before changing the board. **PHYSICAL_GATE_OPEN**.
 
+### LM74800-Q1 common-source evaluation
+
+**SURGE_HOLD.** The 24 V EVM TVS option and the 200 V application circuit cover different input conditions. [SLVUBU3A §2.9](https://www.ti.com/lit/ug/slvubu3a/slvubu3a.pdf#page=3) calls for a D3/D4 pair on the EVM. [SNOSD95C Fig. 10-25 and §§10.3.2.3–10.3.2.7](https://www.ti.com/lit/ds/symlink/lm7480-q1.pdf#page=29) instead show an input cutoff FET and a separate 10 kΩ feed with a VS-only shunt. For the latter, sizing the positive TVS to clamp at 60–77 V changes the unsuppressed load dump into a TVS energy absorption problem. A 65 V suppressed source is a separate fixture.
+
+[LM74800QDRRRQ1](https://www.ti.com/product/LM7480-Q1/part-details/LM74800QDRRRQ1) is the AEC-Q100 grade 1 controller in 12-pin DRR WSON (3 × 3 mm). Use the project's +65 V ceiling. TI lists A at −65/+70 V absolute and −60/+65 V recommended, VS at −1/+70 V absolute and 0/+65 V recommended, and OUT−VS at −65/+16.5 V absolute. EN, OV and the other logic pins have input dependent limits. The VS zener alone cannot guarantee those differential or gate limits. See [SNOSD95C §§6–7.3](https://www.ti.com/lit/ds/symlink/lm7480-q1.pdf#page=4).
+
+#### TVS and cutoff results
+
+The ST values below use the published pulse currents, with VCL scaled to 125 °C. A positive margin is headroom. A conducting partner in an opposed pair adds forward voltage, so the analytical margins are upper bounds. Hot clamp voltage alone does not establish the current, duration or energy rating. See [ST DS6928 Table 2 and Fig. 3](https://www.st.com/resource/en/datasheet/sm15t39cay.pdf#page=3).
+
+| Hot TVS endpoint | 10/1000 µs | 8/20 µs |
+|---|---:|---:|
+| Positive 39AY, 33.3 V stand-off | +59.29 V at 28 A | +76.67 V at 143 A |
+| Raw margin to +65 V | +5.71 V | −11.67 V |
+| Negative 30AY, 25.6 V stand-off | −45.5255 V at 36 A | −58.6895 V at 187 A |
+| Raw margin to −65 V with 30AY | +19.4745 V | +6.3105 V |
+| Negative 39AY, 33.3 V stand-off | −59.29 V at 28 A | −76.67 V at 143 A |
+| Raw margin to −65 V with 39AY | +5.71 V | −11.67 V |
+
+30AY has +1.6 V stand-off margin at −24 V and −6.4 V at −32 V. 39AY covers −32 V with +1.3 V stand-off margin, but the hot short-pulse endpoint exceeds the −65 V limit. With a 32 V held output that endpoint gives a 108.67 V conservative off-state span across the 100 V blocking path. The Vishay SM8S33A has 33 V stand-off and 53.3 V clamp at 124 A for 10/1000 µs. That table entry does not establish its 125 °C 8/20 µs clamp. See [Vishay SM8S electrical characteristics](https://www.vishay.com/docs/88387/sm8s.pdf#page=2).
+
+Run `python -m scripts.hardware.rv22_ngspice` from the repo root. The [native ngspice 47 report](reports/twin_v4/rv22_surge.json) preserves the earlier LTC4364 surge screen and adds 13 LM74800 cases. The [new testbench](../hardware/spice/rv22/lm74800_cutoff.cir) uses a 125 °C voltage envelope, 10 kΩ/1 µF VS feed, common-source MOSFET body diodes, OV divider, a 4 µs RC gate response sensitivity and 47 µF/16 Ω load. The positive dump leaves the input shunt open through 200 V and compares a separately suppressed 65 V source. Pulse 1 is a −600 V / 50 Ω engineering fixture based on the TI level. Low-line and reversal runs include the 9 V rail and −24 V and −32 V cases. The reduced model covers OV cutoff and measures A, VS, OV, EN, OUT−VS, buck, gate and FET stress. Transient internal pin limits and clamp dynamics still require vendor models and hardware correlation.
+
+| Native envelope at 125 °C | Positive 10/1000 | Positive 8/20 | 65 V dump | 200 V dump |
+|---|---:|---:|---:|---:|
+| VS peak | 32.444 V | 28.631 V | 65.000 V | 72.481 V |
+| Buck peak | 31.487 V | 31.188 V | 37.127 V | 36.588 V |
+| Q1 peak VDS | 43.612 V | 45.630 V | 64.998 V | 199.973 V |
+| Q1 integrated VDS × ID over injection | 4.362 mJ | 2.167 mJ | 4.747 mJ | 7.529 mJ |
+
+The modeled BZG03B62-M upper temperature sensitivity raises the 10 mA reference point to 71.46 V before incremental resistance. In the 200 V fixture VS is 7.48 V above the project ceiling and 2.48 V above TI's absolute maximum. OUT−VS reaches −72.48 V in that case. The simulated 30AY negative cases also exceed the −65 V OUT−VS differential limit even though their A pin stays above −65 V. The 39AY short pulse reaches −75.97 V at A, −104.41 V at OUT−VS and 103.54 V across Q2. Simulated Pulse 1 reaches −82.36 V at OUT−VS. These sensitivities show why each pin needs a separate hot/transient check. See [Vishay BZG03B-M, Table 1](https://www.vishay.com/docs/86573/bzg03b-m-serie.pdf#page=2).
+
+The 100 V STD105N10F7AG fails as the input cutoff FET for unsuppressed 200 V. The AEC-Q101 250 V STD18NF25 screens with +50.027 V simulated Q1 voltage margin. A hot repetitive SOA margin remains undetermined. The plotted single-pulse SOA is specified with a 25 °C case, and the modeled pulse integral does not cover the simultaneous VDS/ID trajectory, transient junction heating, ringing or retry cycling. Evaluate the full gate/current envelope on the actual load before selecting a part. See [ST STD18NF25, Fig. 1 and 2](https://www.st.com/resource/en/datasheet/std18nf25.pdf#page=5).
+
+Keep the existing D1/U8/Q1 review geometry under hold. Rework the VS clamp and negative differential path, then qualify the selected cutoff and reverse-blocking MOSFETs, pulse absorption and 9 V operation against the released U1 converter. The 14 vendor-dependent interfaces and fabrication remain **PHYSICAL_GATE_OPEN**.
+
 ### Copper review
 
 Pod routes include the VIN and TVS return, reverse controller, shield probe, sensor supplies and grounds, and TIMEPULSE_RAW up to R1. Glasses SCL, SDA, VDD and return traverse both bends as straight traces. Vias remain on rigid islands. All 23 original unrouted connections are closed between placed pads. Single-ended stubs to unplaced parts are invisible to a ratsnest count. PCB release still needs the blocked parts, power planes, return paths, sensor bypass and pull-ups, conductor sizing, thermal and mechanical reviews, and controlled-impedance RF and differential routing. Repeat parity DRC after each expansion.
