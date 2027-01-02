@@ -83,6 +83,50 @@ This calculation compares voltage limits. The hot values do not authorize applyi
 
 **Watchdog hold.** [The firmware budget](../glasses/firmware_c/include/hud_renderer.h) reserves 5 ms for progress detection, 1 ms for enable and 2 ms for optical decay. [TI TPS3435 §6.7](https://www.ti.com/lit/ds/symlink/tps3435.pdf#page=10) lists 4–6 ms for its nominal 5 ms option. The upper limit would consume 9 ms with the remaining delays. A faster part also requires verified progress cadence on both inputs before selection.
 
+### RV-22 two-polarity redesign decision
+
+**SURGE_HOLD remains active.** Keep the [PR #56](https://github.com/varakalavasanthroy-create/roadvision-ai-pro/pull/56) D1/U8/Q1 review geometry unpopulated. No component change or additional net is released. The 14 vendor-dependent interfaces, fabrication and physical validation remain open. U1 has a 40 V design ceiling pending an exact converter MPN. On the 32 V rail require stand-off, allowing specified leakage only. Screen sustained −24 V per the [existing fixture](../hardware/spice/iso7637_power_protection.cir) and separately screen −32 V as a design sensitivity. Confirm the actual battery reversal voltage, duration, source impedance and recovery requirement before release.
+
+#### Controller and device boundaries
+
+Use **LTC4364HMS-2#WPBF** for further evaluation. [ADI Rev B, pp. 1–4](https://www.analog.com/media/en/technical-documentation/data-sheets/ltc4364-1-4364-2.pdf) lists the AEC-Q100 family, auto-retry -2, 16-lead MSOP, H grade −40 to +125 °C and a separate automotive #W ordering table. Exclude the proposed plain #PBF order code from the automotive BOM. The operating range is 4–80 V. VCC, SOURCE, UV, OV and SHDN have absolute bounds of −40 to +100 V. Check OUT and SENSE (−20 to +100 V), OUT−VCC and SENSE−SOURCE (±100 V), SENSE−OUT (±30 V), both gate pins relative to SOURCE (−0.3 to +10 V subject to Note 3), FB/TMR and logic pins separately. The [STD105N10F7AG](https://www.st.com/resource/en/datasheet/std105n10f7ag.pdf#page=3) has 100 V drain and ±20 V gate limits. Its switching ratings alone do not qualify it for linear regulation.
+
+Signed margins below use the hot upper clamp bound at each ST test current. Positive means headroom. The held-output case assumes +32 V at OUT on reversal. Direct exposure assumes no protection credit from a filtered VCC pin or a body diode.
+
+| Exposure or margin at 125 °C | 10/1000 µs | 8/20 µs |
+|---|---:|---:|
+| SM15T39CAY terminal voltage | ±59.29 V at 28 A | ±76.67 V at 143 A |
+| Existing LM74700 ANODE vs ±65 V | +5.71 V | −11.67 V |
+| Existing CATHODE−ANODE vs +75 V on reversal | −16.29 V | −33.67 V |
+| Unregulated positive clamp vs 40 V buck | −19.29 V | −36.67 V |
+| LTC4364 +100 V and off-state 100 V FET, discharged output | +40.71 V | +23.33 V |
+| LTC4364 −40 V with symmetric TVS | −19.29 V | −36.67 V |
+| Held OUT−VCC and conservative reverse FET span vs 100 V | 91.29 V (+8.71 V) | 108.67 V (−8.67 V) |
+| Opposed SM15T39AY / SM15T30AY negative bound before mate VF | −45.5255 V at 36 A | −58.6895 V at 187 A |
+| Best resulting margin to −40 V | −5.5255 V | −18.6895 V |
+
+[TI Rev G §6.1](https://www.ti.com/lit/ds/symlink/lm74700-q1.pdf#page=5) also bounds EN relative to ANODE during reversal. The present tie keeps their difference at zero. The 75 V differential constraint still applies independently.
+
+* **Opposed AY pair.** Each polarity adds the other device’s forward drop. The 39AY and 30AY have 33.3 and 25.6 V stand-off. Even granting zero forward drop, none of the 18 × 18 pairs qualifies under the table-current screen. The strongest reverse stand-off below the hot 40 V bound is 15.3 V (18AY, 35.36 V short pulse). The next 22AY reaches 42.9156 V. A −32 V requirement rules out the 30AY even at DC.
+* **Matched-current sensitivity.** From [ST Table 2 notes 2–3](https://www.st.com/resource/en/datasheet/sm15t39cay.pdf#page=3), the 30AY requires `I < ((40 − VF) / 1.097 − 31.5) / RD`. With VF set to zero and RD of 0.278 or 0.12 Ω this gives limits of about 17.853 and 41.359 A, respectively. Even at 28 and 143 A the calculated bounds are 43.095 and 53.380 V. Lower actual currents could change this result. The connector pulse envelope must be specified.
+* **Single 39AY.** It forward conducts on sustained reversal. With the illustrative 2 Ω source, a forward short draws 12 A at −24 V. An upstream fuse needs guaranteed clearing over source extremes, fault energy coordination with the diode and harness, and acceptance of service after reversal. None is established. ADI Figure 1 uses R4/D1 to protect VCC and separate D3/D4 input protection. Its 12 V, 27 V output example cannot be copied directly onto the 32 V rail.
+
+#### Candidate circuit and ngspice evidence
+
+Evaluate a coordinated high-energy input suppressor (39CAY as the voltage reference only), followed by **STTH802SFY** in series, then the automotive LTC4364 with common-source HGATE pass and DGATE blocking FETs, Kelvin sense and feedback, ahead of the 40 V converter. Keep all controller supply and divider feeds behind the series blocker. If U8 is retained, place it downstream of regulation. [STTH802SFY, pp. 1–2](https://www.st.com/resource/en/datasheet/stth802sfy.pdf) is AEC-Q101 with 200 V VRRM and 8 A average under specified conditions. Opposite 76.67 V peaks give a conservative 153.34 V reverse span before overshoot. At 8 A the 125 °C pulse VF maximum of 0.91 V leaves only 8.09 V from a 9 V supply before the FETs. Confirm low-line operation, cold VF, leakage, commutation, surge current, junction rise and clamp energy.
+
+For a provisional 27 kΩ / 1 kΩ feedback divider (±0.1% total), 1.22–1.28 V reference and ±1 µA FB current, the static range is 34.0672–35.9362 V. This leaves **4.0638 V** to absorb overshoot. [ADI pp. 12–18](https://www.analog.com/media/en/technical-documentation/data-sheets/ltc4364-1-4364-2.pdf#page=12) requires at least 22 µF low-ESR electrolytic output bypass. The present C3 1 µF ceramic alone cannot serve this function. Size RSNS, TMR, OV/UV, gate network, capacitor ESR and the pass FET from actual load, inrush, hot linear SOA and repeated retry dissipation. Verify shorted pass-device containment.
+
+Run `python -m scripts.hardware.rv22_ngspice` from the repo root with ngspice on PATH. Compare `build/rv22_ngspice/rv22_surge.json` with the [captured results](reports/twin_v4/rv22_surge.json). The [deck](../hardware/spice/rv22/hot_clamp.cir) reproduces ST voltage endpoints using piecewise linear shunts and forced peak currents. Buffered probes isolate the fixtures. The blocker uses an 8 A forward secant and ideal reverse isolation. The regulator comparison uses instantaneous limiting versus complete pass-through, a 50 mΩ path, 22 µF and an illustrative 200 Ω load. These bounds omit the controller dynamics, parasitics and self-heating.
+
+| ngspice 47 candidate screen | 10/1000 µs | 8/20 µs |
+|---|---:|---:|
+| Ideal isolated minimum, including −24 V reversal | 0 V | 0 V |
+| Instantaneous regulation, worst static setpoint | 35.9272 V | 35.9272 V |
+| Loss of regulation | 59.1025 V | 70.1236 V |
+
+The separate 174 V / 2 Ω automotive load-dump fixture needs **47 A** peak total sink current to cap the bus at 80 V. A 1 mΩ incremental shunt model gave 46.9765 A and 2.95858 C over that event. The ST 28 A, 10/1000 µs table point cannot establish survival here. Obtain a qualified load-dump clamp or specify an upstream disconnect rated for the raw transient. Verify both polarities at hot and cold corners with the actual wiring, charged output, MOSFET and buck before changing the board. **PHYSICAL_GATE_OPEN**.
+
 ### Copper review
 
 Pod routes include the VIN and TVS return, reverse controller, shield probe, sensor supplies and grounds, and TIMEPULSE_RAW up to R1. Glasses SCL, SDA, VDD and return traverse both bends as straight traces. Vias remain on rigid islands. All 23 original unrouted connections are closed between placed pads. Single-ended stubs to unplaced parts are invisible to a ratsnest count. PCB release still needs the blocked parts, power planes, return paths, sensor bypass and pull-ups, conductor sizing, thermal and mechanical reviews, and controlled-impedance RF and differential routing. Repeat parity DRC after each expansion.

@@ -1,0 +1,58 @@
+RV-22 voltage-envelope study, 125 C. Run via python -m scripts.hardware.rv22_ngspice
+.include corners.inc
+* ST table endpoints forced with 2 ohm Thevenin fixtures. Rise and half
+* times describe clamp CURRENT, not a standardized ISO generator.
+* 39CAY symmetric. The parallel comparison represents opposed 39AY and
+* 30AY with the mate's forward drop set to zero (optimistic bound).
+Vpos src 0 PWL(0 32 1u {zp} {tr+1u} {pk} {th+1u} {(pk+zp)/2} {2*th+1u} {zp})
+Rsrc src pos 2
+Bpos pos 0 I={max(0,(v(pos)-zp)/rp)}
+Vneg sn 0 PWL(0 32 1u {-zp} {tr+1u} {-pk} {th+1u} {-(pk+zp)/2} {2*th+1u} {-zp})
+Rn sn neg 2
+Bneg neg 0 I={min(0,(v(neg)+zp)/rp)}
+Vpair sp 0 PWL(0 32 1u {-zn} {tr+1u} {-nk} {th+1u} {-(nk+zn)/2} {2*th+1u} {-zn})
+Rpair sp opposed 2
+Bpair opposed 0 I={min(0,(v(opposed)+zn)/rn)}
+Bspan span 0 V={32-v(neg)}
+* Series isolation after 39CAY. Ideal reverse blocking, 125 C forward
+* secant at 8 A from STTH802SFY. No leakage, recovery or wiring L.
+* Buffered probes avoid changing the prescribed shunt operating points.
+.subckt isolator raw isolated
+Biso raw isolated I={max(0,v(raw,isolated))*8/0.91}
+Rbleed isolated 0 10k
+.ends
+Epos input 0 pos 0 1
+Eneg reverse 0 neg 0 1
+Xp input protected isolator
+Xn reverse protected_n isolator
+* Optimistic servo versus continuous pass-through if HGATE never limits.
+* Ideal isolation on collapse. 22u minimum per ADI, illustrative 200 ohm
+* load and 50 milliohm path. This is not an LTC4364 switching macro-model.
+Breg protected buck I={max(0,min(v(protected),vfbmax)-v(buck))/0.05}
+Cout buck 0 22u
+Rout buck 0 200
+Ecopy copy 0 input 0 1
+Xcopy copy failed isolator
+Bpass failed unregulated I={max(0,v(failed,unregulated))/0.05}
+Cpass unregulated 0 22u
+Rpass unregulated 0 200
+* Continuous reversal. CAY remains below VRM. AY alone shown with an
+* ideal forward short, an upper current bound for this 2 ohm fixture.
+Vbat battery 0 -24
+Rfeed battery dc 2
+Bdc dc 0 I={min(0,(v(dc)+zp)/rp)}
+Xdc dc isolated_dc isolator
+Rshort battery shorted 2
+Vshort shorted 0 0
+.tran {tr/100} {2*th+2u}
+.meas tran pos_v max v(pos)
+.meas tran neg_v min v(neg)
+.meas tran opposed_v min v(opposed)
+.meas tran held_span_v max v(span)
+.meas tran isolated_min_v min v(protected_n)
+.meas tran servo_peak_v max v(buck)
+.meas tran failed_peak_v max v(unregulated)
+.meas tran dc_v min v(dc)
+.meas tran isolated_dc_v min v(isolated_dc)
+.meas tran ay_short_a min i(Vshort)
+.end
